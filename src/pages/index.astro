@@ -1,17 +1,112 @@
 ---
+import MainLayout from '../layouts/MainLayout.astro';
+import { supabase } from '../lib/supabase';
 
+// Mengeksekusi query ke tabel novels dan mengambil relasi chapters
+const { data: novels, error } = await supabase
+  .from('novels')
+  .select(`
+    id,
+    title,
+    slug,
+    cover_url,
+    status,
+    tags,
+    chapters (
+      chapter_number
+    )
+  `)
+  .order('updated_at', { ascending: false })
+  .limit(10);
+
+if (error) {
+  console.error("Database Fetch Error:", error.message);
+}
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<MainLayout>
+  <section class="mb-12 relative w-full h-[350px] md:h-[450px] rounded-3xl overflow-hidden bg-zinc-900 border border-zinc-800 flex items-end pb-10 pl-6 md:pl-10">
+    <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent z-10"></div>
+    <img src="https://images.unsplash.com/photo-1618519764633-5605059cb264?q=80&w=2000&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover opacity-40" alt="Hero background" />
+    
+    <div class="relative z-20 max-w-2xl">
+      <span class="px-3 py-1 text-[10px] font-black bg-white text-black rounded-full uppercase tracking-widest mb-4 inline-block shadow-lg">Pilihan Editor</span>
+      <h1 class="text-3xl md:text-5xl font-black text-white mb-3 leading-tight tracking-tight">Eksplorasi Ribuan Dimensi Cerita</h1>
+      <p class="text-zinc-400 text-sm md:text-base mb-6 max-w-lg">Temukan seri web-novel terbaik dari genre fantasi, aksi, hingga romansa, diupdate setiap hari.</p>
+      <button class="bg-blue-600 text-white px-8 py-3.5 rounded-full font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-500/20">
+        Mulai Membaca
+      </button>
+    </div>
+  </section>
+
+  <section>
+    <div class="flex justify-between items-end mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-white tracking-tight">Update Terbaru</h2>
+        <p class="text-zinc-500 text-sm mt-1">Bab baru yang baru saja dirilis.</p>
+      </div>
+      <a href="/series" class="text-sm font-bold text-zinc-400 hover:text-white transition">Lihat Semua &rarr;</a>
+    </div>
+
+    {error && (
+      <div class="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-sm font-medium mb-6">
+        Gagal memuat katalog: {error.message}
+      </div>
+    )}
+
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+      {novels && novels.length > 0 ? (
+        novels.map((novel) => {
+          // Logika untuk mencari bab tertinggi dari array chapters
+          const latestChapter = novel.chapters && novel.chapters.length > 0 
+            ? Math.max(...novel.chapters.map((c: any) => c.chapter_number)) 
+            : 0;
+
+          return (
+            <a href={`/series/${novel.slug}`} class="group flex flex-col gap-3 focus:outline-none">
+              <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#121214] border border-white/5 shadow-xl">
+                {novel.cover_url ? (
+                  <img 
+                    src={novel.cover_url} 
+                    alt={novel.title} 
+                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div class="w-full h-full flex items-center justify-center text-zinc-700 font-bold text-xs uppercase text-center p-4">Tanpa Sampul</div>
+                )}
+                
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                
+                <div class="absolute top-2 left-2">
+                  <span class={`text-[9px] font-black px-2 py-1 rounded-md uppercase tracking-widest backdrop-blur-md ${novel.status === 'completed' ? 'bg-green-500/80 text-white' : 'bg-blue-600/80 text-white'}`}>
+                    {novel.status}
+                  </span>
+                </div>
+              </div>
+              
+              <div class="px-1">
+                <h3 class="font-bold text-white text-sm leading-snug line-clamp-2 group-hover:text-blue-400 transition-colors">
+                  {novel.title}
+                </h3>
+                <div class="flex items-center gap-2 mt-1.5">
+                  <span class="text-[11px] text-zinc-400 font-medium">Ch. {latestChapter}</span>
+                  {novel.tags && novel.tags.length > 0 && (
+                    <>
+                      <span class="w-1 h-1 rounded-full bg-zinc-700"></span>
+                      <span class="text-[11px] text-zinc-500 font-medium truncate">{novel.tags[0]}</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </a>
+          )
+        })
+      ) : (
+        <div class="col-span-full py-16 text-center border border-dashed border-zinc-800 rounded-3xl bg-[#0a0a0a]">
+          <p class="text-zinc-500 font-medium">Database novel kosong. Tambahkan data di Supabase.</p>
+        </div>
+      )}
+    </div>
+  </section>
+</MainLayout>

@@ -1,0 +1,109 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { supabase } from '../../lib/supabase';
+
+// 1. Tangkap slug dari URL
+const { slug } = Astro.params;
+
+// 2. Fetch data Novel + Author + Chapters secara relasional
+const { data: novel, error } = await supabase
+  .from('novels')
+  .select(`
+    *,
+    profiles ( username, avatar_url ),
+    chapters (
+      id,
+      title,
+      chapter_number,
+      is_premium,
+      created_at
+    )
+  `)
+  .eq('slug', slug)
+  .single();
+
+// 3. Jika novel tidak ditemukan atau statusnya 'pending' (dan bukan admin/authornya), lempar ke 404
+if (error || !novel) {
+  return Astro.redirect('/404');
+}
+
+// 4. Urutkan chapter dari awal ke akhir
+const chapters = novel.chapters?.sort((a: any, b: any) => a.chapter_number - b.chapter_number) || [];
+const firstChapter = chapters[0];
+---
+
+<MainLayout>
+  <div class="max-w-4xl mx-auto mt-8 relative">
+    
+    <div class="absolute inset-0 h-64 w-full overflow-hidden rounded-3xl z-0">
+      <div class="absolute inset-0 bg-black/60 backdrop-blur-xl z-10"></div>
+      <img src={novel.cover_url} class="w-full h-full object-cover opacity-50 blur-md" alt="blur bg"/>
+    </div>
+
+    <div class="relative z-20 flex flex-col md:flex-row gap-8 p-8 items-start">
+      <div class="w-40 md:w-56 flex-shrink-0 rounded-xl overflow-hidden shadow-2xl border border-white/10">
+        {novel.cover_url ? (
+          <img src={novel.cover_url} alt={novel.title} class="w-full aspect-[3/4] object-cover" />
+        ) : (
+          <div class="w-full aspect-[3/4] bg-zinc-800 flex items-center justify-center text-zinc-500">No Cover</div>
+        )}
+      </div>
+
+      <div class="flex-1 text-left">
+        <div class="flex gap-2 mb-3">
+          <span class="bg-blue-600 text-white text-[10px] font-black px-2 py-1 rounded uppercase tracking-widest">{novel.status}</span>
+          {novel.tags?.map((tag: string) => (
+            <span class="bg-white/10 text-zinc-300 text-[10px] font-bold px-2 py-1 rounded uppercase">{tag}</span>
+          ))}
+        </div>
+        
+        <h1 class="text-3xl md:text-5xl font-black text-white mb-2 leading-tight">{novel.title}</h1>
+        
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-8 h-8 rounded-full bg-zinc-700 overflow-hidden">
+             {novel.profiles?.avatar_url ? <img src={novel.profiles.avatar_url} /> : <div class="w-full h-full bg-zinc-600"></div>}
+          </div>
+          <p class="text-sm text-zinc-400 font-medium">Ditulis oleh <span class="text-white font-bold">{novel.profiles?.username || 'Anonim'}</span></p>
+        </div>
+
+        <p class="text-zinc-300 text-sm leading-relaxed mb-8 line-clamp-4">{novel.description}</p>
+
+        <div class="flex gap-4">
+          {firstChapter ? (
+             <a href={`/read/${firstChapter.id}`} class="bg-white text-black px-8 py-3 rounded-full font-bold hover:bg-zinc-200 transition shadow-lg">
+               Mulai Baca Ch. {firstChapter.chapter_number}
+             </a>
+          ) : (
+             <button disabled class="bg-zinc-800 text-zinc-500 px-8 py-3 rounded-full font-bold cursor-not-allowed">
+               Belum Ada Bab
+             </button>
+          )}
+          <button class="bg-[#121214] border border-white/10 text-white px-6 py-3 rounded-full font-bold hover:bg-white/5 transition flex items-center gap-2">
+            + Bookmark
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-4xl mx-auto mt-12 mb-20 px-4 md:px-0">
+    <h2 class="text-2xl font-bold text-white mb-6 border-b border-white/10 pb-4">Daftar Bab ({chapters.length})</h2>
+    
+    <div class="flex flex-col gap-2">
+      {chapters.map((chapter: any) => (
+        <a href={`/read/${chapter.id}`} class="flex items-center justify-between p-4 bg-[#121214] border border-white/5 rounded-xl hover:border-white/20 transition group">
+          <div class="flex items-center gap-4">
+            <span class="text-zinc-500 font-black text-lg w-8 group-hover:text-white transition">{chapter.chapter_number}</span>
+            <span class="text-zinc-300 font-medium group-hover:text-white transition">{chapter.title}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            {chapter.is_premium && (
+              <span class="bg-yellow-500/10 text-yellow-500 text-[10px] font-black px-2 py-1 rounded uppercase">Premium</span>
+            )}
+            <span class="text-xs text-zinc-600">{new Date(chapter.created_at).toLocaleDateString('id-ID')}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</MainLayout>

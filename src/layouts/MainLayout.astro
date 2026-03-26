@@ -1,0 +1,60 @@
+---
+import '../styles/global.css';
+import { 
+  Show, 
+  UserButton, 
+  SignInButton 
+} from '@clerk/astro/components';
+import { supabase } from '../lib/supabase';
+
+// Eksekusi sisi server: Ambil data auth dari middleware
+const { auth } = Astro.locals;
+const user = await Astro.locals.currentUser();
+
+// Sinkronisasi otomatis ke Supabase (berjalan diam-diam di background)
+if (auth?.userId && user) {
+  const { error } = await supabase
+    .from('profiles')
+    .upsert({
+      id: auth.userId,
+      username: user.username || user.firstName || 'Reader',
+      avatar_url: user.imageUrl,
+    }, { onConflict: 'id' });
+    
+  if (error) console.error("Database Sync Error:", error.message);
+}
+---
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>WebNovel Platform</title>
+  </head>
+  <body class="bg-zinc-950 text-white font-sans antialiased min-h-screen">
+    <nav class="flex justify-between items-center p-6 border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50">
+      <a href="/" class="text-2xl font-black uppercase tracking-widest text-white">WEBNOVEL</a>
+      
+      <div class="flex items-center gap-6">
+        <Show when="signed-in">
+          
+          <div slot="fallback">
+            <SignInButton mode="modal" asChild>
+              <button class="bg-white text-black px-6 py-2 rounded-full font-bold hover:bg-zinc-200 transition text-sm shadow-lg">
+                Masuk / Daftar
+              </button>
+            </SignInButton>
+          </div>
+
+          <a href="/library" class="text-sm font-medium text-zinc-400 hover:text-white transition">My Library</a>
+          <UserButton />
+          
+        </Show>
+      </div>
+    </nav>
+
+    <main class="w-full max-w-6xl mx-auto p-6 mt-8">
+      <slot />
+    </main>
+  </body>
+</html>
