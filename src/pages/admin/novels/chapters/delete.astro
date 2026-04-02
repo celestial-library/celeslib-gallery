@@ -1,0 +1,19 @@
+---
+import { supabase } from '../../../../lib/supabase';
+
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  const id = String(fd.get('id') || '');
+  const novelId = String(fd.get('novel_id') || '');
+  
+  if (id) {
+    const { error } = await supabase.from('chapters').delete().eq('id', id);
+    if (error) console.error("Delete Error:", error.message);
+  }
+  
+  return Astro.redirect(`/admin/novels/chapters?novel_id=${novelId}`);
+}
+
+// Jika diakses via GET (tidak sengaja), tendang balik ke admin
+return Astro.redirect('/admin/novels');
+---

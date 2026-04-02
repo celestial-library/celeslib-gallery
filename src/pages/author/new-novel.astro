@@ -1,0 +1,110 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { supabase } from '../../lib/supabase';
+
+// 1. Gembok Keamanan: Hanya Author & Admin yang boleh mengakses halaman ini
+const auth = Astro.locals.auth();
+if (!auth?.userId) return Astro.redirect('/');
+
+const { data: profile } = await supabase
+  .from('profiles')
+  .select('role')
+  .eq('id', auth.userId)
+  .single();
+
+if (profile?.role !== 'author' && profile?.role !== 'admin') {
+  return Astro.redirect('/');
+}
+---
+
+<MainLayout>
+  <div class="max-w-3xl mx-auto mt-10 mb-20 p-8 bg-[#121214] border border-white/10 rounded-3xl shadow-2xl">
+    <div class="mb-8 border-b border-white/5 pb-6">
+      <a href="/author" class="text-blue-500 font-bold text-sm uppercase tracking-widest hover:text-blue-400 transition mb-4 inline-block">
+        &larr; Kembali ke Dashboard
+      </a>
+      <h1 class="text-3xl font-black text-white mt-2">Buat Karya Baru</h1>
+      <p class="text-zinc-400 mt-2">Kirimkan draf identitas novel Anda untuk direview oleh tim Admin.</p>
+    </div>
+
+    <form id="newNovelForm" class="flex flex-col gap-6">
+      <div>
+        <label class="block text-sm font-bold text-zinc-300 mb-2">Judul Novel <span class="text-red-500">*</span></label>
+        <input type="text" name="title" required placeholder="Contoh: Shadow Realm Chronicles" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-zinc-300 mb-2">Deskripsi / Sinopsis <span class="text-red-500">*</span></label>
+        <textarea name="description" required rows="6" placeholder="Ceritakan garis besar kisah ini untuk memikat pembaca..." class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-zinc-300 mb-2">URL Sampul (Cover Image)</label>
+        <input type="url" name="cover_url" placeholder="https://example.com/cover.jpg" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
+        <p class="text-[11px] text-zinc-500 mt-2">Untuk versi awal, gunakan direct-link gambar (URL). Sistem upload file akan diintegrasikan belakangan.</p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-zinc-300 mb-2">Tag / Genre</label>
+        <input type="text" name="tags" placeholder="Action, Fantasy, Romance (Pisahkan dengan koma)" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
+      </div>
+
+      <div id="errorMsg" class="hidden p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-sm font-medium"></div>
+
+      <div class="flex justify-end gap-4 mt-6 pt-6 border-t border-white/5">
+        <a href="/author" class="px-6 py-3 rounded-full font-bold text-zinc-400 hover:text-white transition flex items-center">Batal</a>
+        <button type="submit" id="submitBtn" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-500/20 flex items-center justify-center min-w-[160px]">
+          Ajukan Novel
+        </button>
+      </div>
+    </form>
+  </div>
+</MainLayout>
+
+<script>
+  // Mengambil elemen HTML
+  const form = document.getElementById('newNovelForm') as HTMLFormElement;
+  const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement;
+  const errorMsg = document.getElementById('errorMsg') as HTMLDivElement;
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); // Mencegah reload halaman bawaan browser
+      
+      // Ubah state tombol menjadi loading
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'Memproses...';
+      errorMsg.classList.add('hidden');
+
+      try {
+        // Ambil semua data inputan form
+        const formData = new FormData(form);
+        
+        // Tembak API backend kita
+        const response = await fetch('/api/novels', {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        // Jika API menolak (error)
+        if (!response.ok) {
+          throw new Error(result.error || 'Terjadi kesalahan pada server');
+        }
+
+        // Jika sukses, lempar user kembali ke dashboard author
+        window.location.href = result.redirect || '/author';
+        
+      } catch (error: any) {
+        // Tampilkan pesan error merah di layar
+        errorMsg.textContent = error.message;
+        errorMsg.classList.remove('hidden');
+        
+        // Kembalikan tombol seperti semula
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Ajukan Novel';
+      }
+    });
+  }
+</script>

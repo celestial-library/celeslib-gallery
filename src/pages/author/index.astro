@@ -1,0 +1,86 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { supabase } from '../../lib/supabase';
+
+// 1. PERBAIKAN: Panggil auth sebagai fungsi
+const auth = Astro.locals.auth();
+if (!auth?.userId) {
+  return Astro.redirect('/');
+}
+
+// 2. Cek ROLE user di tabel profiles Supabase
+const { data: profile, error } = await supabase
+  .from('profiles')
+  .select('role')
+  .eq('id', auth.userId)
+  .single();
+
+// 3. Validasi Hak Akses 
+if (error || (profile?.role !== 'author' && profile?.role !== 'admin')) {
+  return Astro.redirect('/'); 
+}
+
+// 4. Fetch HANYA novel milik author ini
+const { data: myNovels } = await supabase
+  .from('novels')
+  .select('id, title, slug, status, cover_url')
+  .eq('author_id', auth.userId)
+  .order('created_at', { ascending: false });
+---
+
+<MainLayout>
+  <div class="max-w-6xl mx-auto mt-10 p-6">
+    <div class="flex justify-between items-center mb-8 border-b border-zinc-800 pb-4">
+      <div>
+        <h1 class="text-3xl font-black text-white tracking-tight">Author Dashboard</h1>
+        <p class="text-zinc-400 mt-1">Kelola karya dan bab novel Anda di sini.</p>
+      </div>
+      <a href="/author/new-novel" class="bg-blue-600 text-white px-6 py-2.5 rounded-full font-bold hover:bg-blue-500 transition shadow-lg">
+        + Buat Novel Baru
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {myNovels && myNovels.length > 0 ? (
+        myNovels.map((novel) => (
+          <div class="bg-[#121214] border border-white/5 rounded-2xl p-5 flex flex-col justify-between hover:border-white/10 transition group">
+            
+            <div class="flex gap-4 items-start mb-4">
+              <div class="w-16 h-24 bg-zinc-800 rounded-lg flex-shrink-0 overflow-hidden shadow-md">
+                  {novel.cover_url ? (
+                    <img src={novel.cover_url} class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="Cover" />
+                  ) : (
+                    <div class="w-full h-full flex items-center justify-center text-zinc-600 text-[10px] font-bold uppercase">No Cover</div>
+                  )}
+              </div>
+              <div>
+                <h3 class="font-bold text-white leading-snug line-clamp-2">{novel.title}</h3>
+                <span class={`text-[9px] font-black px-2 py-1 rounded uppercase mt-2 inline-block tracking-widest ${
+                  novel.status === 'pending' ? 'bg-yellow-500/20 text-yellow-500' : 
+                  novel.status === 'rejected' ? 'bg-red-500/20 text-red-500' : 
+                  'bg-green-500/20 text-green-500'
+                }`}>
+                  {novel.status}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-4 border-t border-white/5 mt-auto">
+              <a href={`/author/novel/${novel.id}/new-chapter`} class="flex-1 text-center bg-blue-600/10 text-blue-500 py-2.5 rounded-xl text-xs font-bold hover:bg-blue-600/20 transition">
+                + Tambah Bab
+              </a>
+              <a href={`/series/${novel.slug}`} target="_blank" class="flex-1 text-center bg-white/5 text-zinc-300 py-2.5 rounded-xl text-xs font-bold hover:bg-white/10 transition">
+                Lihat Web
+              </a>
+            </div>
+
+          </div>
+        ))
+      ) : (
+        <div class="col-span-full py-16 text-center border border-dashed border-zinc-800 rounded-3xl bg-[#0a0a0a]">
+          <p class="text-zinc-500 font-medium">Anda belum memiliki karya. Klik tombol di atas untuk mulai menulis.</p>
+        </div>
+      )}
+    </div>
+  </div>
+</MainLayout>

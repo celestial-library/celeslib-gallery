@@ -1,0 +1,64 @@
+---
+const { activePage = 'dashboard' } = Astro.props;
+
+const menuItems = [
+  { id: 'novels', label: 'Manajemen Novel', icon: 'book-open', href: '/admin/novels' },
+  { id: 'users', label: 'Daftar Pengguna', icon: 'users', href: '/admin/users' },
+  { id: 'authors', label: 'Daftar Author', icon: 'pen-tool', href: '/admin/authors' },
+  { id: 'admin', label: 'Dashboard Admin', icon: 'layout-dashboard', href: '/admin' },
+];
+---
+
+<aside class="w-64 bg-zinc-950 border-r border-zinc-800 flex flex-col sticky top-[73px] h-[calc(100vh-73px)] z-40 overflow-y-auto hide-scrollbar">
+  <div class="p-6">
+    <p class="text-[10px] font-black text-zinc-500 uppercase tracking-[0.2em] mb-6">Menu Utama</p>
+    
+    <nav class="space-y-2">
+      {menuItems.map((item) => (
+        <a 
+          href={item.href}
+          class={`flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all group ${
+            activePage === item.id 
+            ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' 
+            : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+          }`}
+        >
+          <i data-lucide={item.icon} class={`w-5 h-5 ${activePage === item.id ? 'text-white' : 'text-zinc-500 group-hover:text-blue-400'}`}></i>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+  </div>
+
+  <div class=" p-6 border-t border-zinc-900">
+    <div class="bg-zinc-900/50 p-4 rounded-2xl border border-zinc-800">
+      <p class="text-[10px] font-bold text-zinc-500 uppercase mb-2">Sistem</p>
+      <a href="/" class="flex items-center gap-3 text-xs font-bold text-zinc-400 hover:text-white transition">
+        <i data-lucide="external-link" class="w-4 h-4"></i>
+        Lihat Situs
+      </a>
+    </div>
+  </div>
+</aside>
+
+<style>
+  /* Utility untuk menyembunyikan scrollbar di berbagai browser */
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+</style>
+
+<script is:inline src="https://unpkg.com/lucide@latest"></script>
+<script is:inline>
+  function initIcons() {
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+  }
+  initIcons();
+  document.addEventListener('astro:after-swap', initIcons);
+</script>

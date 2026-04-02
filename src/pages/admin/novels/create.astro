@@ -1,0 +1,81 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { supabase } from '../../../lib/supabase';
+
+const auth = Astro.locals.auth();
+if (!auth?.userId) return Astro.redirect('/');
+
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  
+  const { error } = await supabase.from('novels').insert({
+    title: fd.get('title'),
+    slug: fd.get('slug'),
+    description: fd.get('description'),
+    cover_url: fd.get('cover_url'), // Menangkap input cover
+    author_id: auth.userId,
+    status: 'pending'
+  });
+
+  if (!error) return Astro.redirect('/admin/novels');
+}
+---
+
+<AdminLayout title="Tambah Novel Baru" activePage="novels">
+  <div class="max-w-4xl">
+    <header class="mb-8">
+      <h1 class="text-3xl font-black text-white uppercase tracking-tighter">Buat Karya Baru</h1>
+    </header>
+
+    <form method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="space-y-4">
+        <label class="block text-xs font-black uppercase text-zinc-500 tracking-widest">Preview Cover</label>
+        <div id="cover-preview" class="aspect-[3/4] bg-zinc-900 border-2 border-dashed border-zinc-800 rounded-3xl flex items-center justify-center overflow-hidden">
+          <i data-lucide="image" class="w-12 h-12 text-zinc-700"></i>
+        </div>
+        <p class="text-[10px] text-zinc-500 leading-relaxed italic">*Gunakan URL gambar langsung (Direct Link) seperti dari Imgur atau Cloudinary.</p>
+      </div>
+
+      <div class="md:col-span-2 space-y-6 bg-zinc-900 p-8 rounded-3xl border border-zinc-800">
+        <div>
+          <label class="block text-xs font-black uppercase text-zinc-500 mb-2">Judul Novel</label>
+          <input type="text" name="title" required class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black uppercase text-zinc-500 mb-2">Slug URL</label>
+          <input type="text" name="slug" required placeholder="judul-novel-anda" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black uppercase text-zinc-500 mb-2">URL Cover Novel</label>
+          <input type="url" name="cover_url" id="cover-input" placeholder="https://example.com/image.jpg" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black uppercase text-zinc-500 mb-2">Sinopsis</label>
+          <textarea name="description" rows="5" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition"></textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-2xl transition uppercase tracking-widest shadow-lg shadow-blue-600/20">
+          Simpan & Terbitkan
+        </button>
+      </div>
+    </form>
+  </div>
+</AdminLayout>
+
+<script is:inline>
+  const input = document.getElementById('cover-input');
+  const preview = document.getElementById('cover-preview');
+
+  input?.addEventListener('input', (e) => {
+    const url = e.target.value;
+    if (url) {
+      preview.innerHTML = `<img src="${url}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<p class='text-red-500 text-xs font-bold'>URL Tidak Valid</p>'">`;
+    } else {
+      preview.innerHTML = `<i data-lucide="image" class="w-12 h-12 text-zinc-700"></i>`;
+      if (window.lucide) window.lucide.createIcons();
+    }
+  });
+</script>

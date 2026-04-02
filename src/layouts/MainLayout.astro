@@ -7,24 +7,45 @@ import {
 } from '@clerk/astro/components';
 import { supabase } from '../lib/supabase';
 
-// Eksekusi sisi server: Ambil data auth dari middleware
-const { auth } = Astro.locals;
+const auth = Astro.locals.auth();
 const user = await Astro.locals.currentUser();
 
-// Sinkronisasi otomatis ke Supabase (berjalan diam-diam di background)
 if (auth?.userId && user) {
+  const userEmail = user.emailAddresses[0]?.emailAddress;
+  
+  const adminEmails = [
+    "azzilmi089@gmail.com", 
+    "whisemart@gmail.com", 
+    "jusufherlamb@gmail.com"
+  ];
+
+  // 1. CEK DATA LAMA: Ambil role user saat ini dari database
+  const { data: existingProfile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', auth.userId)
+    .maybeSingle(); // Pakai maybeSingle agar tidak error jika user baru
+
+  // 2. PERTAHANKAN ROLE: 
+  // Jika role sudah ada (misal diubah manual jadi 'author'), gunakan itu.
+  // Jika kosong (user baru), berikan role otomatis (admin/reader).
+  const roleToSet = existingProfile?.role 
+    ? existingProfile.role 
+    : (adminEmails.includes(userEmail) ? 'admin' : 'reader');
+
+  // 3. SINKRONISASI AMAN
   const { error } = await supabase
     .from('profiles')
     .upsert({
       id: auth.userId,
       username: user.username || user.firstName || 'Reader',
       avatar_url: user.imageUrl,
+      role: roleToSet 
     }, { onConflict: 'id' });
     
   if (error) console.error("Database Sync Error:", error.message);
 }
 ---
-
 <html lang="id">
   <head>
     <meta charset="utf-8" />
@@ -36,8 +57,15 @@ if (auth?.userId && user) {
       <a href="/" class="text-2xl font-black uppercase tracking-widest text-white">WEBNOVEL</a>
       
       <div class="flex items-center gap-6">
+        
+        <form action="/search" method="GET" class="hidden md:flex items-center bg-zinc-900 border border-zinc-800 rounded-full px-4 py-2 focus-within:border-blue-500 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input type="text" name="q" placeholder="Cari novel..." class="bg-transparent border-none text-sm text-white focus:outline-none ml-2 w-48" />
+        </form>
+
         <Show when="signed-in">
-          
           <div slot="fallback">
             <SignInButton mode="modal" asChild>
               <button class="bg-white text-black px-6 py-2 rounded-full font-bold hover:bg-zinc-200 transition text-sm shadow-lg">
@@ -47,6 +75,11 @@ if (auth?.userId && user) {
           </div>
 
           <a href="/library" class="text-sm font-medium text-zinc-400 hover:text-white transition">My Library</a>
+          
+          <span class="text-sm font-semibold text-zinc-200">
+            {user?.username || user?.firstName || 'Reader'}
+          </span>
+
           <UserButton />
           
         </Show>

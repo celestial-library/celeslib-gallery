@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+import AdminSidebar from '../components/admin/AdminSidebar.astro';
+import { Show, UserButton } from '@clerk/astro/components';
+
+interface Props {
+  title: string;
+  activePage: string;
+}
+
+const { title, activePage } = Astro.props;
+const user = await Astro.locals.currentUser();
+---
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Panel Admin</title>
+    <script is:inline src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body class="bg-zinc-950 text-white font-sans antialiased">
+    
+    <div class="grid grid-cols-[260px_1fr] min-h-screen w-full">
+      
+      <aside class="border-r border-zinc-800 bg-zinc-950 h-screen sticky top-0 overflow-y-auto">
+        <div class="p-6 border-b border-zinc-800">
+             <a href="/" class="text-xl font-black tracking-tighter">WEBNOVEL <span class="text-blue-600 text-xs">ADMIN</span></a>
+        </div>
+        <AdminSidebar activePage={activePage} />
+      </aside>
+
+      <div class="flex flex-col min-w-0">
+        
+        <nav class="h-[70px] border-b border-zinc-800 flex justify-between items-center px-8 bg-zinc-950/50 backdrop-blur-md sticky top-0 z-50">
+          <h2 class="text-sm font-bold text-zinc-400 uppercase tracking-widest">{title}</h2>
+          
+          <div class="flex items-center gap-4">
+            <Show when="signed-in">
+              <div class="text-right">
+                <p class="text-xs font-bold text-white leading-none">{user?.username || user?.firstName}</p>
+                <p class="text-[10px] text-zinc-500 uppercase mt-1">Super Admin</p>
+              </div>
+              <UserButton />
+            </Show>
+          </div>
+        </nav>
+
+    <main class="flex-1 min-w-0 overflow-x-hidden p-8 md:p-12">
+      <slot />
+    </main>
+
+      </div>
+    </div>
+
+    <script is:inline>
+      // Jalankan ikon lucide setelah DOM siap
+      function initIcons() {
+        if (typeof lucide !== 'undefined') {
+          lucide.createIcons();
+        }
+      }
+      initIcons();
+      // Dukungan untuk Astro View Transitions jika digunakan
+      document.addEventListener('astro:after-swap', initIcons);
+    </script>
+  </body>
+</html>

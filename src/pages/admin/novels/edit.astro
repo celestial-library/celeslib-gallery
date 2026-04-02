@@ -1,0 +1,35 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { supabase } from '../../../lib/supabase';
+
+const id = new URL(Astro.request.url).searchParams.get('id');
+const { data: novel } = await supabase.from('novels').select('*').eq('id', id).single();
+
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  await supabase.from('novels').update({
+    title: fd.get('title'),
+    description: fd.get('description'),
+    status: fd.get('status')
+  }).eq('id', id);
+  return Astro.redirect('/admin/novels');
+}
+---
+
+<AdminLayout title="Edit Novel" activePage="novels">
+  <div class="max-w-2xl bg-zinc-900 p-8 rounded-3xl border border-zinc-800">
+    <form method="POST" class="space-y-6 text-white">
+      <label class="block text-xs font-bold text-zinc-500 uppercase">Judul</label>
+      <input type="text" name="title" value={novel.title} class="w-full bg-black border border-zinc-800 p-4 rounded-xl" />
+      
+      <label class="block text-xs font-bold text-zinc-500 uppercase">Status</label>
+      <select name="status" class="w-full bg-black border border-zinc-800 p-4 rounded-xl">
+        <option value="pending" selected={novel.status === 'pending'}>Pending</option>
+        <option value="ongoing" selected={novel.status === 'ongoing'}>Ongoing</option>
+        <option value="completed" selected={novel.status === 'completed'}>Completed</option>
+      </select>
+
+      <button type="submit" class="w-full bg-white text-black py-4 rounded-xl font-black uppercase transition">Update Novel</button>
+    </form>
+  </div>
+</AdminLayout>

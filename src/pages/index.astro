@@ -2,111 +2,167 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import { supabase } from '../lib/supabase';
 
-// Mengeksekusi query ke tabel novels dan mengambil relasi chapters
-const { data: novels, error } = await supabase
+const auth = Astro.locals.auth();
+const userId = auth?.userId;
+
+// 1. SISTEM RETENSI (Untuk 3 Kartu Horizontal di Bawah Hero)
+let continueReading: any[] = [];
+if (userId) {
+  const { data: history } = await supabase
+    .from('reading_history')
+    .select(`
+      updated_at,
+      novels ( title, slug, cover_url ),
+      chapters ( id, chapter_number, title )
+    `)
+    .eq('user_id', userId)
+    .order('updated_at', { ascending: false })
+    .limit(3);
+    
+  if (history) {
+    continueReading = history;
+  }
+}
+
+// 2. DISCOVERY: Tarik Data Novel
+const { data: allNovels, error } = await supabase
   .from('novels')
   .select(`
-    id,
-    title,
-    slug,
-    cover_url,
-    status,
-    tags,
-    chapters (
-      chapter_number
-    )
+    id, title, slug, cover_url, status, tags, description,
+    chapters ( chapter_number )
   `)
+  .neq('status', 'pending')
+  .neq('status', 'rejected')
   .order('updated_at', { ascending: false })
-  .limit(10);
+  .limit(13); // 1 Hero + 6 Trending + 6 Rekomendasi
 
-if (error) {
-  console.error("Database Fetch Error:", error.message);
-}
+const novels = allNovels || [];
+
+// 3. Distribusi Data Berdasarkan Wireframe
+const heroNovel = novels.length > 0 ? novels[0] : null;
+const trendingNovels = novels.slice(1, 7); // 6 item untuk baris "Trending"
+const recommendedNovels = novels.slice(7, 13); // 6 item untuk baris "Top Publishing"
 ---
 
 <MainLayout>
-  <section class="mb-12 relative w-full h-[350px] md:h-[450px] rounded-3xl overflow-hidden bg-zinc-900 border border-zinc-800 flex items-end pb-10 pl-6 md:pl-10">
-    <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent z-10"></div>
-    <img src="https://images.unsplash.com/photo-1618519764633-5605059cb264?q=80&w=2000&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover opacity-40" alt="Hero background" />
+  {heroNovel && (
+    <section class="mb-10 relative w-full rounded-2xl overflow-hidden bg-[#121214] border border-white/5 flex p-6 md:p-10 gap-6 md:gap-10 shadow-2xl">
+      <div class="absolute inset-0 z-0">
+        {heroNovel.cover_url && <img src={heroNovel.cover_url} class="w-full h-full object-cover opacity-20 blur-2xl" />}
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0a0a0a]/95 via-[#0a0a0a]/80 to-transparent"></div>
+      </div>
+      
+      <div class="relative z-10 w-32 md:w-56 flex-shrink-0">
+        {heroNovel.cover_url ? (
+          <img src={heroNovel.cover_url} alt={heroNovel.title} class="w-full aspect-[3/4.5] rounded-xl shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-white/10 object-cover" />
+        ) : (
+          <div class="w-full aspect-[3/4.5] rounded-xl bg-zinc-800 flex items-center justify-center border border-white/10"><span class="text-zinc-600 text-xs">No Cover</span></div>
+        )}
+      </div>
+      
+      <div class="relative z-10 flex-1 flex flex-col justify-center">
+        <h1 class="text-3xl md:text-5xl font-black text-white mb-3 leading-tight tracking-tighter">{heroNovel.title}</h1>
+        <p class="text-zinc-400 text-sm md:text-base line-clamp-3 md:line-clamp-4 mb-6 max-w-2xl leading-relaxed">{heroNovel.description}</p>
+        
+        <div class="flex gap-4">
+          <a href={`/series/${heroNovel.slug}`} class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-500/20 text-sm md:text-base">
+            Mulai Membaca
+          </a>
+        </div>
+      </div>
+      
+      <div class="relative z-10 hidden lg:flex flex-col justify-center text-right space-y-4 min-w-[150px] border-l border-white/10 pl-8">
+        <div>
+          <span class="text-zinc-500 text-[10px] uppercase tracking-widest font-bold">Status</span>
+          <p class="text-white font-black text-lg capitalize">{heroNovel.status}</p>
+        </div>
+        <div>
+          <span class="text-zinc-500 text-[10px] uppercase tracking-widest font-bold">Genre Utama</span>
+          <p class="text-white font-black text-lg">{heroNovel.tags?.[0] || 'Umum'}</p>
+        </div>
+        <div>
+          <span class="text-zinc-500 text-[10px] uppercase tracking-widest font-bold">Total Bab</span>
+          <p class="text-white font-black text-lg">{heroNovel.chapters?.length || 0}</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+{userId && continueReading.length > 0 && (
+    <section class="mb-14 grid grid-cols-1 md:grid-cols-3 gap-5">
+      {continueReading.map((item: any) => (
+        <a href={`/read/${item.chapters?.id}`} class="relative rounded-2xl overflow-hidden h-36 group border border-white/5 flex items-center justify-center bg-[#121214] shadow-lg">
+          <div class="absolute inset-0 z-0">
+            {item.novels?.cover_url && <img src={item.novels?.cover_url} class="w-full h-full object-cover opacity-30 group-hover:opacity-50 transition-opacity duration-300" />}
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/95 via-[#0a0a0a]/60 to-transparent"></div>
+          </div>
+          <div class="relative z-10 p-5 w-full h-full flex flex-col justify-end">
+            <h3 class="font-bold text-white text-lg line-clamp-1 mb-0.5 group-hover:text-blue-400 transition-colors">{item.novels?.title}</h3>
+            <p class="text-zinc-400 text-xs font-medium uppercase tracking-widest">Lanjutkan: <span class="text-blue-500 font-bold">Bab {item.chapters?.chapter_number}</span></p>
+          </div>
+        </a>
+      ))}
+    </section>
+  )}
+
+  <section class="mb-14">
+    <h2 class="text-xl font-bold text-white mb-6 tracking-tight">Trending This Week</h2>
     
-    <div class="relative z-20 max-w-2xl">
-      <span class="px-3 py-1 text-[10px] font-black bg-white text-black rounded-full uppercase tracking-widest mb-4 inline-block shadow-lg">Pilihan Editor</span>
-      <h1 class="text-3xl md:text-5xl font-black text-white mb-3 leading-tight tracking-tight">Eksplorasi Ribuan Dimensi Cerita</h1>
-      <p class="text-zinc-400 text-sm md:text-base mb-6 max-w-lg">Temukan seri web-novel terbaik dari genre fantasi, aksi, hingga romansa, diupdate setiap hari.</p>
-      <button class="bg-blue-600 text-white px-8 py-3.5 rounded-full font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-500/20">
-        Mulai Membaca
-      </button>
+    {error && <p class="text-red-500">Gagal memuat data: {error.message}</p>}
+    
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 md:gap-5">
+      {trendingNovels.length > 0 ? trendingNovels.map((novel) => {
+        const latestChapter = novel.chapters && novel.chapters.length > 0 
+          ? Math.max(...novel.chapters.map((c: any) => c.chapter_number)) 
+          : 0;
+
+        return (
+          <a href={`/series/${novel.slug}`} class="group flex flex-col gap-3 focus:outline-none">
+            <div class="relative aspect-[3/4.5] rounded-xl overflow-hidden bg-[#121214] border border-white/5 group-hover:border-blue-500 shadow-md transition-colors duration-300">
+              {novel.cover_url ? (
+                <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover transition-transform duration-500" loading="lazy" />
+              ) : (
+                <div class="w-full h-full flex items-center justify-center text-zinc-700 font-bold text-[10px] uppercase text-center p-4">No Cover</div>
+              )}
+              <div class="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-colors duration-300 z-10"></div>
+            </div>
+            <div class="px-1 md:text-left text-center">
+              <h3 class="font-bold text-zinc-200 text-sm leading-snug line-clamp-2 group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+              <span class="text-[11px] text-zinc-500 font-medium block mt-1">Ch. {latestChapter}</span>
+            </div>
+          </a>
+        )
+      }) : <p class="text-zinc-600 col-span-full">Belum ada data novel yang cukup.</p>}
     </div>
   </section>
 
-  <section>
-    <div class="flex justify-between items-end mb-6">
-      <div>
-        <h2 class="text-2xl font-bold text-white tracking-tight">Update Terbaru</h2>
-        <p class="text-zinc-500 text-sm mt-1">Bab baru yang baru saja dirilis.</p>
-      </div>
-      <a href="/series" class="text-sm font-bold text-zinc-400 hover:text-white transition">Lihat Semua &rarr;</a>
-    </div>
-
-    {error && (
-      <div class="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-sm font-medium mb-6">
-        Gagal memuat katalog: {error.message}
-      </div>
-    )}
-
-    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
-      {novels && novels.length > 0 ? (
-        novels.map((novel) => {
-          // Logika untuk mencari bab tertinggi dari array chapters
+  {recommendedNovels.length > 0 && (
+    <section class="mb-14">
+      <h2 class="text-xl font-bold text-white mb-6 tracking-tight">Top Publishing Manga/Novel</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 md:gap-5">
+        {recommendedNovels.map((novel) => {
           const latestChapter = novel.chapters && novel.chapters.length > 0 
             ? Math.max(...novel.chapters.map((c: any) => c.chapter_number)) 
             : 0;
 
           return (
             <a href={`/series/${novel.slug}`} class="group flex flex-col gap-3 focus:outline-none">
-              <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#121214] border border-white/5 shadow-xl">
+              <div class="relative aspect-[3/4.5] rounded-xl overflow-hidden bg-[#121214] border border-white/5 group-hover:border-blue-500 shadow-md transition-colors duration-300">
                 {novel.cover_url ? (
-                  <img 
-                    src={novel.cover_url} 
-                    alt={novel.title} 
-                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    loading="lazy"
-                  />
+                  <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover transition-transform duration-500" loading="lazy" />
                 ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-700 font-bold text-xs uppercase text-center p-4">Tanpa Sampul</div>
+                  <div class="w-full h-full flex items-center justify-center text-zinc-700 font-bold text-[10px] uppercase text-center p-4">No Cover</div>
                 )}
-                
-                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                
-                <div class="absolute top-2 left-2">
-                  <span class={`text-[9px] font-black px-2 py-1 rounded-md uppercase tracking-widest backdrop-blur-md ${novel.status === 'completed' ? 'bg-green-500/80 text-white' : 'bg-blue-600/80 text-white'}`}>
-                    {novel.status}
-                  </span>
-                </div>
+                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-colors duration-300 z-10"></div>
               </div>
-              
-              <div class="px-1">
-                <h3 class="font-bold text-white text-sm leading-snug line-clamp-2 group-hover:text-blue-400 transition-colors">
-                  {novel.title}
-                </h3>
-                <div class="flex items-center gap-2 mt-1.5">
-                  <span class="text-[11px] text-zinc-400 font-medium">Ch. {latestChapter}</span>
-                  {novel.tags && novel.tags.length > 0 && (
-                    <>
-                      <span class="w-1 h-1 rounded-full bg-zinc-700"></span>
-                      <span class="text-[11px] text-zinc-500 font-medium truncate">{novel.tags[0]}</span>
-                    </>
-                  )}
-                </div>
+              <div class="px-1 md:text-left text-center">
+                <h3 class="font-bold text-zinc-200 text-sm leading-snug line-clamp-2 group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                <span class="text-[11px] text-zinc-500 font-medium block mt-1">Ch. {latestChapter}</span>
               </div>
             </a>
           )
-        })
-      ) : (
-        <div class="col-span-full py-16 text-center border border-dashed border-zinc-800 rounded-3xl bg-[#0a0a0a]">
-          <p class="text-zinc-500 font-medium">Database novel kosong. Tambahkan data di Supabase.</p>
-        </div>
-      )}
-    </div>
-  </section>
+        })}
+      </div>
+    </section>
+  )}
 </MainLayout>

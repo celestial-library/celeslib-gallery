@@ -2,108 +2,315 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import { supabase } from '../../lib/supabase';
 
-// 1. Tangkap slug dari URL
 const { slug } = Astro.params;
+const auth = Astro.locals.auth();
+const userId = auth?.userId;
 
-// 2. Fetch data Novel + Author + Chapters secara relasional
+// 1. Fetch Data Novel Utama
 const { data: novel, error } = await supabase
   .from('novels')
   .select(`
     *,
     profiles ( username, avatar_url ),
-    chapters (
-      id,
-      title,
-      chapter_number,
-      is_premium,
-      created_at
-    )
+    chapters ( id, title, chapter_number, created_at ) 
   `)
   .eq('slug', slug)
   .single();
 
-// 3. Jika novel tidak ditemukan atau statusnya 'pending' (dan bukan admin/authornya), lempar ke 404
-if (error || !novel) {
-  return Astro.redirect('/404');
-}
+if (error || !novel) return Astro.redirect('/404');
 
-// 4. Urutkan chapter dari awal ke akhir
+// Urutkan chapter dari awal ke akhir
 const chapters = novel.chapters?.sort((a: any, b: any) => a.chapter_number - b.chapter_number) || [];
 const firstChapter = chapters[0];
+
+// 2. LOGIC BOOKMARK & STATISTIK (Mock)
+let isBookmarked = false;
+let totalBookmarks = 0;
+
+// Hitung total orang yang menyimpan novel ini (Untuk statistik "Saves")
+const { count: savesCount } = await supabase
+  .from('user_library')
+  .select('*', { count: 'exact', head: true })
+  .eq('novel_id', novel.id);
+totalBookmarks = savesCount || 0;
+
+if (userId) {
+  const { data: bookmark } = await supabase
+    .from('user_library')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('novel_id', novel.id)
+    .single();
+    
+  if (bookmark) isBookmarked = true;
+}
+
+// 3. REKOMENDASI ("You should try...")
+const { data: recommendations } = await supabase
+  .from('novels')
+  .select('id, title, slug, cover_url, tags')
+  .neq('id', novel.id) // Jangan tampilkan novel yang sedang dibuka
+  .neq('status', 'pending')
+  .neq('status', 'rejected')
+  .limit(4);
+
+// 4. ACTION HANDLER: Menangani POST Request untuk Bookmark
+if (Astro.request.method === "POST") {
+  try {
+    const formData = await Astro.request.formData();
+    const action = formData.get("action");
+
+    if (!userId) return Astro.redirect('/');
+
+    if (action === "add_bookmark") {
+      await supabase.from('user_library').insert({ user_id: userId, novel_id: novel.id });
+    } else if (action === "remove_bookmark") {
+      await supabase.from('user_library').delete().eq('user_id', userId).eq('novel_id', novel.id);
+    }
+
+    return Astro.redirect(`/series/${slug}`);
+  } catch (err) {
+    console.error("Bookmark Error:", err);
+  }
+}
 ---
 
 <MainLayout>
-  <div class="max-w-4xl mx-auto mt-8 relative">
-    
-    <div class="absolute inset-0 h-64 w-full overflow-hidden rounded-3xl z-0">
-      <div class="absolute inset-0 bg-black/60 backdrop-blur-xl z-10"></div>
-      <img src={novel.cover_url} class="w-full h-full object-cover opacity-50 blur-md" alt="blur bg"/>
-    </div>
-
-    <div class="relative z-20 flex flex-col md:flex-row gap-8 p-8 items-start">
-      <div class="w-40 md:w-56 flex-shrink-0 rounded-xl overflow-hidden shadow-2xl border border-white/10">
-        {novel.cover_url ? (
-          <img src={novel.cover_url} alt={novel.title} class="w-full aspect-[3/4] object-cover" />
-        ) : (
-          <div class="w-full aspect-[3/4] bg-zinc-800 flex items-center justify-center text-zinc-500">No Cover</div>
-        )}
-      </div>
-
-      <div class="flex-1 text-left">
-        <div class="flex gap-2 mb-3">
-          <span class="bg-blue-600 text-white text-[10px] font-black px-2 py-1 rounded uppercase tracking-widest">{novel.status}</span>
-          {novel.tags?.map((tag: string) => (
-            <span class="bg-white/10 text-zinc-300 text-[10px] font-bold px-2 py-1 rounded uppercase">{tag}</span>
-          ))}
-        </div>
+  <div class="max-w-6xl mx-auto mt-10 px-4 md:px-0 mb-20">
+    <div class="flex flex-col lg:flex-row gap-8">
+      
+      <div class="w-full lg:w-1/3 xl:w-[30%] flex flex-col gap-6">
         
-        <h1 class="text-3xl md:text-5xl font-black text-white mb-2 leading-tight">{novel.title}</h1>
-        
-        <div class="flex items-center gap-3 mb-6">
-          <div class="w-8 h-8 rounded-full bg-zinc-700 overflow-hidden">
-             {novel.profiles?.avatar_url ? <img src={novel.profiles.avatar_url} /> : <div class="w-full h-full bg-zinc-600"></div>}
-          </div>
-          <p class="text-sm text-zinc-400 font-medium">Ditulis oleh <span class="text-white font-bold">{novel.profiles?.username || 'Anonim'}</span></p>
-        </div>
-
-        <p class="text-zinc-300 text-sm leading-relaxed mb-8 line-clamp-4">{novel.description}</p>
-
-        <div class="flex gap-4">
-          {firstChapter ? (
-             <a href={`/read/${firstChapter.id}`} class="bg-white text-black px-8 py-3 rounded-full font-bold hover:bg-zinc-200 transition shadow-lg">
-               Mulai Baca Ch. {firstChapter.chapter_number}
-             </a>
+        <div class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl bg-zinc-900 border border-white/5">
+          {novel.cover_url ? (
+            <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" />
           ) : (
-             <button disabled class="bg-zinc-800 text-zinc-500 px-8 py-3 rounded-full font-bold cursor-not-allowed">
-               Belum Ada Bab
-             </button>
+            <div class="w-full h-full flex items-center justify-center text-zinc-600 font-bold uppercase text-xs">No Cover</div>
           )}
-          <button class="bg-[#121214] border border-white/10 text-white px-6 py-3 rounded-full font-bold hover:bg-white/5 transition flex items-center gap-2">
-            + Bookmark
-          </button>
+          <div class="absolute top-3 right-3 bg-[#facc15] text-black text-[10px] font-black px-3 py-1.5 rounded-full uppercase shadow-lg flex items-center gap-1">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd" />
+            </svg>
+            Trending!
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-[#121214] border border-white/5 rounded-2xl p-4 shadow-lg">
+           <div class="text-center flex-1">
+             <div class="flex items-center justify-center gap-1 text-yellow-500 mb-1">
+               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+               <span class="font-bold text-sm">4.8</span>
+             </div>
+             <span class="text-[9px] text-zinc-500 uppercase font-bold tracking-widest">Rating</span>
+           </div>
+           <div class="text-center flex-1 border-l border-white/5">
+             <div class="flex items-center justify-center gap-1 text-green-500 mb-1">
+               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" /></svg>
+               <span class="font-bold text-sm">330k</span>
+             </div>
+             <span class="text-[9px] text-zinc-500 uppercase font-bold tracking-widest">Views</span>
+           </div>
+           <div class="text-center flex-1 border-l border-white/5">
+             <div class="flex items-center justify-center gap-1 text-rose-500 mb-1">
+               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm11 1H6v8l4-2 4 2V6z" clip-rule="evenodd" /></svg>
+               <span class="font-bold text-sm">{totalBookmarks}</span>
+             </div>
+             <span class="text-[9px] text-zinc-500 uppercase font-bold tracking-widest">Saves</span>
+           </div>
+        </div>
+
+        <div class="bg-[#121214] border border-white/5 rounded-2xl p-5 shadow-lg">
+          <h3 class="text-white font-bold mb-1">Support Author</h3>
+          <p class="text-xs text-zinc-500 mb-4 leading-relaxed">Pledge your support to authors, for more creative works.</p>
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            <button class="bg-black border border-white/5 rounded-lg py-2 flex items-center justify-center gap-1 hover:border-yellow-500 transition">
+              <span class="w-3 h-3 rounded-full bg-yellow-500"></span><span class="text-xs text-white font-medium">5</span>
+            </button>
+            <button class="bg-black border border-white/5 rounded-lg py-2 flex items-center justify-center gap-1 hover:border-yellow-500 transition">
+              <span class="w-3 h-3 rounded-full bg-yellow-500"></span><span class="text-xs text-white font-medium">10</span>
+            </button>
+            <button class="bg-black border border-white/5 rounded-lg py-2 flex items-center justify-center gap-1 hover:border-yellow-500 transition">
+              <span class="w-3 h-3 rounded-full bg-yellow-500"></span><span class="text-xs text-white font-medium">50</span>
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <input type="number" placeholder="Custom amount" class="w-full bg-black border border-white/5 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500" />
+            <button class="bg-rose-600 text-white px-5 py-2 rounded-lg text-xs font-bold hover:bg-rose-500 transition">Donate</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+           <span class="bg-black border border-white/5 text-zinc-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest">
+             {novel.status}
+           </span>
+           {novel.tags?.map((tag: string) => (
+             <span class="bg-black border border-white/5 text-zinc-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest">
+               #{tag}
+             </span>
+           ))}
         </div>
       </div>
-    </div>
-  </div>
 
-  <div class="max-w-4xl mx-auto mt-12 mb-20 px-4 md:px-0">
-    <h2 class="text-2xl font-bold text-white mb-6 border-b border-white/10 pb-4">Daftar Bab ({chapters.length})</h2>
-    
-    <div class="flex flex-col gap-2">
-      {chapters.map((chapter: any) => (
-        <a href={`/read/${chapter.id}`} class="flex items-center justify-between p-4 bg-[#121214] border border-white/5 rounded-xl hover:border-white/20 transition group">
-          <div class="flex items-center gap-4">
-            <span class="text-zinc-500 font-black text-lg w-8 group-hover:text-white transition">{chapter.chapter_number}</span>
-            <span class="text-zinc-300 font-medium group-hover:text-white transition">{chapter.title}</span>
-          </div>
-          <div class="flex items-center gap-3">
-            {chapter.is_premium && (
-              <span class="bg-yellow-500/10 text-yellow-500 text-[10px] font-black px-2 py-1 rounded uppercase">Premium</span>
+      <div class="flex-1 flex flex-col gap-8">
+        
+        <div class="bg-[#121214] border border-white/5 rounded-3xl p-6 md:p-8 shadow-lg">
+          <h1 class="text-3xl md:text-5xl font-black text-white mb-4 leading-tight tracking-tight">{novel.title}</h1>
+          <p class="text-sm text-zinc-500 mb-6 font-medium">Ditulis oleh <span class="text-zinc-200">{novel.profiles?.username || 'Anonim'}</span></p>
+          <p class="text-zinc-300 text-sm md:text-base leading-relaxed line-clamp-3 mb-8">{novel.description}</p>
+          
+          <div class="flex flex-wrap items-center gap-3">
+            {firstChapter ? (
+              <a href={`/read/${firstChapter.id}`} class="bg-rose-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-rose-500 transition shadow-lg shadow-rose-600/20 text-sm md:text-base flex-1 md:flex-none text-center">
+                Read Chapter 1
+              </a>
+            ) : (
+              <button disabled class="bg-zinc-800 text-zinc-500 px-8 py-3.5 rounded-xl font-bold cursor-not-allowed text-sm md:text-base flex-1 md:flex-none">
+                No Chapters Yet
+              </button>
             )}
-            <span class="text-xs text-zinc-600">{new Date(chapter.created_at).toLocaleDateString('id-ID')}</span>
+
+            {userId ? (
+              <form method="POST" class="flex-1 md:flex-none">
+                {isBookmarked ? (
+                  <>
+                    <input type="hidden" name="action" value="remove_bookmark" />
+                    <button type="submit" class="w-full bg-blue-600 text-white px-6 py-3.5 rounded-xl font-bold hover:bg-blue-500 transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 text-sm md:text-base">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
+                      </svg>
+                      Bookmarked
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <input type="hidden" name="action" value="add_bookmark" />
+                    <button type="submit" class="w-full bg-blue-600 text-white px-6 py-3.5 rounded-xl font-bold hover:bg-blue-500 transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 text-sm md:text-base">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                      </svg>
+                      Bookmark
+                    </button>
+                  </>
+                )}
+              </form>
+            ) : (
+              <button onclick="alert('Please login to bookmark!')" class="flex-1 md:flex-none bg-blue-600 text-white px-6 py-3.5 rounded-xl font-bold hover:bg-blue-500 transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 text-sm md:text-base">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  </svg>
+                  Bookmark
+              </button>
+            )}
+
+            <div class="w-full md:w-auto mt-4 md:mt-0 ml-auto text-center md:text-right">
+                <a href="#" class="text-zinc-500 font-bold text-xs uppercase tracking-widest hover:text-white transition flex items-center justify-center md:justify-end gap-1">
+                Read Now 
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                </a>
+            </div>
           </div>
-        </a>
-      ))}
+        </div>
+
+        <div class="bg-[#121214] border border-white/5 rounded-3xl p-6 md:p-8 shadow-lg">
+          <div class="flex items-center justify-between mb-6 border-b border-white/5 pb-4">
+             <div class="flex items-center gap-4">
+               <h2 class="text-xl md:text-2xl font-black text-white">{chapters.length} Chapters</h2>
+               <span class="text-zinc-500 text-xs font-bold uppercase tracking-widest hidden md:block">Chapter 1/{chapters.length || 0}</span>
+             </div>
+             <button class="text-zinc-500 text-sm font-bold hover:text-white flex items-center gap-1 transition">
+               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg>
+               Sort
+             </button>
+          </div>
+
+          <div class="flex flex-col gap-2 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+            {chapters.map((chapter: any) => (
+              <a href={`/read/${chapter.id}`} class="flex items-center justify-between p-3 rounded-xl bg-black border border-transparent hover:border-white/10 hover:bg-zinc-900 transition group">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-10 rounded-md bg-zinc-800 overflow-hidden flex-shrink-0 opacity-70 group-hover:opacity-100 transition">
+                    {novel.cover_url && <img src={novel.cover_url} class="w-full h-full object-cover" />}
+                  </div>
+                  <div>
+                    <h3 class="text-zinc-300 font-bold text-sm group-hover:text-blue-400 transition">{chapter.title}</h3>
+                    <p class="text-zinc-600 text-[10px] font-medium mt-0.5">{new Date(chapter.created_at).toLocaleDateString('id-ID')}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-zinc-700 group-hover:text-white transition" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                </div>
+              </a>
+            ))}
+            {chapters.length === 0 && (
+              <div class="text-center py-10 border border-dashed border-white/5 rounded-xl">
+                <p class="text-zinc-500 text-sm font-medium">No chapters published yet.</p>
+              </div>
+            )}
+          </div>
+          {chapters.length > 5 && (
+            <div class="text-center mt-6 pt-4 border-t border-white/5">
+               <button class="text-zinc-500 text-xs font-bold hover:text-white transition">See {chapters.length - 5} more ⌄</button>
+            </div>
+          )}
+        </div>
+
+        <div class="bg-[#121214] border border-white/5 rounded-3xl p-6 md:p-8 shadow-lg">
+           <h2 class="text-xl md:text-2xl font-black text-white mb-6">Comments (0)</h2>
+           
+           <div class="mb-8">
+             <p class="text-xs text-zinc-500 font-bold uppercase tracking-widest mb-3">Your Comment</p>
+             <div class="bg-black border border-white/5 rounded-2xl overflow-hidden focus-within:border-zinc-700 transition">
+               <textarea rows="3" placeholder="Write here.." class="w-full bg-transparent text-white p-5 focus:outline-none text-sm resize-none placeholder-zinc-700"></textarea>
+               <div class="flex items-center justify-between p-3 bg-[#0a0a0a] border-t border-white/5">
+                 <div class="flex gap-4 text-zinc-600 px-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 cursor-pointer hover:text-white transition" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 cursor-pointer hover:text-white transition" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                 </div>
+                 <button class="bg-rose-600 text-white px-8 py-2 rounded-full text-xs font-bold hover:bg-rose-500 transition shadow-lg shadow-rose-600/20">Reply</button>
+               </div>
+             </div>
+           </div>
+
+           <div class="text-center py-10 border border-dashed border-white/5 rounded-2xl">
+             <p class="text-zinc-600 text-sm font-medium">Be the first to comment on this novel!</p>
+           </div>
+        </div>
+
+        {recommendations && recommendations.length > 0 && (
+          <div class="mt-4">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-xl md:text-2xl font-black text-white">You should try...</h2>
+              <a href="/search" class="text-zinc-500 text-sm font-bold hover:text-white transition flex items-center gap-1">See more <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg></a>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {recommendations.map((rec) => (
+                <a href={`/series/${rec.slug}`} class="group relative rounded-2xl overflow-hidden aspect-[3/4] bg-[#121214] border border-white/5 hover:border-blue-500 transition shadow-lg">
+                  {rec.cover_url ? (
+                    <img src={rec.cover_url} class="w-full h-full object-cover transition duration-500 opacity-60 group-hover:opacity-100" />
+                  ) : (
+                    <div class="w-full h-full flex items-center justify-center text-zinc-700 text-[10px] font-bold uppercase">No Cover</div>
+                  )}
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent"></div>
+                  <div class="absolute bottom-0 left-0 w-full p-4">
+                    <h3 class="text-white font-bold text-sm line-clamp-2 leading-tight mb-1.5 group-hover:text-blue-400 transition">{rec.title}</h3>
+                    <div class="flex gap-2">
+                       {rec.tags?.[0] && <span class="text-[9px] font-black text-zinc-400 uppercase tracking-widest">#{rec.tags[0]}</span>}
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+      </div>
     </div>
   </div>
 </MainLayout>
+
+<style>
+  /* Kustomisasi Scrollbar untuk Daftar Chapter */
+  .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background: #27272a; border-radius: 10px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+</style>

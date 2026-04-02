@@ -25,10 +25,17 @@ export default defineConfig({
       }
     }
   },
+server: {
+    host: true,
+    allowedHosts: true
+  },
 
   integrations: [react(), mdx(), clerk()],
   output: 'server',
   adapter: node({
     mode: 'standalone'
-  })
+  }),
+  security: {
+    checkOrigin: false
+  }
 });

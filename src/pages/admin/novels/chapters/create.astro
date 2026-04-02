@@ -1,0 +1,70 @@
+---
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import { supabase } from '../../../../lib/supabase';
+
+const url = new URL(Astro.request.url);
+const novelId = url.searchParams.get('novel_id') || '';
+
+if (!novelId) return Astro.redirect('/admin/novels');
+
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  
+  // Perbaikan TS: Paksa menjadi string dan beri fallback jika null
+  const title = String(fd.get('title') || '');
+  const content = String(fd.get('content') || '');
+  const chapter_number = parseInt(String(fd.get('chapter_number') || '1'));
+
+  const { error } = await supabase.from('chapters').insert({
+    novel_id: novelId,
+    title,
+    content,
+    chapter_number
+  });
+
+  if (!error) {
+    return Astro.redirect(`/admin/novels/chapters?novel_id=${novelId}`);
+  } else {
+    console.error("Error Insert:", error.message);
+  }
+}
+---
+
+<AdminLayout title="Tambah Bab" activePage="novels">
+  <div class="max-w-5xl">
+    <form method="POST" class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <div class="lg:col-span-3 space-y-6">
+        <input 
+          type="text" 
+          name="title" 
+          placeholder="Judul Bab..." 
+          required 
+          class="w-full bg-zinc-900 border border-zinc-800 p-4 rounded-2xl text-white font-bold text-xl outline-none focus:border-emerald-500 transition" 
+        />
+        <textarea 
+          name="content" 
+          placeholder="Tulis ceritamu di sini..." 
+          required 
+          class="w-full bg-zinc-900 border border-zinc-800 p-8 rounded-2xl text-white min-h-[600px] outline-none focus:border-emerald-500 leading-relaxed text-lg"
+        ></textarea>
+      </div>
+      
+      <div class="space-y-6">
+        <div class="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 shadow-xl">
+          <label class="block text-[10px] font-black uppercase text-zinc-500 mb-3 tracking-widest">Nomor Urut Bab</label>
+          <input 
+            type="number" 
+            name="chapter_number" 
+            placeholder="1" 
+            required 
+            class="w-full bg-black border border-zinc-800 p-3 rounded-xl text-white outline-none focus:border-emerald-500" 
+          />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-4 rounded-2xl font-black uppercase tracking-widest transition shadow-lg shadow-emerald-900/20">
+          Publish Bab
+        </button>
+        <a href={`/admin/novels/chapters?novel_id=${novelId}`} class="block text-center text-zinc-500 text-xs py-2 hover:text-white transition">Batal & Kembali</a>
+      </div>
+    </form>
+  </div>
+</AdminLayout>
