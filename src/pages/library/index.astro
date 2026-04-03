@@ -80,8 +80,10 @@ if (activeTab === 'history') {
 // 7. Sort Logic
 if (sortBy === 'recently_updated') {
   displayItems.sort((a: any, b: any) => {
-    const aDate = a.novel.chapters?.[0]?.created_at || '0';
-    const bDate = b.novel.chapters?.[0]?.created_at || '0';
+    const aChapters = a.novel.chapters || [];
+    const bChapters = b.novel.chapters || [];
+    const aDate = aChapters.length > 0 ? aChapters.reduce((max: string, c: any) => c.created_at > max ? c.created_at : max, '0') : '0';
+    const bDate = bChapters.length > 0 ? bChapters.reduce((max: string, c: any) => c.created_at > max ? c.created_at : max, '0') : '0';
     return new Date(bDate).getTime() - new Date(aDate).getTime();
   });
 } else if (sortBy === 'alphabetical') {
@@ -164,12 +166,14 @@ function timeAgo(dateString: string) {
           
           // Logika Lanjutkan Membaca
           let continueLink = `/series/${novel.slug}`;
-          let chapterText = `Chapter ${latestChapterNum}`;
+          let chapterText = `${latestChapterNum} Chapters`;
           
           if (item.isHistory && item.last_chapter_id) {
              continueLink = `/read/${item.last_chapter_id}`;
              const lastReadChapter = novel.chapters?.find((c:any) => c.id === item.last_chapter_id);
-             if (lastReadChapter) chapterText = `Chapter ${lastReadChapter.chapter_number}`;
+             if (lastReadChapter) {
+               chapterText = `Ch ${lastReadChapter.chapter_number} / ${latestChapterNum}`;
+             }
           } else if (novel.chapters && novel.chapters.length > 0) {
              const sorted = [...novel.chapters].sort((a: any, b: any) => a.chapter_number - b.chapter_number);
              continueLink = `/read/${sorted[0].id}`; 
@@ -218,7 +222,7 @@ function timeAgo(dateString: string) {
                 </div>
 
                 <div class="mt-auto pt-4 flex justify-end">
-                   <span class="text-xs font-bold text-zinc-400 border-b border-zinc-700 pb-1">{chapterText}/{latestChapterNum}</span>
+                   <span class="text-xs font-bold text-zinc-400 border-b border-zinc-700 pb-1">{chapterText}</span>
                 </div>
               </div>
             </div>
