@@ -1,7 +1,9 @@
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=timeGradient&height=200&section=header&text=Whise%20Novel&fontSize=80&animation=fadeIn&fontAlignY=35" width="100%" alt="Header" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=timeGradient&height=200&section=header&text=Web%20Novel&fontSize=80&animation=fadeIn&fontAlignY=35" width="100%" alt="Header" />
   
-  <h3 align="center">Next-Gen Web Novel Platform</h3>
+  <h3 align="center">
+    <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=24&pause=1000&color=3ECF8E&center=true&vCenter=true&width=435&lines=Next-Gen+Web+Novel+Platform;High+Performance+Reader;Built+on+the+Edge+with+Astro" alt="Typing SVG" />
+  </h3>
 
   <p align="center">
     A high-performance, responsive platform for reading and managing web novels, built on the edge.
@@ -19,9 +21,9 @@
 
 <!-- ABOUT THE PROJECT -->
 
-## 🌌 About The Project
+## About The Project
 
-Whise Novel isn't just another reader. It's built for speed, designed with a dark-mode first aesthetic, and engineered to deliver content seamlessly. We use modern web primitives to ensure lightning-fast page loads and a premium reading experience regardless of the device.
+WebNovel isn't just another reader. It's built for speed, designed with a dark-mode first aesthetic, and engineered to deliver content seamlessly. We use modern web primitives to ensure lightning-fast page loads and a premium reading experience regardless of the device.
 
 ### Built With
 
@@ -32,42 +34,6 @@ Our stack is chosen for maximum performance and rapid iteration:
 - [![TailwindCSS][TailwindCSS.com]][Tailwind-url]
 - [![Supabase][Supabase.com]][Supabase-url]
 - [![Clerk][Clerk.com]][Clerk-url]
-
-<!-- GETTING STARTED -->
-
-## Getting Started
-
-To get a local copy up and running, follow these simple steps.
-
-### Prerequisites
-
-Ensure you have Node.js (>=22.12.0) installed.
-
-```sh
-npm install npm@latest -g
-```
-
-### Installation
-
-1. Clone the repo
-   ```sh
-   git clone https://github.com/whise/webnovel.git
-   ```
-2. Install NPM packages
-   ```sh
-   npm install
-   ```
-3. Set up your environment variables based on `.env.example`. You will need keys for Supabase and Clerk.
-   ```env
-   PUBLIC_SUPABASE_URL=YOUR_SUPABASE_URL
-   PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
-   PUBLIC_CLERK_PUBLISHABLE_KEY=YOUR_CLERK_KEY
-   CLERK_SECRET_KEY=YOUR_CLERK_SECRET
-   ```
-4. Start the development server
-   ```sh
-   npm run dev
-   ```
 
 <!-- ARCHITECTURE -->
 
