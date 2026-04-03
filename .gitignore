@@ -2,7 +2,8 @@
 dist/
 # generated types
 .astro/
-
+#temen gueh
+.agents/
 # dependencies
 node_modules/
 
