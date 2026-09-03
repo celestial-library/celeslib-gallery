@@ -17,9 +17,8 @@
   </p>
 
   <p align="center">
-    <img src="https://img.shields.io/github/license/whis-e/whishiwasomkegas?style=for-the-badge&color=3ECF8E" alt="License" />
-    <img src="https://img.shields.io/github/stars/whis-e/whishiwasomkegas?style=for-the-badge&color=FF5D01" alt="Stars" />
-    <img src="https://img.shields.io/github/forks/whis-e/whishiwasomkegas?style=for-the-badge&color=61DAFB" alt="Forks" />
+    <img src="https://img.shields.io/badge/License-MIT-3ECF8E?style=for-the-badge" alt="License" />
+    <img src="https://img.shields.io/badge/Status-Private_Repo-FF5D01?style=for-the-badge" alt="Status" />
   </p>
 </div>
 
