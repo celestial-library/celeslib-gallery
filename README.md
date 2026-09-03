@@ -9,11 +9,11 @@
     <strong>A high-performance, responsive platform for reading and managing web novels, built on the edge.</strong>
     <br />
     <br />
-    <a href="#features"><strong>🌟 Explore Features</strong></a>
+    <a href="#features"><strong>Explore Features</strong></a>
     ·
-    <a href="#getting-started"><strong>🚀 Getting Started</strong></a>
+    <a href="#getting-started"><strong>Getting Started</strong></a>
     ·
-    <a href="#architecture"><strong>🏗️ Architecture</strong></a>
+    <a href="#architecture"><strong>Architecture</strong></a>
   </p>
 
   <p align="center">
@@ -25,11 +25,11 @@
 
 <hr />
 
-## 📖 About The Project
+## About The Project
 
 **WebNovel** isn't just another reader. It's built for speed, designed with a dark-mode first aesthetic, and engineered to deliver content seamlessly. We use modern web primitives to ensure lightning-fast page loads and a premium reading experience regardless of the device.
 
-### 🛠️ Built With
+### Built With
 
 Our stack is carefully chosen to provide maximum performance and an incredible developer experience:
 
@@ -41,18 +41,17 @@ Our stack is carefully chosen to provide maximum performance and an incredible d
 | [![Supabase][Supabase.com]][Supabase-url] | **Supabase**: Open source Firebase alternative for robust data management. |
 | [![Clerk][Clerk.com]][Clerk-url] | **Clerk**: Secure and modern authentication, out of the box. |
 
-## ✨ Features
+## Features
 
-- 🚀 **Edge-Rendered Speed:** Pages load instantly thanks to Astro's edge capabilities.
-- 🌙 **Dark-Mode First:** A stunning, eye-friendly reading experience designed for the night owls.
-- 📱 **Fully Responsive:** Looks and works flawlessly on desktop, tablet, and mobile.
-- 🔒 **Secure Authentication:** User data is protected with Clerk.
-- 📚 **Seamless Library Management:** Track, manage, and read your novels with a smooth UI.
+- **Edge-Rendered Speed:** Pages load instantly thanks to Astro's edge capabilities.
+- **Dark-Mode First:** A stunning, eye-friendly reading experience designed for the night owls.
+- **Fully Responsive:** Looks and works flawlessly on desktop, tablet, and mobile.
+- **Secure Authentication:** User data is protected with Clerk.
+- **Seamless Library Management:** Track, manage, and read your novels with a smooth UI.
 
-## 🏗️ Architecture
+## Architecture
 
 ```text
-/
 ├── public/                 # Static assets (images, fonts, etc.)
 ├── src/
 │   ├── components/         # Reusable UI elements (Astro & React)
@@ -63,7 +62,7 @@ Our stack is carefully chosen to provide maximum performance and an incredible d
 └── astro.config.mjs
 ```
 
-## 🚀 Getting Started
+## Getting Started
 
 To get a local copy up and running, follow these simple steps.
 
@@ -87,16 +86,12 @@ To get a local copy up and running, follow these simple steps.
    npm run dev
    ```
 
-## 🧑‍💻 Coding Standards
+## Coding Standards
 
 - **Complex Logic**: Always documented with clear, concise comments. Official documentation is the single source of truth.
 - **Styling**: Strict adherence to Tailwind CSS utility classes; no manual CSS unless unavoidable.
 - **Data Fetching**: Push data fetching as close to the edge/server as possible via Astro.
 
-<hr />
-<div align="center">
-  <p>Made with ❤️ by <strong>voseu</strong></p>
-</div>
 
 <!-- MARKDOWN LINKS & IMAGES -->
 [Astro.build]: https://img.shields.io/badge/Astro-FF5D01?style=for-the-badge&logo=astro&logoColor=white
