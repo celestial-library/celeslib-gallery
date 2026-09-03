@@ -53,30 +53,22 @@ if (auth?.userId && user) {
     <title>WebNovel Platform</title>
   </head>
   <body class="bg-zinc-950 text-white font-sans antialiased min-h-screen">
-    <nav class="flex justify-between items-center p-6 border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50">
-      <a href="/" class="text-2xl font-black uppercase tracking-widest text-white">WEBNOVEL</a>
+    <nav class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4">
+      <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-white col-span-1">WEBNOVEL</a>
       
-      <div class="flex items-center gap-6">
-        
-        <form action="/search" method="GET" class="hidden md:flex items-center bg-zinc-900 border border-zinc-800 rounded-full px-4 py-2 focus-within:border-blue-500 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input type="text" name="q" placeholder="Cari novel..." class="bg-transparent border-none text-sm text-white focus:outline-none ml-2 w-48" />
-        </form>
-
+      <div class="flex items-center justify-end gap-4 md:gap-6 col-span-1 md:order-last">
         <Show when="signed-in">
           <div slot="fallback">
             <SignInButton mode="modal" asChild>
-              <button class="bg-white text-black px-6 py-2 rounded-full font-bold hover:bg-zinc-200 transition text-sm shadow-lg">
+              <button class="bg-white text-black px-4 md:px-6 py-1.5 md:py-2 rounded-full font-bold hover:bg-zinc-200 transition text-xs md:text-sm shadow-lg shrink-0">
                 Masuk / Daftar
               </button>
             </SignInButton>
           </div>
 
-          <a href="/library" class="text-sm font-medium text-zinc-400 hover:text-white transition">My Library</a>
+          <a href="/library" class="text-xs md:text-sm font-medium text-zinc-400 hover:text-white transition hidden sm:block">My Library</a>
           
-          <span class="text-sm font-semibold text-zinc-200">
+          <span class="text-xs md:text-sm font-semibold text-zinc-200 hidden sm:block">
             {user?.username || user?.firstName || 'Reader'}
           </span>
 
@@ -84,6 +76,23 @@ if (auth?.userId && user) {
           
         </Show>
       </div>
+
+      <form action="/search" method="GET" class="flex items-center bg-zinc-900 border border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-blue-500 transition col-span-2 md:col-span-1 md:ml-auto md:mr-6">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="search" name="q" placeholder="Cari novel..." class="peer bg-transparent border-none text-sm text-white focus:outline-none mx-2 flex-grow md:w-48" />
+        
+        <button type="reset" class="hidden peer-[:not(:placeholder-shown)]:flex items-center justify-center p-1 text-zinc-500 hover:text-white mr-1 transition rounded-full hover:bg-zinc-800" aria-label="Clear search">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <button type="submit" class="bg-white text-black px-3 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-200 transition shrink-0">
+          Cari
+        </button>
+      </form>
     </nav>
 
     <main class="w-full max-w-7xl mx-auto px-4 md:px-6 mt-6">
