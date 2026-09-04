@@ -59,10 +59,16 @@ if (auth?.userId && user) {
   </head>
   <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen transition-colors duration-300" data-read-page={hideGlobalNav ? "true" : "false"}>
     {!hideGlobalNav && (
-      <nav class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-colors duration-300">
+      <nav class="relative grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-colors duration-300">
         <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-zinc-900 dark:text-white col-span-1">WEBNOVEL</a>
         
         <div class="flex items-center justify-end gap-4 md:gap-6 col-span-1 md:order-last">
+          <button type="button" id="mobileSearchToggle" class={`md:hidden text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition ${isSearchPage ? 'hidden' : ''}`} aria-label="Open search">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+
           <Show when="signed-in">
             <div slot="fallback">
               <SignInButton mode="modal" asChild>
@@ -82,22 +88,29 @@ if (auth?.userId && user) {
           </Show>
         </div>
 
-        <form action="/search" method="GET" class={`flex items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-blue-500 transition col-span-2 md:col-span-1 md:ml-auto md:mr-6 ${isSearchPage ? 'hidden md:flex' : ''}`}>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input type="search" name="q" placeholder="Cari novel..." class="peer bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 flex-grow md:w-48" />
-          
-          <button type="reset" class="hidden peer-[:not(:placeholder-shown)]:flex items-center justify-center p-1 text-zinc-500 hover:text-black dark:hover:text-white mr-1 transition rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800" aria-label="Clear search">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div id="searchContainer" class={`hidden md:flex absolute inset-0 md:static bg-white/95 dark:bg-zinc-950/95 md:bg-transparent z-50 px-4 items-center justify-center md:px-0 md:w-auto w-full md:ml-auto md:mr-6 ${isSearchPage ? 'md:hidden lg:flex' : ''}`}>
+          <form action="/search" method="GET" class="flex w-full md:w-auto items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-blue-500 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="search" id="mobileSearchInput" name="q" placeholder="Cari novel..." class="peer bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 flex-grow md:w-48" />
+            
+            <button type="reset" class="hidden peer-[:not(:placeholder-shown)]:flex items-center justify-center p-1 text-zinc-500 hover:text-black dark:hover:text-white mr-1 transition rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800" aria-label="Clear search">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            <button type="submit" class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition shrink-0">
+              Cari
+            </button>
+          </form>
+          <button type="button" id="mobileSearchClose" class="md:hidden ml-4 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition shrink-0" aria-label="Close search">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
-
-          <button type="submit" class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition shrink-0">
-            Cari
-          </button>
-        </form>
+        </div>
       </nav>
     )}
 
@@ -299,9 +312,28 @@ if (auth?.userId && user) {
       showReaderSections();
 
       // ==========================================
-      // MODAL LOGIC
+      // MOBILE SEARCH & MODAL LOGIC
       // ==========================================
       document.addEventListener('DOMContentLoaded', () => {
+        const mobileSearchToggle = document.getElementById('mobileSearchToggle');
+        const mobileSearchClose = document.getElementById('mobileSearchClose');
+        const searchContainer = document.getElementById('searchContainer');
+        const mobileSearchInput = document.getElementById('mobileSearchInput');
+
+        if (mobileSearchToggle && searchContainer && mobileSearchClose) {
+          mobileSearchToggle.addEventListener('click', () => {
+            searchContainer.classList.remove('hidden');
+            searchContainer.classList.add('flex');
+            setTimeout(() => {
+              if (mobileSearchInput) mobileSearchInput.focus();
+            }, 100);
+          });
+
+          mobileSearchClose.addEventListener('click', () => {
+            searchContainer.classList.add('hidden');
+            searchContainer.classList.remove('flex');
+          });
+        }
         const settingsBtn = document.getElementById('globalSettingsToggleBtn');
         const settingsModal = document.getElementById('globalSettingsModal');
         const settingsCloseBtn = document.getElementById('globalSettingsCloseBtn');
