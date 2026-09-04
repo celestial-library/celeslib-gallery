@@ -159,16 +159,38 @@ if (Astro.request.method === "POST") {
 
       <!-- Description -->
       <div class="max-w-6xl mx-auto w-full mt-6 md:mt-8 text-left">
-        <div class="text-zinc-200 text-sm md:text-base leading-relaxed line-clamp-3 relative group">
+        <div id="desc-container" class="text-zinc-200 text-sm md:text-base leading-relaxed line-clamp-3 relative group transition-all duration-300">
           {novel.description}
-          <div class="absolute bottom-0 right-0 bg-gradient-to-l from-[#0a0a0a] via-[#0a0a0a] pl-16 pr-1">
-            <span class="text-indigo-400 font-bold cursor-pointer hover:text-indigo-300 text-sm">... Read More</span>
+          <div id="read-more-wrapper" class="absolute bottom-0 right-0 bg-gradient-to-l from-[#0a0a0a] via-[#0a0a0a] pl-16 pr-1 hidden">
+            <button id="read-more-btn" class="text-indigo-400 font-bold cursor-pointer hover:text-indigo-300 text-sm">... Read More</button>
           </div>
         </div>
       </div>
       
     </div>
   </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const descContainer = document.getElementById("desc-container");
+      const readMoreWrapper = document.getElementById("read-more-wrapper");
+      const readMoreBtn = document.getElementById("read-more-btn");
+  
+      if (descContainer && readMoreWrapper && readMoreBtn) {
+        // Check if text is actually truncated by line-clamp
+        const isTruncated = descContainer.scrollHeight > descContainer.clientHeight;
+        
+        if (isTruncated) {
+          readMoreWrapper.classList.remove("hidden");
+        }
+  
+        readMoreBtn.addEventListener("click", () => {
+          descContainer.classList.remove("line-clamp-3");
+          readMoreWrapper.classList.add("hidden");
+        });
+      }
+    });
+  </script>
   <div class="max-w-6xl mx-auto mt-10 px-4 md:px-0 mb-20">
     <div class="flex flex-col lg:flex-row gap-8">
       
