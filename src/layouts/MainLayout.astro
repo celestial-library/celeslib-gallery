@@ -7,8 +7,9 @@ import {
 } from '@clerk/astro/components';
 import { supabase } from '../lib/supabase';
 import Footer from '../components/Footer.astro';
-
 const auth = Astro.locals.auth();
+const isReadPage = Astro.url.pathname.startsWith('/read/');
+const isSearchPage = Astro.url.pathname.startsWith('/search');
 const user = await Astro.locals.currentUser();
 
 if (auth?.userId && user) {
@@ -46,7 +47,7 @@ if (auth?.userId && user) {
     
   if (error) console.error("Database Sync Error:", error.message);
 }
-const isReadPage = Astro.url.pathname.startsWith('/read/');
+
 ---
 <html lang="id">
   <head>
@@ -78,7 +79,7 @@ const isReadPage = Astro.url.pathname.startsWith('/read/');
         </Show>
       </div>
 
-      <form action="/search" method="GET" class="flex items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-blue-500 transition col-span-2 md:col-span-1 md:ml-auto md:mr-6">
+      <form action="/search" method="GET" class={`flex items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-blue-500 transition col-span-2 md:col-span-1 md:ml-auto md:mr-6 ${isSearchPage ? 'hidden md:flex' : ''}`}>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
@@ -104,7 +105,7 @@ const isReadPage = Astro.url.pathname.startsWith('/read/');
     </main>
 
     <div class="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-50 flex flex-col gap-3">
-      <button id="globalSettingsToggleBtn" class="bg-white text-zinc-900 dark:bg-zinc-800 dark:text-white p-4 rounded-full shadow-xl hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-transform hover:scale-110 flex items-center justify-center group border border-zinc-200 dark:border-transparent" title="Personalisasi">
+      <button id="globalSettingsToggleBtn" class="bg-white text-zinc-900 dark:bg-zinc-800 dark:text-white p-3 md:p-4 rounded-full shadow-xl hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-transform hover:scale-110 flex items-center justify-center group border border-zinc-200 dark:border-transparent" title="Personalisasi">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
