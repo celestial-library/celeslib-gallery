@@ -74,47 +74,47 @@ const popularNovels = [...novels].sort((a, b) => {
 <MainLayout>
   <!-- ═══════════════ HERO SECTION ═══════════════ -->
   {heroNovel && (
-    <section class="relative w-full rounded-2xl overflow-hidden bg-[#121214] border border-white/5 mb-6 shadow-2xl">
+    <section class="relative w-full rounded-2xl overflow-hidden bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 mb-6 shadow-2xl transition-colors duration-300">
       <!-- Blurred Background -->
       <div class="absolute inset-0 z-0">
-        {heroNovel.cover_url && <img src={heroNovel.cover_url} alt="" class="w-full h-full object-cover opacity-20 blur-[40px]" />}
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0a0a0a]/95 via-[#0a0a0a]/80 to-transparent"></div>
+        {heroNovel.cover_url && <img src={heroNovel.cover_url} alt="" class="w-full h-full object-cover opacity-10 dark:opacity-20 blur-[40px]" />}
+        <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 dark:from-[#0a0a0a]/95 dark:via-[#0a0a0a]/80 to-transparent"></div>
       </div>
       <!-- Content -->
-      <div class="relative z-10 flex p-5 md:p-10 gap-5 md:gap-10 items-stretch">
+      <div class="relative z-10 flex flex-col md:flex-row p-5 md:p-10 gap-5 md:gap-10 items-center md:items-stretch text-center md:text-left">
         <!-- Cover -->
-        <div class="w-[130px] md:w-[200px] shrink-0">
+        <div class="w-[160px] md:w-[200px] shrink-0 mx-auto md:mx-0">
           {heroNovel.cover_url ? (
-            <img src={heroNovel.cover_url} alt={heroNovel.title} class="w-full aspect-[3/4.5] rounded-xl object-cover shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-white/10" />
+            <img src={heroNovel.cover_url} alt={heroNovel.title} class="w-full aspect-[3/4.5] rounded-xl object-cover shadow-[0_0_40px_rgba(0,0,0,0.1)] dark:shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-black/10 dark:border-white/10" />
           ) : (
-            <div class="w-full aspect-[3/4.5] rounded-xl bg-zinc-800 flex items-center justify-center border border-white/10 text-zinc-600 text-xs">No Cover</div>
+            <div class="w-full aspect-[3/4.5] rounded-xl bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center border border-black/10 dark:border-white/10 text-zinc-500 dark:text-zinc-600 text-xs">No Cover</div>
           )}
         </div>
         <!-- Info -->
-        <div class="flex-1 flex flex-col justify-center min-w-0">
-          <h1 class="text-2xl md:text-4xl font-black text-white mb-3 leading-tight tracking-tighter">{heroNovel.title}</h1>
-          <p class="text-zinc-400 text-sm leading-relaxed mb-6 max-w-xl line-clamp-3 md:line-clamp-4">{heroNovel.description}</p>
+        <div class="flex-1 flex flex-col justify-center items-center md:items-start min-w-0">
+          <h1 class="text-2xl md:text-4xl font-black text-black dark:text-white mb-3 leading-tight tracking-tighter transition-colors">{heroNovel.title}</h1>
+          <p class="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed mb-6 max-w-xl line-clamp-3 md:line-clamp-4 transition-colors">{heroNovel.description}</p>
           <a href={`/series/${heroNovel.slug}`} class="inline-flex w-fit bg-blue-600 text-white px-8 py-3 rounded-full font-bold text-sm hover:bg-blue-500 transition-all shadow-lg shadow-blue-500/20 hover:-translate-y-0.5">
             Mulai Membaca
           </a>
         </div>
         <!-- Stats Sidebar -->
-        <div class="hidden lg:flex flex-col justify-center text-right gap-3 min-w-[140px] border-l border-white/8 pl-8">
+        <div class="hidden lg:flex flex-col justify-center text-right gap-3 min-w-[140px] border-l border-black/10 dark:border-white/8 pl-8 transition-colors">
           <div>
             <span class="text-zinc-500 text-[10px] uppercase tracking-[0.15em] font-bold">Status</span>
-            <p class="text-white font-black text-base capitalize m-0">{heroNovel.status}</p>
+            <p class="text-black dark:text-white font-black text-base capitalize m-0 transition-colors">{heroNovel.status}</p>
           </div>
           <div>
             <span class="text-zinc-500 text-[10px] uppercase tracking-[0.15em] font-bold">Type</span>
-            <p class="text-white font-black text-base m-0">Novel</p>
+            <p class="text-black dark:text-white font-black text-base m-0 transition-colors">Novel</p>
           </div>
           <div>
             <span class="text-zinc-500 text-[10px] uppercase tracking-[0.15em] font-bold">Genre</span>
-            <p class="text-white font-black text-base m-0">{heroNovel.tags?.[0] || 'Umum'}</p>
+            <p class="text-black dark:text-white font-black text-base m-0 transition-colors">{heroNovel.tags?.[0] || 'Umum'}</p>
           </div>
           <div>
             <span class="text-zinc-500 text-[10px] uppercase tracking-[0.15em] font-bold">Chapters</span>
-            <p class="text-white font-black text-base m-0">{heroNovel.chapters?.length || 0}</p>
+            <p class="text-black dark:text-white font-black text-base m-0 transition-colors">{heroNovel.chapters?.length || 0}</p>
           </div>
         </div>
       </div>
@@ -132,27 +132,27 @@ const popularNovels = [...novels].sort((a, b) => {
       <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
         {cards ? (
           cards.map((item: any) => (
-            <a href={`/read/${item.chapters?.id}`} class="relative rounded-xl overflow-hidden h-32 flex items-end border border-white/5 bg-[#121214] no-underline group transition-all hover:border-blue-400/30">
+            <a href={`/read/${item.chapters?.id}`} class="relative rounded-xl overflow-hidden h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
               <div class="absolute inset-0 z-0">
-                {item.novels?.cover_url && <img src={item.novels.cover_url} alt="" class="w-full h-full object-cover opacity-30 group-hover:opacity-50 transition-opacity" />}
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/92 to-transparent"></div>
+                {item.novels?.cover_url && <img src={item.novels.cover_url} alt="" class="w-full h-full object-cover opacity-25 dark:opacity-30 group-hover:opacity-40 dark:group-hover:opacity-50 transition-opacity" />}
+                <div class="absolute inset-0 bg-gradient-to-t from-white/80 dark:from-[#0a0a0a]/92 to-transparent transition-colors"></div>
               </div>
               <div class="relative z-10 p-4 w-full">
-                <h3 class="font-bold text-white text-base line-clamp-1 mb-0.5 group-hover:text-blue-400 transition-colors">{item.novels?.title}</h3>
-                <p class="text-zinc-400 text-xs font-medium m-0">Lanjutkan: <span class="text-blue-400 font-bold">Bab {item.chapters?.chapter_number}</span></p>
+                <h3 class="font-bold text-black dark:text-white text-base line-clamp-1 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{item.novels?.title}</h3>
+                <p class="text-zinc-600 dark:text-zinc-400 text-xs font-medium m-0 transition-colors">Lanjutkan: <span class="text-blue-500 dark:text-blue-400 font-bold">Bab {item.chapters?.chapter_number}</span></p>
               </div>
             </a>
           ))
         ) : (
           updatedCards!.map((novel: any) => (
-            <a href={`/series/${novel.slug}`} class="relative rounded-xl overflow-hidden h-32 flex items-end border border-white/5 bg-[#121214] no-underline group transition-all hover:border-blue-400/30">
+            <a href={`/series/${novel.slug}`} class="relative rounded-xl overflow-hidden h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
               <div class="absolute inset-0 z-0">
-                {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover opacity-30 group-hover:opacity-50 transition-opacity" />}
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/92 to-transparent"></div>
+                {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover opacity-25 dark:opacity-30 group-hover:opacity-40 dark:group-hover:opacity-50 transition-opacity" />}
+                <div class="absolute inset-0 bg-gradient-to-t from-white/80 dark:from-[#0a0a0a]/92 to-transparent transition-colors"></div>
               </div>
               <div class="relative z-10 p-4 w-full">
-                <h3 class="font-bold text-white text-base line-clamp-1 mb-0.5 group-hover:text-blue-400 transition-colors">{novel.title}</h3>
-                <p class="text-zinc-400 text-xs font-medium m-0">Recently Updated · <span class="text-zinc-500">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span></p>
+                <h3 class="font-bold text-black dark:text-white text-base line-clamp-1 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                <p class="text-zinc-600 dark:text-zinc-400 text-xs font-medium m-0 transition-colors">Recently Updated · <span class="text-zinc-500">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span></p>
               </div>
             </a>
           ))
@@ -163,25 +163,25 @@ const popularNovels = [...novels].sort((a, b) => {
   <!-- ═══════════════ RECOMMENDED (Bento Layout) ═══════════════ -->
   {recommendedNovels.length > 0 && (
     <section class="mb-10" id="recommended">
-      <h2 class="text-lg font-bold text-white mb-4 pb-2 border-b-2 border-white/6">Recommended</h2>
+      <h2 class="text-lg font-bold text-black dark:text-white mb-4 pb-2 border-b-2 border-black/10 dark:border-white/6 transition-colors">Recommended</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-[3fr_4fr] gap-5 bg-[#14141a] rounded-xl p-5 border border-white/4">
+      <div class="grid grid-cols-1 md:grid-cols-[3fr_4fr] gap-5 bg-white dark:bg-[#14141a] rounded-xl p-5 border border-black/5 dark:border-white/4 shadow-sm dark:shadow-none transition-colors">
 
         {/* ── KIRI: 3 Card Cover Besar ── */}
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
           {recommendedNovels.slice(0, 3).map((novel) => (
             <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
-              <div class="relative aspect-[3/4.5] rounded-lg overflow-hidden bg-[#1a1a1e] mb-1.5">
+              <div class="relative aspect-[3/4.5] rounded-lg overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
                 ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-600 text-xs">No Cover</div>
+                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-xs">No Cover</div>
                 )}
                 <span class="absolute top-1.5 left-1.5 bg-black/75 text-green-400 text-[9px] font-semibold px-1.5 py-0.5 rounded capitalize backdrop-blur-sm">{novel.status}</span>
-                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 dark:opacity-100"></div>
               </div>
               <span class="text-zinc-500 text-[10px] font-medium px-0.5">{novel.chapters?.length || 0} Chapters</span>
-              <h3 class="text-zinc-300 text-xs font-semibold line-clamp-2 leading-snug px-0.5 m-0 group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+              <h3 class="text-zinc-800 dark:text-zinc-300 text-xs font-semibold line-clamp-2 leading-snug px-0.5 m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
             </a>
           ))}
         </div>
@@ -189,18 +189,18 @@ const popularNovels = [...novels].sort((a, b) => {
         {/* ── KANAN: Grid List Card Kecil ── */}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 content-start">
           {recommendedNovels.slice(3, 9).map((novel) => (
-            <a href={`/series/${novel.slug}`} class="flex gap-3 no-underline p-2 rounded-lg hover:bg-white/5 transition-colors group">
-              <div class="w-12 h-16 rounded-md overflow-hidden bg-[#1a1a1e] shrink-0">
+            <a href={`/series/${novel.slug}`} class="flex gap-3 no-underline p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors group">
+              <div class="w-12 h-16 rounded-md overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] shrink-0 transition-colors">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-600 text-[10px]">N</div>
+                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px]">N</div>
                 )}
               </div>
               <div class="flex flex-col justify-center min-w-0 gap-0.5">
-                <span class="text-green-400 text-[9px] font-semibold capitalize leading-none">{novel.status}</span>
+                <span class="text-green-500 dark:text-green-400 text-[9px] font-semibold capitalize leading-none">{novel.status}</span>
                 <span class="text-zinc-500 text-[10px] font-medium leading-none">{novel.chapters?.length || 0} Ch</span>
-                <h3 class="text-zinc-300 text-[11px] font-semibold line-clamp-2 leading-tight m-0 group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                <h3 class="text-zinc-800 dark:text-zinc-300 text-[11px] font-semibold line-clamp-2 leading-tight m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
               </div>
             </a>
           ))}
@@ -213,7 +213,7 @@ const popularNovels = [...novels].sort((a, b) => {
   <!-- ═══════════════ UPDATE (Grid Utama) ═══════════════ -->
   {updateNovels.length > 0 && (
     <section class="mb-10" id="update">
-      <h2 class="text-lg font-bold text-white mb-4 pb-2 border-b-2 border-white/6">Update</h2>
+      <h2 class="text-lg font-bold text-black dark:text-white mb-4 pb-2 border-b-2 border-black/10 dark:border-white/6 transition-colors">Update</h2>
       {error && <p class="text-red-500 text-sm mb-4">Gagal memuat data: {error.message}</p>}
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-3.5">
         {updateNovels.map((novel) => {
@@ -221,11 +221,11 @@ const popularNovels = [...novels].sort((a, b) => {
           const primaryTag = novel.tags?.[0] || '';
           return (
             <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
-              <div class="relative aspect-[3/4.2] rounded-lg overflow-hidden bg-[#1a1a1e] mb-1.5">
+              <div class="relative aspect-[3/4.2] rounded-lg overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
                 ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-600 text-[10px] font-bold">No Cover</div>
+                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px] font-bold">No Cover</div>
                 )}
                 {/* Badge genre */}
                 {primaryTag && (
@@ -233,13 +233,13 @@ const popularNovels = [...novels].sort((a, b) => {
                 )}
                 {/* Badge chapter */}
                 {latestCh > 0 && (
-                  <span class="absolute bottom-1.5 left-1.5 bg-black/80 text-zinc-200 text-[9px] font-semibold px-1.5 py-0.5 rounded-sm backdrop-blur-sm">Ch. {latestCh}</span>
+                  <span class="absolute bottom-1.5 left-1.5 bg-white/80 dark:bg-black/80 text-black dark:text-zinc-200 text-[9px] font-semibold px-1.5 py-0.5 rounded-sm backdrop-blur-sm transition-colors">Ch. {latestCh}</span>
                 )}
                 {/* Hover overlay */}
-                <div class="absolute inset-0 bg-transparent group-hover:bg-black/30 transition-colors duration-300"></div>
+                <div class="absolute inset-0 bg-transparent group-hover:bg-black/10 dark:group-hover:bg-black/30 transition-colors duration-300"></div>
               </div>
               <div class="px-0.5">
-                <h3 class="text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                <h3 class="text-zinc-900 dark:text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
                 <span class="text-zinc-600 text-[9px] font-medium">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span>
               </div>
             </a>
@@ -252,13 +252,13 @@ const popularNovels = [...novels].sort((a, b) => {
   <!-- ═══════════════ POPULAR (Tab + Grid) ═══════════════ -->
   {popularNovels.length > 0 && (
     <section class="mb-10" id="popular">
-      <h2 class="text-lg font-bold text-white mb-4 pb-2 border-b-2 border-white/6">Popular</h2>
+      <h2 class="text-lg font-bold text-black dark:text-white mb-4 pb-2 border-b-2 border-black/10 dark:border-white/6 transition-colors">Popular</h2>
 
       <!-- Tabs -->
       <div class="flex gap-1.5 flex-wrap mb-4" id="pop-tabs">
         <button class="text-xs text-white font-medium px-3.5 py-1.5 rounded-md bg-blue-600 border border-blue-600 cursor-pointer transition-all sh-tab-active" data-period="all">All</button>
-        <button class="text-xs text-zinc-400 font-medium px-3.5 py-1.5 rounded-md bg-transparent border border-white/8 cursor-pointer transition-all hover:text-white hover:border-white/20 hover:bg-white/5" data-period="weekly">Weekly</button>
-        <button class="text-xs text-zinc-400 font-medium px-3.5 py-1.5 rounded-md bg-transparent border border-white/8 cursor-pointer transition-all hover:text-white hover:border-white/20 hover:bg-white/5" data-period="monthly">Monthly</button>
+        <button class="text-xs text-zinc-600 dark:text-zinc-400 font-medium px-3.5 py-1.5 rounded-md bg-transparent border border-black/10 dark:border-white/8 cursor-pointer transition-all hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5" data-period="weekly">Weekly</button>
+        <button class="text-xs text-zinc-600 dark:text-zinc-400 font-medium px-3.5 py-1.5 rounded-md bg-transparent border border-black/10 dark:border-white/8 cursor-pointer transition-all hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5" data-period="monthly">Monthly</button>
       </div>
 
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-3.5">
@@ -267,22 +267,22 @@ const popularNovels = [...novels].sort((a, b) => {
           const primaryTag = novel.tags?.[0] || '';
           return (
             <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
-              <div class="relative aspect-[3/4.2] rounded-lg overflow-hidden bg-[#1a1a1e] mb-1.5">
+              <div class="relative aspect-[3/4.2] rounded-lg overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
                 ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-600 text-[10px] font-bold">No Cover</div>
+                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px] font-bold">No Cover</div>
                 )}
                 {primaryTag && (
                   <span class="absolute top-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-sm text-white capitalize bg-indigo-500">{primaryTag}</span>
                 )}
                 {latestCh > 0 && (
-                  <span class="absolute bottom-1.5 left-1.5 bg-black/80 text-zinc-200 text-[9px] font-semibold px-1.5 py-0.5 rounded-sm backdrop-blur-sm">Ch. {latestCh}</span>
+                  <span class="absolute bottom-1.5 left-1.5 bg-white/80 dark:bg-black/80 text-black dark:text-zinc-200 text-[9px] font-semibold px-1.5 py-0.5 rounded-sm backdrop-blur-sm transition-colors">Ch. {latestCh}</span>
                 )}
-                <div class="absolute inset-0 bg-transparent group-hover:bg-black/30 transition-colors duration-300"></div>
+                <div class="absolute inset-0 bg-transparent group-hover:bg-black/10 dark:group-hover:bg-black/30 transition-colors duration-300"></div>
               </div>
               <div class="px-0.5">
-                <h3 class="text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                <h3 class="text-zinc-900 dark:text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
                 <span class="text-zinc-600 text-[9px] font-medium">{novel.chapters?.length || 0} chapters</span>
               </div>
             </a>
@@ -292,11 +292,6 @@ const popularNovels = [...novels].sort((a, b) => {
     </section>
   )}
 
-  <!-- ═══════════════ FOOTER ═══════════════ -->
-  <footer class="border-t border-white/6 pt-8 pb-12 mt-4 text-center">
-    <p class="text-2xl font-black text-white mb-2 tracking-wider">WEBNOVEL</p>
-    <p class="text-zinc-600 text-[11px]">Copyright &copy; {new Date().getFullYear()} · All Rights Reserved</p>
-  </footer>
 </MainLayout>
 
 <script>
@@ -307,9 +302,9 @@ const popularNovels = [...novels].sort((a, b) => {
       tab.addEventListener('click', () => {
         popTabs.forEach((t) => {
           t.classList.remove('bg-blue-600', 'border-blue-600', 'text-white');
-          t.classList.add('bg-transparent', 'border-white/8', 'text-zinc-400');
+          t.classList.add('bg-transparent', 'border-black/10', 'dark:border-white/8', 'text-zinc-600', 'dark:text-zinc-400');
         });
-        tab.classList.remove('bg-transparent', 'border-white/8', 'text-zinc-400');
+        tab.classList.remove('bg-transparent', 'border-black/10', 'dark:border-white/8', 'text-zinc-600', 'dark:text-zinc-400');
         tab.classList.add('bg-blue-600', 'border-blue-600', 'text-white');
       });
     });
