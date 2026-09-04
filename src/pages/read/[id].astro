@@ -76,6 +76,25 @@ if (userId) {
 ---
 
 <MainLayout>
+  <!-- FLOATING NAVBAR -->
+  <div id="readingNavbar" class="fixed top-4 left-4 right-4 md:max-w-4xl md:mx-auto z-50 bg-[#1c1c1e] text-white rounded-2xl flex items-center justify-between px-6 py-4 shadow-[0_10px_40px_rgba(0,0,0,0.5)] transition-all duration-300 opacity-0 pointer-events-none -translate-y-4 border border-white/10">
+    <a href={`/series/${chapter.novels.slug}`} class="text-zinc-300 hover:text-white transition-colors p-2 -ml-2 rounded-full hover:bg-white/10">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+    </a>
+    <div class="flex-1 text-center truncate px-4">
+      <span class="text-sm font-bold text-white">{chapter.novels.title}</span>
+      <span class="text-zinc-500 font-bold mx-2">&gt;</span>
+      <span class="text-sm font-medium text-indigo-400">Bab {chapter.chapter_number}</span>
+    </div>
+    <a href="/" class="text-zinc-300 hover:text-white transition-colors p-2 -mr-2 rounded-full hover:bg-white/10">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg>
+    </a>
+  </div>
+
   <div class="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-50 flex flex-col gap-3">
     <button id="tocToggleBtn" class="bg-blue-600 text-white p-4 rounded-full shadow-2xl shadow-blue-600/30 hover:bg-blue-500 transition-transform hover:scale-110 flex items-center justify-center group" title="Daftar Isi">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -307,6 +326,33 @@ if (userId) {
       if (e.key === 'Escape') {
         if (!tocModal.classList.contains('hidden')) closeModal(tocModal, tocModalContent);
       } 
+    });
+
+    // ==========================================
+    // LOGIKA FLOATING NAVBAR
+    // ==========================================
+    const readingNavbar = document.getElementById('readingNavbar');
+    document.addEventListener('click', (e) => {
+      // Abaikan klik pada elemen interaktif
+      if (
+        e.target.closest('a') || 
+        e.target.closest('button') || 
+        e.target.closest('input') || 
+        e.target.closest('textarea') || 
+        e.target.closest('#readingNavbar') ||
+        e.target.closest('#tocModal')
+      ) {
+        return;
+      }
+      
+      // Toggle navbar visibility
+      if (readingNavbar) {
+        if (readingNavbar.classList.contains('opacity-0')) {
+          readingNavbar.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
+        } else {
+          readingNavbar.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
+        }
+      }
     });
   });
 </script>
