@@ -76,24 +76,92 @@ if (Astro.request.method === "POST") {
 ---
 
 <MainLayout>
+  <!-- Floating Nav Buttons -->
+  <div class="fixed top-4 left-4 right-4 z-50 flex justify-between items-center pointer-events-none">
+     <a href="/" class="pointer-events-auto bg-[#1c1c1e]/50 hover:bg-[#1c1c1e] backdrop-blur-md text-white p-3 rounded-full transition shadow-lg border border-white/5">
+       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+     </a>
+     <a href="/" class="pointer-events-auto bg-[#1c1c1e]/50 hover:bg-[#1c1c1e] backdrop-blur-md text-white p-3 rounded-full transition shadow-lg border border-white/5">
+       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+     </a>
+  </div>
+
+  <!-- Hero Header -->
+  <div class="relative w-full min-h-[300px] md:min-h-[400px] bg-[#0a0a0a] overflow-hidden pt-24 pb-8 flex flex-col justify-end border-b border-white/5">
+    <!-- Blurred Background -->
+    {novel.cover_url && (
+      <div class="absolute inset-0 z-0 pointer-events-none">
+        <img src={novel.cover_url} alt="" class="w-full h-full object-cover blur-3xl opacity-50 transform scale-110" />
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-50 dark:from-[#09090b] via-zinc-50/50 dark:via-[#09090b]/50 to-transparent"></div>
+        <div class="absolute inset-0 bg-black/40 dark:bg-black/60"></div>
+      </div>
+    )}
+    
+    <!-- Hero Content -->
+    <div class="relative z-10 w-full px-4 md:px-8">
+      <div class="max-w-6xl mx-auto w-full flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-end">
+        
+        <!-- Cover -->
+        <div class="w-[160px] md:w-[220px] aspect-[3/4] flex-shrink-0 rounded-xl overflow-hidden shadow-2xl border border-white/10 relative">
+           {novel.cover_url ? (
+             <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" />
+           ) : (
+             <div class="w-full h-full bg-zinc-800 flex items-center justify-center text-zinc-500 text-xs font-bold uppercase">No Cover</div>
+           )}
+        </div>
+
+        <!-- Info & Buttons -->
+        <div class="flex-1 flex flex-col w-full text-center md:text-left mt-4 md:mt-0">
+          <h1 class="text-3xl md:text-5xl font-black text-black dark:text-white mb-2 leading-tight drop-shadow-lg">{novel.title}</h1>
+          <p class="text-zinc-600 dark:text-zinc-300 font-medium mb-6 drop-shadow-md">{novel.profiles?.username || 'Anonim'}</p>
+          
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+             {firstChapter ? (
+               <a href={`/read/${firstChapter.id}`} class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-indigo-500 transition shadow-lg flex items-center justify-center gap-2 text-sm flex-1 md:flex-none">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" /></svg>
+                 Baca
+               </a>
+             ) : (
+               <button disabled class="bg-zinc-200 dark:bg-[#242424] text-zinc-500 px-6 py-2.5 rounded-xl font-bold cursor-not-allowed flex items-center justify-center gap-2 text-sm flex-1 md:flex-none border border-black/5 dark:border-white/5">
+                 No Chapters
+               </button>
+             )}
+
+             <form method="POST" class="flex-1 md:flex-none">
+               {isBookmarked ? (
+                 <>
+                   <input type="hidden" name="action" value="remove_bookmark" />
+                   <button type="submit" class="w-full md:w-auto bg-zinc-200 dark:bg-[#242424] text-zinc-900 dark:text-white px-6 py-2.5 rounded-xl font-bold hover:bg-zinc-300 dark:hover:bg-[#333] transition flex items-center justify-center gap-2 border border-black/5 dark:border-white/5 shadow-lg text-sm">
+                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" /></svg>
+                     Bookmarked
+                   </button>
+                 </>
+               ) : (
+                 <>
+                   <input type="hidden" name="action" value="add_bookmark" />
+                   <button type="submit" class="w-full md:w-auto bg-zinc-200 dark:bg-[#242424] text-zinc-900 dark:text-white px-6 py-2.5 rounded-xl font-bold hover:bg-zinc-300 dark:hover:bg-[#333] transition flex items-center justify-center gap-2 border border-black/5 dark:border-white/5 shadow-lg text-sm">
+                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+                     Bookmark
+                   </button>
+                 </>
+               )}
+             </form>
+             
+             <button class="bg-zinc-200 dark:bg-[#242424] text-zinc-900 dark:text-white px-6 py-2.5 rounded-xl font-bold hover:bg-zinc-300 dark:hover:bg-[#333] transition flex items-center justify-center gap-2 border border-black/5 dark:border-white/5 shadow-lg text-sm flex-1 md:flex-none">
+               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></svg>
+               Tambah ke Readlist
+             </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="max-w-6xl mx-auto mt-10 px-4 md:px-0 mb-20">
     <div class="flex flex-col lg:flex-row gap-8">
       
       <div class="w-full lg:w-1/3 xl:w-[30%] flex flex-col gap-6">
         
-        <div class="relative w-[200px] sm:w-[250px] lg:w-full mx-auto aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 transition-colors">
-          {novel.cover_url ? (
-            <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" />
-          ) : (
-            <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 font-bold uppercase text-xs transition-colors">No Cover</div>
-          )}
-          <div class="absolute top-3 right-3 bg-[#facc15] text-black text-[10px] font-black px-3 py-1.5 rounded-full uppercase shadow-lg flex items-center gap-1">
-             <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd" />
-            </svg>
-            Trending!
-          </div>
-        </div>
+        
 
         <div class="flex items-center justify-between bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-2xl p-4 shadow-lg transition-colors">
            <div class="text-center flex-1">
@@ -154,61 +222,10 @@ if (Astro.request.method === "POST") {
       <div class="flex-1 flex flex-col gap-8">
         
         <div class="bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-3xl p-6 md:p-8 shadow-lg transition-colors">
-          <h1 class="text-3xl md:text-5xl font-black text-black dark:text-white mb-4 leading-tight tracking-tight transition-colors">{novel.title}</h1>
-          <p class="text-sm text-zinc-600 dark:text-zinc-500 mb-6 font-medium transition-colors">Ditulis oleh <span class="text-zinc-900 dark:text-zinc-200 transition-colors">{novel.profiles?.username || 'Anonim'}</span></p>
+          
           <p class="text-zinc-700 dark:text-zinc-300 text-sm md:text-base leading-relaxed line-clamp-3 mb-8 transition-colors">{novel.description}</p>
           
-          <div class="flex flex-wrap items-center gap-3">
-            {firstChapter ? (
-              <a href={`/read/${firstChapter.id}`} class="bg-rose-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-rose-500 transition shadow-lg shadow-rose-600/20 text-sm md:text-base flex-1 md:flex-none text-center">
-                Read Chapter 1
-              </a>
-            ) : (
-              <button disabled class="bg-zinc-200 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 px-8 py-3.5 rounded-xl font-bold cursor-not-allowed text-sm md:text-base flex-1 md:flex-none transition-colors">
-                No Chapters Yet
-              </button>
-            )}
-
-            {userId ? (
-              <form method="POST" class="flex-1 md:flex-none">
-                {isBookmarked ? (
-                  <>
-                    <input type="hidden" name="action" value="remove_bookmark" />
-                    <button type="submit" class="w-full bg-blue-600 text-white px-6 py-3.5 rounded-xl font-bold hover:bg-blue-500 transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 text-sm md:text-base">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
-                      </svg>
-                      Bookmarked
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <input type="hidden" name="action" value="add_bookmark" />
-                    <button type="submit" class="w-full bg-blue-600 text-white px-6 py-3.5 rounded-xl font-bold hover:bg-blue-500 transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 text-sm md:text-base">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                      </svg>
-                      Bookmark
-                    </button>
-                  </>
-                )}
-              </form>
-            ) : (
-              <button onclick="alert('Please login to bookmark!')" class="flex-1 md:flex-none bg-blue-600 text-white px-6 py-3.5 rounded-xl font-bold hover:bg-blue-500 transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 text-sm md:text-base">
-                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                  </svg>
-                  Bookmark
-              </button>
-            )}
-
-            <div class="w-full md:w-auto mt-4 md:mt-0 ml-auto text-center md:text-right">
-                <a href="#" class="text-zinc-600 dark:text-zinc-500 font-bold text-xs uppercase tracking-widest hover:text-black dark:hover:text-white transition-colors flex items-center justify-center md:justify-end gap-1">
-                Read Now 
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                </a>
-            </div>
-          </div>
+          
         </div>
 
         <div class="bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-3xl p-6 md:p-8 shadow-lg transition-colors">

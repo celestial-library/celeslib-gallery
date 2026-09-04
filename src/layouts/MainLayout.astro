@@ -9,6 +9,8 @@ import { supabase } from '../lib/supabase';
 import Footer from '../components/Footer.astro';
 const auth = Astro.locals.auth();
 const isReadPage = Astro.url.pathname.startsWith('/read/');
+const isSeriesPage = Astro.url.pathname.startsWith('/series/');
+const hideGlobalNav = isReadPage || isSeriesPage;
 const isSearchPage = Astro.url.pathname.startsWith('/search');
 const user = await Astro.locals.currentUser();
 
@@ -55,8 +57,8 @@ if (auth?.userId && user) {
     <meta name="viewport" content="width=device-width" />
     <title>WebNovel Platform</title>
   </head>
-  <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen transition-colors duration-300" data-read-page={isReadPage ? "true" : "false"}>
-    {!isReadPage && (
+  <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen transition-colors duration-300" data-read-page={hideGlobalNav ? "true" : "false"}>
+    {!hideGlobalNav && (
       <nav class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-colors duration-300">
         <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-zinc-900 dark:text-white col-span-1">WEBNOVEL</a>
         
@@ -103,7 +105,7 @@ if (auth?.userId && user) {
       <div class="flex-grow">
         <slot />
       </div>
-      {!isReadPage && <Footer />}
+      {!hideGlobalNav && <Footer />}
     </main>
 
     <div class="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-50 flex flex-col gap-3">
