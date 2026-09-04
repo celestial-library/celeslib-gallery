@@ -77,17 +77,19 @@ if (Astro.request.method === "POST") {
 
 <MainLayout>
   <!-- Floating Nav Buttons -->
-  <div class="fixed top-4 left-4 right-4 z-50 flex justify-between items-center pointer-events-none">
-     <a href="/" class="pointer-events-auto bg-[#1c1c1e]/50 hover:bg-[#1c1c1e] backdrop-blur-md text-white p-3 rounded-full transition shadow-lg border border-white/5">
-       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
-     </a>
-     <a href="/" class="pointer-events-auto bg-[#1c1c1e]/50 hover:bg-[#1c1c1e] backdrop-blur-md text-white p-3 rounded-full transition shadow-lg border border-white/5">
-       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
-     </a>
+  <div class="fixed top-4 left-0 right-0 z-50 pointer-events-none flex justify-center">
+    <div class="w-full max-w-6xl px-4 md:px-8 flex justify-between items-center">
+       <a href="/" class="pointer-events-auto bg-[#1c1c1e]/50 hover:bg-[#1c1c1e] backdrop-blur-md text-white p-3 rounded-full transition shadow-lg border border-white/5">
+         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+       </a>
+       <a href="/" class="pointer-events-auto bg-[#1c1c1e]/50 hover:bg-[#1c1c1e] backdrop-blur-md text-white p-3 rounded-full transition shadow-lg border border-white/5">
+         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+       </a>
+    </div>
   </div>
 
   <!-- Hero Header -->
-  <div class="relative w-full min-h-[300px] md:min-h-[400px] bg-[#0a0a0a] overflow-hidden pt-24 pb-8 flex flex-col justify-end border-b border-white/5">
+  <div class="relative w-full min-h-[300px] md:min-h-[400px] bg-[#0a0a0a] overflow-hidden pt-24 pb-12 flex flex-col justify-end border-b border-white/5">
     <!-- Blurred Background -->
     {novel.cover_url && (
       <div class="absolute inset-0 z-0 pointer-events-none">
@@ -154,6 +156,17 @@ if (Astro.request.method === "POST") {
           </div>
         </div>
       </div>
+
+      <!-- Description -->
+      <div class="max-w-6xl mx-auto w-full mt-6 md:mt-8 text-left">
+        <div class="text-zinc-200 text-sm md:text-base leading-relaxed line-clamp-3 relative group">
+          {novel.description}
+          <div class="absolute bottom-0 right-0 bg-gradient-to-l from-[#0a0a0a] via-[#0a0a0a] pl-16 pr-1">
+            <span class="text-indigo-400 font-bold cursor-pointer hover:text-indigo-300 text-sm">... Read More</span>
+          </div>
+        </div>
+      </div>
+      
     </div>
   </div>
   <div class="max-w-6xl mx-auto mt-10 px-4 md:px-0 mb-20">
@@ -223,7 +236,7 @@ if (Astro.request.method === "POST") {
         
         <div class="bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-3xl p-6 md:p-8 shadow-lg transition-colors">
           
-          <p class="text-zinc-700 dark:text-zinc-300 text-sm md:text-base leading-relaxed line-clamp-3 mb-8 transition-colors">{novel.description}</p>
+          
           
           
         </div>
