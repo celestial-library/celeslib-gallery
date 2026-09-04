@@ -10,7 +10,8 @@ const currentPage = pageParam ? parseInt(pageParam) : 1;
 const orderBy = Astro.url.searchParams.get('order_by') || 'latest';
 const typeFilter = Astro.url.searchParams.get('type') || 'all';
 const statusFilter = Astro.url.searchParams.get('status') || 'all';
-const genreFilter = Astro.url.searchParams.get('genre') || 'all';
+const includeGenres = Astro.url.searchParams.getAll('include_genre');
+const excludeGenres = Astro.url.searchParams.getAll('exclude_genre');
 
 // 2. Batas Item Per Halaman
 const ITEMS_PER_PAGE = 20;
@@ -26,9 +27,25 @@ const { data: tagData, error: tagError } = await supabase
   .select('tags')
   .not('tags', 'is', null);
 
-// Ekstrak tag unik dan urutkan abjad
+// Ekstrak tag unik, normalkan (case-insensitive & trim), dan petakan ke nilai aslinya di DB
 const rawTags = (tagData || []).flatMap(novel => novel.tags || []);
-const uniqueGenres = [...new Set(rawTags)].sort();
+
+// Map: UI Label -> Set of Original DB Tags
+const genreMap = new Map();
+
+rawTags.forEach(tag => {
+  if (!tag || typeof tag !== 'string') return;
+  // Normalize tag for UI (e.g. " Action " or "action" -> "Action")
+  const normalized = tag.trim().toLowerCase();
+  const uiLabel = normalized.charAt(0).toUpperCase() + normalized.slice(1);
+  
+  if (!genreMap.has(uiLabel)) {
+    genreMap.set(uiLabel, new Set());
+  }
+  genreMap.get(uiLabel).add(tag); // add the original DB string to match against
+});
+
+const uniqueGenres = Array.from(genreMap.keys()).sort();
 
 // 4. Bangun Kueri Dinamis Supabase
 // PERBAIKAN: Menambahkan 'description' dan 'chapters' ke dalam .select()
@@ -38,14 +55,38 @@ let dbQuery = supabase
 
 if (q) dbQuery = dbQuery.ilike('title', `%${q}%`);
 
+if (typeFilter !== 'all') {
+  dbQuery = dbQuery.ilike('type', typeFilter);
+}
+
 if (statusFilter !== 'all') {
   dbQuery = dbQuery.eq('status', statusFilter);
 } else {
   dbQuery = dbQuery.neq('status', 'pending').neq('status', 'rejected');
 }
 
-if (genreFilter !== 'all') {
-  dbQuery = dbQuery.contains('tags', [genreFilter]);
+if (includeGenres.length > 0) {
+  includeGenres.forEach(uiGenre => {
+    const variations = genreMap.get(uiGenre);
+    if (variations) {
+      dbQuery = dbQuery.overlaps('tags', Array.from(variations));
+    } else {
+      dbQuery = dbQuery.contains('tags', [uiGenre]);
+    }
+  });
+}
+
+if (excludeGenres.length > 0) {
+  excludeGenres.forEach(uiGenre => {
+    const variations = genreMap.get(uiGenre);
+    if (variations) {
+      // Supabase JS .not() requires manual Postgres array formatting when passing arrays
+      const pgArray = `{${Array.from(variations).map(v => `"${v}"`).join(',')}}`;
+      dbQuery = dbQuery.not('tags', 'ov', pgArray);
+    } else {
+      dbQuery = dbQuery.not('tags', 'cs', `{"${uiGenre}"}`);
+    }
+  });
 }
 
 if (orderBy === 'latest') {
@@ -102,9 +143,9 @@ function timeAgo(dateString: string) {
       <div class="flex items-center gap-3 mb-8 relative">
         <input type="text" name="q" value={q} placeholder="Search series..." class="w-full bg-zinc-100 dark:bg-[#1a1a1c] border border-black/5 dark:border-white/5 rounded-lg px-4 py-3 text-black dark:text-white focus:outline-none text-lg font-medium transition-colors" />
         {q && (
-          <a href="/search" class="absolute right-[70px] text-zinc-500 hover:text-black dark:hover:text-white transition cursor-pointer">
+          <button type="submit" onclick="document.querySelector('input[name=q]').value='';" class="absolute right-[70px] text-zinc-500 hover:text-black dark:hover:text-white transition cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </a>
+          </button>
         )}
         <button type="submit" class="hidden">Search</button>
 
@@ -115,7 +156,7 @@ function timeAgo(dateString: string) {
       </div>
 
       <!-- Filter Container -->
-      <div id="filterContainer" class={`${(typeFilter !== 'all' || statusFilter !== 'all' || genreFilter !== 'all' || orderBy !== 'latest') ? '' : 'hidden'} mb-10`}>
+      <div id="filterContainer" class={`${(typeFilter !== 'all' || statusFilter !== 'all' || includeGenres.length > 0 || excludeGenres.length > 0 || orderBy !== 'latest') ? '' : 'hidden'} mb-10`}>
         <div class="bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-2xl p-6 md:p-8 shadow-lg transition-colors duration-300 relative">
           
           <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-8 pt-2">
@@ -125,12 +166,12 @@ function timeAgo(dateString: string) {
                 <span class="text-zinc-400 font-bold text-xs uppercase tracking-wider">Type</span>
                 <div class="flex flex-wrap gap-2">
                   <label class="cursor-pointer">
-                    <input type="radio" name="type" value="all" checked={typeFilter === 'all'} class="hidden peer" onchange="document.getElementById('filterForm').submit()" />
+                    <input type="radio" name="type" value="all" checked={typeFilter === 'all'} class="hidden peer" />
                     <div class="px-4 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-200 dark:bg-[#1e1e1e] peer-checked:bg-blue-600 peer-checked:text-white hover:bg-black/10 dark:hover:bg-white/10 transition">Any</div>
                   </label>
                   {allTypes.map(type => (
                     <label class="cursor-pointer">
-                      <input type="radio" name="type" value={type.toLowerCase()} checked={typeFilter === type.toLowerCase()} class="hidden peer" onchange="document.getElementById('filterForm').submit()" />
+                      <input type="radio" name="type" value={type.toLowerCase()} checked={typeFilter === type.toLowerCase()} class="hidden peer" />
                       <div class="px-4 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-200 dark:bg-[#1e1e1e] peer-checked:bg-blue-600 peer-checked:text-white hover:bg-black/10 dark:hover:bg-white/10 transition">{type}</div>
                     </label>
                   ))}
@@ -139,18 +180,29 @@ function timeAgo(dateString: string) {
 
               <div class="flex flex-col gap-3 min-w-0 flex-1">
                 <span class="text-zinc-400 font-bold text-xs uppercase tracking-wider">Genre</span>
-                <div class="flex flex-wrap overflow-y-auto max-h-[120px] gap-2 items-start pr-2 scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-700">
-                  <label class="cursor-pointer">
-                    <input type="radio" name="genre" value="all" checked={genreFilter === 'all'} class="hidden peer" onchange="document.getElementById('filterForm').submit()" />
-                    <div class="px-4 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-200 dark:bg-[#1e1e1e] peer-checked:bg-blue-600 peer-checked:text-white hover:bg-black/10 dark:hover:bg-white/10 transition">Any</div>
-                  </label>
-                  
-                  {uniqueGenres.map(genre => (
-                    <label class="cursor-pointer">
-                      <input type="radio" name="genre" value={genre} checked={genreFilter === genre} class="hidden peer" onchange="document.getElementById('filterForm').submit()" />
-                      <div class="px-4 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-200 dark:bg-[#1e1e1e] peer-checked:bg-blue-600 peer-checked:text-white hover:bg-black/10 dark:hover:bg-white/10 transition">{genre}</div>
-                    </label>
-                  ))}
+                <div class="flex flex-wrap overflow-y-auto max-h-[120px] gap-2 items-start pr-2 scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-700" id="genreContainer">
+                  {uniqueGenres.map(genre => {
+                    let state = 'neutral';
+                    if (includeGenres.includes(genre)) state = 'include';
+                    else if (excludeGenres.includes(genre)) state = 'exclude';
+                    
+                    return (
+                      <button 
+                        type="button" 
+                        class={`genre-btn flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-semibold transition-all border
+                          ${state === 'neutral' ? 'bg-zinc-200 dark:bg-[#1e1e1e] text-zinc-600 dark:text-zinc-400 border-transparent hover:bg-black/10 dark:hover:bg-white/10' : ''}
+                          ${state === 'include' ? 'bg-green-500 text-white border-green-600 shadow-sm' : ''}
+                          ${state === 'exclude' ? 'bg-red-500 text-white border-red-600 shadow-sm' : ''}
+                        `}
+                        data-genre={genre}
+                        data-state={state}
+                      >
+                        {state === 'include' && <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>}
+                        {state === 'exclude' && <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>}
+                        <span class="pointer-events-none">{genre}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -166,11 +218,11 @@ function timeAgo(dateString: string) {
                   
                   <div id="sortDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-[140px] bg-white dark:bg-[#1a1a1c] border border-black/10 dark:border-white/10 rounded-xl shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible translate-y-[-10px] transition-all duration-300">
                     <label class="cursor-pointer block">
-                      <input type="radio" name="order_by" value="latest" checked={orderBy === 'latest'} class="hidden peer" onchange="document.getElementById('filterForm').submit()" />
+                      <input type="radio" name="order_by" value="latest" checked={orderBy === 'latest'} class="hidden peer" />
                       <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#121214] peer-checked:bg-blue-600 peer-checked:text-white transition">Latest</div>
                     </label>
                     <label class="cursor-pointer block">
-                      <input type="radio" name="order_by" value="popular" checked={orderBy === 'popular'} class="hidden peer" onchange="document.getElementById('filterForm').submit()" />
+                      <input type="radio" name="order_by" value="popular" checked={orderBy === 'popular'} class="hidden peer" />
                       <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#121214] peer-checked:bg-blue-600 peer-checked:text-white transition">Popular</div>
                     </label>
                   </div>
@@ -187,12 +239,12 @@ function timeAgo(dateString: string) {
                   
                   <div id="statusDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-[140px] bg-white dark:bg-[#1a1a1c] border border-black/10 dark:border-white/10 rounded-xl shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible translate-y-[-10px] transition-all duration-300">
                     <label class="cursor-pointer block">
-                      <input type="radio" name="status" value="all" checked={statusFilter === 'all'} class="hidden peer" onchange="document.getElementById('filterForm').submit()" />
+                      <input type="radio" name="status" value="all" checked={statusFilter === 'all'} class="hidden peer" />
                       <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#121214] peer-checked:bg-blue-600 peer-checked:text-white transition">Any</div>
                     </label>
                     {allStatuses.map(s => (
                       <label class="cursor-pointer block">
-                        <input type="radio" name="status" value={s.toLowerCase()} checked={statusFilter === s.toLowerCase()} class="hidden peer" onchange="document.getElementById('filterForm').submit()" />
+                        <input type="radio" name="status" value={s.toLowerCase()} checked={statusFilter === s.toLowerCase()} class="hidden peer" />
                         <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#121214] peer-checked:bg-blue-600 peer-checked:text-white transition">{s}</div>
                       </label>
                     ))}
@@ -201,6 +253,15 @@ function timeAgo(dateString: string) {
               </div>
             </div>
 
+          </div>
+
+          <!-- Apply Filter Button and Hidden Inputs -->
+          <div class="mt-8 flex justify-end items-center border-t border-black/5 dark:border-white/5 pt-6">
+            <div id="hiddenInputsContainer"></div>
+            <button type="submit" id="applyFiltersBtn" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-md transition-colors flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+              Apply Filters
+            </button>
           </div>
         </div>
       </div>
@@ -334,6 +395,81 @@ function timeAgo(dateString: string) {
         filterContainer.classList.toggle('hidden');
       });
     }
+
+    // Genre Multi-State Logic
+    const genreBtns = document.querySelectorAll('.genre-btn');
+    genreBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        let currentState = btn.getAttribute('data-state');
+        let newState = 'neutral';
+        if (currentState === 'neutral') newState = 'include';
+        else if (currentState === 'include') newState = 'exclude';
+        
+        btn.setAttribute('data-state', newState);
+        
+        // Update styling
+        btn.className = `genre-btn flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-semibold transition-all border ${
+          newState === 'neutral' ? 'bg-zinc-200 dark:bg-[#1e1e1e] text-zinc-600 dark:text-zinc-400 border-transparent hover:bg-black/10 dark:hover:bg-white/10' :
+          newState === 'include' ? 'bg-green-500 text-white border-green-600 shadow-sm' :
+          'bg-red-500 text-white border-red-600 shadow-sm'
+        }`;
+        
+        // Update SVG icon
+        let iconHtml = '';
+        if (newState === 'include') {
+          iconHtml = '<svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>';
+        } else if (newState === 'exclude') {
+          iconHtml = '<svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>';
+        }
+        
+        const genreText = btn.getAttribute('data-genre');
+        btn.innerHTML = `${iconHtml}<span class="pointer-events-none">${genreText}</span>`;
+      });
+    });
+
+    // Form Submission Logic
+    const filterForm = document.getElementById('filterForm');
+    const hiddenInputsContainer = document.getElementById('hiddenInputsContainer');
+    
+    if (filterForm && hiddenInputsContainer) {
+      filterForm.addEventListener('submit', () => {
+        hiddenInputsContainer.innerHTML = '';
+        
+        document.querySelectorAll('.genre-btn').forEach(btn => {
+          const state = btn.getAttribute('data-state');
+          const genre = btn.getAttribute('data-genre');
+          
+          if (state === 'include') {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'include_genre';
+            input.value = genre;
+            hiddenInputsContainer.appendChild(input);
+          } else if (state === 'exclude') {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'exclude_genre';
+            input.value = genre;
+            hiddenInputsContainer.appendChild(input);
+          }
+        });
+      });
+    }
+
+    // Dropdown Labels Update on Selection (Since no auto-submit anymore)
+    document.querySelectorAll('input[name="order_by"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const label = document.getElementById('sortDropdownLabel');
+        if (label) label.textContent = e.target.nextElementSibling.textContent;
+      });
+    });
+
+    document.querySelectorAll('input[name="status"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const label = document.getElementById('statusDropdownLabel');
+        if (label) label.textContent = e.target.nextElementSibling.textContent;
+      });
+    });
 
     // Dropdowns Setup function
     function setupDropdown(btnId, menuId, iconId) {
