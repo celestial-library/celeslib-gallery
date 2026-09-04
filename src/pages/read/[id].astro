@@ -77,78 +77,32 @@ if (userId) {
 
 <MainLayout>
   <div class="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-50 flex flex-col gap-3">
-    <button id="settingsToggleBtn" class="bg-zinc-800 text-white p-4 rounded-full shadow-xl hover:bg-zinc-700 transition-transform hover:scale-110 flex items-center justify-center group" title="Pengaturan Membaca">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-      <span class="absolute right-full mr-4 bg-zinc-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap">Personalisasi</span>
-    </button>
-    
     <button id="tocToggleBtn" class="bg-blue-600 text-white p-4 rounded-full shadow-2xl shadow-blue-600/30 hover:bg-blue-500 transition-transform hover:scale-110 flex items-center justify-center group" title="Daftar Isi">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
       </svg>
-      <span class="absolute right-full mr-4 bg-zinc-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap">Daftar Isi</span>
+      <span class="absolute right-full mr-4 bg-zinc-200 dark:bg-zinc-800 text-black dark:text-white text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap">Daftar Isi</span>
     </button>
   </div>
 
-  <div id="settingsModal" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 md:p-0 opacity-0 transition-opacity duration-300">
-    <div class="bg-[#0e0e10] border border-white/10 rounded-3xl w-full max-w-sm flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="settingsModalContent">
-      <div class="p-5 border-b border-white/5 flex justify-between items-center bg-[#121214] rounded-t-3xl">
-        <h2 class="text-lg font-black text-white">Personalisasi Tampilan</h2>
-        <button id="settingsCloseBtn" class="text-zinc-500 hover:text-white transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-      
-      <div class="p-6 space-y-6">
-        <div>
-          <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Warna Latar</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="setTheme('theme-dark')" class="py-2 rounded-xl bg-[#09090b] text-white border-2 border-transparent hover:border-blue-500 focus:border-blue-500 transition font-bold text-sm">Gelap</button>
-            <button onclick="setTheme('theme-light')" class="py-2 rounded-xl bg-[#f4f4f5] text-black border-2 border-transparent hover:border-blue-500 focus:border-blue-500 transition font-bold text-sm">Terang</button>
-            <button onclick="setTheme('theme-sepia')" class="py-2 rounded-xl bg-[#fdf6e3] text-[#433422] border-2 border-transparent hover:border-blue-500 focus:border-blue-500 transition font-bold text-sm">Sepia</button>
-          </div>
-        </div>
 
+  <div id="tocModal" class="fixed inset-0 z-[60] bg-white/80 dark:bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 md:p-0 opacity-0 transition-opacity duration-300">
+    <div class="bg-white dark:bg-[#0e0e10] border border-black/10 dark:border-white/10 rounded-3xl w-full max-w-lg h-[80vh] flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="tocModalContent">
+      <div class="p-6 border-b border-black/5 dark:border-white/5 flex justify-between items-center bg-zinc-100 dark:bg-[#121214] rounded-t-3xl transition-colors">
         <div>
-          <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Ukuran Teks</label>
-          <div class="flex bg-zinc-900 rounded-xl border border-zinc-800 overflow-hidden">
-            <button onclick="setFontSize('font-size-sm')" class="flex-1 py-3 text-zinc-400 hover:text-white hover:bg-zinc-800 transition font-bold text-sm border-r border-zinc-800">A-</button>
-            <button onclick="setFontSize('font-size-md')" class="flex-1 py-3 text-zinc-400 hover:text-white hover:bg-zinc-800 transition font-bold text-base border-r border-zinc-800">A</button>
-            <button onclick="setFontSize('font-size-lg')" class="flex-1 py-3 text-zinc-400 hover:text-white hover:bg-zinc-800 transition font-bold text-lg">A+</button>
-          </div>
+          <h2 class="text-xl font-black text-black dark:text-white transition-colors">Daftar Isi</h2>
+          <p class="text-xs text-zinc-600 dark:text-zinc-500 font-medium mt-1 transition-colors">{chapter.novels.title}</p>
         </div>
-
-        <div>
-          <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Gaya Huruf</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="setFontFamily('font-family-serif')" class="py-3 rounded-xl bg-zinc-900 text-white border border-zinc-800 hover:bg-zinc-800 transition font-serif font-bold text-sm">Serif (Klasik)</button>
-            <button onclick="setFontFamily('font-family-sans')" class="py-3 rounded-xl bg-zinc-900 text-white border border-zinc-800 hover:bg-zinc-800 transition font-sans font-bold text-sm">Sans (Modern)</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="tocModal" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 md:p-0 opacity-0 transition-opacity duration-300">
-    <div class="bg-[#0e0e10] border border-white/10 rounded-3xl w-full max-w-lg h-[80vh] flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="tocModalContent">
-      <div class="p-6 border-b border-white/5 flex justify-between items-center bg-[#121214] rounded-t-3xl">
-        <div>
-          <h2 class="text-xl font-black text-white">Daftar Isi</h2>
-          <p class="text-xs text-zinc-500 font-medium mt-1">{chapter.novels.title}</p>
-        </div>
-        <button id="tocCloseBtn" class="text-zinc-500 hover:text-white bg-white/5 hover:bg-white/10 p-2 rounded-full transition">
+        <button id="tocCloseBtn" class="text-zinc-500 dark:text-zinc-500 hover:text-black dark:hover:text-white bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 p-2 rounded-full transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
       <div class="p-4 overflow-y-auto flex-1 custom-scrollbar scroll-smooth" id="tocListContainer">
         <div class="flex flex-col gap-2">
           {allChapters?.map((c) => (
-            <a href={`/read/${c.id}`} id={`toc-chapter-${c.id}`} class={`p-4 rounded-2xl flex items-center gap-4 transition ${c.id === id ? 'bg-blue-600/10 border border-blue-500/30' : 'bg-black/40 hover:bg-zinc-900 border border-transparent hover:border-white/5'}`}>
-              <span class={`font-black text-xl w-10 text-center ${c.id === id ? 'text-blue-500' : 'text-zinc-600'}`}>{c.chapter_number}</span>
-              <span class={`font-medium line-clamp-2 leading-snug ${c.id === id ? 'text-white' : 'text-zinc-400'}`}>{c.title}</span>
+            <a href={`/read/${c.id}`} id={`toc-chapter-${c.id}`} class={`p-4 rounded-2xl flex items-center gap-4 transition ${c.id === id ? 'bg-blue-600/10 border border-blue-500/30' : 'bg-zinc-50 dark:bg-black/40 hover:bg-zinc-200 dark:hover:bg-zinc-900 border border-black/5 dark:border-transparent hover:border-black/10 dark:hover:border-white/5'}`}>
+              <span class={`font-black text-xl w-10 text-center ${c.id === id ? 'text-blue-500' : 'text-zinc-400 dark:text-zinc-600'}`}>{c.chapter_number}</span>
+              <span class={`font-medium line-clamp-2 leading-snug ${c.id === id ? 'text-black dark:text-white' : 'text-zinc-600 dark:text-zinc-400'}`}>{c.title}</span>
               {c.id === id && (
                 <div class="ml-auto flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
@@ -161,24 +115,24 @@ if (userId) {
     </div>
   </div>
 
-  <div class="max-w-3xl mx-auto mt-6 mb-8 text-center reader-border border-b border-white/5 pb-8 px-4 md:px-0 reader-header">
+  <div class="max-w-3xl mx-auto mt-6 mb-8 text-center reader-border border-b border-black/5 dark:border-white/5 pb-8 px-4 md:px-0 reader-header transition-colors">
     <a href={`/series/${chapter.novels.slug}`} class="text-blue-500 font-bold text-xs uppercase tracking-widest hover:text-blue-400 transition mb-4 inline-block">
       &larr; {chapter.novels.title}
     </a>
-    <h1 class="text-3xl md:text-5xl font-black reader-text-main text-white mt-2 leading-tight tracking-tight">
+    <h1 class="text-3xl md:text-5xl font-black reader-text-main text-black dark:text-white mt-2 leading-tight tracking-tight transition-colors">
       Bab {chapter.chapter_number}: {chapter.title}
     </h1>
   </div>
 
-  <article id="reader-article" class="max-w-3xl mx-auto reader-text-muted text-zinc-300 px-5 md:px-0 transition-colors duration-300">
+  <article id="reader-article" class="max-w-3xl mx-auto reader-text-muted text-zinc-800 dark:text-zinc-300 px-5 md:px-0 transition-colors duration-300">
     {chapter.content.split('\n').map((paragraph: string) => (
       <p class="mb-6 md:mb-8">{paragraph}</p>
     ))}
   </article>
 
-  <div class="max-w-3xl mx-auto mt-20 pt-10 reader-border border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4 px-5 md:px-0">
+  <div class="max-w-3xl mx-auto mt-20 pt-10 reader-border border-t border-black/5 dark:border-white/5 flex flex-col md:flex-row items-center justify-between gap-4 px-5 md:px-0 transition-colors">
     {prevChapter ? (
-      <a href={`/read/${prevChapter.id}`} class="w-full md:w-auto px-8 py-4 reader-panel bg-[#121214] border-2 reader-border border-white/10 rounded-full font-bold reader-text-main text-white hover:opacity-80 transition flex items-center justify-center gap-3">
+      <a href={`/read/${prevChapter.id}`} class="w-full md:w-auto px-8 py-4 reader-panel bg-white dark:bg-[#121214] border-2 reader-border border-black/10 dark:border-white/10 rounded-full font-bold reader-text-main text-black dark:text-white hover:opacity-80 transition flex items-center justify-center gap-3">
         &larr; Bab Sebelumnya
       </a>
     ) : (
@@ -196,9 +150,9 @@ if (userId) {
     )}
   </div>
 
-  <div class="max-w-3xl mx-auto mt-20 mb-32 px-5 md:px-0 reader-border border-t border-white/10 pt-16">
+  <div class="max-w-3xl mx-auto mt-20 mb-32 px-5 md:px-0 reader-border border-t border-black/10 dark:border-white/10 pt-16 transition-colors">
     <div class="flex items-center gap-4 mb-8">
-      <h3 class="text-2xl font-black reader-text-main text-white">Ruang Diskusi</h3>
+      <h3 class="text-2xl font-black reader-text-main text-black dark:text-white transition-colors">Ruang Diskusi</h3>
       <span class="bg-blue-600 text-white text-xs font-black px-3 py-1 rounded-md">{comments?.length || 0} Komentar</span>
     </div>
 
@@ -206,15 +160,15 @@ if (userId) {
       <form method="POST" class="mb-12 relative">
         <input type="hidden" name="action" value="add_comment" />
         <div class="flex gap-4">
-          <div class="w-10 h-10 rounded-full reader-panel bg-zinc-800 flex-shrink-0 overflow-hidden shadow-inner hidden md:block">
+          <div class="w-10 h-10 rounded-full reader-panel bg-zinc-200 dark:bg-zinc-800 flex-shrink-0 overflow-hidden shadow-inner hidden md:block transition-colors">
              <div class="w-full h-full flex items-center justify-center">
-               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-zinc-500" viewBox="0 0 20 20" fill="currentColor">
+               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-zinc-400 dark:text-zinc-500 transition-colors" viewBox="0 0 20 20" fill="currentColor">
                   <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
                </svg>
              </div>
           </div>
           <div class="flex-1">
-            <textarea name="content" required rows="3" placeholder="Tulis teori, reaksi, atau dukungan Anda..." class="w-full reader-input bg-[#121214] reader-border border border-zinc-800 rounded-2xl px-5 py-4 reader-text-main text-white focus:outline-none focus:border-blue-500 transition resize-none shadow-inner"></textarea>
+            <textarea name="content" required rows="3" placeholder="Tulis teori, reaksi, atau dukungan Anda..." class="w-full reader-input bg-white dark:bg-[#121214] reader-border border border-zinc-300 dark:border-zinc-800 rounded-2xl px-5 py-4 reader-text-main text-black dark:text-white focus:outline-none focus:border-blue-500 transition resize-none shadow-inner"></textarea>
             <div class="flex justify-end mt-3">
               <button type="submit" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-500/20">Kirim</button>
             </div>
@@ -222,8 +176,8 @@ if (userId) {
         </div>
       </form>
     ) : (
-      <div class="mb-12 p-8 reader-panel bg-[#121214] reader-border border border-white/5 rounded-3xl text-center">
-        <p class="reader-text-muted text-zinc-400 mb-5 font-medium">Anda harus login untuk ikut berdiskusi.</p>
+      <div class="mb-12 p-8 reader-panel bg-zinc-100 dark:bg-[#121214] reader-border border border-black/5 dark:border-white/5 rounded-3xl text-center transition-colors">
+        <p class="reader-text-muted text-zinc-600 dark:text-zinc-400 mb-5 font-medium transition-colors">Anda harus login untuk ikut berdiskusi.</p>
         <a href="/" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-500 transition inline-block">Masuk ke Akun</a>
       </div>
     )}
@@ -232,29 +186,29 @@ if (userId) {
       {comments && comments.length > 0 ? (
         comments.map(comment => (
           <div class="flex gap-4">
-            <div class="w-10 h-10 rounded-full reader-panel bg-zinc-800 flex-shrink-0 overflow-hidden shadow-md">
+            <div class="w-10 h-10 rounded-full reader-panel bg-zinc-200 dark:bg-zinc-800 flex-shrink-0 overflow-hidden shadow-md transition-colors">
               {comment.profiles?.avatar_url ? (
                 <img src={comment.profiles.avatar_url} class="w-full h-full object-cover" loading="lazy" />
               ) : (
                 <div class="w-full h-full flex items-center justify-center">
-                  <span class="text-xs font-bold text-zinc-400 uppercase">{(comment.profiles?.username || 'A')[0]}</span>
+                  <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase transition-colors">{(comment.profiles?.username || 'A')[0]}</span>
                 </div>
               )}
             </div>
             <div class="flex-1">
-              <div class="bg-transparent reader-border border border-white/5 p-5 rounded-2xl rounded-tl-none">
+              <div class="bg-transparent reader-border border border-black/10 dark:border-white/5 p-5 rounded-2xl rounded-tl-none transition-colors">
                 <div class="flex justify-between items-start mb-3">
-                  <h4 class="font-bold reader-text-main text-white">{comment.profiles?.username || 'Anonim'}</h4>
-                  <span class="text-xs text-zinc-500 font-medium">{new Date(comment.created_at).toLocaleDateString('id-ID')}</span>
+                  <h4 class="font-bold reader-text-main text-black dark:text-white transition-colors">{comment.profiles?.username || 'Anonim'}</h4>
+                  <span class="text-xs text-zinc-600 dark:text-zinc-500 font-medium transition-colors">{new Date(comment.created_at).toLocaleDateString('id-ID')}</span>
                 </div>
-                <p class="reader-text-muted text-zinc-300 text-sm md:text-base leading-relaxed whitespace-pre-line">{comment.content}</p>
+                <p class="reader-text-muted text-zinc-700 dark:text-zinc-300 text-sm md:text-base leading-relaxed whitespace-pre-line transition-colors">{comment.content}</p>
               </div>
             </div>
           </div>
         ))
       ) : (
-        <div class="text-center py-10 reader-border border border-dashed border-zinc-800 rounded-3xl">
-          <p class="text-zinc-500 font-medium">Belum ada komentar.</p>
+        <div class="text-center py-10 reader-border border border-dashed border-zinc-300 dark:border-zinc-800 rounded-3xl transition-colors">
+          <p class="text-zinc-600 dark:text-zinc-500 font-medium transition-colors">Belum ada komentar.</p>
         </div>
       )}
     </div>
@@ -268,20 +222,6 @@ if (userId) {
   .custom-scrollbar::-webkit-scrollbar-thumb { background: #27272a; border-radius: 10px; }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
 
-  /* OVERRIDE TEMA UNTUK AREA BACA (Mengalahkan Tailwind bawaan) */
-  body.theme-light { background-color: #f4f4f5 !important; color: #18181b !important; }
-  body.theme-light .reader-text-main { color: #18181b !important; }
-  body.theme-light .reader-text-muted { color: #3f3f46 !important; }
-  body.theme-light .reader-border { border-color: rgba(0,0,0,0.1) !important; }
-  body.theme-light .reader-panel { background-color: #e4e4e7 !important; color: #18181b !important; }
-  body.theme-light .reader-input { background-color: #ffffff !important; color: #18181b !important; border-color: rgba(0,0,0,0.2) !important; }
-
-  body.theme-sepia { background-color: #fdf6e3 !important; color: #433422 !important; }
-  body.theme-sepia .reader-text-main { color: #433422 !important; }
-  body.theme-sepia .reader-text-muted { color: #5c4b37 !important; }
-  body.theme-sepia .reader-border { border-color: rgba(67,52,34,0.15) !important; }
-  body.theme-sepia .reader-panel { background-color: #f4ecd8 !important; color: #433422 !important; }
-  body.theme-sepia .reader-input { background-color: #fdf6e3 !important; color: #433422 !important; border-color: rgba(67,52,34,0.2) !important; }
 
   /* TYPOGRAPHY OVERRIDES */
   .font-size-sm { font-size: 1.05rem !important; line-height: 1.7 !important; }
@@ -299,20 +239,13 @@ if (userId) {
   const article = document.getElementById('reader-article');
 
   // Load dari memory browser atau gunakan default
-  let currentTheme = localStorage.getItem('reader_theme') || 'theme-dark';
   let currentSize = localStorage.getItem('reader_font_size') || 'font-size-md';
   let currentFont = localStorage.getItem('reader_font_family') || 'font-family-serif';
 
   // Terapkan saat halaman dimuat
-  document.body.classList.add(currentTheme);
   if (article) article.classList.add(currentSize, currentFont);
 
-  // Fungsi mengubah setelan
-  window.setTheme = function(themeClass) {
-    document.body.classList.remove('theme-dark', 'theme-light', 'theme-sepia');
-    document.body.classList.add(themeClass);
-    localStorage.setItem('reader_theme', themeClass);
-  };
+  // Fungsi mengubah setelan (Dipertahankan di memory barangkali dibutuhkan manual via konsol/plugin)
 
   window.setFontSize = function(sizeClass) {
     if (article) {
@@ -331,7 +264,7 @@ if (userId) {
   };
 
   // ==========================================
-  // LOGIKA MODAL (TOC & SETTINGS)
+  // LOGIKA MODAL (TOC)
   // ==========================================
   document.addEventListener('DOMContentLoaded', () => {
     // Modal TOC
@@ -340,12 +273,6 @@ if (userId) {
     const tocCloseBtn = document.getElementById('tocCloseBtn');
     const tocModalContent = document.getElementById('tocModalContent');
     const currentChapterId = window.location.pathname.split('/').pop();
-
-    // Modal Settings
-    const settingsBtn = document.getElementById('settingsToggleBtn');
-    const settingsModal = document.getElementById('settingsModal');
-    const settingsCloseBtn = document.getElementById('settingsCloseBtn');
-    const settingsModalContent = document.getElementById('settingsModalContent');
 
     function openModal(modal, content) {
       modal.classList.remove('hidden');
@@ -376,15 +303,9 @@ if (userId) {
     if (tocCloseBtn) tocCloseBtn.addEventListener('click', () => closeModal(tocModal, tocModalContent));
     if (tocModal) tocModal.addEventListener('click', (e) => { if (e.target === tocModal) closeModal(tocModal, tocModalContent); });
     
-    // Listener Settings
-    if (settingsBtn) settingsBtn.addEventListener('click', () => openModal(settingsModal, settingsModalContent));
-    if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', () => closeModal(settingsModal, settingsModalContent));
-    if (settingsModal) settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeModal(settingsModal, settingsModalContent); });
-
     document.addEventListener('keydown', (e) => { 
       if (e.key === 'Escape') {
         if (!tocModal.classList.contains('hidden')) closeModal(tocModal, tocModalContent);
-        if (!settingsModal.classList.contains('hidden')) closeModal(settingsModal, settingsModalContent);
       } 
     });
   });

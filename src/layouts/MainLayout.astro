@@ -6,6 +6,7 @@ import {
   SignInButton 
 } from '@clerk/astro/components';
 import { supabase } from '../lib/supabase';
+import Footer from '../components/Footer.astro';
 
 const auth = Astro.locals.auth();
 const user = await Astro.locals.currentUser();
@@ -45,6 +46,7 @@ if (auth?.userId && user) {
     
   if (error) console.error("Database Sync Error:", error.message);
 }
+const isReadPage = Astro.url.pathname.startsWith('/read/');
 ---
 <html lang="id">
   <head>
@@ -52,51 +54,294 @@ if (auth?.userId && user) {
     <meta name="viewport" content="width=device-width" />
     <title>WebNovel Platform</title>
   </head>
-  <body class="bg-zinc-950 text-white font-sans antialiased min-h-screen">
-    <nav class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4">
-      <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-white col-span-1">WEBNOVEL</a>
+  <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen transition-colors duration-300" data-read-page={isReadPage ? "true" : "false"}>
+    <nav class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-colors duration-300">
+      <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-zinc-900 dark:text-white col-span-1">WEBNOVEL</a>
       
       <div class="flex items-center justify-end gap-4 md:gap-6 col-span-1 md:order-last">
         <Show when="signed-in">
           <div slot="fallback">
             <SignInButton mode="modal" asChild>
-              <button class="bg-white text-black px-4 md:px-6 py-1.5 md:py-2 rounded-full font-bold hover:bg-zinc-200 transition text-xs md:text-sm shadow-lg shrink-0">
+              <button class="bg-zinc-900 text-white dark:bg-white dark:text-black px-4 md:px-6 py-1.5 md:py-2 rounded-full font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition text-xs md:text-sm shadow-lg shrink-0">
                 Masuk / Daftar
               </button>
             </SignInButton>
           </div>
 
-          <a href="/library" class="text-xs md:text-sm font-medium text-zinc-400 hover:text-white transition hidden sm:block">My Library</a>
+          <a href="/library" class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition hidden sm:block">My Library</a>
           
-          <span class="text-xs md:text-sm font-semibold text-zinc-200 hidden sm:block">
+          <span class="text-xs md:text-sm font-semibold text-zinc-700 dark:text-zinc-200 hidden sm:block">
             {user?.username || user?.firstName || 'Reader'}
           </span>
 
           <UserButton />
-          
         </Show>
       </div>
 
-      <form action="/search" method="GET" class="flex items-center bg-zinc-900 border border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-blue-500 transition col-span-2 md:col-span-1 md:ml-auto md:mr-6">
+      <form action="/search" method="GET" class="flex items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-blue-500 transition col-span-2 md:col-span-1 md:ml-auto md:mr-6">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
-        <input type="search" name="q" placeholder="Cari novel..." class="peer bg-transparent border-none text-sm text-white focus:outline-none mx-2 flex-grow md:w-48" />
+        <input type="search" name="q" placeholder="Cari novel..." class="peer bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 flex-grow md:w-48" />
         
-        <button type="reset" class="hidden peer-[:not(:placeholder-shown)]:flex items-center justify-center p-1 text-zinc-500 hover:text-white mr-1 transition rounded-full hover:bg-zinc-800" aria-label="Clear search">
+        <button type="reset" class="hidden peer-[:not(:placeholder-shown)]:flex items-center justify-center p-1 text-zinc-500 hover:text-black dark:hover:text-white mr-1 transition rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800" aria-label="Clear search">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
 
-        <button type="submit" class="bg-white text-black px-3 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-200 transition shrink-0">
+        <button type="submit" class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition shrink-0">
           Cari
         </button>
       </form>
     </nav>
 
-    <main class="w-full max-w-7xl mx-auto px-4 md:px-6 mt-6">
-      <slot />
+    <main class="w-full max-w-7xl mx-auto px-4 md:px-6 mt-6 relative z-10 flex flex-col min-h-[calc(100vh-100px)]">
+      <div class="flex-grow">
+        <slot />
+      </div>
+      <Footer />
     </main>
+
+    <div class="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-50 flex flex-col gap-3">
+      <button id="globalSettingsToggleBtn" class="bg-white text-zinc-900 dark:bg-zinc-800 dark:text-white p-4 rounded-full shadow-xl hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-transform hover:scale-110 flex items-center justify-center group border border-zinc-200 dark:border-transparent" title="Personalisasi">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="absolute right-full mr-4 bg-white text-zinc-900 dark:bg-zinc-800 dark:text-white border border-zinc-200 dark:border-transparent text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap">Personalisasi</span>
+      </button>
+    </div>
+
+    <div id="globalSettingsModal" class="fixed inset-0 z-[100] bg-black/50 dark:bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 md:p-0 opacity-0 transition-opacity duration-300">
+      <div class="bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 rounded-3xl w-full max-w-sm flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="globalSettingsModalContent">
+        <div class="p-5 border-b border-zinc-200 dark:border-white/5 flex justify-between items-center bg-zinc-50 dark:bg-[#121214] rounded-t-3xl">
+          <h2 class="text-lg font-black text-zinc-900 dark:text-white">Personalisasi</h2>
+          <button id="globalSettingsCloseBtn" class="text-zinc-500 hover:text-black dark:hover:text-white transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+        
+        <div class="p-6 flex flex-col gap-6">
+          <!-- Theme -->
+          <div>
+            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Tema</label>
+            <div class="grid grid-cols-4 gap-2" id="themeBtnGroup">
+              <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm">Gelap</button>
+              <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm">Terang</button>
+              <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm">Sepia</button>
+              <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm">Sistem</button>
+            </div>
+          </div>
+
+          <!-- Font Family (only on reading pages) -->
+          <div id="readerFontSection" class="hidden">
+            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Jenis Font</label>
+            <div class="grid grid-cols-2 gap-2" id="fontFamilyBtnGroup">
+              <button data-font="font-family-serif" onclick="setGlobalFont('font-family-serif')" class="font-btn py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm" style="font-family: Georgia, 'Times New Roman', serif;">Serif</button>
+              <button data-font="font-family-sans" onclick="setGlobalFont('font-family-sans')" class="font-btn py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm" style="font-family: system-ui, -apple-system, sans-serif;">Sans-serif</button>
+            </div>
+          </div>
+
+          <!-- Font Size (only on reading pages) -->
+          <div id="readerSizeSection" class="hidden">
+            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Ukuran Font</label>
+            <div class="flex items-center gap-3">
+              <button onclick="stepFontSize(-1)" class="w-11 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-blue-500 transition flex items-center justify-center font-bold text-lg shrink-0">A-</button>
+              <div class="flex-1 text-center">
+                <span id="fontSizeLabel" class="text-sm font-bold text-zinc-900 dark:text-white">Sedang</span>
+              </div>
+              <button onclick="stepFontSize(1)" class="w-11 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-blue-500 transition flex items-center justify-center font-bold text-lg shrink-0">A+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline>
+      // ==========================================
+      // THEME
+      // ==========================================
+      function getSystemTheme() {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'theme-dark' : 'theme-light';
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.classList.remove('dark', 'theme-sepia');
+        document.body.style.backgroundColor = '';
+        document.body.style.color = '';
+        
+        let activeTheme = theme;
+        if (theme === 'theme-system') {
+          activeTheme = getSystemTheme();
+        }
+
+        if (activeTheme === 'theme-dark') {
+          document.documentElement.classList.add('dark');
+        } else if (activeTheme === 'theme-sepia') {
+          document.documentElement.classList.add('theme-sepia');
+          document.body.style.backgroundColor = '#f4ecd8';
+          document.body.style.color = '#5b4636';
+        }
+      }
+
+      // Initialize themes
+      let currentGlobalTheme = localStorage.getItem('global_theme');
+      if (!currentGlobalTheme) {
+        currentGlobalTheme = localStorage.getItem('reader_theme') || 'theme-dark';
+        localStorage.setItem('global_theme', currentGlobalTheme);
+      }
+      applyTheme(currentGlobalTheme);
+
+      window.setGlobalTheme = function(themeClass) {
+        localStorage.setItem('global_theme', themeClass);
+        if(themeClass !== 'theme-system') localStorage.setItem('reader_theme', themeClass);
+        applyTheme(themeClass);
+        highlightActiveButtons();
+      };
+
+      // ==========================================
+      // FONT FAMILY
+      // ==========================================
+      window.setGlobalFont = function(fontClass) {
+        localStorage.setItem('reader_font_family', fontClass);
+        applyFontSettings();
+        highlightActiveButtons();
+      };
+
+      // ==========================================
+      // FONT SIZE (step-based A-/A+)
+      // ==========================================
+      const FONT_SIZES = ['font-size-sm', 'font-size-md', 'font-size-lg'];
+      const FONT_SIZE_LABELS = { 'font-size-sm': 'Kecil', 'font-size-md': 'Sedang', 'font-size-lg': 'Besar' };
+
+      window.stepFontSize = function(direction) {
+        const current = localStorage.getItem('reader_font_size') || 'font-size-md';
+        let idx = FONT_SIZES.indexOf(current);
+        idx = Math.max(0, Math.min(FONT_SIZES.length - 1, idx + direction));
+        localStorage.setItem('reader_font_size', FONT_SIZES[idx]);
+        applyFontSettings();
+        updateFontSizeLabel();
+      };
+
+      function updateFontSizeLabel() {
+        const label = document.getElementById('fontSizeLabel');
+        if (!label) return;
+        const current = localStorage.getItem('reader_font_size') || 'font-size-md';
+        label.textContent = FONT_SIZE_LABELS[current] || 'Sedang';
+      }
+
+      // ==========================================
+      // APPLY FONT SETTINGS TO READER ARTICLE
+      // ==========================================
+      function applyFontSettings() {
+        const article = document.getElementById('reader-article');
+        if (!article) return;
+
+        const fontFamily = localStorage.getItem('reader_font_family') || 'font-family-serif';
+        const fontSize = localStorage.getItem('reader_font_size') || 'font-size-md';
+
+        article.classList.remove('font-family-serif', 'font-family-sans');
+        article.classList.add(fontFamily);
+
+        article.classList.remove('font-size-sm', 'font-size-md', 'font-size-lg');
+        article.classList.add(fontSize);
+      }
+
+      // Apply on page load
+      applyFontSettings();
+
+      // ==========================================
+      // ACTIVE STATE HIGHLIGHTING
+      // ==========================================
+      function highlightActiveButtons() {
+        const currentTheme = localStorage.getItem('global_theme') || 'theme-dark';
+        const currentFont = localStorage.getItem('reader_font_family') || 'font-family-serif';
+
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          const isActive = btn.dataset.theme === currentTheme;
+          btn.classList.toggle('bg-blue-500', isActive);
+          btn.classList.toggle('!text-white', isActive);
+          btn.classList.toggle('border-blue-500', isActive);
+          btn.classList.toggle('bg-zinc-100', !isActive);
+          btn.classList.toggle('dark:bg-zinc-800', !isActive);
+        });
+        document.querySelectorAll('.font-btn').forEach(btn => {
+          const isActive = btn.dataset.font === currentFont;
+          btn.classList.toggle('bg-blue-500', isActive);
+          btn.classList.toggle('!text-white', isActive);
+          btn.classList.toggle('border-blue-500', isActive);
+          btn.classList.toggle('bg-zinc-100', !isActive);
+          btn.classList.toggle('dark:bg-zinc-800', !isActive);
+        });
+        updateFontSizeLabel();
+      }
+
+      // ==========================================
+      // SHOW FONT SECTIONS ON READ PAGES
+      // ==========================================
+      function showReaderSections() {
+        const isReadPage = document.body.dataset.readPage === 'true';
+        const fontSection = document.getElementById('readerFontSection');
+        const sizeSection = document.getElementById('readerSizeSection');
+        
+        if (isReadPage) {
+          if (fontSection) fontSection.classList.remove('hidden');
+          if (sizeSection) sizeSection.classList.remove('hidden');
+        }
+      }
+      showReaderSections();
+
+      // ==========================================
+      // MODAL LOGIC
+      // ==========================================
+      document.addEventListener('DOMContentLoaded', () => {
+        const settingsBtn = document.getElementById('globalSettingsToggleBtn');
+        const settingsModal = document.getElementById('globalSettingsModal');
+        const settingsCloseBtn = document.getElementById('globalSettingsCloseBtn');
+        const settingsModalContent = document.getElementById('globalSettingsModalContent');
+
+        function openModal() {
+          if(!settingsModal) return;
+          highlightActiveButtons();
+          settingsModal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          setTimeout(() => {
+            settingsModal.classList.remove('opacity-0');
+            settingsModalContent.classList.remove('scale-95');
+            settingsModalContent.classList.add('scale-100');
+          }, 10);
+        }
+
+        function closeModal() {
+          if(!settingsModal) return;
+          settingsModal.classList.add('opacity-0');
+          settingsModalContent.classList.remove('scale-100');
+          settingsModalContent.classList.add('scale-95');
+          document.body.style.overflow = 'auto';
+          setTimeout(() => { settingsModal.classList.add('hidden'); }, 300);
+        }
+
+        if (settingsBtn) settingsBtn.addEventListener('click', openModal);
+        if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeModal);
+        if (settingsModal) settingsModal.addEventListener('click', (e) => { 
+          if (e.target === settingsModal) closeModal(); 
+        });
+        document.addEventListener('keydown', (e) => { 
+          if (e.key === 'Escape' && settingsModal && !settingsModal.classList.contains('hidden')) {
+            closeModal();
+          }
+        });
+
+        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+          if (localStorage.getItem('global_theme') === 'theme-system') {
+            applyTheme('theme-system');
+          }
+        });
+
+        // Apply font settings again after DOM is ready (for reader pages)
+        applyFontSettings();
+      });
+    </script>
   </body>
 </html>
