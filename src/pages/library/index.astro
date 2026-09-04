@@ -115,28 +115,28 @@ function timeAgo(dateString: string) {
   <div class="max-w-6xl mx-auto mt-8 mb-24 px-4 md:px-0">
     
     <div class="mb-8">
-      <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight mb-6">
+      <h1 class="text-3xl md:text-4xl font-black text-black dark:text-white tracking-tight mb-6 transition-colors">
         My Series
       </h1>
       
-      <div class="flex gap-8 border-b border-white/5">
-        <a href="/library?tab=bookmarks" class={`pb-3 font-bold text-lg transition-colors relative ${activeTab === 'bookmarks' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'}`}>
+      <div class="flex gap-8 border-b border-black/10 dark:border-white/5 transition-colors">
+        <a href="/library?tab=bookmarks" class={`pb-3 font-bold text-lg transition-colors relative ${activeTab === 'bookmarks' ? 'text-black dark:text-white' : 'text-zinc-500 dark:text-zinc-500 hover:text-black dark:hover:text-zinc-300'}`}>
           Bookmarks
-          {activeTab === 'bookmarks' && <div class="absolute bottom-0 left-0 w-full h-1 bg-white rounded-t-full"></div>}
+          {activeTab === 'bookmarks' && <div class="absolute bottom-0 left-0 w-full h-1 bg-black dark:bg-white rounded-t-full"></div>}
         </a>
-        <a href="/library?tab=history" class={`pb-3 font-bold text-lg transition-colors relative ${activeTab === 'history' ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'}`}>
+        <a href="/library?tab=history" class={`pb-3 font-bold text-lg transition-colors relative ${activeTab === 'history' ? 'text-black dark:text-white' : 'text-zinc-500 dark:text-zinc-500 hover:text-black dark:hover:text-zinc-300'}`}>
           History
-          {activeTab === 'history' && <div class="absolute bottom-0 left-0 w-full h-1 bg-white rounded-t-full"></div>}
+          {activeTab === 'history' && <div class="absolute bottom-0 left-0 w-full h-1 bg-black dark:bg-white rounded-t-full"></div>}
         </a>
       </div>
     </div>
 
-    <section class="mb-10 flex flex-col md:flex-row md:items-center justify-end border-b border-white/5 pb-6">
+    <section class="mb-10 flex flex-col md:flex-row md:items-center justify-end border-b border-black/10 dark:border-white/5 pb-6 transition-colors">
       <form method="GET" action="/library" class="flex flex-col md:flex-row md:items-center gap-6" id="libraryFilterForm">
         <input type="hidden" name="tab" value={activeTab} />
         
         <div class="flex items-center gap-3">
-          <select name="sort" class="bg-[#121214] border border-white/5 rounded-lg px-4 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-blue-500 transition cursor-pointer min-w-[180px]" onchange="document.getElementById('libraryFilterForm').submit()">
+          <select name="sort" class="bg-zinc-200 dark:bg-[#121214] border border-black/10 dark:border-white/5 rounded-lg px-4 py-2.5 text-sm font-bold text-black dark:text-white focus:outline-none focus:border-blue-500 transition cursor-pointer min-w-[180px]" onchange="document.getElementById('libraryFilterForm').submit()">
             <option value="recently_added" selected={sortBy === 'recently_added'}>{activeTab === 'history' ? 'Recently Read' : 'Recently Added'}</option>
             <option value="recently_updated" selected={sortBy === 'recently_updated'}>Recently Updated</option>
             <option value="alphabetical" selected={sortBy === 'alphabetical'}>Alphabetical (A-Z)</option>
@@ -146,7 +146,7 @@ function timeAgo(dateString: string) {
     </section>
 
     <div class="mb-6 flex justify-between items-center">
-      <h2 class="text-lg font-bold text-white tracking-tight">
+      <h2 class="text-lg font-bold text-black dark:text-white tracking-tight transition-colors">
         {displayItems.length} {activeTab === 'history' ? 'Read History' : 'Saved Series'}
       </h2>
     </div>
@@ -180,24 +180,24 @@ function timeAgo(dateString: string) {
           }
 
           return (
-            <div class="flex bg-[#121214] border border-white/5 hover:border-blue-500 transition-colors duration-300 rounded-xl p-3 md:p-4 gap-4 md:gap-5 group shadow-lg relative cursor-pointer" onclick={`window.location.href='${continueLink}'`}>
+            <div class="flex bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 hover:border-blue-500 dark:hover:border-blue-500 transition-colors duration-300 rounded-xl p-3 md:p-4 gap-4 md:gap-5 group shadow-lg relative cursor-pointer" onclick={`window.location.href='${continueLink}'`}>
               
               {/* Cover */}
-              <div class="relative w-28 md:w-36 flex-shrink-0 aspect-[3/4.5] rounded-lg overflow-hidden bg-zinc-900 border border-white/5">
+              <div class="relative w-28 md:w-36 flex-shrink-0 aspect-[3/4.5] rounded-lg overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-700 font-bold text-[10px] uppercase text-center p-4">No Cover</div>
+                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-700 font-bold text-[10px] uppercase text-center p-4">No Cover</div>
                 )}
-                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 z-10"></div>
+                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 dark:group-hover:bg-black/20 transition-colors duration-300 z-10"></div>
               </div>
 
               {/* Teks & Konten Kanan */}
               <div class="flex-1 flex flex-col py-1 min-w-0 pr-2">
-                <h3 class="font-bold text-white text-base md:text-lg leading-snug line-clamp-1 group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                <h3 class="font-bold text-black dark:text-white text-base md:text-lg leading-snug line-clamp-1 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
                 
                 <div class="flex items-center gap-4 mt-2">
-                  <div class="flex items-center gap-1.5 text-zinc-400 text-xs font-medium">
+                  <div class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 text-xs font-medium transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     {item.isHistory ? timeAgo(item.updated_at) : timeAgo(item.created_at)}
                   </div>
@@ -205,7 +205,7 @@ function timeAgo(dateString: string) {
 
                 {/* Tombol Continue Reading & Hapus Bookmark */}
                 <div class="mt-4 flex items-center gap-3 relative z-30">
-                   <a href={continueLink} onclick="event.stopPropagation();" class="bg-rose-600 text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-rose-500 transition shadow-lg shadow-rose-600/20">
+                   <a href={continueLink} onclick="event.stopPropagation();" class="bg-blue-600 text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-600/20">
                      Continue reading &rsaquo;
                    </a>
                    
@@ -222,16 +222,16 @@ function timeAgo(dateString: string) {
                 </div>
 
                 <div class="mt-auto pt-4 flex justify-end">
-                   <span class="text-xs font-bold text-zinc-400 border-b border-zinc-700 pb-1">{chapterText}</span>
+                   <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400 border-b border-zinc-300 dark:border-zinc-700 pb-1 transition-colors">{chapterText}</span>
                 </div>
               </div>
             </div>
           )
         })
       ) : (
-        <div class="col-span-full py-24 text-center border border-dashed border-zinc-800 rounded-3xl bg-[#0a0a0a]">
-          <p class="text-zinc-500 font-medium text-lg mb-2">Belum ada {activeTab === 'history' ? 'riwayat membaca' : 'koleksi'}.</p>
-          <a href="/search" class="bg-white text-black px-6 py-2.5 rounded-full font-bold hover:bg-zinc-200 transition inline-block mt-4">Mulai Eksplorasi</a>
+        <div class="col-span-full py-24 text-center border border-dashed border-zinc-300 dark:border-zinc-800 rounded-3xl bg-zinc-50 dark:bg-[#0a0a0a] transition-colors">
+          <p class="text-zinc-600 dark:text-zinc-500 font-medium text-lg mb-2 transition-colors">Belum ada {activeTab === 'history' ? 'riwayat membaca' : 'koleksi'}.</p>
+          <a href="/search" class="bg-zinc-900 text-white dark:bg-white dark:text-black px-6 py-2.5 rounded-full font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition inline-block mt-4">Mulai Eksplorasi</a>
         </div>
       )}
     </div>
