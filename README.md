@@ -1,56 +1,46 @@
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=timeGradient&height=200&section=header&text=%20Web%20Novel&fontSize=60&animation=fadeIn&fontAlignY=35" width="100%" alt="Header" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=timeGradient&height=200&section=header&text=Web%20Novel&fontSize=80&animation=fadeIn&fontAlignY=35" width="100%" alt="Header" />
   
   <h3 align="center">
-    <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=24&pause=1000&color=3ECF8E&center=true&vCenter=true&width=500&lines=Next-Gen+Web+Novel+Platform;Lightning+Fast+Reader;Built+on+the+Edge+with+Astro;Read+Your+Favorite+Novels" alt="Typing SVG" />
+    <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=24&pause=1000&color=3ECF8E&center=true&vCenter=true&width=435&lines=Next-Gen+Web+Novel+Platform;High+Performance+Reader;Built+on+the+Edge+with+Astro" alt="Typing SVG" />
   </h3>
 
   <p align="center">
-    <strong>A high-performance, responsive platform for reading and managing web novels, built on the edge.</strong>
+    A high-performance, responsive platform for reading and managing web novels, built on the edge.
+    <br />
+    <a href="#features"><strong>Explore the docs »</strong></a>
     <br />
     <br />
-    <a href="#features"><strong>Explore Features</strong></a>
+    <a href="#">View Demo</a>
     ·
-    <a href="#getting-started"><strong>Getting Started</strong></a>
+    <a href="#">Report Bug</a>
     ·
-    <a href="#architecture"><strong>Architecture</strong></a>
-  </p>
-
-  <p align="center">
-    <img src="https://img.shields.io/badge/License-MIT-3ECF8E?style=for-the-badge" alt="License" />
-    <img src="https://img.shields.io/badge/Status-Private_Repo-FF5D01?style=for-the-badge" alt="Status" />
+    <a href="#">Request Feature</a>
   </p>
 </div>
 
-<hr />
+<!-- ABOUT THE PROJECT -->
 
 ## About The Project
 
-**WebNovel** isn't just another reader. It's built for speed, designed with a dark-mode first aesthetic, and engineered to deliver content seamlessly. We use modern web primitives to ensure lightning-fast page loads and a premium reading experience regardless of the device.
+WebNovel isn't just another reader. It's built for speed, designed with a dark-mode first aesthetic, and engineered to deliver content seamlessly. We use modern web primitives to ensure lightning-fast page loads and a premium reading experience regardless of the device.
 
 ### Built With
 
-Our stack is carefully chosen to provide maximum performance and an incredible developer experience:
+Our stack is chosen for maximum performance and rapid iteration:
 
-| Technology | Description |
-| --- | --- |
-| [![Astro][Astro.build]][Astro-url] | **Astro**: For lightning-fast static site generation and edge rendering. |
-| [![React][React.js]][React-url] | **React**: Powering complex, interactive UI components seamlessly. |
-| [![TailwindCSS][TailwindCSS.com]][Tailwind-url] | **Tailwind CSS**: Rapid, utility-first styling for a gorgeous dark-mode UI. |
-| [![Supabase][Supabase.com]][Supabase-url] | **Supabase**: Open source Firebase alternative for robust data management. |
-| [![Clerk][Clerk.com]][Clerk-url] | **Clerk**: Secure and modern authentication, out of the box. |
+- [![Astro][Astro.build]][Astro-url]
+- [![React][React.js]][React-url]
+- [![TailwindCSS][TailwindCSS.com]][Tailwind-url]
+- [![Supabase][Supabase.com]][Supabase-url]
+- [![Clerk][Clerk.com]][Clerk-url]
 
-## Features
-
-- **Edge-Rendered Speed:** Pages load instantly thanks to Astro's edge capabilities.
-- **Dark-Mode First:** A stunning, eye-friendly reading experience designed for the night owls.
-- **Fully Responsive:** Looks and works flawlessly on desktop, tablet, and mobile.
-- **Secure Authentication:** User data is protected with Clerk.
-- **Seamless Library Management:** Track, manage, and read your novels with a smooth UI.
+<!-- ARCHITECTURE -->
 
 ## Architecture
 
 ```text
+/
 ├── public/                 # Static assets (images, fonts, etc.)
 ├── src/
 │   ├── components/         # Reusable UI elements (Astro & React)
@@ -61,38 +51,14 @@ Our stack is carefully chosen to provide maximum performance and an incredible d
 └── astro.config.mjs
 ```
 
-## Getting Started
-
-To get a local copy up and running, follow these simple steps.
-
-### Prerequisites
-- Node.js (v18 or higher recommended)
-- npm, yarn, or pnpm
-
-### Installation
-
-1. Clone the repo
-   ```sh
-   git clone https://github.com/whis-e/whishiwasomkegas.git
-   ```
-2. Install NPM packages
-   ```sh
-   npm install
-   ```
-3. Configure your environment variables in `.env` based on `.env.example`.
-4. Start the development server
-   ```sh
-   npm run dev
-   ```
-
 ## Coding Standards
 
 - **Complex Logic**: Always documented with clear, concise comments. Official documentation is the single source of truth.
 - **Styling**: Strict adherence to Tailwind CSS utility classes; no manual CSS unless unavoidable.
 - **Data Fetching**: Push data fetching as close to the edge/server as possible via Astro.
 
-
 <!-- MARKDOWN LINKS & IMAGES -->
+
 [Astro.build]: https://img.shields.io/badge/Astro-FF5D01?style=for-the-badge&logo=astro&logoColor=white
 [Astro-url]: https://astro.build/
 [React.js]: https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
