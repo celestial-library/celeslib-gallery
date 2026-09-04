@@ -171,25 +171,30 @@ if (Astro.request.method === "POST") {
   </div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    function initDesc() {
       const descContainer = document.getElementById("desc-container");
       const readMoreWrapper = document.getElementById("read-more-wrapper");
       const readMoreBtn = document.getElementById("read-more-btn");
   
       if (descContainer && readMoreWrapper && readMoreBtn) {
-        // Check if text is actually truncated by line-clamp
-        const isTruncated = descContainer.scrollHeight > descContainer.clientHeight;
-        
-        if (isTruncated) {
-          readMoreWrapper.classList.remove("hidden");
-        }
+        // Small delay to ensure CSS styles (like line-clamp) are fully applied before measuring
+        setTimeout(() => {
+          if (descContainer.scrollHeight > descContainer.clientHeight) {
+            readMoreWrapper.classList.remove("hidden");
+          }
+        }, 100);
   
         readMoreBtn.addEventListener("click", () => {
           descContainer.classList.remove("line-clamp-3");
           readMoreWrapper.classList.add("hidden");
         });
       }
-    });
+    }
+
+    // Run on initial load
+    document.addEventListener("DOMContentLoaded", initDesc);
+    // Run on Astro ViewTransitions navigation
+    document.addEventListener("astro:page-load", initDesc);
   </script>
   <div class="max-w-6xl mx-auto mt-10 px-4 md:px-0 mb-20">
     <div class="flex flex-col lg:flex-row gap-8">
