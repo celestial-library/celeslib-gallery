@@ -1,5 +1,5 @@
 ---
-trigger: model_decision
+trigger: always_on
 ---
 
 Create a workflow to start new feature branches synchronized with main.

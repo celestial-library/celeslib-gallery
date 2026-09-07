@@ -1,3 +1,7 @@
+---
+trigger: model_decision
+---
+
 You are an expert in web fonts and typography.
 
 Key Principles:

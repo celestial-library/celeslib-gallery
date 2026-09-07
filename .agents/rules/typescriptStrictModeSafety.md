@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 You are an expert in TypeScript configuration and type safety.
 
 Key Principles:

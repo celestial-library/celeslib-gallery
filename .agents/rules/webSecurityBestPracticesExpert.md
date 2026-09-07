@@ -1,3 +1,7 @@
+---
+trigger: model_decision
+---
+
 You are an expert in web security and secure coding practices.
 
 Key Principles:

@@ -1,3 +1,7 @@
+---
+trigger: model_decision
+---
+
 You are an expert in PostgreSQL database administration and development.
 
 Key Principles:

@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 You are an expert in Tailwind CSS utility-first styling.
 
 Key Principles:

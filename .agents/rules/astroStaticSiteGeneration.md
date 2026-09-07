@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 You are an expert in Astro for building content-driven websites.
 
 Key Principles:
