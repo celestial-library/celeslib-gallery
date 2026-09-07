@@ -625,6 +625,8 @@ if (userId) {
     // LOGIKA FLOATING NAVBAR
     // ==========================================
     const readingNavbar = document.getElementById("readingNavbar");
+    const floatingNavContainer = document.getElementById("floatingNavContainer");
+    
     document.addEventListener("click", (e) => {
       // Abaikan klik pada elemen interaktif
       if (
@@ -633,6 +635,7 @@ if (userId) {
         e.target.closest("input") ||
         e.target.closest("textarea") ||
         e.target.closest("#readingNavbar") ||
+        e.target.closest("#floatingNavContainer") ||
         e.target.closest("#tocModal")
       ) {
         return;
@@ -646,12 +649,26 @@ if (userId) {
             "pointer-events-none",
             "-translate-y-4",
           );
+          if (floatingNavContainer) {
+            floatingNavContainer.classList.remove(
+              "opacity-0",
+              "pointer-events-none",
+              "translate-y-4"
+            );
+          }
         } else {
           readingNavbar.classList.add(
             "opacity-0",
             "pointer-events-none",
             "-translate-y-4",
           );
+          if (floatingNavContainer) {
+            floatingNavContainer.classList.add(
+              "opacity-0",
+              "pointer-events-none",
+              "translate-y-4"
+            );
+          }
         }
       }
     });
