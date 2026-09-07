@@ -27,3 +27,5 @@ build.log
 
 #sup
 supabase/
+.vercel
+.env*
