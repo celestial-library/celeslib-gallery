@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 import react from '@astrojs/react';
 
-import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
 
 import mdx from '@astrojs/mdx';
 
@@ -32,9 +32,7 @@ server: {
 
   integrations: [react(), mdx(), clerk()],
   output: 'server',
-  adapter: node({
-    mode: 'standalone'
-  }),
+  adapter: vercel(),
   security: {
     checkOrigin: false
   }
