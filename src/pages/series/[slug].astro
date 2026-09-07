@@ -190,10 +190,44 @@ if (Astro.request.method === "POST") {
       }
     }
 
+    function initChapterControls() {
+      const container = document.getElementById('chaptersContainer');
+      const sortBtn = document.getElementById('sortChaptersBtn');
+      const seeMoreBtn = document.getElementById('seeMoreBtn');
+      const seeMoreContainer = document.getElementById('seeMoreContainer');
+      const chapterItems = Array.from(document.querySelectorAll('.chapter-item'));
+      let isAscending = true;
+      
+      if (!container) return;
+
+      // See More Logic
+      if (seeMoreBtn) {
+        seeMoreBtn.addEventListener('click', () => {
+          chapterItems.forEach(item => item.classList.remove('hidden'));
+          if (seeMoreContainer) seeMoreContainer.classList.add('hidden');
+          container.classList.add('max-h-[400px]', 'overflow-y-auto');
+        });
+      }
+
+      // Sort Logic
+      if (sortBtn) {
+        sortBtn.addEventListener('click', () => {
+          isAscending = !isAscending;
+          const items = Array.from(container.querySelectorAll('.chapter-item'));
+          items.reverse().forEach(item => container.appendChild(item));
+        });
+      }
+    }
+
+    function initAll() {
+      initDesc();
+      initChapterControls();
+    }
+
     // Run on initial load
-    document.addEventListener("DOMContentLoaded", initDesc);
+    document.addEventListener("DOMContentLoaded", initAll);
     // Run on Astro ViewTransitions navigation
-    document.addEventListener("astro:page-load", initDesc);
+    document.addEventListener("astro:page-load", initAll);
   </script>
   <div class="max-w-6xl mx-auto mt-10 px-4 md:px-0 mb-20">
     <div class="flex flex-col lg:flex-row gap-8">
@@ -268,15 +302,15 @@ if (Astro.request.method === "POST") {
                <h2 class="text-xl md:text-2xl font-black text-black dark:text-white transition-colors">{chapters.length} Chapters</h2>
                <span class="text-zinc-600 dark:text-zinc-500 text-xs font-bold uppercase tracking-widest hidden md:block transition-colors">Chapter 1/{chapters.length || 0}</span>
              </div>
-             <button class="text-zinc-600 dark:text-zinc-500 text-sm font-bold hover:text-black dark:hover:text-white flex items-center gap-1 transition-colors">
+             <button id="sortChaptersBtn" class="text-zinc-600 dark:text-zinc-500 text-sm font-bold hover:text-black dark:hover:text-white flex items-center gap-1 transition-colors">
                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg>
                Sort
              </button>
           </div>
 
-          <div class="flex flex-col gap-2 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
-            {chapters.map((chapter: any) => (
-              <a href={`/read/${chapter.id}`} class="flex items-center justify-between p-3 rounded-xl bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors group">
+          <div id="chaptersContainer" class="flex flex-col gap-2 pr-2 custom-scrollbar">
+            {chapters.map((chapter: any, index: number) => (
+              <a href={`/read/${chapter.id}`} class={`chapter-item flex items-center justify-between p-3 rounded-xl bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors group ${index >= 5 ? 'hidden' : ''}`}>
                 <div class="flex items-center gap-4">
                   <div class="w-10 h-10 rounded-md bg-zinc-200 dark:bg-zinc-800 overflow-hidden flex-shrink-0 opacity-70 group-hover:opacity-100 transition-all">
                     {novel.cover_url && <img src={novel.cover_url} class="w-full h-full object-cover" />}
@@ -298,8 +332,8 @@ if (Astro.request.method === "POST") {
             )}
           </div>
           {chapters.length > 5 && (
-            <div class="text-center mt-6 pt-4 border-t border-black/5 dark:border-white/5 transition-colors">
-               <button class="text-zinc-600 dark:text-zinc-500 text-xs font-bold hover:text-black dark:hover:text-white transition-colors">See {chapters.length - 5} more ⌄</button>
+            <div id="seeMoreContainer" class="text-center mt-6 pt-4 border-t border-black/5 dark:border-white/5 transition-colors">
+               <button id="seeMoreBtn" class="text-zinc-600 dark:text-zinc-500 text-xs font-bold hover:text-black dark:hover:text-white transition-colors">See more ⌄</button>
             </div>
           )}
         </div>

@@ -48,10 +48,10 @@ rawTags.forEach(tag => {
 const uniqueGenres = Array.from(genreMap.keys()).sort();
 
 // 4. Bangun Kueri Dinamis Supabase
-// PERBAIKAN: Menambahkan 'description' dan 'chapters' ke dalam .select()
+// PERBAIKAN: Menambahkan 'description', 'chapters', dan 'user_library(count)' ke dalam .select()
 let dbQuery = supabase
   .from('novels')
-  .select('id, title, slug, cover_url, status, tags, description, chapters(chapter_number, created_at)', { count: 'exact' });
+  .select('id, title, slug, cover_url, status, tags, description, chapters(chapter_number, created_at), user_library(count)', { count: 'exact' });
 
 if (q) dbQuery = dbQuery.ilike('title', `%${q}%`);
 
@@ -285,6 +285,9 @@ function timeAgo(dateString: string) {
             latestDate = sorted[0].created_at;
           }
 
+          // Kalkulasi Saves (Bookmarks)
+          const savesCount = novel.user_library?.[0]?.count || 0;
+
           return (
             <a href={`/series/${novel.slug}`} class="flex bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 hover:border-blue-500 dark:hover:border-blue-500 transition-colors duration-300 rounded-xl p-3 md:p-4 gap-4 md:gap-5 group shadow-lg">
               
@@ -318,7 +321,7 @@ function timeAgo(dateString: string) {
                   </div>
                   <div class="flex items-center gap-1.5 text-zinc-400 text-xs font-medium">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
-                    3.4k
+                    {savesCount}
                   </div>
                 </div>
 
