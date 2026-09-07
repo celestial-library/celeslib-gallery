@@ -19,6 +19,12 @@ const { data: novel, error } = await supabase
 
 if (error || !novel) return Astro.redirect('/404');
 
+// 1.5 Increment Views
+await supabase.rpc('increment_views', { novel_id: novel.id });
+// Secara optimis tambahkan 1 ke views yang diambil
+const currentViews = (novel.views || 0) + 1;
+const formattedViews = Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(currentViews).toLowerCase();
+
 // Urutkan chapter dari awal ke akhir
 const chapters = novel.chapters?.sort((a: any, b: any) => a.chapter_number - b.chapter_number) || [];
 const firstChapter = chapters[0];
@@ -247,7 +253,7 @@ if (Astro.request.method === "POST") {
            <div class="text-center flex-1 border-l border-black/5 dark:border-white/5 transition-colors">
              <div class="flex items-center justify-center gap-1 text-green-500 mb-1">
                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" /></svg>
-               <span class="font-bold text-sm">330k</span>
+               <span class="font-bold text-sm">{formattedViews}</span>
              </div>
              <span class="text-[9px] text-zinc-600 dark:text-zinc-500 uppercase font-bold tracking-widest transition-colors">Views</span>
            </div>
