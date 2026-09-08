@@ -5,12 +5,9 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 
 import react from '@astrojs/react';
-
-import vercel from '@astrojs/vercel';
-
 import mdx from '@astrojs/mdx';
-
 import clerk from '@clerk/astro';
+import cloudflare from '@astrojs/cloudflare';
 
 // https://astro.build/config
 export default defineConfig({
@@ -25,14 +22,14 @@ export default defineConfig({
       }
     }
   },
-server: {
+  server: {
     host: true,
     allowedHosts: true
   },
 
   integrations: [react(), mdx(), clerk()],
   output: 'server',
-  adapter: vercel(),
+  adapter: cloudflare(),
   security: {
     checkOrigin: false
   }
