@@ -77,7 +77,7 @@ const popularNovels = [...novels].sort((a, b) => {
     <div class="relative w-full mb-8 -mx-4 px-4 md:mx-0 md:px-0">
       <div class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 custom-thin-scrollbar snap-center">
         {heroNovels.map((novel, index) => (
-          <a href={`/series/${novel.slug}`} class={`relative w-[90vw] md:w-[75vw] lg:w-[850px] shrink-0 snap-center rounded-xl overflow-hidden bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 shadow-2xl transition-all duration-300 hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(37,99,235,0.1)] group`}>
+          <a href={`/series/${novel.slug}`} class={`relative w-[90vw] md:w-[75vw] lg:w-[850px] shrink-0 snap-center rounded-md overflow-hidden bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 shadow-2xl transition-all duration-300 hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(37,99,235,0.1)] group`}>
             <!-- Blurred Background -->
             <div class="absolute inset-0 z-0">
               {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover opacity-10 dark:opacity-20 blur-[40px] scale-110" />}
@@ -89,9 +89,9 @@ const popularNovels = [...novels].sort((a, b) => {
               <!-- Cover -->
               <div class="w-[110px] md:w-[180px] shrink-0">
                 {novel.cover_url ? (
-                  <img src={novel.cover_url} alt={novel.title} class="w-full aspect-[3/4.5] rounded-lg object-cover shadow-[0_0_40px_rgba(0,0,0,0.1)] dark:shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-black/10 dark:border-white/10 group-hover:scale-105 transition-transform duration-500" />
+                  <img src={novel.cover_url} alt={novel.title} class="w-full aspect-[3/4.5] rounded-sm object-cover shadow-[0_0_40px_rgba(0,0,0,0.1)] dark:shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-black/10 dark:border-white/10 group-hover:scale-105 transition-transform duration-500" />
                 ) : (
-                  <div class="w-full aspect-[3/4.5] rounded-lg bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center border border-black/10 dark:border-white/10 text-zinc-500 dark:text-zinc-600 text-xs">No Cover</div>
+                  <div class="w-full aspect-[3/4.5] rounded-sm bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center border border-black/10 dark:border-white/10 text-zinc-500 dark:text-zinc-600 text-xs">No Cover</div>
                 )}
               </div>
               
@@ -154,7 +154,7 @@ const popularNovels = [...novels].sort((a, b) => {
       <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
         {cards ? (
           cards.map((item: any) => (
-            <a href={`/read/${item.chapters?.id}`} class="relative rounded-lg overflow-hidden h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
+            <a href={`/read/${item.chapters?.id}`} class="relative rounded-sm overflow-hidden h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
               <div class="absolute inset-0 z-0">
                 {item.novels?.cover_url && <img src={item.novels.cover_url} alt="" class="w-full h-full object-cover opacity-25 dark:opacity-30 group-hover:opacity-40 dark:group-hover:opacity-50 transition-opacity" />}
                 <div class="absolute inset-0 bg-gradient-to-t from-white/80 dark:from-[#0a0a0a]/92 to-transparent transition-colors"></div>
@@ -167,7 +167,7 @@ const popularNovels = [...novels].sort((a, b) => {
           ))
         ) : (
           updatedCards!.map((novel: any) => (
-            <a href={`/series/${novel.slug}`} class="relative rounded-lg overflow-hidden h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
+            <a href={`/series/${novel.slug}`} class="relative rounded-sm overflow-hidden h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
               <div class="absolute inset-0 z-0">
                 {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover opacity-25 dark:opacity-30 group-hover:opacity-40 dark:group-hover:opacity-50 transition-opacity" />}
                 <div class="absolute inset-0 bg-gradient-to-t from-white/80 dark:from-[#0a0a0a]/92 to-transparent transition-colors"></div>
@@ -187,7 +187,7 @@ const popularNovels = [...novels].sort((a, b) => {
     <section class="mb-10" id="recommended">
       <h2 class="text-lg font-bold text-black dark:text-white mb-4 pb-2 border-b-2 border-black/10 dark:border-white/6 transition-colors">Recommended</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-[3fr_4fr] gap-5 bg-white dark:bg-[#14141a] rounded-lg p-5 border border-black/5 dark:border-white/4 shadow-sm dark:shadow-none transition-colors">
+      <div class="grid grid-cols-1 md:grid-cols-[3fr_4fr] gap-5 bg-white dark:bg-[#14141a] rounded-sm p-5 border border-black/5 dark:border-white/4 shadow-sm dark:shadow-none transition-colors">
 
         {/* ── KIRI: 3 Card Cover Besar ── */}
         <div class="grid grid-cols-3 gap-3">
