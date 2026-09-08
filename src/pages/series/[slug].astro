@@ -201,15 +201,29 @@ if (Astro.request.method === "POST") {
       const sortBtn = document.getElementById('sortChaptersBtn');
       const seeMoreBtn = document.getElementById('seeMoreBtn');
       const seeMoreContainer = document.getElementById('seeMoreContainer');
-      const chapterItems = Array.from(document.querySelectorAll('.chapter-item'));
-      let isAscending = true;
       
       if (!container) return;
 
+      let isExpanded = false;
+      let isAscending = true;
+
+      function renderVisibility() {
+        const items = Array.from(container.querySelectorAll('.chapter-item'));
+        items.forEach((item, index) => {
+          if (!isExpanded && index >= 5) {
+            item.classList.add('hidden');
+          } else {
+            item.classList.remove('hidden');
+          }
+        });
+      }
+
       // See More Logic
       if (seeMoreBtn) {
+        // Remove existing listeners by cloning (if needed, but Astro usually replaces the DOM)
         seeMoreBtn.addEventListener('click', () => {
-          chapterItems.forEach(item => item.classList.remove('hidden'));
+          isExpanded = true;
+          renderVisibility();
           if (seeMoreContainer) seeMoreContainer.classList.add('hidden');
           container.classList.add('max-h-[400px]', 'overflow-y-auto');
         });
@@ -221,6 +235,7 @@ if (Astro.request.method === "POST") {
           isAscending = !isAscending;
           const items = Array.from(container.querySelectorAll('.chapter-item'));
           items.reverse().forEach(item => container.appendChild(item));
+          renderVisibility(); // Update visibility after sorting
         });
       }
     }
