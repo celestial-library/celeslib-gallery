@@ -199,6 +199,9 @@ if (Astro.request.method === "POST") {
     function initChapterControls() {
       const container = document.getElementById('chaptersContainer');
       const sortBtn = document.getElementById('sortChaptersBtn');
+      const searchBtn = document.getElementById('searchChaptersBtn');
+      const searchContainer = document.getElementById('chapterSearchContainer');
+      const searchInput = document.getElementById('chapterSearchInput');
       const seeMoreBtn = document.getElementById('seeMoreBtn');
       const seeMoreContainer = document.getElementById('seeMoreContainer');
       
@@ -206,36 +209,80 @@ if (Astro.request.method === "POST") {
 
       let isExpanded = false;
       let isAscending = true;
+      let searchQuery = "";
 
       function renderVisibility() {
         const items = Array.from(container.querySelectorAll('.chapter-item'));
+        let visibleCount = 0;
         items.forEach((item, index) => {
-          if (!isExpanded && index >= 5) {
-            item.classList.add('hidden');
+          const title = item.querySelector('h3').textContent.toLowerCase();
+          const matchesSearch = searchQuery === "" || title.includes(searchQuery);
+          
+          if (matchesSearch) {
+            visibleCount++;
+            if (!isExpanded && visibleCount > 5 && searchQuery === "") {
+              item.classList.add('hidden');
+            } else {
+              item.classList.remove('hidden');
+            }
           } else {
-            item.classList.remove('hidden');
+            item.classList.add('hidden');
           }
         });
+
+        // Hide 'See More' if searching or if everything is expanded
+        if (seeMoreContainer) {
+          if (searchQuery !== "" || isExpanded || items.length <= 5) {
+            seeMoreContainer.classList.add('hidden');
+          } else {
+            seeMoreContainer.classList.remove('hidden');
+          }
+        }
       }
 
       // See More Logic
       if (seeMoreBtn) {
-        // Remove existing listeners by cloning (if needed, but Astro usually replaces the DOM)
         seeMoreBtn.addEventListener('click', () => {
           isExpanded = true;
           renderVisibility();
-          if (seeMoreContainer) seeMoreContainer.classList.add('hidden');
-          container.classList.add('max-h-[400px]', 'overflow-y-auto');
         });
       }
 
-      // Sort Logic
+      // === SORT LOGIC ===
       if (sortBtn) {
         sortBtn.addEventListener('click', () => {
           isAscending = !isAscending;
           const items = Array.from(container.querySelectorAll('.chapter-item'));
+          
           items.reverse().forEach(item => container.appendChild(item));
-          renderVisibility(); // Update visibility after sorting
+          renderVisibility();
+          
+          if (isAscending) {
+            sortBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg> Sort';
+          } else {
+            sortBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" style="transform: scaleY(-1); transform-origin: center;"/></svg> Sort';
+          }
+        });
+      }
+
+      // === SEARCH LOGIC ===
+      if (searchBtn && searchContainer && searchInput) {
+        searchBtn.addEventListener('click', () => {
+          searchContainer.classList.toggle('hidden');
+          searchContainer.classList.toggle('flex');
+          if (!searchContainer.classList.contains('hidden')) {
+            searchInput.focus();
+          } else {
+            // clear search if closing
+            searchInput.value = "";
+            searchQuery = "";
+            renderVisibility();
+          }
+        });
+
+        searchInput.addEventListener('input', (e) => {
+          searchQuery = (e.target as HTMLInputElement).value.toLowerCase();
+          renderVisibility();
         });
       }
     }
@@ -318,24 +365,31 @@ if (Astro.request.method === "POST") {
 
 
         <div class="bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-md p-6 md:p-8 shadow-lg transition-colors">
-          <div class="flex items-center justify-between mb-6 border-b border-black/5 dark:border-white/5 pb-4 transition-colors">
+           <div class="flex items-center justify-between mb-6 border-b border-black/5 dark:border-white/5 pb-4 transition-colors">
              <div class="flex items-center gap-4">
                <h2 class="text-xl md:text-2xl font-black text-black dark:text-white transition-colors">{chapters.length} Chapters</h2>
                <span class="text-zinc-600 dark:text-zinc-500 text-xs font-bold uppercase tracking-widest hidden md:block transition-colors">Chapter 1/{chapters.length || 0}</span>
              </div>
-             <button id="sortChaptersBtn" class="text-zinc-600 dark:text-zinc-500 text-sm font-bold hover:text-black dark:hover:text-white flex items-center gap-1 transition-colors">
-               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg>
-               Sort
-             </button>
+             <div class="flex items-center gap-2 md:gap-4">
+               <!-- Search Input (Hidden by default) -->
+               <div id="chapterSearchContainer" class="hidden items-center relative">
+                 <input type="text" id="chapterSearchInput" placeholder="Cari chapter..." class="bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-sm px-3 py-1.5 text-xs text-black dark:text-white focus:outline-none focus:border-blue-500 w-24 md:w-32 transition-colors" />
+               </div>
+               
+               <button id="searchChaptersBtn" class="text-zinc-600 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors" title="Search Chapter">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+               </button>
+               <button id="sortChaptersBtn" class="text-zinc-600 dark:text-zinc-500 text-sm font-bold hover:text-black dark:hover:text-white flex items-center gap-1 transition-colors">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" /></svg>
+                 Sort
+               </button>
+             </div>
           </div>
 
           <div id="chaptersContainer" class="flex flex-col gap-2 pr-2 custom-scrollbar">
             {chapters.map((chapter: any, index: number) => (
               <a href={`/read/${chapter.id}`} class={`chapter-item flex items-center justify-between p-3 rounded-sm bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors group ${index >= 5 ? 'hidden' : ''}`}>
                 <div class="flex items-center gap-4">
-                  <div class="w-10 h-10 rounded-sm bg-zinc-200 dark:bg-zinc-800 overflow-hidden flex-shrink-0 opacity-70 group-hover:opacity-100 transition-all">
-                    {novel.cover_url && <img src={novel.cover_url} class="w-full h-full object-cover" />}
-                  </div>
                   <div>
                     <h3 class="text-zinc-800 dark:text-zinc-300 font-bold text-sm group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{chapter.title}</h3>
                     <p class="text-zinc-500 dark:text-zinc-600 text-[10px] font-medium mt-0.5 transition-colors">{new Date(chapter.created_at).toLocaleDateString('id-ID')}</p>
