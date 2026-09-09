@@ -193,7 +193,7 @@ const popularNovels = [...novels].sort((a, b) => {
         <div class="grid grid-cols-3 gap-3">
           {recommendedNovels.slice(0, 3).map((novel) => (
             <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
-              <div class="relative aspect-[3/4.5] rounded-md overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
+              <div class="relative aspect-[3/4.5] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
                 ) : (
@@ -243,7 +243,7 @@ const popularNovels = [...novels].sort((a, b) => {
           const primaryTag = novel.tags?.[0] || '';
           return (
             <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
-              <div class="relative aspect-[3/4.2] rounded-md overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
+              <div class="relative aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
                 ) : (
@@ -289,7 +289,7 @@ const popularNovels = [...novels].sort((a, b) => {
           const primaryTag = novel.tags?.[0] || '';
           return (
             <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
-              <div class="relative aspect-[3/4.2] rounded-md overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
+              <div class="relative aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
                 ) : (
