@@ -77,10 +77,10 @@ const popularNovels = [...novels].sort((a, b) => {
     <div class="relative w-full mb-8 -mx-4 px-4 md:mx-0 md:px-0">
       <div class="flex overflow-x-auto pb-6 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden gap-4 md:gap-8 px-[5vw] md:px-[12.5vw] lg:px-[calc(50vw-425px)] -mx-5 md:-mx-10" id="hero-carousel" style="-ms-overflow-style: none; scrollbar-width: none;">
         {heroNovels.map((novel, index) => (
-          <a href={`/series/${novel.slug}`} class={`relative w-[90vw] md:w-[75vw] lg:w-[850px] shrink-0 snap-center rounded-md overflow-hidden transition-all duration-300 group`}>
+          <a href={`/series/${novel.slug}`} class={`relative w-[90vw] md:w-[75vw] lg:w-[850px] shrink-0 snap-center rounded-md overflow-hidden`}>
             <!-- Full Background Image -->
             <div class="absolute inset-0 z-0">
-              {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />}
+              {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover" />}
               <div class="absolute inset-0 bg-gradient-to-r from-white/90 via-white/50 to-transparent dark:from-black/90 dark:via-black/60 dark:to-black/10"></div>
             </div>
             
@@ -89,7 +89,7 @@ const popularNovels = [...novels].sort((a, b) => {
               <!-- Cover -->
               <div class="w-[110px] md:w-[180px] shrink-0">
                 {novel.cover_url ? (
-                  <img src={novel.cover_url} alt={novel.title} class="w-full aspect-[3/4.5] rounded-sm object-cover shadow-[0_0_40px_rgba(0,0,0,0.1)] dark:shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-black/10 dark:border-white/10 group-hover:scale-105 transition-transform duration-500" />
+                  <img src={novel.cover_url} alt={novel.title} class="w-full aspect-[3/4.5] rounded-sm object-cover shadow-[0_0_40px_rgba(0,0,0,0.1)] dark:shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-black/10 dark:border-white/10" />
                 ) : (
                   <div class="w-full aspect-[3/4.5] rounded-sm bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center border border-black/10 dark:border-white/10 text-zinc-500 dark:text-zinc-600 text-xs">No Cover</div>
                 )}
@@ -103,8 +103,8 @@ const popularNovels = [...novels].sort((a, b) => {
                   ))}
                   <span class="bg-green-500/10 text-green-600 dark:text-green-400 text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-sm uppercase tracking-wider">{novel.status}</span>
                 </div>
-                <h1 class="text-xl md:text-4xl font-black text-black dark:text-white mb-3 leading-tight tracking-tighter transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400 line-clamp-2">{novel.title}</h1>
-                <p class="text-zinc-600 dark:text-zinc-400 text-xs md:text-sm leading-relaxed mb-0 md:mb-4 max-w-xl line-clamp-2 md:line-clamp-3 transition-colors">{novel.description}</p>
+                <h1 class="text-xl md:text-4xl font-black text-black dark:text-white mb-3 leading-tight tracking-tighter line-clamp-2">{novel.title}</h1>
+                <p class="text-zinc-600 dark:text-zinc-400 text-xs md:text-sm leading-relaxed mb-0 md:mb-4 max-w-xl line-clamp-2 md:line-clamp-3">{novel.description}</p>
                 
               </div>
             </div>
