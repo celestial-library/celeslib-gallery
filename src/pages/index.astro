@@ -74,39 +74,28 @@ const popularNovels = [...novels].sort((a, b) => {
 <MainLayout>
   <!-- ═══════════════ HERO CAROUSEL (NOVELPIA STYLE) ═══════════════ -->
   {heroNovels.length > 0 && (
-    <div class="relative w-full mb-8 -mx-4 px-4 md:mx-0 md:px-0">
-      <div class="flex overflow-x-auto pb-6 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden gap-4 md:gap-8 px-[5vw] md:px-[12.5vw] lg:px-[calc(50vw-425px)] -mx-5 md:-mx-10" id="hero-carousel" style="-ms-overflow-style: none; scrollbar-width: none;">
-        {heroNovels.map((novel, index) => (
-          <a href={`/series/${novel.slug}`} class={`relative w-[90vw] md:w-[75vw] lg:w-[850px] shrink-0 snap-center rounded-md overflow-hidden`}>
-            <!-- Full Background Image -->
-            <div class="absolute inset-0 z-0">
-              {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover" />}
-              <div class="absolute inset-0 bg-gradient-to-r from-white/90 via-white/50 to-transparent dark:from-black/90 dark:via-black/60 dark:to-black/10"></div>
+    <div class="relative w-full mb-4">
+      <div class="flex overflow-x-auto pb-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden gap-4" id="hero-carousel" style="-ms-overflow-style: none; scrollbar-width: none;">
+        {[...heroNovels, ...heroNovels].map((novel, index) => (
+          <a href={`/series/${novel.slug}`} class={`relative w-full shrink-0 snap-center rounded-xl overflow-hidden bg-[#18181a] border border-white/5 h-[240px] md:h-[320px] flex items-center`}>
+            <!-- Right Side Cover Image (Tilted) -->
+            <div class="absolute right-0 top-0 bottom-0 w-[60%] md:w-[45%] overflow-hidden z-0 pointer-events-none">
+              <div class="absolute inset-0 bg-gradient-to-r from-[#18181a] via-[#18181a]/50 to-transparent z-10"></div>
+              {novel.cover_url && (
+                <img src={novel.cover_url} alt="" class="absolute top-[-20%] right-[-10%] w-[120%] h-[140%] object-cover opacity-90 origin-center rotate-12 scale-105" />
+              )}
             </div>
             
-            <!-- Content -->
-            <div class="relative z-10 flex p-5 md:p-10 gap-5 md:gap-10 items-stretch min-h-[200px] md:min-h-[280px]">
-              <!-- Cover -->
-              <div class="w-[110px] md:w-[180px] shrink-0">
-                {novel.cover_url ? (
-                  <img src={novel.cover_url} alt={novel.title} class="w-full aspect-[3/4.5] rounded-sm object-cover shadow-[0_0_40px_rgba(0,0,0,0.1)] dark:shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-black/10 dark:border-white/10" />
-                ) : (
-                  <div class="w-full aspect-[3/4.5] rounded-sm bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center border border-black/10 dark:border-white/10 text-zinc-500 dark:text-zinc-600 text-xs">No Cover</div>
-                )}
+            <!-- Left Side Content -->
+            <div class="relative z-10 w-[75%] md:w-[60%] flex flex-col justify-center p-6 md:p-12 min-w-0">
+              <div class="flex flex-wrap gap-2 mb-3 md:mb-4">
+                {novel.tags?.slice(0, 2).map((tag: string) => (
+                  <span class="bg-blue-500/10 text-blue-500 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">#{tag}</span>
+                ))}
+                <span class="bg-green-500/10 text-green-500 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">{novel.status}</span>
               </div>
-              
-              <!-- Info -->
-              <div class="flex-1 flex flex-col justify-center min-w-0">
-                <div class="flex flex-wrap gap-2 mb-3">
-                  {novel.tags?.slice(0, 2).map((tag: string) => (
-                    <span class="bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-sm uppercase tracking-wider">#{tag}</span>
-                  ))}
-                  <span class="bg-green-500/10 text-green-600 dark:text-green-400 text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-sm uppercase tracking-wider">{novel.status}</span>
-                </div>
-                <h1 class="text-xl md:text-4xl font-black text-black dark:text-white mb-3 leading-tight tracking-tighter line-clamp-2">{novel.title}</h1>
-                <p class="text-zinc-600 dark:text-zinc-400 text-xs md:text-sm leading-relaxed mb-0 md:mb-4 max-w-xl line-clamp-2 md:line-clamp-3">{novel.description}</p>
-                
-              </div>
+              <h1 class="text-2xl md:text-4xl font-black text-white mb-3 md:mb-4 leading-tight tracking-tight line-clamp-2 drop-shadow-md">{novel.title}</h1>
+              <p class="text-zinc-400 text-xs md:text-sm leading-relaxed max-w-xl line-clamp-2 md:line-clamp-3">{novel.description}</p>
             </div>
           </a>
         ))}
@@ -361,30 +350,53 @@ const popularNovels = [...novels].sort((a, b) => {
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    // Hero Auto-scroll logic
+    // Hero Auto-scroll logic (Infinite Loop)
     const heroCarousel = document.getElementById('hero-carousel');
-    if (heroCarousel) {
+    if (heroCarousel && heroCarousel.children.length > 0) {
       let autoPlayInterval;
+      const totalItems = heroCarousel.children.length;
+      const halfCount = totalItems / 2;
       
       const scrollNext = () => {
-        const maxScrollLeft = heroCarousel.scrollWidth - heroCarousel.clientWidth;
+        const itemWidth = heroCarousel.children[0].offsetWidth + parseFloat(getComputedStyle(heroCarousel).gap || 0);
         
-        // If we reached the end (with a 10px buffer), rewind to start
-        if (Math.ceil(heroCarousel.scrollLeft) >= maxScrollLeft - 10) {
-          heroCarousel.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-          // Scroll to next item
-          heroCarousel.scrollTo({ left: heroCarousel.scrollLeft + heroCarousel.clientWidth, behavior: 'smooth' });
+        // If we are at or past the clone boundary, silently jump back
+        if (heroCarousel.scrollLeft >= itemWidth * halfCount - 5) {
+          heroCarousel.style.scrollBehavior = 'auto'; // Disable smooth scroll temporarily
+          heroCarousel.scrollLeft -= (itemWidth * halfCount);
+          heroCarousel.offsetHeight; // Force layout recalculation
+          heroCarousel.style.scrollBehavior = 'smooth';
         }
+        
+        // Now scroll to the next item
+        const nextScroll = heroCarousel.scrollLeft + itemWidth;
+        heroCarousel.scrollTo({ left: nextScroll, behavior: 'smooth' });
       };
 
       const startAutoPlay = () => {
+        heroCarousel.style.scrollBehavior = 'smooth';
         autoPlayInterval = setInterval(scrollNext, 4000);
       };
 
       const stopAutoPlay = () => {
         clearInterval(autoPlayInterval);
       };
+
+      // Handle manual scrolling to loop back silently
+      heroCarousel.addEventListener('scroll', () => {
+        const itemWidth = heroCarousel.children[0].offsetWidth + parseFloat(getComputedStyle(heroCarousel).gap || 0);
+        if (heroCarousel.scrollLeft >= itemWidth * halfCount) {
+          heroCarousel.style.scrollBehavior = 'auto';
+          heroCarousel.scrollLeft -= (itemWidth * halfCount);
+          heroCarousel.offsetHeight;
+          heroCarousel.style.scrollBehavior = 'smooth';
+        } else if (heroCarousel.scrollLeft <= 0) {
+          heroCarousel.style.scrollBehavior = 'auto';
+          heroCarousel.scrollLeft += (itemWidth * halfCount);
+          heroCarousel.offsetHeight;
+          heroCarousel.style.scrollBehavior = 'smooth';
+        }
+      }, { passive: true });
 
       startAutoPlay();
       
