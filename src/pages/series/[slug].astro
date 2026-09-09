@@ -6,22 +6,20 @@ const { slug } = Astro.params;
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
 
-// 1. Fetch Data Novel Utama
+// 1. Fetch Data Novel Utama (Optimized: specific columns, filter published chapters)
 const { data: novel, error } = await supabase
   .from('novels')
   .select(`
-    *,
+    id, title, slug, cover_url, status, tags, description, views, author_id, chapter_count, latest_chapter_number,
     profiles ( username, avatar_url ),
-    chapters ( id, title, chapter_number, created_at ) 
+    chapters ( id, title, chapter_number, created_at, status )
   `)
   .eq('slug', slug)
   .single();
 
 if (error || !novel) return Astro.redirect('/404');
 
-// 1.5 Increment Views
-await supabase.rpc('increment_views', { novel_id: novel.id });
-// Secara optimis tambahkan 1 ke views yang diambil
+// 1.5 Format Views (Optimis +1 untuk tampilan)
 const currentViews = (novel.views || 0) + 1;
 const formattedViews = Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(currentViews).toLowerCase();
 
@@ -29,36 +27,32 @@ const formattedViews = Intl.NumberFormat('en-US', { notation: 'compact', maximum
 const chapters = novel.chapters?.sort((a: any, b: any) => a.chapter_number - b.chapter_number) || [];
 const firstChapter = chapters[0];
 
-// 2. LOGIC BOOKMARK & STATISTIK (Mock)
-let isBookmarked = false;
-let totalBookmarks = 0;
-
-// Hitung total orang yang menyimpan novel ini (Untuk statistik "Saves")
-const { count: savesCount } = await supabase
-  .from('user_library')
-  .select('*', { count: 'exact', head: true })
-  .eq('novel_id', novel.id);
-totalBookmarks = savesCount || 0;
-
-if (userId) {
-  const { data: bookmark } = await supabase
+// 2. PARALLEL FETCH: Saves Count, Bookmark status, & Rekomendasi
+const [savesResult, bookmarkResult, recsResult] = await Promise.all([
+  supabase
     .from('user_library')
-    .select('id')
-    .eq('user_id', userId)
-    .eq('novel_id', novel.id)
-    .single();
-    
-  if (bookmark) isBookmarked = true;
-}
+    .select('*', { count: 'exact', head: true })
+    .eq('novel_id', novel.id),
+  userId
+    ? supabase
+        .from('user_library')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('novel_id', novel.id)
+        .single()
+    : Promise.resolve({ data: null }),
+  supabase
+    .from('novels')
+    .select('id, title, slug, cover_url, tags')
+    .neq('id', novel.id)
+    .neq('status', 'pending')
+    .neq('status', 'rejected')
+    .limit(4)
+]);
 
-// 3. REKOMENDASI ("You should try...")
-const { data: recommendations } = await supabase
-  .from('novels')
-  .select('id, title, slug, cover_url, tags')
-  .neq('id', novel.id) // Jangan tampilkan novel yang sedang dibuka
-  .neq('status', 'pending')
-  .neq('status', 'rejected')
-  .limit(4);
+const totalBookmarks = savesResult.count || 0;
+const isBookmarked = !!bookmarkResult.data;
+const recommendations = recsResult.data || [];
 
 // 4. ACTION HANDLER: Menangani POST Request untuk Bookmark
 if (Astro.request.method === "POST") {
@@ -466,6 +460,17 @@ if (Astro.request.method === "POST") {
     </div>
   </div>
 </MainLayout>
+
+<script define:vars={{ novelId: novel.id }}>
+  // Asinkron increment view tanpa membebani SSR
+  if (novelId) {
+    fetch('/api/views', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ novel_id: novelId })
+    }).catch(err => console.error('Gagal mencatat views:', err));
+  }
+</script>
 
 <style>
   /* Kustomisasi Scrollbar untuk Daftar Chapter */

@@ -39,45 +39,48 @@ const { data: chapter, error } = await supabase
 
 if (error || !chapter) return Astro.redirect("/404");
 
-// 3. Fetch navigasi (Bab Sebelumnya, Selanjutnya, & TOC)
-const { data: allChapters } = await supabase
-  .from("chapters")
-  .select("id, chapter_number, title")
-  .eq("novel_id", chapter.novels.id)
-  .order("chapter_number", { ascending: true });
+// 3. PARALLEL FETCH: Prev/Next Chapters (LIMIT 1) + TOC + Comments
+const [prevResult, nextResult, tocResult, commentsResult] = await Promise.all([
+  // Previous chapter (1 row only)
+  supabase
+    .from("chapters")
+    .select("id, chapter_number, title")
+    .eq("novel_id", chapter.novels.id)
+    .eq("status", "published")
+    .lt("chapter_number", chapter.chapter_number)
+    .order("chapter_number", { ascending: false })
+    .limit(1)
+    .single(),
+  // Next chapter (1 row only)
+  supabase
+    .from("chapters")
+    .select("id, chapter_number, title")
+    .eq("novel_id", chapter.novels.id)
+    .eq("status", "published")
+    .gt("chapter_number", chapter.chapter_number)
+    .order("chapter_number", { ascending: true })
+    .limit(1)
+    .single(),
+  // TOC: lightweight list for modal (still needed)
+  supabase
+    .from("chapters")
+    .select("id, chapter_number, title")
+    .eq("novel_id", chapter.novels.id)
+    .eq("status", "published")
+    .order("chapter_number", { ascending: true }),
+  // Comments
+  supabase
+    .from("comments")
+    .select("*, profiles(username, avatar_url)")
+    .eq("chapter_id", id)
+    .order("created_at", { ascending: false })
+    .limit(50)
+]);
 
-let prevChapter = null;
-let nextChapter = null;
-
-if (allChapters) {
-  const currentIndex = allChapters.findIndex((c) => c.id === id);
-  if (currentIndex > 0) prevChapter = allChapters[currentIndex - 1];
-  if (currentIndex < allChapters.length - 1)
-    nextChapter = allChapters[currentIndex + 1];
-}
-
-// 4. Fetch Daftar Komentar untuk bab ini
-const { data: comments } = await supabase
-  .from("comments")
-  .select("*, profiles(username, avatar_url)")
-  .eq("chapter_id", id)
-  .order("created_at", { ascending: false });
-
-// 5. AUTO-RECORD: Sinkronisasi Riwayat Baca
-if (userId) {
-  const { error: historyError } = await supabase.from("reading_history").upsert(
-    {
-      user_id: userId,
-      novel_id: chapter.novels.id,
-      last_chapter_id: id,
-      updated_at: new Date(),
-    },
-    { onConflict: "user_id, novel_id" },
-  );
-
-  if (historyError)
-    console.error("Gagal mencatat riwayat:", historyError.message);
-}
+const allChapters = tocResult.data || [];
+const comments = commentsResult.data || [];
+const prevChapter = prevResult.data || null;
+const nextChapter = nextResult.data || null;
 ---
 
 <MainLayout>
@@ -673,4 +676,15 @@ if (userId) {
       }
     });
   });
+</script>
+
+<script define:vars={{ novelId: chapter.novels?.id, chapterId: id, isLoggedIn: !!userId }}>
+  // Simpan riwayat baca secara asinkron di latar belakang
+  if (isLoggedIn && novelId && chapterId) {
+    fetch('/api/history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId })
+    }).catch(err => console.error('Gagal mencatat riwayat baca:', err));
+  }
 </script>
