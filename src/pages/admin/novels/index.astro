@@ -1,11 +1,11 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import { supabase } from '../../../lib/supabase';
+import { supabaseAdmin } from '../../../lib/supabase';
 
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect('/');
 
-const { data: novels } = await supabase
+const { data: novels } = await supabaseAdmin
   .from('novels')
   .select('*, profiles(username)')
   .order('created_at', { ascending: false });

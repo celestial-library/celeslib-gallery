@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import { supabase } from '../../lib/supabase';
+import { supabaseAdmin } from '../../lib/supabase';
 
 // 1. PERBAIKAN: Panggil auth sebagai fungsi
 const auth = Astro.locals.auth();
@@ -9,7 +9,7 @@ if (!auth?.userId) {
 }
 
 // 2. Cek ROLE user di tabel profiles Supabase
-const { data: profile, error } = await supabase
+const { data: profile, error } = await supabaseAdmin
   .from('profiles')
   .select('role')
   .eq('id', auth.userId)
@@ -20,8 +20,8 @@ if (error || (profile?.role !== 'author' && profile?.role !== 'admin')) {
   return Astro.redirect('/'); 
 }
 
-// 4. Fetch HANYA novel milik author ini
-const { data: myNovels } = await supabase
+// 4. Fetch HANYA novel milik author ini (Termasuk status pending / draft)
+const { data: myNovels } = await supabaseAdmin
   .from('novels')
   .select('id, title, slug, status, cover_url')
   .eq('author_id', auth.userId)

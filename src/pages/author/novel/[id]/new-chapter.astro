@@ -1,11 +1,11 @@
 ---
 import MainLayout from '../../../../layouts/MainLayout.astro';
-import { supabase } from '../../../../lib/supabase';
+import { supabaseAdmin } from '../../../../lib/supabase';
 
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect('/');
 
-const { data: profile } = await supabase
+const { data: profile } = await supabaseAdmin
   .from('profiles')
   .select('role')
   .eq('id', auth.userId)
@@ -19,7 +19,7 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
 const { id: novelId } = Astro.params;
 
 // Validasi: Pastikan novel ini benar-benar ada dan milik author yang sedang login (kecuali dia admin)
-let query = supabase.from('novels').select('id, title').eq('id', novelId);
+let query = supabaseAdmin.from('novels').select('id, title').eq('id', novelId);
 if (profile?.role !== 'admin') {
   query = query.eq('author_id', auth.userId);
 }

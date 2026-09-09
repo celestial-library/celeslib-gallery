@@ -3,7 +3,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 import { supabase, supabaseAdmin } from '../../../lib/supabase';
 
 const id = new URL(Astro.request.url).searchParams.get('id');
-const { data: novel } = await supabase.from('novels').select('*').eq('id', id).single();
+const { data: novel } = await supabaseAdmin.from('novels').select('*').eq('id', id).single();
 
 if (!novel) return Astro.redirect('/admin/novels');
 

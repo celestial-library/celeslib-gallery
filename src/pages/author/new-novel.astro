@@ -1,12 +1,12 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import { supabase } from '../../lib/supabase';
+import { supabaseAdmin } from '../../lib/supabase';
 
 // 1. Gembok Keamanan: Hanya Author & Admin yang boleh mengakses halaman ini
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect('/');
 
-const { data: profile } = await supabase
+const { data: profile } = await supabaseAdmin
   .from('profiles')
   .select('role')
   .eq('id', auth.userId)

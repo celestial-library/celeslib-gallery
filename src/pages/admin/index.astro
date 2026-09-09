@@ -6,7 +6,7 @@ import { supabase, supabaseAdmin } from "../../lib/supabase";
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect("/");
 
-const { data: profile } = await supabase
+const { data: profile } = await supabaseAdmin
   .from("profiles")
   .select("role, username")
   .eq("id", auth.userId)
@@ -55,38 +55,38 @@ const [
   { data: latestChapters },
   { data: newUsers },
 ] = await Promise.all([
-  supabase.from("novels").select("*", { count: "exact", head: true }),
-  supabase.from("profiles").select("*", { count: "exact", head: true }),
-  supabase
+  supabaseAdmin.from("novels").select("*", { count: "exact", head: true }),
+  supabaseAdmin.from("profiles").select("*", { count: "exact", head: true }),
+  supabaseAdmin
     .from("profiles")
     .select("*", { count: "exact", head: true })
     .eq("role", "author"),
-  supabase.from("chapters").select("*", { count: "exact", head: true }),
+  supabaseAdmin.from("chapters").select("*", { count: "exact", head: true }),
   // Ambil aktivitas terbaru
-  supabase
+  supabaseAdmin
     .from("novels")
     .select("title, created_at")
     .order("created_at", { ascending: false })
     .limit(3),
-  supabase
+  supabaseAdmin
     .from("chapters")
     .select("title, created_at, novels(title)")
     .order("created_at", { ascending: false })
     .limit(3),
-  supabase
+  supabaseAdmin
     .from("profiles")
     .select("username, created_at")
     .order("created_at", { ascending: false })
     .limit(3),
 ]);
 
-const { data: pendingNovels } = await supabase
+const { data: pendingNovels } = await supabaseAdmin
   .from("novels")
   .select("*, profiles(username)")
   .eq("status", "pending")
   .order("created_at", { ascending: false });
 
-const { data: allUsers } = await supabase
+const { data: allUsers } = await supabaseAdmin
   .from("profiles")
   .select("*")
   .order("created_at", { ascending: false })

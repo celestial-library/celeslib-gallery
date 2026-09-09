@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
 
 export const POST: APIRoute = async ({ request, locals }) => {
   // 1. Keamanan: Cek autentikasi user via Clerk
@@ -39,18 +40,31 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const ext = extensionMap[file.type] || 'jpg';
     const filename = `covers/${crypto.randomUUID()}.${ext}`;
 
-    // 5. Akses Cloudflare R2 Binding
-    const runtime = (locals as any).runtime;
-    const bucket = runtime?.env?.ASSETS_BUCKET;
+    // 5. Akses Cloudflare R2 Binding via modern 'cloudflare:workers' (Astro v6)
+    const bucket = (env as any)?.ASSETS_BUCKET;
 
     if (!bucket) {
-      console.warn('R2 ASSETS_BUCKET binding tidak ditemukan di runtime. (Mode preview/dev lokal tanpa wrangler binding).');
-      // Jika di dev lokal belum ada binding R2, kembalikan mock/placeholder
-      return new Response(JSON.stringify({
-        success: true,
-        url: `https://cdn.celeslib.cloud/${filename}`,
-        warning: 'Uploaded in local simulated environment (no active R2 binding)',
-      }), { status: 200 });
+      console.warn('R2 ASSETS_BUCKET binding tidak aktif (local dev). Menyimpan file ke public/uploads/covers/ secara lokal.');
+      try {
+        const fs = await import('node:fs/promises');
+        const path = await import('node:path');
+        const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'covers');
+        await fs.mkdir(uploadDir, { recursive: true });
+        const localFileName = `${crypto.randomUUID()}.${ext}`;
+        const filePath = path.join(uploadDir, localFileName);
+        const arrayBuffer = await file.arrayBuffer();
+        await fs.writeFile(filePath, Buffer.from(arrayBuffer));
+
+        return new Response(JSON.stringify({
+          success: true,
+          url: `/uploads/covers/${localFileName}`,
+          filename: `covers/${localFileName}`,
+          isLocal: true,
+        }), { status: 200 });
+      } catch (localErr: any) {
+        console.error('Gagal menyimpan file secara lokal:', localErr);
+        return new Response(JSON.stringify({ error: 'R2 binding tidak aktif dan gagal menyimpan file lokal' }), { status: 500 });
+      }
     }
 
     // 6. Simpan File ke R2

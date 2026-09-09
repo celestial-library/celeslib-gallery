@@ -1,6 +1,6 @@
 ---
 import AdminLayout from '../../../../layouts/AdminLayout.astro';
-import { supabase } from '../../../../lib/supabase';
+import { supabaseAdmin } from '../../../../lib/supabase';
 
 // 1. Ambil novel_id dari URL secara aman
 const url = new URL(Astro.request.url);
@@ -10,13 +10,13 @@ const novelId = url.searchParams.get('novel_id');
 if (!novelId) return Astro.redirect('/admin/novels');
 
 // 2. Ambil data Novel (untuk Judul) dan daftar Chapter
-const { data: novel, error: novelError } = await supabase
+const { data: novel, error: novelError } = await supabaseAdmin
   .from('novels')
   .select('title')
   .eq('id', novelId)
   .single();
 
-const { data: chapters, error: chaptersError } = await supabase
+const { data: chapters, error: chaptersError } = await supabaseAdmin
   .from('chapters')
   .select('*')
   .eq('novel_id', novelId)
