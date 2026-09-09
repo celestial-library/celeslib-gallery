@@ -78,10 +78,10 @@ const popularNovels = [...novels].sort((a, b) => {
       <div class="flex overflow-x-auto pb-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden gap-4" id="hero-carousel" style="-ms-overflow-style: none; scrollbar-width: none;">
         {[...heroNovels, ...heroNovels].map((novel, index) => (
           <a href={`/series/${novel.slug}`} class={`relative w-full shrink-0 snap-center rounded-xl overflow-hidden bg-[#18181a] border border-white/5 h-[240px] md:h-[320px] flex items-center`}>
-            <!-- Background Image (Blurred & Masked) -->
-            <div class="absolute inset-0 z-0 pointer-events-none" style="-webkit-mask-image: radial-gradient(ellipse at 100% 0%, black 20%, transparent 80%); mask-image: radial-gradient(ellipse at 100% 0%, black 20%, transparent 80%);">
+            <!-- Background Image (Masked Fade without full blur) -->
+            <div class="absolute inset-0 z-0 pointer-events-none" style="-webkit-mask-image: radial-gradient(ellipse at 100% 20%, black 30%, transparent 80%); mask-image: radial-gradient(ellipse at 100% 20%, black 30%, transparent 80%);">
               {novel.cover_url && (
-                <img src={novel.cover_url} alt="" class="w-full h-full object-cover object-center opacity-60 blur-md scale-110" />
+                <img src={novel.cover_url} alt="" class="w-full h-full object-cover object-[center_20%] opacity-80" />
               )}
             </div>
             
