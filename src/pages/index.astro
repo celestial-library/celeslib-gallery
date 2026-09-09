@@ -75,20 +75,19 @@ const popularNovels = [...novels].sort((a, b) => {
   <!-- ═══════════════ HERO CAROUSEL (NOVELPIA STYLE) ═══════════════ -->
   {heroNovels.length > 0 && (
     <div class="relative w-full mb-8 -mx-4 px-4 md:mx-0 md:px-0">
-      <div id="hero-carousel" class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 mobile-hide-scrollbar sm:custom-thin-scrollbar snap-center">
+      <div class="flex overflow-x-auto pb-6 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden gap-4 md:gap-8 px-[5vw] md:px-[12.5vw] lg:px-[calc(50vw-425px)] -mx-5 md:-mx-10" id="hero-carousel" style="-ms-overflow-style: none; scrollbar-width: none;">
         {heroNovels.map((novel, index) => (
-          <a href={`/series/${novel.slug}`} class={`relative w-[90vw] md:w-[75vw] lg:w-[850px] shrink-0 snap-center rounded-lg md:rounded-md overflow-hidden bg-black md:bg-white dark:md:bg-[#121214] border-0 md:border md:border-black/5 dark:md:border-white/5 shadow-2xl transition-all duration-300 md:hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(37,99,235,0.1)] group`}>
-            <!-- Background -->
+          <a href={`/series/${novel.slug}`} class={`relative w-[90vw] md:w-[75vw] lg:w-[850px] shrink-0 snap-center rounded-md overflow-hidden transition-all duration-300 group`}>
+            <!-- Blurred Background -->
             <div class="absolute inset-0 z-0">
-              {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover opacity-70 md:opacity-10 dark:opacity-60 dark:md:opacity-20 md:blur-[40px] md:scale-110 transition-opacity" loading="lazy" />}
-              <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-transparent md:hidden"></div>
-              <div class="hidden md:block absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 dark:from-[#0a0a0a]/95 dark:via-[#0a0a0a]/80 to-transparent"></div>
+              {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover opacity-15 dark:opacity-30 blur-[40px] scale-110 transition-opacity duration-300 group-hover:opacity-25 dark:group-hover:opacity-40" />}
+              <div class="absolute inset-0 bg-gradient-to-r from-white/90 via-white/70 dark:from-[#0a0a0a]/90 dark:via-[#0a0a0a]/70 to-transparent"></div>
             </div>
             
             <!-- Content -->
-            <div class="relative z-10 flex flex-col md:flex-row p-5 pt-32 md:p-10 gap-3 md:gap-10 md:items-stretch justify-end md:justify-start min-h-[300px] md:min-h-[280px]">
+            <div class="relative z-10 flex p-5 md:p-10 gap-5 md:gap-10 items-stretch min-h-[200px] md:min-h-[280px]">
               <!-- Cover -->
-              <div class="hidden md:block w-[180px] shrink-0">
+              <div class="w-[110px] md:w-[180px] shrink-0">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full aspect-[3/4.5] rounded-sm object-cover shadow-[0_0_40px_rgba(0,0,0,0.1)] dark:shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-black/10 dark:border-white/10 group-hover:scale-105 transition-transform duration-500" />
                 ) : (
@@ -104,15 +103,9 @@ const popularNovels = [...novels].sort((a, b) => {
                   ))}
                   <span class="bg-green-500/10 text-green-600 dark:text-green-400 text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-sm uppercase tracking-wider">{novel.status}</span>
                 </div>
-                <h1 class="text-xl md:text-4xl font-black text-white md:text-black dark:text-white mb-2 md:mb-3 leading-tight tracking-tighter transition-colors group-hover:text-blue-400 md:group-hover:text-blue-600 dark:md:group-hover:text-blue-400 line-clamp-2">{novel.title}</h1>
-                <p class="text-zinc-300 md:text-zinc-600 dark:text-zinc-400 text-xs md:text-sm leading-relaxed mb-0 md:mb-4 max-w-xl line-clamp-2 md:line-clamp-3 transition-colors">{novel.description}</p>
+                <h1 class="text-xl md:text-4xl font-black text-black dark:text-white mb-3 leading-tight tracking-tighter transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400 line-clamp-2">{novel.title}</h1>
+                <p class="text-zinc-600 dark:text-zinc-400 text-xs md:text-sm leading-relaxed mb-0 md:mb-4 max-w-xl line-clamp-2 md:line-clamp-3 transition-colors">{novel.description}</p>
                 
-                <div class="hidden md:flex items-center gap-2 mt-auto">
-                   <div class="bg-black dark:bg-white text-white dark:text-black px-4 py-2 rounded-md text-xs font-bold flex items-center gap-2 group-hover:bg-blue-600 group-hover:text-white dark:group-hover:bg-blue-500 transition-colors">
-                     Mulai Membaca
-                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                   </div>
-                </div>
               </div>
             </div>
           </a>
@@ -332,39 +325,8 @@ const popularNovels = [...novels].sort((a, b) => {
   )}
 
   <script>
+    // Handle mobile carousel dots for Recommended Section
     document.addEventListener('DOMContentLoaded', () => {
-      // Auto-play for Hero Carousel
-      const heroCarousel = document.getElementById('hero-carousel');
-      if (heroCarousel) {
-        const scrollStep = () => {
-          const firstChild = heroCarousel.firstElementChild;
-          if (!firstChild) return;
-          const itemWidth = firstChild.getBoundingClientRect().width + 16; // 16px gap
-          const currentScroll = heroCarousel.scrollLeft;
-          const currentIndex = Math.round(currentScroll / itemWidth);
-          let nextIndex = currentIndex + 1;
-          
-          if (nextIndex >= heroCarousel.children.length) {
-            nextIndex = 0;
-          }
-          heroCarousel.scrollTo({ left: nextIndex * itemWidth, behavior: 'smooth' });
-        };
-        
-        let autoPlayInterval = setInterval(scrollStep, 4000);
-
-        heroCarousel.addEventListener('mouseenter', () => clearInterval(autoPlayInterval));
-        heroCarousel.addEventListener('mouseleave', () => {
-          clearInterval(autoPlayInterval);
-          autoPlayInterval = setInterval(scrollStep, 4000);
-        });
-        heroCarousel.addEventListener('touchstart', () => clearInterval(autoPlayInterval), {passive: true});
-        heroCarousel.addEventListener('touchend', () => {
-          clearInterval(autoPlayInterval);
-          autoPlayInterval = setInterval(scrollStep, 4000);
-        }, {passive: true});
-      }
-
-      // Handle mobile carousel dots for Recommended Section
       const carousel = document.getElementById('rec-carousel');
       const dots = document.querySelectorAll('.rec-dot');
       if (!carousel || dots.length === 0) return;
@@ -399,6 +361,41 @@ const popularNovels = [...novels].sort((a, b) => {
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
+    // Hero Auto-scroll logic
+    const heroCarousel = document.getElementById('hero-carousel');
+    if (heroCarousel) {
+      let autoPlayInterval;
+      
+      const scrollNext = () => {
+        const scrollLeft = heroCarousel.scrollLeft;
+        const clientWidth = heroCarousel.clientWidth;
+        const scrollWidth = heroCarousel.scrollWidth;
+        
+        let nextScroll = scrollLeft + clientWidth;
+        // Check if we reached the end (with a small 10px buffer)
+        if (nextScroll >= scrollWidth - 10) {
+          nextScroll = 0;
+        }
+        
+        heroCarousel.scrollTo({ left: nextScroll, behavior: 'smooth' });
+      };
+
+      const startAutoPlay = () => {
+        autoPlayInterval = setInterval(scrollNext, 4000);
+      };
+
+      const stopAutoPlay = () => {
+        clearInterval(autoPlayInterval);
+      };
+
+      startAutoPlay();
+      
+      heroCarousel.addEventListener('mouseenter', stopAutoPlay);
+      heroCarousel.addEventListener('mouseleave', startAutoPlay);
+      heroCarousel.addEventListener('touchstart', stopAutoPlay, { passive: true });
+      heroCarousel.addEventListener('touchend', startAutoPlay, { passive: true });
+    }
+
     // Popular tabs — toggle active styling
     const popTabs = document.querySelectorAll('#pop-tabs button');
     popTabs.forEach((tab) => {
