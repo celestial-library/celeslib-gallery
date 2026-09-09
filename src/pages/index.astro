@@ -190,7 +190,7 @@ const popularNovels = [...novels].sort((a, b) => {
       <div class="grid grid-cols-1 md:grid-cols-[3fr_4fr] gap-5 bg-white dark:bg-[#14141a] rounded-sm p-5 border border-black/5 dark:border-white/4 shadow-sm dark:shadow-none transition-colors">
 
         {/* ── KIRI: 3 Card Cover Besar ── */}
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-3 gap-1.5 md:gap-2">
           {recommendedNovels.slice(0, 3).map((novel) => (
             <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
               <div class="relative aspect-[3/4.5] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
@@ -209,7 +209,7 @@ const popularNovels = [...novels].sort((a, b) => {
         </div>
 
         {/* ── KANAN: Grid List Card Kecil ── */}
-        <div class="grid grid-rows-3 grid-flow-col sm:grid-flow-row auto-cols-[85%] sm:auto-cols-auto sm:grid-rows-none sm:grid-cols-2 gap-x-4 gap-y-1.5 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0 snap-x snap-mandatory custom-thin-scrollbar content-start">
+        <div class="grid grid-rows-3 grid-flow-col sm:grid-flow-row auto-cols-[85%] sm:auto-cols-auto sm:grid-rows-none sm:grid-cols-2 gap-x-2 gap-y-1 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0 snap-x snap-mandatory custom-thin-scrollbar content-start">
           {recommendedNovels.slice(3, 9).map((novel) => (
             <a href={`/series/${novel.slug}`} class="flex gap-3 no-underline p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors group sm:snap-none snap-start">
               <div class="w-12 h-16 rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] shrink-0 transition-colors">
@@ -237,7 +237,7 @@ const popularNovels = [...novels].sort((a, b) => {
     <section class="mb-10" id="update">
       <h2 class="text-lg font-bold text-black dark:text-white mb-4 pb-2 border-b-2 border-black/10 dark:border-white/6 transition-colors">Update</h2>
       {error && <p class="text-red-500 text-sm mb-4">Gagal memuat data: {error.message}</p>}
-      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-3.5">
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 md:gap-2">
         {updateNovels.map((novel) => {
           const latestCh = getLatestChapter(novel);
           const primaryTag = novel.tags?.[0] || '';
@@ -283,7 +283,7 @@ const popularNovels = [...novels].sort((a, b) => {
         <button class="text-xs text-zinc-600 dark:text-zinc-400 font-medium px-3.5 py-1.5 rounded-sm bg-transparent border border-black/10 dark:border-white/8 cursor-pointer transition-all hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5" data-period="monthly">Monthly</button>
       </div>
 
-      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-3.5">
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 md:gap-2">
         {popularNovels.map((novel) => {
           const latestCh = getLatestChapter(novel);
           const primaryTag = novel.tags?.[0] || '';
