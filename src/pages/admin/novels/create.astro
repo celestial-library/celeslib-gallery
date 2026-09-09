@@ -1,6 +1,6 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import { supabase } from '../../../lib/supabase';
+import { supabase, supabaseAdmin } from '../../../lib/supabase';
 
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect('/');
@@ -8,7 +8,7 @@ if (!auth?.userId) return Astro.redirect('/');
 if (Astro.request.method === 'POST') {
   const fd = await Astro.request.formData();
   
-  const { error } = await supabase.from('novels').insert({
+  const { error } = await supabaseAdmin.from('novels').insert({
     title: fd.get('title'),
     slug: fd.get('slug'),
     description: fd.get('description'),

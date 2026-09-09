@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import { supabase } from '../../lib/supabase';
+import { supabase, supabaseAdmin } from '../../lib/supabase';
 
 const { slug } = Astro.params;
 const auth = Astro.locals.auth();
@@ -63,9 +63,9 @@ if (Astro.request.method === "POST") {
     if (!userId) return Astro.redirect('/');
 
     if (action === "add_bookmark") {
-      await supabase.from('user_library').insert({ user_id: userId, novel_id: novel.id });
+      await supabaseAdmin.from('user_library').insert({ user_id: userId, novel_id: novel.id });
     } else if (action === "remove_bookmark") {
-      await supabase.from('user_library').delete().eq('user_id', userId).eq('novel_id', novel.id);
+      await supabaseAdmin.from('user_library').delete().eq('user_id', userId).eq('novel_id', novel.id);
     }
 
     return Astro.redirect(`/series/${slug}`);

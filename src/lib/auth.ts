@@ -1,9 +1,9 @@
-import { supabase } from './supabase';
+import { supabaseAdmin } from './supabase';
 
 export async function syncUserToSupabase(clerkUser: any) {
   if (!clerkUser) return;
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseAdmin
     .from('profiles')
     .upsert({
       id: clerkUser.id,

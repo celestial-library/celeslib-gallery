@@ -1,6 +1,6 @@
 ---
 import AdminLayout from '../../../../layouts/AdminLayout.astro';
-import { supabase } from '../../../../lib/supabase';
+import { supabase, supabaseAdmin } from '../../../../lib/supabase';
 
 // Proteksi & Ambil data lama (Logic tetap sama)
 const auth = Astro.locals.auth();
@@ -20,7 +20,7 @@ if (Astro.request.method === 'POST') {
   // Perbaikan TS: ParseFloat agar mendukung bab ekstra (misal 1.5) sesuai hint di gambar
   const chapter_number = parseFloat(String(fd.get('chapter_number') || '1'));
 
-  const { error } = await supabase.from('chapters').update({
+  const { error } = await supabaseAdmin.from('chapters').update({
     title,
     content,
     chapter_number

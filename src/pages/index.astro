@@ -24,13 +24,12 @@ if (userId) {
 }
 
 // ──────────────────────────────────────────
-// 2. FETCH ALL NOVELS
+// 2. FETCH ALL NOVELS (Optimized: No N+1 join)
 // ──────────────────────────────────────────
 const { data: allNovels, error } = await supabase
   .from('novels')
   .select(`
-    id, title, slug, cover_url, status, tags, description, updated_at,
-    chapters ( chapter_number )
+    id, title, slug, cover_url, status, tags, description, updated_at, views, chapter_count, latest_chapter_number
   `)
   .neq('status', 'pending')
   .neq('status', 'rejected')
@@ -43,8 +42,7 @@ const novels = allNovels || [];
 // 3. HELPERS
 // ──────────────────────────────────────────
 function getLatestChapter(novel: any): number {
-  if (!novel.chapters || novel.chapters.length === 0) return 0;
-  return Math.max(...novel.chapters.map((c: any) => c.chapter_number));
+  return novel.latest_chapter_number || 0;
 }
 
 function timeAgo(dateStr: string): string {
@@ -67,7 +65,7 @@ const recentlyUpdated = novels.slice(1, 4);
 const recommendedNovels = novels;
 const updateNovels = novels;
 const popularNovels = [...novels].sort((a, b) => {
-  return (b.chapters?.length || 0) - (a.chapters?.length || 0);
+  return (b.views || 0) - (a.views || 0);
 });
 ---
 
@@ -193,7 +191,7 @@ const popularNovels = [...novels].sort((a, b) => {
                 <span class="absolute top-1.5 left-1.5 bg-black/75 text-green-400 text-[9px] font-semibold px-1.5 py-0.5 rounded capitalize backdrop-blur-sm">{novel.status}</span>
                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 dark:opacity-100"></div>
               </div>
-              <span class="text-zinc-500 text-[10px] font-medium px-0.5">{novel.chapters?.length || 0} Chapters</span>
+              <span class="text-zinc-500 text-[10px] font-medium px-0.5">{novel.chapter_count || 0} Chapters</span>
               <h3 class="text-zinc-800 dark:text-zinc-300 text-xs font-semibold line-clamp-2 leading-snug px-0.5 m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
             </a>
           ))}
@@ -213,7 +211,7 @@ const popularNovels = [...novels].sort((a, b) => {
                 </div>
                 <div class="flex flex-col justify-center min-w-0 gap-1.5 pr-2">
                   <span class="text-green-500 dark:text-green-400 text-[11px] font-bold capitalize leading-none">{novel.status}</span>
-                  <span class="text-zinc-500 text-xs font-medium leading-none">{novel.chapters?.length || 0} Ch</span>
+                  <span class="text-zinc-500 text-xs font-medium leading-none">{novel.chapter_count || 0} Ch</span>
                   <h3 class="text-zinc-800 dark:text-zinc-300 text-sm font-bold line-clamp-2 leading-snug m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
                 </div>
               </a>
@@ -303,7 +301,7 @@ const popularNovels = [...novels].sort((a, b) => {
               </div>
               <div class="px-0.5">
                 <h3 class="text-zinc-900 dark:text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
-                <span class="text-zinc-600 text-[9px] font-medium">{novel.chapters?.length || 0} chapters</span>
+                <span class="text-zinc-600 text-[9px] font-medium">{novel.chapter_count || 0} chapters</span>
               </div>
             </a>
           );

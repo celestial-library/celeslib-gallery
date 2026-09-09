@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabase } from '../../lib/supabase';
+import { supabase, supabaseAdmin } from '../../lib/supabase';
 
 export const POST: APIRoute = async ({ request, locals }) => {
   const auth = locals.auth();
@@ -23,7 +23,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     // Eksekusi penyimpanan ke Supabase
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .from('chapters')
       .insert({
         novel_id,

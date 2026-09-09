@@ -1,6 +1,6 @@
 ---
 import AdminLayout from '../../../../layouts/AdminLayout.astro';
-import { supabase } from '../../../../lib/supabase';
+import { supabase, supabaseAdmin } from '../../../../lib/supabase';
 
 const url = new URL(Astro.request.url);
 const novelId = url.searchParams.get('novel_id') || '';
@@ -15,7 +15,7 @@ if (Astro.request.method === 'POST') {
   const content = String(fd.get('content') || '');
   const chapter_number = parseInt(String(fd.get('chapter_number') || '1'));
 
-  const { error } = await supabase.from('chapters').insert({
+  const { error } = await supabaseAdmin.from('chapters').insert({
     novel_id: novelId,
     title,
     content,

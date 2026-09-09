@@ -21,37 +21,25 @@ const to = from + ITEMS_PER_PAGE - 1;
 let searchResults: any[] = [];
 let totalItems = 0;
 
-// 3. Ambil List Genre dari Database secara Dinamis
-const { data: tagData, error: tagError } = await supabase
-  .from('novels')
-  .select('tags')
-  .not('tags', 'is', null);
+// 3. Master Genre List (Hemat kuota DB: Tidak scan seluruh tabel novel setiap search)
+const MASTER_GENRES = [
+  'Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror', 
+  'Isekai', 'Mystery', 'Psychological', 'Romance', 'Sci-Fi', 
+  'Slice of Life', 'Supernatural'
+];
 
-// Ekstrak tag unik, normalkan (case-insensitive & trim), dan petakan ke nilai aslinya di DB
-const rawTags = (tagData || []).flatMap(novel => novel.tags || []);
-
-// Map: UI Label -> Set of Original DB Tags
 const genreMap = new Map();
-
-rawTags.forEach(tag => {
-  if (!tag || typeof tag !== 'string') return;
-  // Normalize tag for UI (e.g. " Action " or "action" -> "Action")
-  const normalized = tag.trim().toLowerCase();
-  const uiLabel = normalized.charAt(0).toUpperCase() + normalized.slice(1);
-  
-  if (!genreMap.has(uiLabel)) {
-    genreMap.set(uiLabel, new Set());
-  }
-  genreMap.get(uiLabel).add(tag); // add the original DB string to match against
+MASTER_GENRES.forEach(genre => {
+  const normalized = genre.toLowerCase();
+  genreMap.set(genre, new Set([genre, normalized, genre.toUpperCase()]));
 });
 
-const uniqueGenres = Array.from(genreMap.keys()).sort();
+const uniqueGenres = [...MASTER_GENRES].sort();
 
-// 4. Bangun Kueri Dinamis Supabase
-// PERBAIKAN: Menambahkan 'description', 'chapters', dan 'user_library(count)' ke dalam .select()
+// 4. Bangun Kueri Dinamis Supabase (Optimized: Tanpa join berat ke chapters)
 let dbQuery = supabase
   .from('novels')
-  .select('id, title, slug, cover_url, status, tags, description, views, chapters(chapter_number, created_at), user_library(count)', { count: 'exact' });
+  .select('id, title, slug, cover_url, status, tags, description, views, chapter_count, latest_chapter_number, updated_at, user_library(count)', { count: 'exact' });
 
 if (q) dbQuery = dbQuery.ilike('title', `%${q}%`);
 
@@ -80,7 +68,6 @@ if (excludeGenres.length > 0) {
   excludeGenres.forEach(uiGenre => {
     const variations = genreMap.get(uiGenre);
     if (variations) {
-      // Supabase JS .not() requires manual Postgres array formatting when passing arrays
       const pgArray = `{${Array.from(variations).map(v => `"${v}"`).join(',')}}`;
       dbQuery = dbQuery.not('tags', 'ov', pgArray);
     } else {
@@ -92,7 +79,7 @@ if (excludeGenres.length > 0) {
 if (orderBy === 'latest') {
   dbQuery = dbQuery.order('updated_at', { ascending: false });
 } else if (orderBy === 'popular') {
-  dbQuery = dbQuery.order('updated_at', { ascending: false });
+  dbQuery = dbQuery.order('views', { ascending: false });
 }
 
 // 5. Eksekusi Kueri
@@ -280,14 +267,9 @@ function formatCompact(num: number) {
      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-12">
       {searchResults.length > 0 ? (
         searchResults.map((novel) => {
-          // Kalkulasi bab terbaru
-          let latestChapterNum = 0;
-          let latestDate = '';
-          if (novel.chapters && novel.chapters.length > 0) {
-            const sorted = novel.chapters.sort((a: any, b: any) => b.chapter_number - a.chapter_number);
-            latestChapterNum = sorted[0].chapter_number;
-            latestDate = sorted[0].created_at;
-          }
+          // Bab terbaru langsung dari kolom denormalisasi
+          const latestChapterNum = novel.latest_chapter_number || 0;
+          const latestDate = novel.updated_at || '';
 
           // Kalkulasi Saves (Bookmarks)
           const savesCount = novel.user_library?.[0]?.count || 0;

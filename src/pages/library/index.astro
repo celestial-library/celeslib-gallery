@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import { supabase } from '../../lib/supabase';
+import { supabase, supabaseAdmin } from '../../lib/supabase';
 
 // 1. Proteksi Halaman
 const auth = Astro.locals.auth();
@@ -15,7 +15,7 @@ if (Astro.request.method === "POST") {
   const novelId = formData.get("novel_id");
 
   if (action === "remove_bookmark" && novelId) {
-    await supabase
+    await supabaseAdmin
       .from('user_library')
       .delete()
       .eq('user_id', auth.userId)

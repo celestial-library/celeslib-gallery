@@ -1,12 +1,12 @@
 ---
-import { supabase } from '../../../lib/supabase';
+import { supabase, supabaseAdmin } from '../../../lib/supabase';
 
 if (Astro.request.method === 'POST') {
   const fd = await Astro.request.formData();
   const id = fd.get('id');
   
   if (id) {
-    const { error } = await supabase.from('novels').delete().eq('id', id);
+    const { error } = await supabaseAdmin.from('novels').delete().eq('id', id);
     if (error) console.error(error);
   }
 }

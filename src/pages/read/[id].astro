@@ -1,6 +1,6 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
-import { supabase } from "../../lib/supabase";
+import { supabase, supabaseAdmin } from "../../lib/supabase";
 import { Show } from "@clerk/astro/components";
 
 const { id } = Astro.params;
@@ -15,7 +15,7 @@ if (Astro.request.method === "POST") {
   if (action === "add_comment" && userId) {
     const content = formData.get("content")?.toString().trim();
     if (content) {
-      await supabase.from("comments").insert({
+      await supabaseAdmin.from("comments").insert({
         chapter_id: id,
         user_id: userId,
         content: content,

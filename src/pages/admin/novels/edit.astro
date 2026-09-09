@@ -1,13 +1,13 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import { supabase } from '../../../lib/supabase';
+import { supabase, supabaseAdmin } from '../../../lib/supabase';
 
 const id = new URL(Astro.request.url).searchParams.get('id');
 const { data: novel } = await supabase.from('novels').select('*').eq('id', id).single();
 
 if (Astro.request.method === 'POST') {
   const fd = await Astro.request.formData();
-  await supabase.from('novels').update({
+  await supabaseAdmin.from('novels').update({
     title: fd.get('title'),
     description: fd.get('description'),
     status: fd.get('status')

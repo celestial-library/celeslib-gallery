@@ -39,9 +39,28 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
       </div>
 
       <div>
-        <label class="block text-sm font-bold text-zinc-300 mb-2">URL Sampul (Cover Image)</label>
-        <input type="url" name="cover_url" placeholder="https://example.com/cover.jpg" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
-        <p class="text-[11px] text-zinc-500 mt-2">Untuk versi awal, gunakan direct-link gambar (URL). Sistem upload file akan diintegrasikan belakangan.</p>
+        <label class="block text-sm font-bold text-zinc-300 mb-2">Sampul Novel (Cover Image)</label>
+        
+        <!-- File Uploader ke Cloudflare R2 -->
+        <div class="flex flex-col sm:flex-row gap-4 items-start mb-3">
+          <label class="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-zinc-700 hover:border-blue-500 rounded-2xl p-4 w-full sm:w-48 aspect-[3/4] bg-black/40 transition group relative overflow-hidden">
+            <input type="file" id="coverFileInput" accept="image/jpeg,image/png,image/webp" class="hidden" />
+            <img id="coverPreview" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Cover" />
+            <div id="uploadPlaceholder" class="flex flex-col items-center text-center p-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-zinc-500 group-hover:text-blue-400 mb-2 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="text-xs font-bold text-zinc-300 group-hover:text-white">Pilih File Cover</span>
+              <span class="text-[10px] text-zinc-500 mt-1">JPG, PNG, WebP (Maks 5MB)</span>
+            </div>
+          </label>
+
+          <div class="flex-1 w-full">
+            <p class="text-xs text-zinc-400 mb-2 font-medium">Atau masukkan URL eksternal secara langsung:</p>
+            <input type="url" id="coverUrlInput" name="cover_url" placeholder="https://cdn.celeslib.cloud/covers/... atau direct link" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500 transition" />
+            <p class="text-[11px] text-zinc-500 mt-2">Gambar yang diunggah akan otomatis disimpan di Cloudflare R2 CDN (`cdn.celeslib.cloud`) untuk akses instan tanpa batas kuota.</p>
+          </div>
+        </div>
       </div>
 
       <div>
@@ -62,25 +81,62 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
 </MainLayout>
 
 <script>
-  // Mengambil elemen HTML
   const form = document.getElementById('newNovelForm') as HTMLFormElement;
   const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement;
   const errorMsg = document.getElementById('errorMsg') as HTMLDivElement;
+  const coverFileInput = document.getElementById('coverFileInput') as HTMLInputElement;
+  const coverPreview = document.getElementById('coverPreview') as HTMLImageElement;
+  const uploadPlaceholder = document.getElementById('uploadPlaceholder') as HTMLDivElement;
+  const coverUrlInput = document.getElementById('coverUrlInput') as HTMLInputElement;
+
+  // Live preview ketika file gambar dipilih
+  if (coverFileInput) {
+    coverFileInput.addEventListener('change', () => {
+      const file = coverFileInput.files?.[0];
+      if (file) {
+        const objectUrl = URL.createObjectURL(file);
+        coverPreview.src = objectUrl;
+        coverPreview.classList.remove('hidden');
+        uploadPlaceholder.classList.add('hidden');
+      }
+    });
+  }
 
   if (form) {
     form.addEventListener('submit', async (e) => {
-      e.preventDefault(); // Mencegah reload halaman bawaan browser
+      e.preventDefault();
       
-      // Ubah state tombol menjadi loading
       submitBtn.disabled = true;
       submitBtn.innerHTML = 'Memproses...';
       errorMsg.classList.add('hidden');
 
       try {
-        // Ambil semua data inputan form
+        // 1. Jika ada file cover yang dipilih, upload dulu ke Cloudflare R2
+        const selectedFile = coverFileInput?.files?.[0];
+        if (selectedFile) {
+          submitBtn.innerHTML = 'Mengunggah Cover ke R2...';
+          const uploadData = new FormData();
+          uploadData.append('file', selectedFile);
+
+          const uploadRes = await fetch('/api/upload', {
+            method: 'POST',
+            body: uploadData,
+          });
+
+          const uploadJson = await uploadRes.json();
+          if (!uploadRes.ok) {
+            throw new Error(uploadJson.error || 'Gagal mengupload cover ke Cloudflare R2');
+          }
+
+          // Pasang URL R2 ke cover_url
+          if (uploadJson.url) {
+            coverUrlInput.value = uploadJson.url;
+          }
+        }
+
+        submitBtn.innerHTML = 'Menyimpan Novel...';
         const formData = new FormData(form);
         
-        // Tembak API backend kita
         const response = await fetch('/api/novels', {
           method: 'POST',
           body: formData
@@ -88,20 +144,16 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
 
         const result = await response.json();
 
-        // Jika API menolak (error)
         if (!response.ok) {
           throw new Error(result.error || 'Terjadi kesalahan pada server');
         }
 
-        // Jika sukses, lempar user kembali ke dashboard author
         window.location.href = result.redirect || '/author';
         
       } catch (error: any) {
-        // Tampilkan pesan error merah di layar
         errorMsg.textContent = error.message;
         errorMsg.classList.remove('hidden');
         
-        // Kembalikan tombol seperti semula
         submitBtn.disabled = false;
         submitBtn.innerHTML = 'Ajukan Novel';
       }

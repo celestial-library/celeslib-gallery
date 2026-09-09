@@ -5,7 +5,7 @@ import {
   UserButton, 
   SignInButton 
 } from '@clerk/astro/components';
-import { supabase } from '../lib/supabase';
+import { supabase, supabaseAdmin } from '../lib/supabase';
 import Footer from '../components/Footer.astro';
 const auth = Astro.locals.auth();
 const isReadPage = Astro.url.pathname.startsWith('/read/');
@@ -37,8 +37,8 @@ if (auth?.userId && user) {
     ? existingProfile.role 
     : (adminEmails.includes(userEmail) ? 'admin' : 'reader');
 
-  // 3. SINKRONISASI AMAN
-  const { error } = await supabase
+  // 3. SINKRONISASI AMAN (menggunakan admin client agar bypass RLS)
+  const { error } = await supabaseAdmin
     .from('profiles')
     .upsert({
       id: auth.userId,

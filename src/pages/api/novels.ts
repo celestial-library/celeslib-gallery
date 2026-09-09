@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabase } from '../../lib/supabase';
+import { supabase, supabaseAdmin } from '../../lib/supabase';
 
 export const POST: APIRoute = async ({ request, locals }) => {
   // 1. Lapis Keamanan: Cek Auth Clerk
@@ -31,7 +31,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       .replace(/(^-|-$)+/g, '');   // Hapus strip di awal/akhir
 
     // 4. Injeksi Data ke Supabase
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('novels')
       .insert({
         author_id: auth.userId, // Menggunakan Clerk ID (TEXT) yang sudah kita perbaiki

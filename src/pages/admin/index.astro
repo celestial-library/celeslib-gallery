@@ -1,6 +1,6 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
-import { supabase } from "../../lib/supabase";
+import { supabase, supabaseAdmin } from "../../lib/supabase";
 
 // 1. Cek Keamanan
 const auth = Astro.locals.auth();
@@ -23,13 +23,13 @@ if (Astro.request.method === "POST") {
 
   if (action === "approve_novel") {
     const novelId = formData.get("novel_id");
-    await supabase
+    await supabaseAdmin
       .from("novels")
       .update({ status: "ongoing" })
       .eq("id", novelId);
   } else if (action === "reject_novel") {
     const novelId = formData.get("novel_id");
-    await supabase
+    await supabaseAdmin
       .from("novels")
       .update({ status: "rejected" })
       .eq("id", novelId);
@@ -37,7 +37,7 @@ if (Astro.request.method === "POST") {
     const targetUserId = formData.get("user_id");
     const newRole = formData.get("new_role");
     if (targetUserId && newRole) {
-      await supabase
+      await supabaseAdmin
         .from("profiles")
         .update({ role: newRole })
         .eq("id", targetUserId);
