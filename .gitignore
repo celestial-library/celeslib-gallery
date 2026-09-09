@@ -34,3 +34,7 @@ dist-ssr
 supabase/
 .vercel
 .env*
+
+# Local task notes & security logs (Local only, do not commit to GitHub)
+TASK_*.md
+firewall-events-*.json
