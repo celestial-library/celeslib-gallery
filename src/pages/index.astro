@@ -78,10 +78,10 @@ const popularNovels = [...novels].sort((a, b) => {
       <div class="flex overflow-x-auto pb-6 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden gap-4 md:gap-8 px-[5vw] md:px-[12.5vw] lg:px-[calc(50vw-425px)] -mx-5 md:-mx-10" id="hero-carousel" style="-ms-overflow-style: none; scrollbar-width: none;">
         {heroNovels.map((novel, index) => (
           <a href={`/series/${novel.slug}`} class={`relative w-[90vw] md:w-[75vw] lg:w-[850px] shrink-0 snap-center rounded-md overflow-hidden transition-all duration-300 group`}>
-            <!-- Blurred Background -->
+            <!-- Full Background Image -->
             <div class="absolute inset-0 z-0">
-              {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover opacity-15 dark:opacity-30 blur-[40px] scale-110 transition-opacity duration-300 group-hover:opacity-25 dark:group-hover:opacity-40" />}
-              <div class="absolute inset-0 bg-gradient-to-r from-white/90 via-white/70 dark:from-[#0a0a0a]/90 dark:via-[#0a0a0a]/70 to-transparent"></div>
+              {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />}
+              <div class="absolute inset-0 bg-gradient-to-r from-white/90 via-white/50 to-transparent dark:from-black/90 dark:via-black/60 dark:to-black/10"></div>
             </div>
             
             <!-- Content -->
@@ -367,17 +367,15 @@ const popularNovels = [...novels].sort((a, b) => {
       let autoPlayInterval;
       
       const scrollNext = () => {
-        const scrollLeft = heroCarousel.scrollLeft;
-        const clientWidth = heroCarousel.clientWidth;
-        const scrollWidth = heroCarousel.scrollWidth;
+        const maxScrollLeft = heroCarousel.scrollWidth - heroCarousel.clientWidth;
         
-        let nextScroll = scrollLeft + clientWidth;
-        // Check if we reached the end (with a small 10px buffer)
-        if (nextScroll >= scrollWidth - 10) {
-          nextScroll = 0;
+        // If we reached the end (with a 10px buffer), rewind to start
+        if (Math.ceil(heroCarousel.scrollLeft) >= maxScrollLeft - 10) {
+          heroCarousel.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          // Scroll to next item
+          heroCarousel.scrollTo({ left: heroCarousel.scrollLeft + heroCarousel.clientWidth, behavior: 'smooth' });
         }
-        
-        heroCarousel.scrollTo({ left: nextScroll, behavior: 'smooth' });
       };
 
       const startAutoPlay = () => {
