@@ -78,12 +78,10 @@ const popularNovels = [...novels].sort((a, b) => {
       <div class="flex overflow-x-auto pb-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden gap-4" id="hero-carousel" style="-ms-overflow-style: none; scrollbar-width: none;">
         {[...heroNovels, ...heroNovels].map((novel, index) => (
           <a href={`/series/${novel.slug}`} class={`relative w-full shrink-0 snap-center rounded-xl overflow-hidden bg-[#18181a] border border-white/5 h-[240px] md:h-[320px] flex items-center`}>
-            <!-- Right Side Cover Image (Tilted) -->
-            <div class="absolute right-0 top-0 bottom-0 w-[80%] md:w-[55%] overflow-hidden z-0 pointer-events-none">
-              <!-- Fade left edge -->
-              <div class="absolute inset-0 bg-gradient-to-r from-[#18181a] via-[#18181a]/60 to-transparent z-10"></div>
-              <!-- Fade bottom edge to match bottom-left text -->
-              <div class="absolute inset-0 bg-gradient-to-t from-[#18181a] via-[#18181a]/40 to-transparent z-10"></div>
+            <!-- Right Side Cover Image (Tilted & Blurred Fade) -->
+            <div class="absolute right-0 top-0 bottom-0 w-[85%] md:w-[60%] overflow-hidden z-0 pointer-events-none" style="-webkit-mask-image: radial-gradient(ellipse at 100% 0%, black 30%, transparent 80%); mask-image: radial-gradient(ellipse at 100% 0%, black 30%, transparent 80%);">
+              <!-- Frosted glass blur effect over the image -->
+              <div class="absolute inset-0 backdrop-blur-sm z-10"></div>
               {novel.cover_url && (
                 <img src={novel.cover_url} alt="" class="absolute top-[-20%] right-[-10%] w-[120%] h-[140%] object-cover opacity-90 origin-center rotate-12 scale-105" />
               )}
