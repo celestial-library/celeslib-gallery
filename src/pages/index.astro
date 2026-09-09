@@ -211,18 +211,18 @@ const popularNovels = [...novels].sort((a, b) => {
         {/* ── KANAN: Grid List Card Kecil ── */}
         <div class="grid grid-rows-3 grid-flow-col sm:grid-flow-row auto-cols-[85%] sm:auto-cols-auto sm:grid-rows-none sm:grid-cols-2 gap-x-4 gap-y-2 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0 snap-x snap-mandatory custom-thin-scrollbar content-between h-full">
           {recommendedNovels.slice(3, 9).map((novel) => (
-            <a href={`/series/${novel.slug}`} class="flex gap-3.5 no-underline p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors group sm:snap-none snap-start">
-              <div class="w-14 h-20 rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] shrink-0 transition-colors">
+            <a href={`/series/${novel.slug}`} class="flex gap-4 no-underline p-2.5 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors group sm:snap-none snap-start">
+              <div class="w-16 aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] shrink-0 transition-colors shadow-sm">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
                   <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px]">N</div>
                 )}
               </div>
-              <div class="flex flex-col justify-center min-w-0 gap-1 pr-2">
-                <span class="text-green-500 dark:text-green-400 text-[10px] font-bold capitalize leading-none">{novel.status}</span>
-                <span class="text-zinc-500 text-[11px] font-medium leading-none">{novel.chapters?.length || 0} Ch</span>
-                <h3 class="text-zinc-800 dark:text-zinc-300 text-xs font-semibold line-clamp-2 leading-tight m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+              <div class="flex flex-col justify-center min-w-0 gap-1.5 pr-2">
+                <span class="text-green-500 dark:text-green-400 text-[11px] font-bold capitalize leading-none">{novel.status}</span>
+                <span class="text-zinc-500 text-xs font-medium leading-none">{novel.chapters?.length || 0} Ch</span>
+                <h3 class="text-zinc-800 dark:text-zinc-300 text-sm font-bold line-clamp-2 leading-snug m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
               </div>
             </a>
           ))}
