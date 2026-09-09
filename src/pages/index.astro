@@ -187,7 +187,7 @@ const popularNovels = [...novels].sort((a, b) => {
     <section class="mb-10" id="recommended">
       <h2 class="text-lg font-bold text-black dark:text-white mb-4 pb-2 border-b-2 border-black/10 dark:border-white/6 transition-colors">Recommended</h2>
 
-      <div class="grid grid-cols-1 md:grid-cols-[3fr_4fr] gap-5 bg-white dark:bg-[#14141a] rounded-sm p-5 border border-black/5 dark:border-white/4 shadow-sm dark:shadow-none transition-colors">
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-5 bg-white dark:bg-[#14141a] rounded-sm p-5 border border-black/5 dark:border-white/4 shadow-sm dark:shadow-none transition-colors h-full">
 
         {/* ── KIRI: 3 Card Cover Besar ── */}
         <div class="grid grid-cols-3 gap-1.5 md:gap-2">
@@ -209,7 +209,7 @@ const popularNovels = [...novels].sort((a, b) => {
         </div>
 
         {/* ── KANAN: Grid List Card Kecil ── */}
-        <div class="grid grid-rows-3 grid-flow-col sm:grid-flow-row auto-cols-[85%] sm:auto-cols-auto sm:grid-rows-none sm:grid-cols-2 gap-x-4 gap-y-2 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0 snap-x snap-mandatory custom-thin-scrollbar content-start">
+        <div class="grid grid-rows-3 grid-flow-col sm:grid-flow-row auto-cols-[85%] sm:auto-cols-auto sm:grid-rows-none sm:grid-cols-2 gap-x-4 gap-y-2 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0 snap-x snap-mandatory custom-thin-scrollbar content-between h-full">
           {recommendedNovels.slice(3, 9).map((novel) => (
             <a href={`/series/${novel.slug}`} class="flex gap-3.5 no-underline p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors group sm:snap-none snap-start">
               <div class="w-14 h-20 rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] shrink-0 transition-colors">
