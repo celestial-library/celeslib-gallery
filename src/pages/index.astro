@@ -139,6 +139,15 @@ const popularNovels = [...novels].sort((a, b) => {
         .dark .custom-thin-scrollbar::-webkit-scrollbar-thumb:hover {
           background: rgba(255, 255, 255, 0.3);
         }
+        @media (max-width: 639px) {
+          .mobile-hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+          }
+          .mobile-hide-scrollbar::-webkit-scrollbar {
+            display: none;
+          }
+        }
       </style>
     </div>
   )}
@@ -209,23 +218,30 @@ const popularNovels = [...novels].sort((a, b) => {
         </div>
 
         {/* ── KANAN: Grid List Card Kecil ── */}
-        <div class="grid grid-rows-3 grid-flow-col sm:grid-flow-row auto-cols-[85%] sm:auto-cols-auto sm:grid-rows-3 sm:grid-cols-2 gap-x-3 gap-y-1.5 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0 snap-x snap-mandatory custom-thin-scrollbar h-full">
-          {recommendedNovels.slice(3, 9).map((novel) => (
-            <a href={`/series/${novel.slug}`} class="flex items-center gap-3 no-underline p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors group sm:snap-none snap-start h-full">
-              <div class="w-16 aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] shrink-0 transition-colors shadow-sm">
-                {novel.cover_url ? (
-                  <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
-                ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px]">N</div>
-                )}
-              </div>
-              <div class="flex flex-col justify-center min-w-0 gap-1.5 pr-2">
-                <span class="text-green-500 dark:text-green-400 text-[11px] font-bold capitalize leading-none">{novel.status}</span>
-                <span class="text-zinc-500 text-xs font-medium leading-none">{novel.chapters?.length || 0} Ch</span>
-                <h3 class="text-zinc-800 dark:text-zinc-300 text-sm font-bold line-clamp-2 leading-snug m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
-              </div>
-            </a>
-          ))}
+        <div class="relative h-full flex flex-col min-w-0">
+          <div id="rec-carousel" class="grid grid-rows-3 grid-flow-col sm:grid-flow-row auto-cols-[100%] sm:auto-cols-auto sm:grid-rows-3 sm:grid-cols-2 gap-x-3 gap-y-1.5 overflow-x-auto sm:overflow-x-visible pb-0 snap-x snap-mandatory custom-thin-scrollbar mobile-hide-scrollbar flex-1">
+            {recommendedNovels.slice(3, 9).map((novel) => (
+              <a href={`/series/${novel.slug}`} class="flex items-center gap-3 no-underline p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors group sm:snap-none snap-start h-full">
+                <div class="w-16 aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] shrink-0 transition-colors shadow-sm">
+                  {novel.cover_url ? (
+                    <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
+                  ) : (
+                    <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px]">N</div>
+                  )}
+                </div>
+                <div class="flex flex-col justify-center min-w-0 gap-1.5 pr-2">
+                  <span class="text-green-500 dark:text-green-400 text-[11px] font-bold capitalize leading-none">{novel.status}</span>
+                  <span class="text-zinc-500 text-xs font-medium leading-none">{novel.chapters?.length || 0} Ch</span>
+                  <h3 class="text-zinc-800 dark:text-zinc-300 text-sm font-bold line-clamp-2 leading-snug m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                </div>
+              </a>
+            ))}
+          </div>
+          {/* Dots Indicator for Mobile */}
+          <div class="sm:hidden flex justify-center gap-1.5 mt-3 h-2 items-center">
+             <button class="rec-dot w-1.5 h-1.5 rounded-full bg-black/60 dark:bg-white/60 transition-all" data-index="0" aria-label="Page 1"></button>
+             <button class="rec-dot w-1.5 h-1.5 rounded-full bg-black/20 dark:bg-white/20 transition-all" data-index="1" aria-label="Page 2"></button>
+          </div>
         </div>
 
       </div>
@@ -314,6 +330,39 @@ const popularNovels = [...novels].sort((a, b) => {
     </section>
   )}
 
+  <script>
+    // Handle mobile carousel dots for Recommended Section
+    document.addEventListener('DOMContentLoaded', () => {
+      const carousel = document.getElementById('rec-carousel');
+      const dots = document.querySelectorAll('.rec-dot');
+      if (!carousel || dots.length === 0) return;
+
+      const updateDots = () => {
+        const scrollRatio = carousel.scrollLeft / carousel.scrollWidth;
+        const pageIndex = Math.round(scrollRatio * dots.length);
+        
+        dots.forEach((dot, i) => {
+          if (i === pageIndex || (pageIndex >= dots.length && i === dots.length - 1)) {
+            dot.classList.remove('bg-black/20', 'dark:bg-white/20');
+            dot.classList.add('bg-black/60', 'dark:bg-white/60');
+          } else {
+            dot.classList.remove('bg-black/60', 'dark:bg-white/60');
+            dot.classList.add('bg-black/20', 'dark:bg-white/20');
+          }
+        });
+      };
+
+      carousel.addEventListener('scroll', updateDots, { passive: true });
+
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          const scrollWidth = carousel.scrollWidth;
+          const pageScroll = (scrollWidth / dots.length) * i;
+          carousel.scrollTo({ left: pageScroll, behavior: 'smooth' });
+        });
+      });
+    });
+  </script>
 </MainLayout>
 
 <script>
