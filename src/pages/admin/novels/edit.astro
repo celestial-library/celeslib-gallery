@@ -5,31 +5,167 @@ import { supabase, supabaseAdmin } from '../../../lib/supabase';
 const id = new URL(Astro.request.url).searchParams.get('id');
 const { data: novel } = await supabase.from('novels').select('*').eq('id', id).single();
 
+if (!novel) return Astro.redirect('/admin/novels');
+
 if (Astro.request.method === 'POST') {
   const fd = await Astro.request.formData();
   await supabaseAdmin.from('novels').update({
     title: fd.get('title'),
     description: fd.get('description'),
-    status: fd.get('status')
+    status: fd.get('status'),
+    cover_url: fd.get('cover_url') || novel.cover_url
   }).eq('id', id);
   return Astro.redirect('/admin/novels');
 }
 ---
 
 <AdminLayout title="Edit Novel" activePage="novels">
-  <div class="max-w-2xl bg-zinc-900 p-8 rounded-3xl border border-zinc-800">
-    <form method="POST" class="space-y-6 text-white">
-      <label class="block text-xs font-bold text-zinc-500 uppercase">Judul</label>
-      <input type="text" name="title" value={novel.title} class="w-full bg-black border border-zinc-800 p-4 rounded-xl" />
-      
-      <label class="block text-xs font-bold text-zinc-500 uppercase">Status</label>
-      <select name="status" class="w-full bg-black border border-zinc-800 p-4 rounded-xl">
-        <option value="pending" selected={novel.status === 'pending'}>Pending</option>
-        <option value="ongoing" selected={novel.status === 'ongoing'}>Ongoing</option>
-        <option value="completed" selected={novel.status === 'completed'}>Completed</option>
-      </select>
+  <div class="max-w-4xl">
+    <header class="mb-8 flex items-center justify-between">
+      <div>
+        <a href="/admin/novels" class="text-blue-500 font-bold text-xs uppercase tracking-widest hover:text-blue-400 transition mb-2 inline-block">
+          &larr; Kembali ke Daftar Novel
+        </a>
+        <h1 class="text-3xl font-black text-white uppercase tracking-tighter">Edit Novel: {novel.title}</h1>
+      </div>
+    </header>
 
-      <button type="submit" class="w-full bg-white text-black py-4 rounded-xl font-black uppercase transition">Update Novel</button>
+    <form method="POST" id="edit-novel-form" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Kolom Kiri: Upload Cover & Preview -->
+      <div class="space-y-4">
+        <label class="block text-xs font-black uppercase text-zinc-500 tracking-widest">Cover Novel (R2 CDN)</label>
+        
+        <label for="cover-file-input" class="cursor-pointer aspect-[3/4] bg-zinc-900 border-2 border-dashed border-zinc-800 hover:border-blue-500 rounded-3xl flex flex-col items-center justify-center overflow-hidden relative group transition">
+          <input type="file" id="cover-file-input" accept="image/jpeg,image/png,image/webp" class="hidden" />
+          <img id="cover-preview-img" src={novel.cover_url || ''} class={`${novel.cover_url ? '' : 'hidden'} absolute inset-0 w-full h-full object-cover`} alt="Preview Cover" />
+          
+          <div id="upload-placeholder" class={`${novel.cover_url ? 'hidden' : 'flex'} flex-col items-center text-center p-4`}>
+            <i data-lucide="upload-cloud" class="w-10 h-10 text-zinc-600 group-hover:text-blue-400 mb-2 transition"></i>
+            <span class="text-xs font-bold text-zinc-300 group-hover:text-white">Ganti Cover</span>
+            <span class="text-[10px] text-zinc-500 mt-1">JPG, PNG, WebP (Maks 5MB)</span>
+            <span class="mt-3 text-[10px] bg-blue-500/10 text-blue-400 px-2.5 py-1 rounded-full border border-blue-500/20 font-bold uppercase tracking-wider">Cloudflare R2</span>
+          </div>
+
+          <div id="upload-loading" class="hidden absolute inset-0 bg-black/85 flex flex-col items-center justify-center p-4 text-center">
+            <div class="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mb-2"></div>
+            <span class="text-xs font-bold text-white">Mengunggah ke R2 CDN...</span>
+          </div>
+        </label>
+
+        <div id="upload-status" class="hidden text-xs font-medium text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-xl">
+          <i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i>
+          <span>Cover berhasil diunggah ke R2</span>
+        </div>
+
+        <div id="upload-error" class="hidden text-xs font-medium text-red-400 bg-red-500/10 border border-red-500/20 p-2.5 rounded-xl"></div>
+
+        <p class="text-[10px] text-zinc-500 leading-relaxed italic">*Klik cover untuk mengunggah file baru ke CDN Cloudflare R2, atau masukkan URL eksternal di sebelah kanan.</p>
+      </div>
+
+      <!-- Kolom Kanan: Detail Novel -->
+      <div class="md:col-span-2 space-y-6 bg-zinc-900 p-8 rounded-3xl border border-zinc-800">
+        <div>
+          <label class="block text-xs font-black uppercase text-zinc-500 mb-2">Judul Novel <span class="text-red-500">*</span></label>
+          <input type="text" name="title" value={novel.title} required class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black uppercase text-zinc-500 mb-2">Status Publikasi</label>
+          <select name="status" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition">
+            <option value="pending" selected={novel.status === 'pending'}>Pending (Menunggu Review)</option>
+            <option value="ongoing" selected={novel.status === 'ongoing'}>Ongoing (Sedang Berjalan)</option>
+            <option value="completed" selected={novel.status === 'completed'}>Completed (Tamat)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black uppercase text-zinc-500 mb-2">URL Cover Novel</label>
+          <input type="url" name="cover_url" id="cover-input" value={novel.cover_url || ''} placeholder="https://cdn.celeslib.cloud/covers/... atau direct link gambar" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition text-sm" />
+          <p class="text-[11px] text-zinc-500 mt-1.5">Otomatis terisi jika mengunggah file cover baru.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black uppercase text-zinc-500 mb-2">Sinopsis / Deskripsi</label>
+          <textarea name="description" rows="6" placeholder="Sinopsis novel..." class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition">{novel.description || ''}</textarea>
+        </div>
+
+        <button type="submit" id="submit-btn" class="w-full bg-white text-black font-black py-4 rounded-2xl transition uppercase tracking-widest shadow-lg hover:bg-zinc-200 flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span>Simpan Perubahan</span>
+        </button>
+      </div>
     </form>
   </div>
 </AdminLayout>
+
+<script is:inline>
+  const fileInput = document.getElementById('cover-file-input');
+  const previewImg = document.getElementById('cover-preview-img');
+  const placeholder = document.getElementById('upload-placeholder');
+  const loading = document.getElementById('upload-loading');
+  const statusEl = document.getElementById('upload-status');
+  const errorEl = document.getElementById('upload-error');
+  const urlInput = document.getElementById('cover-input');
+  const submitBtn = document.getElementById('submit-btn');
+
+  // 1. Upload File ke Cloudflare R2 via /api/upload
+  fileInput?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Live preview lokal instan
+    const objectUrl = URL.createObjectURL(file);
+    previewImg.src = objectUrl;
+    previewImg.classList.remove('hidden');
+    if (placeholder) placeholder.classList.add('hidden');
+    loading?.classList.remove('hidden');
+    statusEl?.classList.add('hidden');
+    errorEl?.classList.add('hidden');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal mengupload cover ke Cloudflare R2');
+      }
+
+      // Pasang URL R2 yang berhasil ke input form
+      if (data.url) {
+        urlInput.value = data.url;
+        previewImg.src = data.url;
+        statusEl?.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+    } catch (err) {
+      if (errorEl) {
+        errorEl.textContent = err.message || 'Terjadi kesalahan saat upload';
+        errorEl.classList.remove('hidden');
+      }
+    } finally {
+      loading?.classList.add('hidden');
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  // 2. Input Manual URL
+  urlInput?.addEventListener('input', (e) => {
+    const url = e.target.value.trim();
+    if (url) {
+      previewImg.src = url;
+      previewImg.classList.remove('hidden');
+      if (placeholder) placeholder.classList.add('hidden');
+    } else {
+      previewImg.classList.add('hidden');
+      previewImg.src = '';
+      if (placeholder) placeholder.classList.remove('hidden');
+    }
+  });
+</script>

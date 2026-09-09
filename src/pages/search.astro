@@ -2,6 +2,14 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import { supabase } from '../lib/supabase';
 
+const auth = Astro.locals.auth();
+const userId = auth?.userId;
+
+// Edge Caching untuk pengunjung publik (anonim)
+if (!userId) {
+  Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
+}
+
 // 1. Tangkap Parameter URL
 const q = Astro.url.searchParams.get('q') || '';
 const pageParam = Astro.url.searchParams.get('page');

@@ -5,6 +5,11 @@ import { supabase } from '../lib/supabase';
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
 
+// Edge Caching untuk pengunjung publik (anonim)
+if (!userId) {
+  Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
+}
+
 // ──────────────────────────────────────────
 // 1. CONTINUE READING (logged-in users only)
 // ──────────────────────────────────────────
