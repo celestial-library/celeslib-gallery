@@ -151,30 +151,30 @@ const popularNovels = [...novels].sort((a, b) => {
     if (!displayCards || displayCards.length === 0) return null;
 
     return (
-      <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-8">
         {cards ? (
           cards.map((item: any) => (
-            <a href={`/read/${item.chapters?.id}`} class="relative rounded-sm overflow-hidden h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
+            <a href={`/read/${item.chapters?.id}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
               <div class="absolute inset-0 z-0">
                 {item.novels?.cover_url && <img src={item.novels.cover_url} alt="" class="w-full h-full object-cover opacity-25 dark:opacity-30 group-hover:opacity-40 dark:group-hover:opacity-50 transition-opacity" />}
                 <div class="absolute inset-0 bg-gradient-to-t from-white/80 dark:from-[#0a0a0a]/92 to-transparent transition-colors"></div>
               </div>
-              <div class="relative z-10 p-4 w-full">
-                <h3 class="font-bold text-black dark:text-white text-base line-clamp-1 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{item.novels?.title}</h3>
-                <p class="text-zinc-600 dark:text-zinc-400 text-xs font-medium m-0 transition-colors">Lanjutkan: <span class="text-blue-500 dark:text-blue-400 font-bold">Bab {item.chapters?.chapter_number}</span></p>
+              <div class="relative z-10 p-3 md:p-4 w-full">
+                <h3 class="font-bold text-black dark:text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{item.novels?.title}</h3>
+                <p class="text-zinc-600 dark:text-zinc-400 text-[11px] md:text-xs font-medium m-0 transition-colors">Lanjutkan: <span class="text-blue-500 dark:text-blue-400 font-bold">Bab {item.chapters?.chapter_number}</span></p>
               </div>
             </a>
           ))
         ) : (
           updatedCards!.map((novel: any) => (
-            <a href={`/series/${novel.slug}`} class="relative rounded-sm overflow-hidden h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
+            <a href={`/series/${novel.slug}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
               <div class="absolute inset-0 z-0">
                 {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover opacity-25 dark:opacity-30 group-hover:opacity-40 dark:group-hover:opacity-50 transition-opacity" />}
                 <div class="absolute inset-0 bg-gradient-to-t from-white/80 dark:from-[#0a0a0a]/92 to-transparent transition-colors"></div>
               </div>
-              <div class="relative z-10 p-4 w-full">
-                <h3 class="font-bold text-black dark:text-white text-base line-clamp-1 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
-                <p class="text-zinc-600 dark:text-zinc-400 text-xs font-medium m-0 transition-colors">Recently Updated · <span class="text-zinc-500">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span></p>
+              <div class="relative z-10 p-3 md:p-4 w-full">
+                <h3 class="font-bold text-black dark:text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                <p class="text-zinc-600 dark:text-zinc-400 text-[11px] md:text-xs font-medium m-0 transition-colors">Recently Updated · <span class="text-zinc-500">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span></p>
               </div>
             </a>
           ))
