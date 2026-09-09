@@ -65,6 +65,9 @@ function timeAgo(dateStr: string): string {
 const heroNovels = novels.slice(0, 5);
 const recentlyUpdated = novels.slice(1, 4);
 const recommendedNovels = novels;
+const recLeftNovels = recommendedNovels.slice(0, 3);
+const recRightCol1 = [recommendedNovels[3], recommendedNovels[5], recommendedNovels[7]].filter(Boolean);
+const recRightCol2 = [recommendedNovels[4], recommendedNovels[6], recommendedNovels[8]].filter(Boolean);
 const updateNovels = novels;
 const popularNovels = [...novels].sort((a, b) => {
   return (b.chapters?.length || 0) - (a.chapters?.length || 0);
@@ -191,7 +194,7 @@ const popularNovels = [...novels].sort((a, b) => {
 
         {/* ── KIRI: 3 Card Cover Besar ── */}
         <div class="grid grid-cols-3 gap-1.5 md:gap-2">
-          {recommendedNovels.slice(0, 3).map((novel) => (
+          {recLeftNovels.map((novel) => (
             <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
               <div class="relative aspect-[3/4.5] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
                 {novel.cover_url ? (
@@ -208,24 +211,47 @@ const popularNovels = [...novels].sort((a, b) => {
           ))}
         </div>
 
-        {/* ── KANAN: Grid List Card Kecil ── */}
-        <div class="grid grid-rows-3 grid-flow-col sm:grid-flow-row auto-cols-[85%] sm:auto-cols-auto sm:grid-rows-3 sm:grid-cols-2 gap-x-3 gap-y-1.5 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0 snap-x snap-mandatory custom-thin-scrollbar h-full min-h-0">
-          {recommendedNovels.slice(3, 9).map((novel) => (
-            <a href={`/series/${novel.slug}`} class="flex items-center gap-3 no-underline p-1.5 md:p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors group sm:snap-none snap-start h-full min-h-0">
-              <div class="h-full aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] shrink-0 transition-colors shadow-sm min-h-0">
-                {novel.cover_url ? (
-                  <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
-                ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px]">N</div>
-                )}
-              </div>
-              <div class="flex flex-col justify-center min-w-0 gap-1 md:gap-1.5 pr-2">
-                <span class="text-green-500 dark:text-green-400 text-[10px] md:text-[11px] font-bold capitalize leading-none">{novel.status}</span>
-                <span class="text-zinc-500 text-[11px] md:text-xs font-medium leading-none">{novel.chapters?.length || 0} Ch</span>
-                <h3 class="text-zinc-800 dark:text-zinc-300 text-xs md:text-sm font-bold line-clamp-2 leading-snug m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
-              </div>
-            </a>
-          ))}
+        {/* ── KANAN: 2 Kolom Card Kecil (Simetris Atas & Bawah Sesuai Gambar 2) ── */}
+        <div class="grid grid-cols-2 gap-3 md:gap-4 h-full">
+          {/* Kolom 1 (Novel 3, 5, 7) */}
+          <div class="flex flex-col justify-between h-full gap-2">
+            {recRightCol1.map((novel) => (
+              <a href={`/series/${novel.slug}`} class="flex items-center gap-2.5 sm:gap-3 no-underline p-1.5 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors group">
+                <div class="w-12 sm:w-14 aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] shrink-0 transition-colors shadow-sm">
+                  {novel.cover_url ? (
+                    <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
+                  ) : (
+                    <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px]">N</div>
+                  )}
+                </div>
+                <div class="flex flex-col justify-center min-w-0 flex-1">
+                  <span class="text-green-500 dark:text-green-400 text-[10px] sm:text-[11px] font-bold capitalize leading-none mb-1">{novel.status}</span>
+                  <span class="text-zinc-500 text-[10px] sm:text-[11px] font-medium leading-none mb-1.5">{novel.chapters?.length || 0} Ch</span>
+                  <h3 class="text-zinc-800 dark:text-zinc-300 text-xs sm:text-[13px] font-semibold line-clamp-2 leading-snug m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                </div>
+              </a>
+            ))}
+          </div>
+
+          {/* Kolom 2 (Novel 4, 6, 8) */}
+          <div class="flex flex-col justify-between h-full gap-2">
+            {recRightCol2.map((novel) => (
+              <a href={`/series/${novel.slug}`} class="flex items-center gap-2.5 sm:gap-3 no-underline p-1.5 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors group">
+                <div class="w-12 sm:w-14 aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] shrink-0 transition-colors shadow-sm">
+                  {novel.cover_url ? (
+                    <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
+                  ) : (
+                    <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px]">N</div>
+                  )}
+                </div>
+                <div class="flex flex-col justify-center min-w-0 flex-1">
+                  <span class="text-green-500 dark:text-green-400 text-[10px] sm:text-[11px] font-bold capitalize leading-none mb-1">{novel.status}</span>
+                  <span class="text-zinc-500 text-[10px] sm:text-[11px] font-medium leading-none mb-1.5">{novel.chapters?.length || 0} Ch</span>
+                  <h3 class="text-zinc-800 dark:text-zinc-300 text-xs sm:text-[13px] font-semibold line-clamp-2 leading-snug m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                </div>
+              </a>
+            ))}
+          </div>
         </div>
 
       </div>
