@@ -1,0 +1,62 @@
+---
+import MainLayout from '../../../../../layouts/MainLayout.astro';
+import WritingStudio from '../../../../../components/editor/WritingStudio.astro';
+import { supabaseAdmin } from '../../../../../lib/supabase';
+
+const auth = Astro.locals.auth();
+if (!auth?.userId) return Astro.redirect('/');
+
+const { data: profile } = await supabaseAdmin
+  .from('profiles')
+  .select('role')
+  .eq('id', auth.userId)
+  .single();
+
+if (profile?.role !== 'author' && profile?.role !== 'admin') {
+  return Astro.redirect('/');
+}
+
+const { id: novelId, chapterId } = Astro.params;
+
+if (!novelId || !chapterId) {
+  return Astro.redirect('/author');
+}
+
+// 1. Validasi Kepemilikan Novel
+let query = supabaseAdmin.from('novels').select('id, title, slug').eq('id', novelId);
+if (profile?.role !== 'admin') {
+  query = query.eq('author_id', auth.userId);
+}
+
+const { data: novel, error: novelError } = await query.single();
+if (novelError || !novel) {
+  return Astro.redirect('/author');
+}
+
+// 2. Ambil data bab yang akan diedit
+const { data: chapter, error: chapterError } = await supabaseAdmin
+  .from('chapters')
+  .select('*')
+  .eq('id', chapterId)
+  .eq('novel_id', novelId)
+  .single();
+
+if (chapterError || !chapter) {
+  return Astro.redirect(`/author/novel/${novelId}`);
+}
+---
+
+<MainLayout title={`Edit Bab ${chapter.chapter_number}: ${chapter.title} - ${novel.title}`}>
+  <WritingStudio 
+    novel={novel}
+    initialData={{
+      id: chapter.id,
+      title: chapter.title,
+      chapter_number: chapter.chapter_number,
+      content: chapter.content,
+      status: chapter.status as 'draft' | 'published'
+    }}
+    isEdit={true}
+    backUrl={`/author/novel/${novel.id}`}
+  />
+</MainLayout>

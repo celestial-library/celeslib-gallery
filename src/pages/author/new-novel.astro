@@ -15,90 +15,210 @@ const { data: profile } = await supabaseAdmin
 if (profile?.role !== 'author' && profile?.role !== 'admin') {
   return Astro.redirect('/');
 }
+
+const popularGenres = [
+  'Fantasy', 'Action', 'Isekai', 'Romance', 'Sci-Fi', 
+  'Adventure', 'Comedy', 'Drama', 'Mystery', 'Supernatural', 
+  'Psychological', 'Slice of Life', 'Horror', 'Wuxia / Xianxia'
+];
 ---
 
-<MainLayout>
-  <div class="max-w-3xl mx-auto mt-10 mb-20 p-8 bg-[#121214] border border-white/10 rounded-3xl shadow-2xl">
-    <div class="mb-8 border-b border-white/5 pb-6">
-      <a href="/author" class="text-indigo-500 font-bold text-sm uppercase tracking-widest hover:text-indigo-400 transition mb-4 inline-block">
+<MainLayout title="Buat Karya Novel Baru">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+    <div class="mb-8 border-b border-white/10 pb-6">
+      <a href="/author" class="text-indigo-400 hover:text-indigo-300 font-mono text-xs uppercase tracking-widest transition mb-3 inline-flex items-center gap-1.5">
         &larr; Kembali ke Dashboard
       </a>
-      <h1 class="text-3xl font-black text-white mt-2">Buat Karya Baru</h1>
-      <p class="text-zinc-400 mt-2">Kirimkan draf identitas novel Anda untuk direview oleh tim Admin.</p>
+      <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Buat Karya Baru</h1>
+      <p class="text-zinc-400 text-sm mt-1.5">Kirimkan identitas naskah novel Anda untuk proses kurasi dan publikasi.</p>
     </div>
 
-    <form id="newNovelForm" class="flex flex-col gap-6">
-      <div>
-        <label class="block text-sm font-bold text-zinc-300 mb-2">Judul Novel <span class="text-red-500">*</span></label>
-        <input type="text" name="title" required placeholder="Contoh: Shadow Realm Chronicles" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition" />
-      </div>
+    <form id="newNovelForm" class="flex flex-col gap-8">
+      <!-- 1. INFORMASI UTAMA NOVEL -->
+      <section class="p-6 sm:p-7 rounded-xl bg-[#121214] border border-white/10 space-y-6 shadow-xl">
+        <h2 class="text-lg font-black text-white flex items-center gap-2 border-b border-white/5 pb-4">
+          <span class="w-1.5 h-4 bg-indigo-600 rounded-sm"></span>
+          <span>1. Informasi Utama</span>
+        </h2>
 
-      <div>
-        <label class="block text-sm font-bold text-zinc-300 mb-2">Deskripsi / Sinopsis <span class="text-red-500">*</span></label>
-        <textarea name="description" required rows="6" placeholder="Ceritakan garis besar kisah ini untuk memikat pembaca..." class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition"></textarea>
-      </div>
-
-      <div>
-        <label class="block text-sm font-bold text-zinc-300 mb-2">Sampul Novel (Cover Image)</label>
-        
-        <!-- File Uploader Cover ke Cloudflare R2 -->
-        <div class="flex flex-col sm:flex-row gap-4 items-start mb-3">
-          <label class="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-zinc-700 hover:border-indigo-500 rounded-2xl p-4 w-full sm:w-48 aspect-[3/4] bg-black/40 transition group relative overflow-hidden shrink-0">
-            <input type="file" id="coverFileInput" accept="image/jpeg,image/png,image/webp" class="hidden" />
-            <img id="coverPreview" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Cover" />
-            <div id="uploadPlaceholder" class="flex flex-col items-center text-center p-2">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-zinc-500 group-hover:text-indigo-400 mb-2 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span class="text-xs font-bold text-zinc-300 group-hover:text-white">Pilih File Cover</span>
-              <span class="text-[10px] text-zinc-500 mt-1">Otomatis WebP (Maks 5MB)</span>
-            </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2">
+            Judul Novel <span class="text-rose-500">*</span>
           </label>
-
-          <div class="flex-1 w-full">
-            <p class="text-xs text-zinc-400 mb-2 font-medium">Atau masukkan URL eksternal secara langsung:</p>
-            <input type="url" id="coverUrlInput" name="cover_url" placeholder="https://cdn.celeslib.cloud/covers/... atau direct link" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 transition" />
-            <p class="text-[11px] text-zinc-500 mt-2">Gambar yang diunggah otomatis dikompresi ke format WebP (~80-150 KB) di browser sebelum dikirim ke Cloudflare R2 CDN (`cdn.celeslib.cloud`).</p>
+          <input 
+            type="text" 
+            name="title" 
+            id="novelTitleInput" 
+            required 
+            placeholder="Contoh: Shadow Realm Chronicles: Kebangkitan Sang Pangeran" 
+            class="w-full bg-black/60 border border-zinc-800 rounded-lg px-4 py-3 text-white font-bold text-base focus:outline-none focus:border-indigo-500 transition shadow-inner" 
+          />
+          <div class="mt-2 flex items-center gap-2 text-[11px] font-mono text-zinc-500">
+            <span>Pratinjau URL:</span>
+            <span class="text-indigo-400 font-bold">celeslib.cloud/series/<span id="slugPreview">...</span></span>
           </div>
         </div>
-      </div>
 
-      <div>
-        <label class="block text-sm font-bold text-zinc-300 mb-2">Banner / Backdrop Sinematik Novel (Opsional)</label>
-        
-        <!-- File Uploader Banner ke Cloudflare R2 -->
-        <div class="flex flex-col gap-4 items-start mb-3">
-          <label class="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-zinc-700 hover:border-indigo-500 rounded-2xl p-4 w-full h-44 sm:h-52 aspect-[16/9] md:aspect-[21/9] bg-black/40 transition group relative overflow-hidden">
-            <input type="file" id="bannerFileInput" accept="image/jpeg,image/png,image/webp" class="hidden" />
-            <img id="bannerPreview" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Banner" />
-            <div id="bannerUploadPlaceholder" class="flex flex-col items-center text-center p-2">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-zinc-500 group-hover:text-indigo-400 mb-2 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span class="text-sm font-bold text-zinc-300 group-hover:text-white">Pilih File Banner Landscape</span>
-              <span class="text-xs text-zinc-500 mt-1">Rasio 16:9 / 21:9 — Otomatis WebP 1400px (Maks 5MB)</span>
-            </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2">
+            Nama Author Asli <span class="text-zinc-500 lowercase">(Opsional, untuk karya orang lain/komunitas)</span>
           </label>
+          <input 
+            type="text" 
+            name="author_name_override" 
+            id="novelAuthorOverrideInput" 
+            placeholder="Biarkan kosong jika Anda penulisnya" 
+            class="w-full bg-black/60 border border-zinc-800 rounded-lg px-4 py-3 text-white font-bold text-base focus:outline-none focus:border-indigo-500 transition shadow-inner" 
+          />
+        </div>
 
-          <div class="w-full">
-            <p class="text-xs text-zinc-400 mb-2 font-medium">Atau masukkan URL banner eksternal:</p>
-            <input type="url" id="bannerUrlInput" name="banner_url" placeholder="https://cdn.celeslib.cloud/banners/... atau direct link" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 transition" />
-            <p class="text-[11px] text-zinc-500 mt-2">Banner akan ditampilkan sebagai latar hero sinematik di halaman detail novel.</p>
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label class="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
+              Sinopsis & Deskripsi Cerita <span class="text-rose-500">*</span>
+            </label>
+            <span id="synopsisCounter" class="text-[11px] font-mono text-zinc-500">0 / 2,000 karakter</span>
+          </div>
+          <textarea 
+            name="description" 
+            id="novelSynopsisInput" 
+            required 
+            rows="6" 
+            maxlength="2000"
+            placeholder="Ceritakan gambaran alur kisah, motivasi karakter utama, dan konflik dunia novel Anda untuk memikat pembaca..." 
+            class="w-full bg-black/60 border border-zinc-800 rounded-lg px-4 py-3 text-white text-sm leading-relaxed focus:outline-none focus:border-indigo-500 transition shadow-inner"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- 2. GENRE & TAKSONOMI -->
+      <section class="p-6 sm:p-7 rounded-xl bg-[#121214] border border-white/10 space-y-6 shadow-xl">
+        <h2 class="text-lg font-black text-white flex items-center gap-2 border-b border-white/5 pb-4">
+          <span class="w-1.5 h-4 bg-indigo-600 rounded-sm"></span>
+          <span>2. Genre & Tag</span>
+        </h2>
+
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-3">
+            Pilih Genre Utama (Klik untuk memilih)
+          </label>
+          <div class="flex flex-wrap gap-2" id="genreChipsContainer">
+            {popularGenres.map((genre) => (
+              <button 
+                type="button" 
+                class="genre-chip px-3 py-1.5 rounded-md text-xs font-semibold border border-white/10 text-zinc-400 bg-white/[0.03] hover:border-indigo-500 hover:text-white transition duration-200"
+                data-genre={genre}
+              >
+                + {genre}
+              </button>
+            ))}
           </div>
         </div>
-      </div>
 
-      <div>
-        <label class="block text-sm font-bold text-zinc-300 mb-2">Tag / Genre</label>
-        <input type="text" name="tags" placeholder="Action, Fantasy, Romance (Pisahkan dengan koma)" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition" />
-      </div>
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2">
+            Tag Tambahan
+          </label>
+          <input 
+            type="text" 
+            name="tags" 
+            id="novelTagsInput" 
+            placeholder="Magic, WeakToStrong, Reincarnation (Pisahkan dengan koma)" 
+            class="w-full bg-black/60 border border-zinc-800 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500 transition shadow-inner" 
+          />
+          <p class="text-[11px] text-zinc-500 mt-1.5">Genre yang Anda pilih di atas akan otomatis digabungkan ke daftar tag ini.</p>
+        </div>
+      </section>
 
-      <div id="errorMsg" class="hidden p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-sm font-medium"></div>
+      <!-- 3. ASET VISUAL (SAMPUL & BANNER LANDSCAPE) -->
+      <section class="p-6 sm:p-7 rounded-xl bg-[#121214] border border-white/10 space-y-7 shadow-xl">
+        <h2 class="text-lg font-black text-white flex items-center gap-2 border-b border-white/5 pb-4">
+          <span class="w-1.5 h-4 bg-indigo-600 rounded-sm"></span>
+          <span>3. Visual & Sampul</span>
+        </h2>
 
-      <div class="flex justify-end gap-4 mt-6 pt-6 border-t border-white/5">
-        <a href="/author" class="px-6 py-3 rounded-full font-bold text-zinc-400 hover:text-white transition flex items-center">Batal</a>
-        <button type="submit" id="submitBtn" class="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-500/20 flex items-center justify-center min-w-[160px]">
-          Ajukan Novel
+        <!-- Cover Image Uploader -->
+        <div>
+          <label class="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2">
+            Sampul Novel (Cover Vertikal Rasio 3:4)
+          </label>
+          
+          <div class="flex flex-col sm:flex-row gap-6 items-start">
+            <label class="cursor-pointer flex flex-col items-center justify-center border border-dashed border-zinc-700 hover:border-indigo-500 rounded-md p-4 w-full sm:w-44 aspect-[3/4] bg-black/40 transition group relative overflow-hidden shrink-0 shadow-lg">
+              <input type="file" id="coverFileInput" accept="image/jpeg,image/png,image/webp" class="hidden" />
+              <img id="coverPreview" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Cover" />
+              <div id="uploadPlaceholder" class="flex flex-col items-center text-center p-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-zinc-500 group-hover:text-indigo-400 mb-2 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="text-xs font-bold text-zinc-300 group-hover:text-white">Pilih Sampul</span>
+                <span class="text-[10px] text-zinc-500 mt-1">Otomatis WebP (Maks 5MB)</span>
+              </div>
+            </label>
+
+            <div class="flex-1 w-full space-y-3">
+              <p class="text-xs text-zinc-400 font-medium">Atau gunakan URL gambar eksternal:</p>
+              <input 
+                type="url" 
+                id="coverUrlInput" 
+                name="cover_url" 
+                placeholder="https://... atau direct link gambar" 
+                class="w-full bg-black/60 border border-zinc-800 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500 transition shadow-inner" 
+              />
+              <p class="text-[11px] text-zinc-500 leading-relaxed">
+                Cover berkualitas tinggi berukuran 600x800px akan otomatis dikompresi ke format WebP ringan (~100 KB) langsung di browser sebelum dikirim ke Cloudflare R2 CDN.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner Backdrop Uploader -->
+        <div class="pt-6 border-t border-white/5">
+          <label class="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-2">
+            Banner Hero Sinematik (Latar Belakang Rasio 16:9 / 21:9 - Opsional)
+          </label>
+          
+          <div class="space-y-4">
+            <label class="cursor-pointer flex flex-col items-center justify-center border border-dashed border-zinc-700 hover:border-indigo-500 rounded-lg p-4 w-full h-44 sm:h-52 aspect-[16/9] md:aspect-[21/9] bg-black/40 transition group relative overflow-hidden shadow-lg">
+              <input type="file" id="bannerFileInput" accept="image/jpeg,image/png,image/webp" class="hidden" />
+              <img id="bannerPreview" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Banner" />
+              <div id="bannerUploadPlaceholder" class="flex flex-col items-center text-center p-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-zinc-500 group-hover:text-indigo-400 mb-2 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="text-sm font-bold text-zinc-300 group-hover:text-white">Pilih File Banner Landscape</span>
+                <span class="text-xs text-zinc-500 mt-1">Otomatis WebP 1400px (Maks 5MB)</span>
+              </div>
+            </label>
+
+            <div>
+              <input 
+                type="url" 
+                id="bannerUrlInput" 
+                name="banner_url" 
+                placeholder="Atau masukkan URL banner eksternal..." 
+                class="w-full bg-black/60 border border-zinc-800 rounded-lg px-4 py-2.5 text-white text-sm focus:outline-none focus:border-indigo-500 transition shadow-inner" 
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ERROR MESSAGE BANNER -->
+      <div id="errorMsg" class="hidden p-4 bg-rose-500/10 border border-rose-500/20 rounded-lg text-rose-400 text-sm font-medium"></div>
+
+      <!-- FORM ACTIONS -->
+      <div class="flex items-center justify-end gap-3 pt-4">
+        <a href="/author" class="px-5 py-2.5 rounded-lg font-semibold text-zinc-400 hover:text-white transition text-sm">Batal</a>
+        <button 
+          type="submit" 
+          id="submitBtn" 
+          class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-lg font-bold transition shadow-md shadow-indigo-600/20 text-sm min-w-[170px] flex items-center justify-center gap-2"
+        >
+          <span>Ajukan Karya Novel</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
         </button>
       </div>
     </form>
@@ -112,6 +232,19 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
   const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement;
   const errorMsg = document.getElementById('errorMsg') as HTMLDivElement;
 
+  // Title & Slug Elements
+  const titleInput = document.getElementById('novelTitleInput') as HTMLInputElement;
+  const slugPreview = document.getElementById('slugPreview') as HTMLSpanElement;
+
+  // Synopsis Elements
+  const synopsisInput = document.getElementById('novelSynopsisInput') as HTMLTextAreaElement;
+  const synopsisCounter = document.getElementById('synopsisCounter') as HTMLSpanElement;
+
+  // Genre & Tags
+  const tagsInput = document.getElementById('novelTagsInput') as HTMLInputElement;
+  const genreChips = document.querySelectorAll('.genre-chip');
+  const selectedGenres = new Set<string>();
+
   // Cover Elements
   const coverFileInput = document.getElementById('coverFileInput') as HTMLInputElement;
   const coverPreview = document.getElementById('coverPreview') as HTMLImageElement;
@@ -124,7 +257,54 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
   const bannerUploadPlaceholder = document.getElementById('bannerUploadPlaceholder') as HTMLDivElement;
   const bannerUrlInput = document.getElementById('bannerUrlInput') as HTMLInputElement;
 
-  // Live preview ketika cover dipilih
+  // 1. LIVE SLUG GENERATOR
+  if (titleInput && slugPreview) {
+    titleInput.addEventListener('input', () => {
+      const slug = titleInput.value
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)+/g, '');
+      slugPreview.textContent = slug || '...';
+    });
+  }
+
+  // 2. SYNOPSIS COUNTER
+  if (synopsisInput && synopsisCounter) {
+    synopsisInput.addEventListener('input', () => {
+      synopsisCounter.textContent = `${synopsisInput.value.length} / 2,000 karakter`;
+    });
+  }
+
+  // 3. GENRE CHIPS HANDLER
+  function syncTagsWithGenres() {
+    const existingTags = tagsInput.value
+      .split(',')
+      .map(t => t.trim())
+      .filter(t => t.length > 0 && !Array.from(genreChips).some(btn => (btn as HTMLElement).dataset.genre === t));
+
+    const all = [...Array.from(selectedGenres), ...existingTags];
+    tagsInput.value = all.join(', ');
+  }
+
+  genreChips.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const genre = (btn as HTMLElement).dataset.genre;
+      if (!genre) return;
+
+      if (selectedGenres.has(genre)) {
+        selectedGenres.delete(genre);
+        btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-500');
+        btn.classList.add('text-zinc-400', 'border-white/10', 'bg-white/[0.03]');
+      } else {
+        selectedGenres.add(genre);
+        btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-500');
+        btn.classList.remove('text-zinc-400', 'border-white/10', 'bg-white/[0.03]');
+      }
+      syncTagsWithGenres();
+    });
+  });
+
+  // 4. LIVE PREVIEW FOR COVER
   if (coverFileInput) {
     coverFileInput.addEventListener('change', () => {
       const file = coverFileInput.files?.[0];
@@ -137,7 +317,7 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
     });
   }
 
-  // Live preview ketika banner dipilih
+  // 5. LIVE PREVIEW FOR BANNER
   if (bannerFileInput) {
     bannerFileInput.addEventListener('change', () => {
       const file = bannerFileInput.files?.[0];
@@ -150,6 +330,7 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
     });
   }
 
+  // 6. FORM SUBMIT WITH WEBP COMPRESSOR
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -159,17 +340,17 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
       errorMsg.classList.add('hidden');
 
       try {
-        // 1. Kompresi & Upload Cover jika dipilih
+        // A. Upload Cover jika dipilih
         const selectedCoverFile = coverFileInput?.files?.[0];
         if (selectedCoverFile) {
-          submitBtn.innerHTML = 'Mengompresi Cover ke WebP...';
+          submitBtn.innerHTML = 'Mengompresi Cover...';
           const compressedCover = await compressImage(selectedCoverFile, {
             maxWidth: 600,
             quality: 0.82,
             targetType: 'image/webp'
           });
 
-          submitBtn.innerHTML = 'Mengunggah Cover ke R2...';
+          submitBtn.innerHTML = 'Mengunggah Cover...';
           const uploadData = new FormData();
           uploadData.append('file', compressedCover);
           uploadData.append('type', 'cover');
@@ -181,7 +362,7 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
 
           const uploadJson = await uploadRes.json();
           if (!uploadRes.ok) {
-            throw new Error(uploadJson.error || 'Gagal mengupload cover ke Cloudflare R2');
+            throw new Error(uploadJson.error || 'Gagal mengupload cover');
           }
 
           if (uploadJson.url) {
@@ -189,17 +370,17 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
           }
         }
 
-        // 2. Kompresi & Upload Banner jika dipilih
+        // B. Upload Banner jika dipilih
         const selectedBannerFile = bannerFileInput?.files?.[0];
         if (selectedBannerFile) {
-          submitBtn.innerHTML = 'Mengompresi Banner ke WebP...';
+          submitBtn.innerHTML = 'Mengompresi Banner...';
           const compressedBanner = await compressImage(selectedBannerFile, {
             maxWidth: 1400,
             quality: 0.85,
             targetType: 'image/webp'
           });
 
-          submitBtn.innerHTML = 'Mengunggah Banner ke R2...';
+          submitBtn.innerHTML = 'Mengunggah Banner...';
           const bannerUploadData = new FormData();
           bannerUploadData.append('file', compressedBanner);
           bannerUploadData.append('type', 'banner');
@@ -211,7 +392,7 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
 
           const bannerUploadJson = await bannerUploadRes.json();
           if (!bannerUploadRes.ok) {
-            throw new Error(bannerUploadJson.error || 'Gagal mengupload banner ke Cloudflare R2');
+            throw new Error(bannerUploadJson.error || 'Gagal mengupload banner');
           }
 
           if (bannerUploadJson.url) {
@@ -219,7 +400,7 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
           }
         }
 
-        submitBtn.innerHTML = 'Menyimpan Novel...';
+        submitBtn.innerHTML = 'Menyimpan Karya...';
         const formData = new FormData(form);
         
         const response = await fetch('/api/novels', {
@@ -240,7 +421,7 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
         errorMsg.classList.remove('hidden');
         
         submitBtn.disabled = false;
-        submitBtn.innerHTML = 'Ajukan Novel';
+        submitBtn.innerHTML = 'Ajukan Karya Novel';
       }
     });
   }

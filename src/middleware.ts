@@ -5,13 +5,20 @@ export const onRequest = clerkMiddleware(async (auth, context, next) => {
   const { userId } = auth();
   const url = new URL(context.request.url);
 
-  // Jangan pernah cache rute admin, author, library, api, atau user yang sedang login
   const isPrivatePath = url.pathname.startsWith('/admin') ||
                         url.pathname.startsWith('/author') ||
-                        url.pathname.startsWith('/library') ||
-                        url.pathname.startsWith('/api');
+                        url.pathname.startsWith('/library');
 
-  if (isPrivatePath || userId) {
+  // Proteksi rute privat: jika belum login, tolak dan arahkan ke homepage
+  if (isPrivatePath && !userId) {
+    return context.redirect('/');
+  }
+
+  const isNoCachePath = isPrivatePath ||
+                        url.pathname.startsWith('/api') ||
+                        !!userId;
+
+  if (isNoCachePath) {
     response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
     return response;
   }

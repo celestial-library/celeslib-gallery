@@ -15,6 +15,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const description = formData.get('description')?.toString() || '';
     const cover_url = formData.get('cover_url')?.toString() || '';
     const banner_url = formData.get('banner_url')?.toString() || null;
+    const author_name_override = formData.get('author_name_override')?.toString() || null;
     
     // Tag biasanya dipisah koma (misal: "Action, Fantasy, Romance")
     const tagsString = formData.get('tags')?.toString() || '';
@@ -26,10 +27,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     // 3. Auto-Generate URL Slug (Misal: "Novel Keren" -> "novel-keren")
-    const slug = title
+    const rawSlug = title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-') // Ganti karakter aneh dengan strip
       .replace(/(^-|-$)+/g, '');   // Hapus strip di awal/akhir
+    const slug = rawSlug || `novel-${Date.now()}`;
 
     // 4. Injeksi Data ke Supabase
     const { data, error } = await supabaseAdmin
@@ -41,6 +43,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         description,
         cover_url,
         banner_url,
+        author_name_override,
         tags,
         status: 'pending' // WAJIB 'pending' agar melewati meja admin dulu
       })

@@ -21,34 +21,37 @@ const user = await Astro.locals.currentUser();
   </head>
   <body class="bg-zinc-950 text-white font-sans antialiased">
     
-    <div class="grid grid-cols-[260px_1fr] min-h-screen w-full">
+    <div class="grid grid-cols-[260px_1fr] min-h-screen w-full bg-zinc-950">
       
-      <aside class="border-r border-zinc-800 bg-zinc-950 h-screen sticky top-0 overflow-y-auto">
-        <div class="p-6 border-b border-zinc-800">
-             <a href="/" class="text-xl font-black tracking-tighter">WEBNOVEL <span class="text-indigo-600 text-xs">ADMIN</span></a>
+      <aside class="border-r border-white/5 bg-[#121214] h-screen sticky top-0 flex flex-col">
+        <div class="h-16 px-6 border-b border-white/5 flex items-center">
+          <a href="/" class="text-lg font-black tracking-tight text-white flex items-center gap-2">
+            <span>CELESLIB</span>
+            <span class="text-[10px] font-mono tracking-widest uppercase bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1.5 py-0.5 rounded-sm">ADMIN</span>
+          </a>
         </div>
         <AdminSidebar activePage={activePage} />
       </aside>
 
       <div class="flex flex-col min-w-0">
         
-        <nav class="h-[70px] border-b border-zinc-800 flex justify-between items-center px-8 bg-zinc-950/50 backdrop-blur-md sticky top-0 z-50">
-          <h2 class="text-sm font-bold text-zinc-400 uppercase tracking-widest">{title}</h2>
+        <nav class="h-16 border-b border-white/5 flex justify-between items-center px-8 bg-[#121214]/80 backdrop-blur-md sticky top-0 z-50">
+          <h2 class="text-xs font-mono font-bold text-zinc-400 uppercase tracking-widest">{title}</h2>
           
           <div class="flex items-center gap-4">
             <Show when="signed-in">
               <div class="text-right">
                 <p class="text-xs font-bold text-white leading-none">{user?.username || user?.firstName}</p>
-                <p class="text-[10px] text-zinc-500 uppercase mt-1">Super Admin</p>
+                <p class="text-[9px] font-mono text-indigo-400 uppercase tracking-wider mt-1">Super Admin</p>
               </div>
               <UserButton />
             </Show>
           </div>
         </nav>
 
-    <main class="flex-1 min-w-0 overflow-x-hidden p-8 md:p-12">
-      <slot />
-    </main>
+        <main class="flex-1 min-w-0 overflow-x-hidden p-6 md:p-8 lg:p-10">
+          <slot />
+        </main>
 
       </div>
     </div>

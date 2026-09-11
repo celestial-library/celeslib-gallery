@@ -1,5 +1,18 @@
 ---
-import { supabase, supabaseAdmin } from '../../../../lib/supabase';
+import { supabaseAdmin } from '../../../../lib/supabase';
+
+const auth = Astro.locals.auth();
+if (!auth?.userId) return Astro.redirect('/');
+
+const { data: profile } = await supabaseAdmin
+  .from('profiles')
+  .select('role')
+  .eq('id', auth.userId)
+  .single();
+
+if (profile?.role !== 'admin') {
+  return Astro.redirect('/');
+}
 
 if (Astro.request.method === 'POST') {
   const fd = await Astro.request.formData();
@@ -8,7 +21,33 @@ if (Astro.request.method === 'POST') {
   
   if (id) {
     const { error } = await supabaseAdmin.from('chapters').delete().eq('id', id);
-    if (error) console.error("Delete Error:", error.message);
+    if (error) {
+      console.error("Delete Error:", error.message);
+    } else if (novelId) {
+      // Sinkronisasi ulang statistik novel
+      try {
+        const { data: chapters } = await supabaseAdmin
+          .from('chapters')
+          .select('chapter_number')
+          .eq('novel_id', novelId)
+          .eq('status', 'published')
+          .order('chapter_number', { ascending: false });
+
+        const count = chapters?.length || 0;
+        const latestNumber = chapters?.[0]?.chapter_number || 0;
+
+        await supabaseAdmin
+          .from('novels')
+          .update({
+            chapter_count: count,
+            latest_chapter_number: latestNumber,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', novelId);
+      } catch (syncErr) {
+        console.error('Failed to sync novel stats on delete:', syncErr);
+      }
+    }
   }
   
   return Astro.redirect(`/admin/novels/chapters?novel_id=${novelId}`);

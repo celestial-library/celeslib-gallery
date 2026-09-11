@@ -1,6 +1,19 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import { supabase, supabaseAdmin } from '../../../lib/supabase';
+import { supabaseAdmin } from '../../../lib/supabase';
+
+const auth = Astro.locals.auth();
+if (!auth?.userId) return Astro.redirect('/');
+
+const { data: profile } = await supabaseAdmin
+  .from('profiles')
+  .select('role')
+  .eq('id', auth.userId)
+  .single();
+
+if (profile?.role !== 'admin') {
+  return Astro.redirect('/');
+}
 
 const id = new URL(Astro.request.url).searchParams.get('id');
 const { data: novel } = await supabaseAdmin.from('novels').select('*').eq('id', id).single();
@@ -13,6 +26,7 @@ if (Astro.request.method === 'POST') {
     title: fd.get('title'),
     description: fd.get('description'),
     status: fd.get('status'),
+    author_name_override: fd.get('author_name_override') || null,
     cover_url: fd.get('cover_url') || novel.cover_url
   }).eq('id', id);
   return Astro.redirect('/admin/novels');
@@ -67,6 +81,11 @@ if (Astro.request.method === 'POST') {
         <div>
           <label class="block text-xs font-black uppercase text-zinc-500 mb-2">Judul Novel <span class="text-red-500">*</span></label>
           <input type="text" name="title" value={novel.title} required class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-indigo-600 outline-none transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-black uppercase text-zinc-500 mb-2">Nama Author Asli <span class="lowercase text-zinc-500">(Opsional)</span></label>
+          <input type="text" name="author_name_override" value={novel.author_name_override || ''} placeholder="Kosongkan jika admin adalah penulisnya" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-indigo-600 outline-none transition" />
         </div>
 
         <div>

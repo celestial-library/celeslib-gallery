@@ -5,6 +5,16 @@ import { supabaseAdmin } from '../../../lib/supabase';
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect('/');
 
+const { data: profile } = await supabaseAdmin
+  .from('profiles')
+  .select('role')
+  .eq('id', auth.userId)
+  .single();
+
+if (profile?.role !== 'admin') {
+  return Astro.redirect('/');
+}
+
 const { data: novels } = await supabaseAdmin
   .from('novels')
   .select('*, profiles(username)')
@@ -12,39 +22,45 @@ const { data: novels } = await supabaseAdmin
 ---
 
 <AdminLayout title="Manajemen Novel" activePage="novels">
-  <div class="flex justify-between items-center mb-8">
-    <h1 class="text-3xl font-black text-white tracking-tighter text-balance uppercase">Manajemen Novel</h1>
-    <a href="/admin/novels/create" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 rounded-xl font-bold transition flex items-center gap-2 text-sm shadow-lg shadow-indigo-600/20">
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="w-2 h-2 rounded-sm bg-indigo-500"></span>
+        <span class="text-xs font-mono text-zinc-400 uppercase tracking-widest">Katalog Admin</span>
+      </div>
+      <h1 class="text-3xl font-black text-white tracking-tight">Manajemen Novel</h1>
+    </div>
+    <a href="/admin/novels/create" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 shadow-sm">
       <i data-lucide="plus" class="w-4 h-4"></i> Tambah Novel
     </a>
   </div>
 
-  <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl">
+  <div class="bg-[#121214] border border-white/5 rounded-xl overflow-hidden">
     <div class="overflow-x-auto">
       <table class="w-full text-left text-sm text-zinc-300">
-        <thead class="bg-black/50 text-zinc-500 uppercase font-black text-[10px] tracking-widest border-b border-zinc-800">
+        <thead class="bg-black/40 text-zinc-500 font-mono text-[10px] tracking-widest uppercase border-b border-white/5">
           <tr>
-            <th class="px-5 py-4 w-24">Cover</th>
-            <th class="px-5 py-4">Info Novel</th>
-            <th class="px-5 py-4 text-center">Status</th>
-            <th class="px-5 py-4 text-center">Author</th>
-            <th class="px-5 py-4 text-right">Aksi</th>
+            <th class="px-5 py-3.5 w-20">Cover</th>
+            <th class="px-5 py-3.5">Info Novel</th>
+            <th class="px-5 py-3.5 text-center">Status</th>
+            <th class="px-5 py-3.5 text-center">Author</th>
+            <th class="px-5 py-3.5 text-right">Aksi</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-zinc-800/40">
+        <tbody class="divide-y divide-white/5">
             {novels?.map((n) => (
-                <tr class="hover:bg-white/[0.01] transition-all duration-300 group">
+                <tr class="hover:bg-white/[0.02] transition group">
                 <td class="px-5 py-3 w-16">
-                    <div class="w-10 h-14 bg-zinc-900 rounded-md overflow-hidden ring-1 ring-white/5 shadow-2xl group-hover:ring-indigo-500/50 transition-all">
+                    <div class="w-10 h-14 bg-zinc-900 rounded-sm overflow-hidden border border-white/10 flex items-center justify-center">
                     {n.cover_url ? (
                         <img 
                         src={n.cover_url} 
                         alt="" 
-                        class="w-full h-full object-cover group-hover:scale-110 transition duration-500 grayscale-[20%] group-hover:grayscale-0"
+                        class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                         />
                     ) : (
-                        <div class="w-full h-full flex items-center justify-center bg-zinc-900">
-                        <i data-lucide="image" class="w-4 h-4 text-zinc-700"></i>
+                        <div class="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-700">
+                          <i data-lucide="image" class="w-4 h-4"></i>
                         </div>
                     )}
                     </div>
@@ -52,10 +68,10 @@ const { data: novels } = await supabaseAdmin
 
                 <td class="px-5 py-3">
                     <div class="flex flex-col">
-                    <p class="font-bold text-zinc-100 group-hover:text-indigo-400 transition-colors leading-none text-sm tracking-tight line-clamp-1">
+                    <p class="font-bold text-zinc-100 group-hover:text-indigo-400 transition-colors leading-snug text-sm tracking-tight line-clamp-1">
                         {n.title}
                     </p>
-                    <span class="text-[9px] text-zinc-600 font-mono mt-1 uppercase tracking-tighter">
+                    <span class="text-[9px] text-zinc-500 font-mono mt-0.5 uppercase tracking-wider">
                         ID-{n.id.slice(0,8)}
                     </span>
                     </div>
@@ -63,10 +79,11 @@ const { data: novels } = await supabaseAdmin
 
                 <td class="px-5 py-3">
                     <div class="flex justify-center">
-                    <span class={`text-[8px] font-black uppercase tracking-[0.1em] px-2 py-0.5 rounded-full border ${
-                        n.status === 'ongoing' ? 'bg-indigo-500/5 text-indigo-500 border-indigo-500/10' : 
-                        n.status === 'completed' ? 'bg-emerald-500/5 text-emerald-500 border-emerald-500/10' : 
-                        'bg-zinc-900 text-zinc-500 border-zinc-800'
+                    <span class={`text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm border ${
+                        n.status === 'ongoing' ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' : 
+                        n.status === 'completed' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 
+                        n.status === 'rejected' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
+                        'bg-amber-500/10 text-amber-400 border-amber-500/20'
                     }`}>
                         {n.status}
                     </span>
@@ -74,28 +91,28 @@ const { data: novels } = await supabaseAdmin
                 </td>
 
                 <td class="px-5 py-3 text-center">
-                    <span class="text-[11px] font-semibold text-zinc-500 group-hover:text-zinc-300 transition-colors">
-                    @{n.profiles?.username || 'anon'}
+                    <span class="text-xs font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">
+                    {n.author_name_override || `@${n.profiles?.username || 'anon'}`}
                     </span>
                 </td>
 
                 <td class="px-5 py-3">
-                    <div class="flex justify-end items-center gap-1 opacity-20 group-hover:opacity-100 transition-opacity duration-300">
+                    <div class="flex justify-end items-center gap-1.5">
                     <a href={`/admin/novels/chapters?novel_id=${n.id}`} 
-                        class="p-2 hover:bg-zinc-800 text-zinc-500 hover:text-emerald-400 rounded-lg transition-all"
+                        class="p-2 bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white rounded-lg transition border border-white/5"
                         title="Manajemen Chapters">
                         <i data-lucide="list" class="w-3.5 h-3.5"></i>
                     </a>
 
                     <a href={`/admin/novels/edit?id=${n.id}`} 
-                        class="p-2 hover:bg-zinc-800 text-zinc-500 hover:text-indigo-400 rounded-lg transition-all"
+                        class="p-2 bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white rounded-lg transition border border-white/5"
                         title="Edit Novel">
                         <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                     </a>
 
-                    <form action="/admin/novels/delete" method="POST" onsubmit="return confirm('Hapus permanent?')">
+                    <form action="/admin/novels/delete" method="POST" onsubmit="return confirm('Hapus novel ini secara permanen?')">
                         <input type="hidden" name="id" value={n.id} />
-                        <button type="submit" class="p-2 hover:bg-zinc-800 text-zinc-500 hover:text-red-500 rounded-lg transition-all cursor-pointer">
+                        <button type="submit" class="p-2 bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 rounded-lg transition border border-white/5 cursor-pointer" title="Hapus Novel">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>
                     </form>

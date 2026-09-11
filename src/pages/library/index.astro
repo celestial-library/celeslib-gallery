@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import { supabase, supabaseAdmin } from '../../lib/supabase';
+import { supabaseAdmin } from '../../lib/supabase';
 import { timeAgo } from '../../lib/date';
 
 // 1. Proteksi Halaman
@@ -33,7 +33,7 @@ const activeTab = Astro.url.searchParams.get('tab') || 'bookmarks';
 const sortBy = Astro.url.searchParams.get('sort') || 'recently_added';
 
 // 4. Fetch Data Bookmarks (Koleksi)
-const { data: libraryData } = await supabase
+const { data: libraryData } = await supabaseAdmin
   .from('user_library')
   .select(`
     id,
@@ -47,7 +47,7 @@ const { data: libraryData } = await supabase
   .order('created_at', { ascending: false });
 
 // 5. Fetch Data History (Riwayat Baca)
-const { data: historyData } = await supabase
+const { data: historyData } = await supabaseAdmin
   .from('reading_history')
   .select(`
     id,

@@ -310,12 +310,16 @@ const nextChapter = nextResult.data || null;
 
   <article
     id="reader-article"
-    class="max-w-3xl mx-auto reader-text-muted text-zinc-800 dark:text-zinc-300 px-5 md:px-0 transition-colors duration-300"
+    class="max-w-3xl mx-auto reader-text-muted text-zinc-800 dark:text-zinc-300 px-5 md:px-0 transition-colors duration-300 leading-relaxed font-serif"
   >
     {
-      chapter.content
-        .split("\n")
-        .map((paragraph: string) => <p class="mb-6 md:mb-8">{paragraph}</p>)
+      chapter.content.includes('<p>') || chapter.content.includes('<p ') || chapter.content.includes('<div>') ? (
+        <div set:html={chapter.content} class="max-w-none space-y-6 [&_p]:mb-6 md:[&_p]:mb-8" />
+      ) : (
+        chapter.content
+          .split("\n")
+          .map((paragraph: string) => <p class="mb-6 md:mb-8">{paragraph}</p>)
+      )
     }
   </article>
 

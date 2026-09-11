@@ -2,85 +2,214 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import { supabaseAdmin } from '../../lib/supabase';
 
-// 1. PERBAIKAN: Panggil auth sebagai fungsi
+// 1. Validasi Autentikasi Clerk
 const auth = Astro.locals.auth();
 if (!auth?.userId) {
   return Astro.redirect('/');
 }
 
-// 2. Cek ROLE user di tabel profiles Supabase
+// 2. Ambil profil user & pastikan role adalah author / admin
 const { data: profile, error } = await supabaseAdmin
   .from('profiles')
-  .select('role')
+  .select('role, username, avatar_url')
   .eq('id', auth.userId)
   .single();
 
-// 3. Validasi Hak Akses 
 if (error || (profile?.role !== 'author' && profile?.role !== 'admin')) {
   return Astro.redirect('/'); 
 }
 
-// 4. Fetch HANYA novel milik author ini (Termasuk status pending / draft)
+// 3. Ambil daftar karya novel milik author ini (termasuk pending & rejected)
 const { data: myNovels } = await supabaseAdmin
   .from('novels')
-  .select('id, title, slug, status, cover_url')
+  .select('id, title, slug, status, cover_url, views, chapter_count, tags, created_at')
   .eq('author_id', auth.userId)
   .order('created_at', { ascending: false });
+
+const totalNovelsCount = myNovels?.length || 0;
+const totalViewsCount = myNovels?.reduce((sum, n) => sum + (n.views || 0), 0) || 0;
+const totalChaptersCount = myNovels?.reduce((sum, n) => sum + (n.chapter_count || 0), 0) || 0;
 ---
 
-<MainLayout>
-  <div class="max-w-6xl mx-auto mt-10 p-6">
-    <div class="flex justify-between items-center mb-8 border-b border-zinc-800 pb-4">
-      <div>
-        <h1 class="text-3xl font-black text-white tracking-tight">Author Dashboard</h1>
-        <p class="text-zinc-400 mt-1">Kelola karya dan bab novel Anda di sini.</p>
+<MainLayout title="Author Studio Dashboard">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <!-- AUTHOR PROFILE & METRICS BANNER -->
+    <div class="relative rounded-xl bg-gradient-to-br from-[#141417] via-[#121214] to-[#0c0c0e] border border-white/10 p-6 sm:p-8 shadow-xl overflow-hidden mb-8">
+      <div class="absolute -right-16 -top-16 w-80 h-80 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div class="flex items-center gap-4 sm:gap-5">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-indigo-600/20 shrink-0 overflow-hidden">
+            {profile?.avatar_url ? (
+              <img src={profile.avatar_url} class="w-full h-full object-cover" alt="Avatar" />
+            ) : (
+              <span>{(profile?.username || 'A')[0].toUpperCase()}</span>
+            )}
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                {profile?.username || 'Author Studio'}
+              </h1>
+              <span class="px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                {profile?.role === 'admin' ? 'Administrator' : 'Author'}
+              </span>
+            </div>
+            <p class="text-zinc-400 text-xs sm:text-sm mt-1">Kelola naskah, terbitkan bab, dan pantau pertumbuhan karya Anda.</p>
+          </div>
+        </div>
+
+        <a 
+          href="/author/new-novel" 
+          class="px-5 py-2.5 rounded-lg font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-md shadow-indigo-600/20 flex items-center gap-2 text-xs sm:text-sm shrink-0"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Buat Karya Baru</span>
+        </a>
       </div>
-      <a href="/author/new-novel" class="bg-indigo-600 text-white px-6 py-2.5 rounded-full font-bold hover:bg-indigo-500 transition shadow-lg">
-        + Buat Novel Baru
-      </a>
+
+      <!-- METRICS TILES -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mt-6 pt-6 border-t border-white/5">
+        <div class="p-3.5 sm:p-4 rounded-lg bg-white/[0.02] border border-white/5">
+          <span class="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-zinc-500 block">Total Karya Novel</span>
+          <span class="text-xl sm:text-2xl font-black text-white mt-1 block">{totalNovelsCount}</span>
+        </div>
+        <div class="p-3.5 sm:p-4 rounded-lg bg-white/[0.02] border border-white/5">
+          <span class="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-zinc-500 block">Total Bab Rilis</span>
+          <span class="text-xl sm:text-2xl font-black text-indigo-400 mt-1 block">{totalChaptersCount}</span>
+        </div>
+        <div class="p-3.5 sm:p-4 rounded-lg bg-white/[0.02] border border-white/5 col-span-2 sm:col-span-1">
+          <span class="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-zinc-500 block">Total Pembaca (Views)</span>
+          <span class="text-xl sm:text-2xl font-black text-emerald-400 mt-1 block">{totalViewsCount.toLocaleString()}</span>
+        </div>
+      </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- FILTER & SEARCH TOOLBAR -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+      <div>
+        <h2 class="text-xl font-black text-white tracking-tight flex items-center gap-2">
+          <span>Karya Anda</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-sm bg-white/10 text-zinc-400 font-mono">{totalNovelsCount}</span>
+        </h2>
+      </div>
+
+      <!-- STATUS FILTER BUTTONS -->
+      <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-[#141417] border border-white/10 text-xs">
+        <button type="button" class="status-tab px-3 py-1.5 rounded-md font-bold bg-indigo-600 text-white transition" data-status="all">Semua</button>
+        <button type="button" class="status-tab px-3 py-1.5 rounded-md font-medium text-zinc-400 hover:text-white transition" data-status="ongoing">Ongoing</button>
+        <button type="button" class="status-tab px-3 py-1.5 rounded-md font-medium text-zinc-400 hover:text-white transition" data-status="completed">Tamat</button>
+        <button type="button" class="status-tab px-3 py-1.5 rounded-md font-medium text-zinc-400 hover:text-white transition" data-status="pending">Pending</button>
+      </div>
+    </div>
+
+    <!-- NOVELS GRID -->
+    <div id="novelsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {myNovels && myNovels.length > 0 ? (
         myNovels.map((novel) => (
-          <div class="bg-[#121214] border border-white/5 rounded-2xl p-5 flex flex-col justify-between hover:border-white/10 transition group">
-            
+          <div 
+            class="novel-card bg-[#121214] border border-white/10 rounded-xl p-4 sm:p-5 flex flex-col justify-between hover:border-indigo-500/40 hover:shadow-xl transition duration-200 group"
+            data-novel-status={novel.status}
+          >
+            <!-- TOP CARD SECTION -->
             <div class="flex gap-4 items-start mb-4">
-              <div class="w-16 h-24 bg-zinc-800 rounded-lg flex-shrink-0 overflow-hidden shadow-md">
-                  {novel.cover_url ? (
-                    <img src={novel.cover_url} class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="Cover" />
-                  ) : (
-                    <div class="w-full h-full flex items-center justify-center text-zinc-600 text-[10px] font-bold uppercase">No Cover</div>
-                  )}
+              <div class="w-20 aspect-[3/4] bg-zinc-900 rounded-md overflow-hidden shadow-md border border-white/10 shrink-0">
+                {novel.cover_url ? (
+                  <img 
+                    src={novel.cover_url} 
+                    alt={novel.title} 
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-300" 
+                  />
+                ) : (
+                  <div class="w-full h-full flex items-center justify-center text-zinc-600 text-[10px] font-bold uppercase">No Cover</div>
+                )}
               </div>
-              <div>
-                <h3 class="font-bold text-white leading-snug line-clamp-2">{novel.title}</h3>
-                <span class={`text-[9px] font-black px-2 py-1 rounded uppercase mt-2 inline-block tracking-widest ${
-                  novel.status === 'pending' ? 'bg-yellow-500/20 text-yellow-500' : 
-                  novel.status === 'rejected' ? 'bg-red-500/20 text-red-500' : 
-                  'bg-green-500/20 text-green-500'
-                }`}>
-                  {novel.status}
-                </span>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class={`text-[9px] font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider border ${
+                    novel.status === 'ongoing' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
+                    novel.status === 'completed' ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' :
+                    novel.status === 'rejected' ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' :
+                    'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                  }`}>
+                    {novel.status}
+                  </span>
+                </div>
+
+                <h3 class="font-bold text-white text-base leading-snug line-clamp-2 group-hover:text-indigo-300 transition">
+                  {novel.title}
+                </h3>
+
+                <div class="flex items-center gap-3 mt-3 text-xs text-zinc-400 font-mono">
+                  <span>📖 {novel.chapter_count || 0} bab</span>
+                  <span>👁 {novel.views || 0}</span>
+                </div>
               </div>
             </div>
 
-            <div class="flex gap-2 pt-4 border-t border-white/5 mt-auto">
-              <a href={`/author/novel/${novel.id}/new-chapter`} class="flex-1 text-center bg-indigo-600/10 text-indigo-500 py-2.5 rounded-xl text-xs font-bold hover:bg-indigo-600/20 transition">
-                + Tambah Bab
+            <!-- ACTION BUTTONS -->
+            <div class="grid grid-cols-2 gap-2 pt-3.5 border-t border-white/5 mt-auto text-xs">
+              <a 
+                href={`/author/novel/${novel.id}`} 
+                class="text-center py-2 px-3 rounded-lg font-semibold bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white transition border border-white/5"
+              >
+                Kelola Bab
               </a>
-              <a href={`/series/${novel.slug}`} target="_blank" class="flex-1 text-center bg-white/5 text-zinc-300 py-2.5 rounded-xl text-xs font-bold hover:bg-white/10 transition">
-                Lihat Web
+              <a 
+                href={`/author/novel/${novel.id}/new-chapter`} 
+                class="text-center py-2 px-3 rounded-lg font-semibold bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white transition flex items-center justify-center gap-1 border border-indigo-500/30 hover:border-indigo-600"
+              >
+                <span>+ Tulis Bab</span>
               </a>
             </div>
-
           </div>
         ))
       ) : (
-        <div class="col-span-full py-16 text-center border border-dashed border-zinc-800 rounded-3xl bg-[#0a0a0a]">
-          <p class="text-zinc-500 font-medium">Anda belum memiliki karya. Klik tombol di atas untuk mulai menulis.</p>
+        <div class="col-span-full py-16 text-center border border-dashed border-white/10 rounded-xl bg-[#0c0c0e]">
+          <div class="w-12 h-12 mx-auto rounded-lg bg-white/5 flex items-center justify-center text-zinc-500 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <h3 class="text-white font-bold text-base">Belum Ada Karya yang Dibuat</h3>
+          <p class="text-zinc-500 text-xs sm:text-sm mt-1 max-w-md mx-auto">Mulailah perjalanan kepenulisan Anda di Celeslib dengan membuat novel pertama Anda.</p>
+          <a 
+            href="/author/new-novel" 
+            class="mt-5 inline-flex items-center gap-2 px-6 py-2.5 rounded-lg font-bold bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm transition shadow-md shadow-indigo-600/20"
+          >
+            + Buat Novel Pertama Sekarang
+          </a>
         </div>
       )}
     </div>
   </div>
 </MainLayout>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const tabs = document.querySelectorAll('.status-tab');
+    const cards = document.querySelectorAll('.novel-card');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.className = 'status-tab px-3 py-1.5 rounded-md font-medium text-zinc-400 hover:text-white transition';
+        });
+        tab.className = 'status-tab px-3 py-1.5 rounded-md font-bold bg-indigo-600 text-white transition';
+
+        const status = tab.dataset.status;
+        cards.forEach(card => {
+          if (status === 'all' || card.dataset.novelStatus === status) {
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  });
+</script>

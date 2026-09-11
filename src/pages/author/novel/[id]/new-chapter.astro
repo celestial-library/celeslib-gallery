@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../../../../layouts/MainLayout.astro';
+import WritingStudio from '../../../../components/editor/WritingStudio.astro';
 import { supabaseAdmin } from '../../../../lib/supabase';
 
 const auth = Astro.locals.auth();
@@ -15,11 +16,10 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
   return Astro.redirect('/');
 }
 
-// Tangkap ID Novel dari URL
 const { id: novelId } = Astro.params;
 
-// Validasi: Pastikan novel ini benar-benar ada dan milik author yang sedang login (kecuali dia admin)
-let query = supabaseAdmin.from('novels').select('id, title').eq('id', novelId);
+// Validasi kepemilikan novel
+let query = supabaseAdmin.from('novels').select('id, title, slug, latest_chapter_number').eq('id', novelId);
 if (profile?.role !== 'admin') {
   query = query.eq('author_id', auth.userId);
 }
@@ -27,90 +27,31 @@ if (profile?.role !== 'admin') {
 const { data: novel, error: novelError } = await query.single();
 
 if (novelError || !novel) {
-  return Astro.redirect('/author'); // Tendang jika mencoba menambah bab di novel orang lain
+  return Astro.redirect('/author');
 }
+
+// Ambil nomor bab terakhir untuk auto-suggest bab berikutnya
+const { data: latestCh } = await supabaseAdmin
+  .from('chapters')
+  .select('chapter_number')
+  .eq('novel_id', novelId)
+  .order('chapter_number', { ascending: false })
+  .limit(1)
+  .maybeSingle();
+
+const nextChapterNumber = latestCh ? Math.floor(Number(latestCh.chapter_number) + 1) : 1;
 ---
 
-<MainLayout>
-  <div class="max-w-4xl mx-auto mt-8 mb-24 bg-[#121214] border border-white/10 rounded-2xl p-6 md:p-10 shadow-2xl">
-    <div class="mb-8 border-b border-white/5 pb-6">
-      <a href="/author" class="text-indigo-500 font-bold text-sm uppercase tracking-widest hover:text-indigo-400 transition mb-4 inline-block">
-        &larr; Kembali
-      </a>
-      <h1 class="text-2xl md:text-3xl font-black text-white mt-2">Tulis Bab Baru</h1>
-      <p class="text-zinc-400 mt-1">Menambahkan bab untuk novel: <span class="text-white font-bold">{novel.title}</span></p>
-    </div>
-
-    <form id="chapterForm" class="flex flex-col gap-6">
-      <input type="hidden" name="novel_id" value={novel.id} />
-      
-      <input type="hidden" name="status" id="chapterStatus" value="draft" />
-
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div class="md:col-span-3">
-          <label class="block text-sm font-bold text-zinc-300 mb-2">Judul Bab <span class="text-red-500">*</span></label>
-          <input type="text" name="title" required placeholder="Contoh: Pertemuan di Ujung Dunia" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition" />
-        </div>
-        <div>
-          <label class="block text-sm font-bold text-zinc-300 mb-2">Nomor Bab <span class="text-red-500">*</span></label>
-          <input type="number" step="0.1" name="chapter_number" required placeholder="1" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition" />
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-sm font-bold text-zinc-300 mb-2">Isi Cerita <span class="text-red-500">*</span></label>
-        <textarea name="content" required rows="20" placeholder="Ketik isi cerita di sini..." class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white font-serif leading-relaxed focus:outline-none focus:border-indigo-500 transition"></textarea>
-      </div>
-
-      <div id="errorMsg" class="hidden p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-sm font-medium"></div>
-
-      <div class="flex flex-col md:flex-row justify-end gap-4 mt-6 pt-6 border-t border-white/5">
-        <button type="button" onclick="submitForm('draft')" class="px-6 py-3 rounded-full font-bold bg-zinc-800 text-white hover:bg-zinc-700 transition">
-          Simpan sebagai Draf
-        </button>
-        <button type="button" onclick="submitForm('published')" class="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-500/20">
-          Publikasikan Bab
-        </button>
-      </div>
-    </form>
-  </div>
+<MainLayout title={`Tulis Bab: ${novel.title}`}>
+  <WritingStudio 
+    novel={novel}
+    initialData={{
+      title: '',
+      chapter_number: nextChapterNumber,
+      content: '',
+      status: 'draft'
+    }}
+    isEdit={false}
+    backUrl={`/author/novel/${novel.id}`}
+  />
 </MainLayout>
-
-<script is:inline>
-  async function submitForm(targetStatus) {
-    const form = document.getElementById('chapterForm');
-    const statusInput = document.getElementById('chapterStatus');
-    const errorMsg = document.getElementById('errorMsg');
-    
-    // Set value hidden input status sesuai tombol yang ditekan
-    statusInput.value = targetStatus;
-    
-    // Cek validasi HTML bawaan (wajib isi)
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    errorMsg.classList.add('hidden');
-
-    try {
-      const formData = new FormData(form);
-      const response = await fetch('/api/chapters', {
-        method: 'POST',
-        body: formData
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || 'Terjadi kesalahan pada server');
-      }
-
-      window.location.href = result.redirect;
-      
-    } catch (error) {
-      errorMsg.textContent = error.message;
-      errorMsg.classList.remove('hidden');
-    }
-  }
-</script>

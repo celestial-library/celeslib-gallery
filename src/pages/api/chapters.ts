@@ -1,6 +1,50 @@
 import type { APIRoute } from 'astro';
-import { supabase, supabaseAdmin } from '../../lib/supabase';
+import { supabaseAdmin } from '../../lib/supabase';
 
+async function verifyAccess(userId: string, novelId: string) {
+  const { data: profile } = await supabaseAdmin
+    .from('profiles')
+    .select('role')
+    .eq('id', userId)
+    .single();
+
+  if (profile?.role === 'admin') return true;
+
+  const { data: novel } = await supabaseAdmin
+    .from('novels')
+    .select('author_id')
+    .eq('id', novelId)
+    .single();
+
+  return novel?.author_id === userId;
+}
+
+async function syncNovelStats(novelId: string) {
+  try {
+    const { data: chapters } = await supabaseAdmin
+      .from('chapters')
+      .select('chapter_number')
+      .eq('novel_id', novelId)
+      .eq('status', 'published')
+      .order('chapter_number', { ascending: false });
+
+    const count = chapters?.length || 0;
+    const latestNumber = chapters?.[0]?.chapter_number || 0;
+
+    await supabaseAdmin
+      .from('novels')
+      .update({
+        chapter_count: count,
+        latest_chapter_number: latestNumber,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', novelId);
+  } catch (e) {
+    console.error('Failed to sync novel stats:', e);
+  }
+}
+
+// POST: Tambah Bab Baru
 export const POST: APIRoute = async ({ request, locals }) => {
   const auth = locals.auth();
   if (!auth?.userId) {
@@ -10,40 +54,156 @@ export const POST: APIRoute = async ({ request, locals }) => {
   try {
     const formData = await request.formData();
     const novel_id = formData.get('novel_id')?.toString();
-    const title = formData.get('title')?.toString();
-    const content = formData.get('content')?.toString();
+    const title = formData.get('title')?.toString()?.trim();
+    const content = formData.get('content')?.toString()?.trim();
     const chapter_number = parseFloat(formData.get('chapter_number')?.toString() || '0');
-    
-    // LOGIKA PREMIUM DIHAPUS DARI SINI
-    
     const status = formData.get('status')?.toString() || 'draft';
+    const redirect_url = formData.get('redirect_url')?.toString();
 
     if (!novel_id || !title || !content) {
       return new Response(JSON.stringify({ error: 'Judul dan isi bab wajib diisi!' }), { status: 400 });
     }
 
-    // Eksekusi penyimpanan ke Supabase
-    const { error } = await supabaseAdmin
+    const hasAccess = await verifyAccess(auth.userId, novel_id);
+    if (!hasAccess) {
+      return new Response(JSON.stringify({ error: 'Anda tidak memiliki hak akses pada novel ini.' }), { status: 403 });
+    }
+
+    const { data: newChapter, error } = await supabaseAdmin
       .from('chapters')
       .insert({
         novel_id,
         title,
         content,
         chapter_number,
-        // is_premium dihapus
-        status // 'published' atau 'draft'
-      });
+        status
+      })
+      .select('id')
+      .single();
 
     if (error) throw new Error(error.message);
 
-    // Sukses, beri sinyal ke frontend untuk kembali ke dashboard author
+    await syncNovelStats(novel_id);
+
     return new Response(JSON.stringify({ 
       success: true, 
-      redirect: '/author' 
+      chapter_id: newChapter?.id,
+      redirect: redirect_url || `/author/novel/${novel_id}`
     }), { status: 200 });
 
   } catch (err: any) {
-    console.error('API /api/chapters Error:', err.message);
+    console.error('API /api/chapters POST Error:', err.message);
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+};
+
+// PUT: Perbarui Bab yang Sudah Ada
+export const PUT: APIRoute = async ({ request, locals }) => {
+  const auth = locals.auth();
+  if (!auth?.userId) {
+    return new Response(JSON.stringify({ error: 'Akses ditolak. Anda belum login.' }), { status: 401 });
+  }
+
+  try {
+    const formData = await request.formData();
+    const chapter_id = formData.get('chapter_id')?.toString();
+    const title = formData.get('title')?.toString()?.trim();
+    const content = formData.get('content')?.toString()?.trim();
+    const chapter_number = parseFloat(formData.get('chapter_number')?.toString() || '0');
+    const status = formData.get('status')?.toString() || 'draft';
+    const redirect_url = formData.get('redirect_url')?.toString();
+
+    if (!chapter_id || !title || !content) {
+      return new Response(JSON.stringify({ error: 'ID, judul, dan isi bab wajib diisi!' }), { status: 400 });
+    }
+
+    const { data: existingChapter, error: fetchErr } = await supabaseAdmin
+      .from('chapters')
+      .select('novel_id')
+      .eq('id', chapter_id)
+      .single();
+
+    if (fetchErr || !existingChapter) {
+      return new Response(JSON.stringify({ error: 'Bab tidak ditemukan.' }), { status: 404 });
+    }
+
+    const hasAccess = await verifyAccess(auth.userId, existingChapter.novel_id);
+    if (!hasAccess) {
+      return new Response(JSON.stringify({ error: 'Anda tidak memiliki hak akses pada bab ini.' }), { status: 403 });
+    }
+
+    const { error: updateErr } = await supabaseAdmin
+      .from('chapters')
+      .update({
+        title,
+        content,
+        chapter_number,
+        status
+      })
+      .eq('id', chapter_id);
+
+    if (updateErr) throw new Error(updateErr.message);
+
+    await syncNovelStats(existingChapter.novel_id);
+
+    return new Response(JSON.stringify({ 
+      success: true, 
+      message: 'Bab berhasil diperbarui.',
+      redirect: redirect_url || `/author/novel/${existingChapter.novel_id}`
+    }), { status: 200 });
+
+  } catch (err: any) {
+    console.error('API /api/chapters PUT Error:', err.message);
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  }
+};
+
+// DELETE: Hapus Bab
+export const DELETE: APIRoute = async ({ request, locals }) => {
+  const auth = locals.auth();
+  if (!auth?.userId) {
+    return new Response(JSON.stringify({ error: 'Akses ditolak. Anda belum login.' }), { status: 401 });
+  }
+
+  try {
+    const url = new URL(request.url);
+    const chapterId = url.searchParams.get('id');
+
+    if (!chapterId) {
+      return new Response(JSON.stringify({ error: 'Parameter ID bab tidak disertakan.' }), { status: 400 });
+    }
+
+    const { data: existingChapter, error: fetchErr } = await supabaseAdmin
+      .from('chapters')
+      .select('novel_id')
+      .eq('id', chapterId)
+      .single();
+
+    if (fetchErr || !existingChapter) {
+      return new Response(JSON.stringify({ error: 'Bab tidak ditemukan.' }), { status: 404 });
+    }
+
+    const hasAccess = await verifyAccess(auth.userId, existingChapter.novel_id);
+    if (!hasAccess) {
+      return new Response(JSON.stringify({ error: 'Anda tidak memiliki hak akses menghapus bab ini.' }), { status: 403 });
+    }
+
+    const { error: delErr } = await supabaseAdmin
+      .from('chapters')
+      .delete()
+      .eq('id', chapterId);
+
+    if (delErr) throw new Error(delErr.message);
+
+    await syncNovelStats(existingChapter.novel_id);
+
+    return new Response(JSON.stringify({ 
+      success: true, 
+      message: 'Bab berhasil dihapus.' 
+    }), { status: 200 });
+
+  } catch (err: any) {
+    console.error('API /api/chapters DELETE Error:', err.message);
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });
   }
 };

@@ -48,4 +48,49 @@
   input[type="search"]::-webkit-search-results-decoration {
     -webkit-appearance:none;
   }
+
+  /* Reader Article Rich-Text Styling (Tiptap support across Dark, Light, & Sepia) */
+  #reader-article h2 {
+    font-size: 1.5em;
+    font-weight: 800;
+    line-height: 1.35;
+    margin-top: 2.25rem;
+    margin-bottom: 1rem;
+    color: inherit;
+  }
+  #reader-article h3 {
+    font-size: 1.25em;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-top: 1.75rem;
+    margin-bottom: 0.75rem;
+    color: inherit;
+  }
+  #reader-article blockquote {
+    border-left: 3px solid currentColor;
+    padding-left: 1.25rem;
+    margin: 2rem 0;
+    font-style: italic;
+    opacity: 0.85;
+  }
+  #reader-article hr {
+    border: none;
+    margin: 3.5rem 0;
+    text-align: center;
+  }
+  #reader-article hr::after {
+    content: '❖ • ❖ • ❖';
+    display: block;
+    opacity: 0.55;
+    font-family: monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.35em;
+  }
+  #reader-article u {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #reader-article s {
+    text-decoration: line-through;
+  }
 }

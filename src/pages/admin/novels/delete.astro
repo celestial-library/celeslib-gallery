@@ -1,5 +1,18 @@
 ---
-import { supabase, supabaseAdmin } from '../../../lib/supabase';
+import { supabaseAdmin } from '../../../lib/supabase';
+
+const auth = Astro.locals.auth();
+if (!auth?.userId) return Astro.redirect('/');
+
+const { data: profile } = await supabaseAdmin
+  .from('profiles')
+  .select('role')
+  .eq('id', auth.userId)
+  .single();
+
+if (profile?.role !== 'admin') {
+  return Astro.redirect('/');
+}
 
 if (Astro.request.method === 'POST') {
   const fd = await Astro.request.formData();
@@ -7,7 +20,7 @@ if (Astro.request.method === 'POST') {
   
   if (id) {
     const { error } = await supabaseAdmin.from('novels').delete().eq('id', id);
-    if (error) console.error(error);
+    if (error) console.error("Admin Delete Novel Error:", error.message);
   }
 }
 

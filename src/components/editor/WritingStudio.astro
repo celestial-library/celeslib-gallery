@@ -1,0 +1,823 @@
+---
+interface Props {
+  novel: {
+    id: string;
+    title: string;
+    slug?: string;
+  };
+  initialData?: {
+    id?: string;
+    title: string;
+    chapter_number: number | string;
+    content: string;
+    status?: 'draft' | 'published';
+  };
+  isEdit?: boolean;
+  backUrl?: string;
+}
+
+const { 
+  novel, 
+  initialData = { title: '', chapter_number: 1, content: '', status: 'draft' }, 
+  isEdit = false, 
+  backUrl = `/author/novel/${novel.id}` 
+} = Astro.props;
+---
+
+<div id="writing-studio-container" class="min-h-screen bg-[#0a0a0c] text-zinc-100 flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+  
+  <!-- ════════════════════════════════════════════════════════════════
+       1. FIXED TOP STUDIO BAR (Ala Notion / Google Docs / Wattpad)
+  ════════════════════════════════════════════════════════════════ -->
+  <header class="sticky top-0 z-40 bg-[#0a0a0c]/90 backdrop-blur-xl border-b border-white/5 px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+    <!-- Left: Navigation, Breadcrumb & Autosave -->
+    <div class="flex items-center gap-4 min-w-0">
+      <a href={backUrl} class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition flex items-center justify-center shrink-0 border border-white/5" title="Kembali ke Manajemen Novel">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+      </a>
+
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 text-xs">
+          <a href={backUrl} class="font-bold text-indigo-400 hover:underline uppercase tracking-wider truncate max-w-[140px] sm:max-w-xs">{novel.title}</a>
+          <span class="text-zinc-600">/</span>
+          <span class="text-zinc-400 font-mono text-[11px]">{isEdit ? 'Sunting Bab' : 'Bab Baru'}</span>
+        </div>
+        <div class="flex items-center gap-2 mt-0.5">
+          <span id="headerChapterIndicator" class="text-[11px] font-mono text-zinc-500">
+            Bab {initialData.chapter_number || '1'}
+          </span>
+          <span class="text-zinc-700">&bull;</span>
+          <div id="autosaveIndicator" class="flex items-center gap-1.5 text-[10px] font-mono text-zinc-500">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="autosaveText">Tersimpan lokal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Word Count HUD & Mode Switch -->
+    <div class="hidden md:flex items-center gap-4">
+      <div class="flex items-center gap-2 px-3 py-1 rounded-md bg-white/[0.02] border border-white/5 text-xs font-mono text-zinc-400">
+        <span id="statWordCount" class="font-bold text-zinc-200">0 kata</span>
+        <span class="text-zinc-700">|</span>
+        <span id="statCharCount">0 huruf</span>
+        <span class="text-zinc-700">|</span>
+        <span id="statReadTime" class="text-indigo-400">~0 mnt</span>
+      </div>
+
+      <div class="flex bg-white/5 p-0.5 rounded-lg border border-white/5">
+        <button type="button" id="tabWriteBtn" class="px-3 py-1 rounded-md text-xs font-bold transition bg-indigo-600 text-white shadow-sm flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+          Editor
+        </button>
+        <button type="button" id="tabPreviewBtn" class="px-3 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-white flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          Pratinjau
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Studio Actions & Publishing -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <!-- Import .txt file -->
+      <label class="cursor-pointer p-2 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition flex items-center gap-1.5 border border-white/5 text-xs font-medium" title="Impor teks naskah (.txt / .md)">
+        <input type="file" id="importFileInput" accept=".txt,.md" class="hidden" />
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span class="hidden sm:inline">Impor .txt</span>
+      </label>
+
+      <!-- Font Switcher -->
+      <button type="button" id="toggleFontFamilyBtn" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition border border-white/5 text-xs font-mono" title="Ganti Gaya Font (Serif / Sans)">
+        Serif
+      </button>
+
+      <!-- Zen Fullscreen Mode -->
+      <button type="button" id="zenModeToggle" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition border border-white/5" title="Mode Zen (Fokus Menulis)">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+      </button>
+
+      <!-- Save Draft -->
+      <button 
+        type="button" 
+        id="btnSaveDraft" 
+        class="px-4 py-1.5 rounded-lg font-medium text-xs text-zinc-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition"
+      >
+        Simpan Draf
+      </button>
+
+      <!-- Publish Button -->
+      <button 
+        type="button" 
+        id="btnPublish" 
+        class="px-4 py-1.5 rounded-lg font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-lg shadow-indigo-600/25 flex items-center gap-1.5"
+      >
+        <span>{isEdit ? 'Perbarui' : 'Publikasikan'}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       2. RECOVERY BANNER (JIKA ADA DRAF LOKAL TERTINGGAL)
+  ════════════════════════════════════════════════════════════════ -->
+  <div id="draftRecoveryBanner" class="hidden bg-indigo-950/90 border-b border-indigo-500/30 px-6 py-2.5 flex items-center justify-between gap-4 text-xs">
+    <div class="flex items-center gap-2 text-indigo-200">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>Ditemukan draf bab tersimpan otomatis dari sesi sebelumnya (<span id="draftTimestamp" class="font-mono font-bold"></span>). Ingin memulihkannya?</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" id="restoreDraftBtn" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md font-bold transition">Pulihkan</button>
+      <button type="button" id="dismissDraftBtn" class="px-3 py-1 bg-white/10 hover:bg-white/15 text-zinc-300 rounded-md transition">Abaikan</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       3. STICKY FORMATTING TOOLBAR (Ala Medium / Substack)
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="sticky top-[57px] z-30 bg-[#0a0a0c]/80 backdrop-blur-md border-b border-white/5 py-1.5 px-4 sm:px-8">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-1" id="tiptapToolbar">
+        <button type="button" data-action="bold" class="t-btn px-2.5 py-1 rounded text-xs font-bold text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Tebal (Ctrl+B)">
+          <b>B</b>
+        </button>
+        <button type="button" data-action="italic" class="t-btn px-2.5 py-1 rounded text-xs font-serif italic text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Miring (Ctrl+I)">
+          <i>I</i>
+        </button>
+        <button type="button" data-action="strike" class="t-btn px-2.5 py-1 rounded text-xs line-through text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Coret">
+          S
+        </button>
+
+        <span class="w-[1px] h-3.5 bg-white/10 mx-1"></span>
+
+        <button type="button" data-action="h2" class="t-btn px-2.5 py-1 rounded text-xs font-bold text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Subjudul H2">
+          H2
+        </button>
+        <button type="button" data-action="h3" class="t-btn px-2.5 py-1 rounded text-xs font-bold text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Bagian H3">
+          H3
+        </button>
+
+        <span class="w-[1px] h-3.5 bg-white/10 mx-1"></span>
+
+        <!-- Novel-specific instant wrappers -->
+        <button type="button" data-action="dialogue-jp" class="t-btn px-2.5 py-1 rounded text-xs font-bold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 transition" title="Dialog Gaya Jepang 「...」">
+          「 」
+        </button>
+        <button type="button" data-action="dialogue-quote" class="t-btn px-2.5 py-1 rounded text-xs font-bold text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Dialog Standar “...”">
+          “ ”
+        </button>
+        <button type="button" data-action="divider" class="t-btn px-2.5 py-1 rounded text-xs font-mono text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Pembatas Adegan (***)">
+          ❖ Jeda Adegan
+        </button>
+        <button type="button" data-action="blockquote" class="t-btn px-2.5 py-1 rounded text-xs text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Kutipan Narasi">
+          “ Narasi
+        </button>
+
+        <span class="w-[1px] h-3.5 bg-white/10 mx-1"></span>
+
+        <button type="button" data-action="undo" class="t-btn px-2 py-1 rounded text-xs text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Undo (Ctrl+Z)">
+          ↶
+        </button>
+        <button type="button" data-action="redo" class="t-btn px-2 py-1 rounded text-xs text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Redo (Ctrl+Y)">
+          ↷
+        </button>
+      </div>
+
+      <div class="text-[11px] font-mono text-zinc-500 hidden sm:block">
+        Tiptap Markdown Engine
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING BUBBLE MENU -->
+  <div id="bubble-menu" class="hidden bg-[#18181b] border border-white/15 rounded-lg shadow-2xl p-1 flex items-center gap-1 z-50 backdrop-blur-md">
+    <button type="button" data-tiptap="bold" class="bubble-btn px-2 py-1 rounded text-xs font-bold text-zinc-300 hover:text-white hover:bg-white/10 transition">B</button>
+    <button type="button" data-tiptap="italic" class="bubble-btn px-2 py-1 rounded text-xs font-serif italic text-zinc-300 hover:text-white hover:bg-white/10 transition">I</button>
+    <button type="button" data-tiptap="strike" class="bubble-btn px-2 py-1 rounded text-xs line-through text-zinc-300 hover:text-white hover:bg-white/10 transition">S</button>
+    <span class="w-[1px] h-3.5 bg-white/10 mx-0.5"></span>
+    <button type="button" data-tiptap="dialogue-jp" class="bubble-btn px-2 py-1 rounded text-xs font-bold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/15 transition">「」</button>
+    <button type="button" data-tiptap="dialogue-quote" class="bubble-btn px-2 py-1 rounded text-xs font-bold text-zinc-300 hover:text-white hover:bg-white/10 transition">“”</button>
+    <button type="button" data-tiptap="h2" class="bubble-btn px-2 py-1 rounded text-xs font-bold text-zinc-300 hover:text-white hover:bg-white/10 transition">H2</button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       4. THE UNIFIED DOCUMENT CANVAS (Lembar Naskah Sejati)
+  ════════════════════════════════════════════════════════════════ -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-6 sm:px-12 py-10 sm:py-16">
+    <form id="studioForm">
+      <input type="hidden" name="novel_id" value={novel.id} />
+      {isEdit && <input type="hidden" name="chapter_id" value={initialData.id} />}
+      <input type="hidden" name="status" id="chapterStatusInput" value={initialData.status || 'draft'} />
+      <input type="hidden" name="redirect_url" value={backUrl} />
+      <textarea name="content" id="hiddenContentInput" class="hidden">{initialData.content}</textarea>
+
+      <!-- VIEW 1: THE TIPTAP WRITING CANVAS -->
+      <div id="writeViewWrapper" class="space-y-8">
+        
+        <!-- CHAPTER METADATA CHIP & NUMBER -->
+        <div class="flex items-center gap-3">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.03] border border-white/10 text-xs font-mono">
+            <span class="text-zinc-500 uppercase tracking-widest text-[10px]">BAB</span>
+            <input 
+              type="number" 
+              step="0.1" 
+              name="chapter_number" 
+              id="inputChapterNumber"
+              required 
+              value={initialData.chapter_number}
+              class="w-12 bg-transparent text-indigo-400 font-bold text-center focus:outline-none focus:text-white border-b border-indigo-500/30 focus:border-indigo-400 transition" 
+            />
+          </div>
+
+          <span class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded text-amber-400 bg-amber-500/10 border border-amber-500/20">
+            {initialData.status === 'published' ? 'Sudah Terbit' : 'Draf Naskah'}
+          </span>
+        </div>
+
+        <!-- BORDERLESS SEAMLESS TITLE -->
+        <div>
+          <input 
+            type="text" 
+            name="title" 
+            id="inputChapterTitle"
+            required 
+            value={initialData.title}
+            placeholder="Ketik Judul Bab di Sini..." 
+            class="w-full bg-transparent text-3xl sm:text-5xl font-black text-white placeholder-zinc-700 outline-none border-none p-0 tracking-tight leading-tight focus:ring-0" 
+          />
+        </div>
+
+        <!-- ELEGANT SUBTLE DIVIDER -->
+        <div class="w-full h-[1px] bg-gradient-to-r from-white/10 via-white/5 to-transparent"></div>
+
+        <!-- PROSEMIRROR WYSIWYG CANVAS -->
+        <div class="min-h-[600px] cursor-text">
+          <div id="tiptap-editor"></div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: READER PREVIEW -->
+      <div id="previewViewWrapper" class="hidden space-y-10">
+        <div class="text-center border-b border-white/5 pb-10">
+          <span class="text-xs font-mono uppercase tracking-widest text-indigo-400 block mb-2">Pratinjau Tampilan Pembaca</span>
+          <h1 id="previewTitleDisplay" class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+            {initialData.title || 'Bab Tanpa Judul'}
+          </h1>
+          <p class="text-xs font-mono text-zinc-500 mt-3">
+            Bab <span id="previewNumberDisplay">{initialData.chapter_number}</span> &bull; {novel.title}
+          </p>
+        </div>
+
+        <article id="previewContentArticle" class="font-serif text-lg text-zinc-300 leading-relaxed sm:leading-loose space-y-6 max-w-3xl mx-auto">
+          <!-- Filled by JS -->
+        </article>
+      </div>
+
+      <!-- ERROR MESSAGE -->
+      <div id="errorMsgBox" class="hidden mt-8 p-4 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm font-medium flex items-center gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span id="errorMsgText"></span>
+      </div>
+
+    </form>
+  </main>
+</div>
+
+<style is:global>
+  /* TIPTAP WYSIWYG NOVEL STYLING (NOTION / WATTPAD GRADE) */
+  .tiptap {
+    outline: none !important;
+    min-height: 600px;
+  }
+  .tiptap p {
+    margin-bottom: 1.5rem;
+    line-height: 2;
+    font-size: 1.15rem;
+    color: #e4e4e7;
+    text-align: justify;
+  }
+  .tiptap p.is-editor-empty:first-child::before {
+    color: #3f3f46;
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+    font-style: italic;
+  }
+  .tiptap h2 {
+    font-size: 1.75rem;
+    font-weight: 900;
+    color: #ffffff;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+  .tiptap h3 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #f4f4f5;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  .tiptap blockquote {
+    border-left: 3px solid #6366f1;
+    padding-left: 1.25rem;
+    color: #a1a1aa;
+    font-style: italic;
+    margin: 2rem 0;
+  }
+  .tiptap hr {
+    border: none;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    margin: 3rem 0;
+    text-align: center;
+  }
+  .tiptap hr::after {
+    content: '❖ • ❖ • ❖';
+    display: block;
+    color: #71717a;
+    font-family: monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.35em;
+    margin-top: -0.7rem;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+</style>
+
+<script>
+  import { Editor } from '@tiptap/core';
+  import StarterKit from '@tiptap/starter-kit';
+  import CharacterCount from '@tiptap/extension-character-count';
+  import Placeholder from '@tiptap/extension-placeholder';
+  import BubbleMenu from '@tiptap/extension-bubble-menu';
+
+  function setupWritingStudio() {
+    const studioContainer = document.getElementById('writing-studio-container') as HTMLElement;
+    if (!studioContainer || studioContainer.dataset.initialized === 'true') return;
+    studioContainer.dataset.initialized = 'true';
+
+    const novelId = (document.querySelector('input[name="novel_id"]') as HTMLInputElement)?.value || '';
+    const chapterIdInput = document.querySelector('input[name="chapter_id"]') as HTMLInputElement;
+    const existingChapterId = chapterIdInput ? chapterIdInput.value : '';
+    const isEditMode = !!existingChapterId;
+
+    // Elements
+    const titleInput = document.getElementById('inputChapterTitle') as HTMLInputElement;
+    const numberInput = document.getElementById('inputChapterNumber') as HTMLInputElement;
+    const hiddenContentInput = document.getElementById('hiddenContentInput') as HTMLTextAreaElement;
+    const statusInput = document.getElementById('chapterStatusInput') as HTMLInputElement;
+    const form = document.getElementById('studioForm') as HTMLFormElement;
+    const errorBox = document.getElementById('errorMsgBox') as HTMLDivElement;
+    const errorText = document.getElementById('errorMsgText') as HTMLSpanElement;
+
+    // Header & Stats Elements
+    const headerChapterIndicator = document.getElementById('headerChapterIndicator') as HTMLElement;
+    const statWordCount = document.getElementById('statWordCount') as HTMLElement;
+    const statCharCount = document.getElementById('statCharCount') as HTMLElement;
+    const statReadTime = document.getElementById('statReadTime') as HTMLElement;
+    const autosaveIndicator = document.getElementById('autosaveIndicator') as HTMLElement;
+    const autosaveText = document.getElementById('autosaveText') as HTMLElement;
+
+    // Views
+    const tabWriteBtn = document.getElementById('tabWriteBtn') as HTMLButtonElement;
+    const tabPreviewBtn = document.getElementById('tabPreviewBtn') as HTMLButtonElement;
+    const writeView = document.getElementById('writeViewWrapper') as HTMLElement;
+    const previewView = document.getElementById('previewViewWrapper') as HTMLElement;
+    const previewTitle = document.getElementById('previewTitleDisplay') as HTMLElement;
+    const previewNumber = document.getElementById('previewNumberDisplay') as HTMLElement;
+    const previewContent = document.getElementById('previewContentArticle') as HTMLElement;
+
+    // Studio & Toolbar Controls
+    const zenToggle = document.getElementById('zenModeToggle') as HTMLButtonElement;
+    const fontToggle = document.getElementById('toggleFontFamilyBtn') as HTMLButtonElement;
+    const importFileInput = document.getElementById('importFileInput') as HTMLInputElement;
+    const bubbleMenuEl = document.getElementById('bubble-menu') as HTMLElement;
+
+    // Draft Recovery
+    const draftBanner = document.getElementById('draftRecoveryBanner') as HTMLElement;
+    const draftTimestamp = document.getElementById('draftTimestamp') as HTMLElement;
+    const restoreDraftBtn = document.getElementById('restoreDraftBtn') as HTMLButtonElement;
+    const dismissDraftBtn = document.getElementById('dismissDraftBtn') as HTMLButtonElement;
+
+    // Action Buttons
+    const btnSaveDraft = document.getElementById('btnSaveDraft') as HTMLButtonElement;
+    const btnPublish = document.getElementById('btnPublish') as HTMLButtonElement;
+
+    const draftStorageKey = `celeslib_draft_${novelId}_${existingChapterId || 'new'}`;
+
+    // Normalisasi input awal
+    function normalizeInitialContent(raw: string): string {
+      if (!raw) return '';
+      if (raw.includes('<p>') || raw.includes('<p ') || raw.includes('<div>')) return raw;
+      return raw
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0)
+        .map(line => {
+          if (line === '***' || line === '---') return '<hr>';
+          return `<p>${line}</p>`;
+        })
+        .join('');
+    }
+
+    const initialHtml = normalizeInitialContent(hiddenContentInput.value);
+
+    // 1. INIT TIPTAP WYSIWYG ENGINE
+    const editor = new Editor({
+      element: document.getElementById('tiptap-editor')!,
+      extensions: [
+        StarterKit.configure({
+          heading: {
+            levels: [2, 3]
+          },
+          horizontalRule: true
+        }),
+        Placeholder.configure({
+          placeholder: 'Mulailah merangkai bait-bait kisah naskah novelmu di sini...'
+        }),
+        CharacterCount.configure({
+          mode: 'textSize'
+        }),
+        BubbleMenu.configure({
+          element: bubbleMenuEl
+        })
+      ],
+      content: initialHtml,
+      editorProps: {
+        attributes: {
+          class: 'focus:outline-none font-serif text-lg sm:text-xl leading-loose text-zinc-200'
+        }
+      },
+      onUpdate: ({ editor: ed }) => {
+        hiddenContentInput.value = ed.getHTML();
+        updateStats();
+        triggerAutoSave();
+        updateToolbarState();
+      },
+      onSelectionUpdate: () => {
+        updateToolbarState();
+      }
+    });
+
+    // 2. LIVE STATS
+    function updateStats() {
+      if (!editor) return;
+      const num = numberInput.value || '1';
+      headerChapterIndicator.textContent = `Bab ${num}`;
+
+      const words = (editor.storage.characterCount?.words?.() as number) || 0;
+      const chars = (editor.storage.characterCount?.characters?.() as number) || 0;
+      const readMinutes = Math.ceil(words / 220) || 1;
+
+      statWordCount.textContent = `${words.toLocaleString()} kata`;
+      statCharCount.textContent = `${chars.toLocaleString()} huruf`;
+      statReadTime.textContent = `~${readMinutes} mnt`;
+    }
+
+    titleInput.addEventListener('input', updateStats);
+    numberInput.addEventListener('input', () => {
+      previewNumber.textContent = numberInput.value || '1';
+      updateStats();
+    });
+
+    // 3. TOOLBAR ACTIVE STATE HIGHLIGHTER
+    function updateToolbarState() {
+      if (!editor) return;
+
+      const setButtonState = (selector: string, isActive: boolean) => {
+        document.querySelectorAll(selector).forEach(btn => {
+          if (isActive) {
+            btn.classList.add('bg-indigo-600', 'text-white');
+            btn.classList.remove('text-zinc-400');
+          } else {
+            btn.classList.remove('bg-indigo-600', 'text-white');
+            btn.classList.add('text-zinc-400');
+          }
+        });
+      };
+
+      setButtonState('[data-action="bold"], [data-tiptap="bold"]', editor.isActive('bold'));
+      setButtonState('[data-action="italic"], [data-tiptap="italic"]', editor.isActive('italic'));
+      setButtonState('[data-action="strike"], [data-tiptap="strike"]', editor.isActive('strike'));
+      setButtonState('[data-action="h2"], [data-tiptap="h2"]', editor.isActive('heading', { level: 2 }));
+      setButtonState('[data-action="h3"]', editor.isActive('heading', { level: 3 }));
+      setButtonState('[data-action="blockquote"]', editor.isActive('blockquote'));
+    }
+
+    // 4. TOOLBAR COMMANDS
+    function handleEditorAction(action: string) {
+      if (!editor) return;
+
+      switch (action) {
+        case 'bold':
+          editor.chain().focus().toggleBold().run();
+          break;
+        case 'italic':
+          editor.chain().focus().toggleItalic().run();
+          break;
+        case 'strike':
+          editor.chain().focus().toggleStrike().run();
+          break;
+        case 'h2':
+          editor.chain().focus().toggleHeading({ level: 2 }).run();
+          break;
+        case 'h3':
+          editor.chain().focus().toggleHeading({ level: 3 }).run();
+          break;
+        case 'blockquote':
+          editor.chain().focus().toggleBlockquote().run();
+          break;
+        case 'divider':
+          editor.chain().focus().setHorizontalRule().run();
+          break;
+        case 'undo':
+          editor.chain().focus().undo().run();
+          break;
+        case 'redo':
+          editor.chain().focus().redo().run();
+          break;
+        case 'dialogue-jp': {
+          const { from, to } = editor.state.selection;
+          const selectedText = editor.state.doc.textBetween(from, to, ' ');
+          editor.chain().focus().insertContentAt({ from, to }, `「${selectedText || 'Dialog...'}」`).run();
+          break;
+        }
+        case 'dialogue-quote': {
+          const { from, to } = editor.state.selection;
+          const selectedText = editor.state.doc.textBetween(from, to, ' ');
+          editor.chain().focus().insertContentAt({ from, to }, `“${selectedText || 'Dialog...'}”`).run();
+          break;
+        }
+      }
+    }
+
+    document.querySelectorAll('#tiptapToolbar [data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = (btn as HTMLElement).dataset.action;
+        if (action) handleEditorAction(action);
+      });
+    });
+
+    document.querySelectorAll('#bubble-menu [data-tiptap]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = (btn as HTMLElement).dataset.tiptap;
+        if (action) handleEditorAction(action);
+      });
+    });
+
+    // 5. AUTOSAVE
+    let autosaveTimer: any = null;
+    function triggerAutoSave() {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(() => {
+        const payload = {
+          title: titleInput.value,
+          chapter_number: numberInput.value,
+          content: editor.getHTML(),
+          savedAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+        };
+        try {
+          localStorage.setItem(draftStorageKey, JSON.stringify(payload));
+          if (autosaveIndicator) {
+            autosaveIndicator.classList.remove('hidden');
+            autosaveText.textContent = `Tersimpan (${payload.savedAt})`;
+          }
+        } catch (e) {}
+      }, 3000);
+    }
+
+    try {
+      const savedDraft = localStorage.getItem(draftStorageKey);
+      if (savedDraft) {
+        const parsed = JSON.parse(savedDraft);
+        if (parsed.content && parsed.content !== editor.getHTML() && parsed.content.length > 30) {
+          draftTimestamp.textContent = parsed.savedAt || 'beberapa saat lalu';
+          draftBanner.classList.remove('hidden');
+
+          restoreDraftBtn.onclick = () => {
+            if (parsed.title) titleInput.value = parsed.title;
+            if (parsed.chapter_number) numberInput.value = parsed.chapter_number;
+            if (parsed.content) {
+              editor.commands.setContent(parsed.content);
+              hiddenContentInput.value = parsed.content;
+            }
+            updateStats();
+            draftBanner.classList.add('hidden');
+          };
+
+          dismissDraftBtn.onclick = () => {
+            draftBanner.classList.add('hidden');
+            localStorage.removeItem(draftStorageKey);
+          };
+        }
+      }
+    } catch (e) {}
+
+    // 6. VIEW TABS
+    function showTab(tab: 'write' | 'preview') {
+      if (tab === 'write') {
+        writeView.classList.remove('hidden');
+        previewView.classList.add('hidden');
+        tabWriteBtn.className = "px-3 py-1 rounded-md text-xs font-bold transition bg-indigo-600 text-white shadow-sm flex items-center gap-1.5";
+        tabPreviewBtn.className = "px-3 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-white flex items-center gap-1.5";
+        editor.commands.focus();
+      } else {
+        writeView.classList.add('hidden');
+        previewView.classList.remove('hidden');
+        tabPreviewBtn.className = "px-3 py-1 rounded-md text-xs font-bold transition bg-indigo-600 text-white shadow-sm flex items-center gap-1.5";
+        tabWriteBtn.className = "px-3 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-white flex items-center gap-1.5";
+
+        previewTitle.textContent = titleInput.value || 'Bab Tanpa Judul';
+        previewNumber.textContent = numberInput.value || '1';
+        
+        const html = editor.getHTML();
+        if (!html || html === '<p></p>') {
+          previewContent.innerHTML = '<p class="text-zinc-600 italic text-center py-16">Belum ada naskah yang ditulis.</p>';
+        } else {
+          previewContent.innerHTML = html;
+        }
+      }
+    }
+
+    tabWriteBtn.addEventListener('click', () => showTab('write'));
+    tabPreviewBtn.addEventListener('click', () => showTab('preview'));
+
+    // 7. IMPORT .TXT FILE
+    if (importFileInput) {
+      importFileInput.addEventListener('change', (e) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          const raw = evt.target?.result;
+          if (typeof raw !== 'string') return;
+
+          const lines = raw.split('\n');
+          let parsedTitle = '';
+          let bodyLines: string[] = [];
+
+          if (lines.length > 0) {
+            const first = lines[0].trim();
+            const match = first.match(/^===?\s*(.*?)\s*===?$/) || first.match(/^#+\s*(.*?)$/);
+            if (match) {
+              parsedTitle = match[1];
+              bodyLines = lines.slice(1);
+            } else if (first.length < 80 && lines.length > 2 && lines[1].trim() === '') {
+              parsedTitle = first;
+              bodyLines = lines.slice(2);
+            } else {
+              bodyLines = lines;
+            }
+          }
+
+          if (parsedTitle) {
+            titleInput.value = parsedTitle;
+          }
+
+          const parsedHtml = bodyLines
+            .map(l => l.trim())
+            .filter(l => l.length > 0)
+            .map(l => {
+              if (l === '***' || l === '---') return '<hr>';
+              return `<p>${l}</p>`;
+            })
+            .join('');
+
+          editor.commands.setContent(parsedHtml);
+          hiddenContentInput.value = parsedHtml;
+          updateStats();
+          triggerAutoSave();
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // 8. FONT SWITCHER
+    let isSerif = true;
+    if (fontToggle) {
+      fontToggle.addEventListener('click', () => {
+        isSerif = !isSerif;
+        const editorEl = document.getElementById('tiptap-editor');
+        if (isSerif) {
+          editorEl?.classList.remove('font-sans');
+          editorEl?.classList.add('font-serif');
+          fontToggle.textContent = 'Serif';
+        } else {
+          editorEl?.classList.remove('font-serif');
+          editorEl?.classList.add('font-sans');
+          fontToggle.textContent = 'Sans';
+        }
+      });
+    }
+
+    // 9. ZEN FULLSCREEN
+    let isZen = false;
+    if (zenToggle) {
+      zenToggle.addEventListener('click', () => {
+        isZen = !isZen;
+        if (isZen) {
+          document.body.classList.add('overflow-hidden');
+          studioContainer.classList.add('fixed', 'inset-0', 'z-50', 'bg-[#0a0a0c]');
+          zenToggle.classList.add('bg-indigo-600', 'text-white');
+        } else {
+          document.body.classList.remove('overflow-hidden');
+          studioContainer.classList.remove('fixed', 'inset-0', 'z-50', 'bg-[#0a0a0c]');
+          zenToggle.classList.remove('bg-indigo-600', 'text-white');
+        }
+      });
+    }
+
+    // 10. SUBMIT FORM
+    async function submitChapter(targetStatus: 'draft' | 'published') {
+      statusInput.value = targetStatus;
+      hiddenContentInput.value = editor.getHTML();
+
+      if (!titleInput.value.trim()) {
+        titleInput.focus();
+        titleInput.placeholder = "Wajib isi judul bab di sini!";
+        return;
+      }
+
+      if (editor.isEmpty) {
+        alert('Isi naskah bab tidak boleh kosong!');
+        editor.commands.focus();
+        return;
+      }
+
+      errorBox.classList.add('hidden');
+      const isDraft = targetStatus === 'draft';
+      const targetBtn = isDraft ? btnSaveDraft : btnPublish;
+      const originalText = targetBtn.innerHTML;
+
+      targetBtn.disabled = true;
+      targetBtn.innerHTML = `Menyimpan...`;
+
+      try {
+        const formData = new FormData(form);
+        const method = isEditMode ? 'PUT' : 'POST';
+
+        const response = await fetch('/api/chapters', {
+          method: method,
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || 'Terjadi kesalahan pada server');
+        }
+
+        localStorage.removeItem(draftStorageKey);
+        window.location.href = result.redirect || `/author/novel/${novelId}`;
+      } catch (err: any) {
+        errorText.textContent = err.message;
+        errorBox.classList.remove('hidden');
+        targetBtn.disabled = false;
+        targetBtn.innerHTML = originalText;
+      }
+    }
+
+    btnSaveDraft.addEventListener('click', () => submitChapter('draft'));
+    btnPublish.addEventListener('click', () => submitChapter('published'));
+
+    // Hotkey Ctrl+S
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        submitChapter('draft');
+      }
+    });
+
+    updateStats();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupWritingStudio);
+  } else {
+    setupWritingStudio();
+  }
+  document.addEventListener('astro:page-load', setupWritingStudio);
+</script>
