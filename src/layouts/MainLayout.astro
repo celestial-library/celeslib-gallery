@@ -131,44 +131,44 @@ if (auth?.userId && user) {
     </div>
 
     <div id="globalSettingsModal" class={`fixed inset-0 z-[100] bg-black/40 dark:bg-black/60 md:bg-transparent md:backdrop-blur-none backdrop-blur-xs hidden flex ${isReadPage ? 'items-center md:items-end justify-center p-4 md:p-0 md:pb-24' : 'items-center md:items-end justify-center md:justify-end p-4 md:p-0 md:pr-10 md:pb-28'} opacity-0 transition-opacity duration-200`}>
-      <div class={`bg-white dark:bg-[#121214] border border-zinc-200 dark:border-white/10 rounded-2xl w-72 sm:w-80 max-w-[calc(100vw-2rem)] flex flex-col shadow-2xl shadow-zinc-900/10 dark:shadow-black/70 transform scale-95 transition-all duration-200 ${isReadPage ? 'origin-bottom' : 'origin-bottom md:origin-bottom-right'}`} id="globalSettingsModalContent">
-        <div class="px-4 py-3 border-b border-zinc-100 dark:border-white/5 flex justify-between items-center bg-zinc-50/70 dark:bg-[#161619] rounded-t-2xl">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">Personalisasi</h2>
-          <button id="globalSettingsCloseBtn" class="text-zinc-400 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-white transition flex items-center justify-center p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/80" aria-label="Tutup Pengaturan">
-            <MorphIcon icon={X} size={18} id="settingsCloseMorphIcon" />
+      <div class={`bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 rounded-lg w-full max-w-sm flex flex-col shadow-2xl transform scale-95 transition-all duration-200 ${isReadPage ? 'origin-bottom' : 'origin-bottom md:origin-bottom-right'}`} id="globalSettingsModalContent">
+        <div class="p-5 border-b border-zinc-200 dark:border-white/5 flex justify-between items-center bg-zinc-50 dark:bg-[#121214] rounded-t-lg">
+          <h2 class="text-lg font-black text-zinc-900 dark:text-white">Personalisasi</h2>
+          <button id="globalSettingsCloseBtn" class="text-zinc-500 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/5" aria-label="Tutup Pengaturan">
+            <MorphIcon icon={X} size={20} id="settingsCloseMorphIcon" />
           </button>
         </div>
         
-        <div class="p-4 flex flex-col gap-4">
+        <div class="p-6 flex flex-col gap-6">
           <!-- Theme -->
           <div>
-            <label class="block text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-2">Tema</label>
-            <div class="grid grid-cols-4 gap-1.5" id="themeBtnGroup">
-              <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="theme-btn py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs">Gelap</button>
-              <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="theme-btn py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs">Terang</button>
-              <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="theme-btn py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs">Sepia</button>
-              <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="theme-btn py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs">Sistem</button>
+            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Tema</label>
+            <div class="grid grid-cols-4 gap-2" id="themeBtnGroup">
+              <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="theme-btn py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Gelap</button>
+              <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="theme-btn py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Terang</button>
+              <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="theme-btn py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sepia</button>
+              <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="theme-btn py-2 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sistem</button>
             </div>
           </div>
 
           <!-- Font Family (only on reading pages) -->
           <div id="readerFontSection" class="hidden">
-            <label class="block text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-2">Jenis Font</label>
+            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Jenis Font</label>
             <div class="grid grid-cols-2 gap-2" id="fontFamilyBtnGroup">
-              <button data-font="font-family-serif" onclick="setGlobalFont('font-family-serif')" class="font-btn py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs" style="font-family: Georgia, 'Times New Roman', serif;">Serif</button>
-              <button data-font="font-family-sans" onclick="setGlobalFont('font-family-sans')" class="font-btn py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs" style="font-family: system-ui, -apple-system, sans-serif;">Sans-serif</button>
+              <button data-font="font-family-serif" onclick="setGlobalFont('font-family-serif')" class="font-btn py-2.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm" style="font-family: Georgia, 'Times New Roman', serif;">Serif</button>
+              <button data-font="font-family-sans" onclick="setGlobalFont('font-family-sans')" class="font-btn py-2.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm" style="font-family: system-ui, -apple-system, sans-serif;">Sans-serif</button>
             </div>
           </div>
 
           <!-- Font Size (only on reading pages) -->
           <div id="readerSizeSection" class="hidden">
-            <label class="block text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-2">Ukuran Font</label>
+            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Ukuran Font</label>
             <div class="flex items-center gap-3">
-              <button onclick="stepFontSize(-1)" class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-sm shrink-0" title="Kecilkan Font">A-</button>
+              <button onclick="stepFontSize(-1)" class="w-11 h-11 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-lg shrink-0">A-</button>
               <div class="flex-1 text-center">
-                <span id="fontSizeLabel" class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">Sedang</span>
+                <span id="fontSizeLabel" class="text-sm font-bold text-zinc-900 dark:text-white">Sedang</span>
               </div>
-              <button onclick="stepFontSize(1)" class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-sm shrink-0" title="Besarkan Font">A+</button>
+              <button onclick="stepFontSize(1)" class="w-11 h-11 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-lg shrink-0">A+</button>
             </div>
           </div>
         </div>
