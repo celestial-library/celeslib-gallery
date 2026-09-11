@@ -643,7 +643,8 @@ const nextChapter = nextResult.data || null;
         target.closest("textarea") ||
         target.closest("#readingNavbar") ||
         target.closest("#floatingNavContainer") ||
-        target.closest("#tocModal")
+        target.closest("#tocModal") ||
+        target.closest("#globalSettingsModal")
       ) {
         return;
       }

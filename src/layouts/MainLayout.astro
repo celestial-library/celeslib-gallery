@@ -119,56 +119,56 @@ if (auth?.userId && user) {
       {!hideGlobalNav && <Footer />}
     </main>
 
-    <div id="floatingNavContainer" class={`fixed z-50 flex transition-all duration-300 ${isReadPage ? 'bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex-row items-center gap-1 md:gap-2 bg-white/90 dark:bg-[#1c1c1e]/90 backdrop-blur-xl p-1.5 px-3 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-zinc-200 dark:border-white/10 opacity-0 pointer-events-none translate-y-4' : 'bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3'}`}>
+    <div id="floatingNavContainer" class={`fixed z-[101] flex transition-all duration-300 ${isReadPage ? 'bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex-row items-center gap-1 md:gap-2 bg-white/90 dark:bg-[#1c1c1e]/90 backdrop-blur-xl p-1.5 px-3 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-zinc-200 dark:border-white/10 opacity-0 pointer-events-none translate-y-4' : 'bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3'}`}>
       <slot name="floating-buttons" />
-      <button id="globalSettingsToggleBtn" class={`text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white rounded-full transition-all flex items-center justify-center group relative ${isReadPage ? 'p-3 hover:bg-black/5 dark:hover:bg-white/10' : 'bg-white dark:bg-zinc-800 p-3 md:p-4 shadow-xl hover:scale-110 border border-zinc-200 dark:border-transparent'}`} title="Personalisasi">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <button id="globalSettingsToggleBtn" class={`text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white rounded-full transition-all duration-200 flex items-center justify-center group relative ${isReadPage ? 'p-3 hover:bg-black/5 dark:hover:bg-white/10' : 'bg-white dark:bg-zinc-800 p-3 md:p-3.5 shadow-xl hover:scale-105 border border-zinc-200 dark:border-white/10'}`} title="Personalisasi" aria-label="Personalisasi">
+        <svg id="globalSettingsGearSvg" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        <span class={`absolute ${isReadPage ? 'bottom-full mb-3 bg-zinc-900 dark:bg-white text-white dark:text-black shadow-lg' : 'right-full mr-4 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-200 dark:border-transparent shadow-md'} text-xs font-bold px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap`}>Personalisasi</span>
+        <span class={`absolute ${isReadPage ? 'bottom-full mb-3 bg-zinc-900 dark:bg-white text-white dark:text-black shadow-lg' : 'right-full mr-3 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-200 dark:border-white/10 shadow-md'} text-xs font-semibold px-2.5 py-1 rounded-md opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap`}>Personalisasi</span>
       </button>
     </div>
 
-    <div id="globalSettingsModal" class="fixed inset-0 z-[100] bg-black/50 dark:bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 md:p-0 opacity-0 transition-opacity duration-300">
-      <div class="bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 rounded-3xl w-full max-w-sm flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="globalSettingsModalContent">
-        <div class="p-5 border-b border-zinc-200 dark:border-white/5 flex justify-between items-center bg-zinc-50 dark:bg-[#121214] rounded-t-3xl">
-          <h2 class="text-lg font-black text-zinc-900 dark:text-white">Personalisasi</h2>
-          <button id="globalSettingsCloseBtn" class="text-zinc-500 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5" aria-label="Tutup Pengaturan">
-            <MorphIcon icon={X} size={20} id="settingsCloseMorphIcon" />
+    <div id="globalSettingsModal" class={`fixed inset-0 z-[100] bg-black/40 dark:bg-black/60 md:bg-transparent md:backdrop-blur-none backdrop-blur-xs hidden flex ${isReadPage ? 'items-center md:items-end justify-center p-4 md:p-0 md:pb-24' : 'items-center md:items-end justify-center md:justify-end p-4 md:p-0 md:pr-10 md:pb-28'} opacity-0 transition-opacity duration-200`}>
+      <div class={`bg-white dark:bg-[#121214] border border-zinc-200 dark:border-white/10 rounded-2xl w-72 sm:w-80 max-w-[calc(100vw-2rem)] flex flex-col shadow-2xl shadow-zinc-900/10 dark:shadow-black/70 transform scale-95 transition-all duration-200 ${isReadPage ? 'origin-bottom' : 'origin-bottom md:origin-bottom-right'}`} id="globalSettingsModalContent">
+        <div class="px-4 py-3 border-b border-zinc-100 dark:border-white/5 flex justify-between items-center bg-zinc-50/70 dark:bg-[#161619] rounded-t-2xl">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">Personalisasi</h2>
+          <button id="globalSettingsCloseBtn" class="text-zinc-400 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-white transition flex items-center justify-center p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/80" aria-label="Tutup Pengaturan">
+            <MorphIcon icon={X} size={18} id="settingsCloseMorphIcon" />
           </button>
         </div>
         
-        <div class="p-6 flex flex-col gap-6">
+        <div class="p-4 flex flex-col gap-4">
           <!-- Theme -->
           <div>
-            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Tema</label>
-            <div class="grid grid-cols-4 gap-2" id="themeBtnGroup">
-              <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Gelap</button>
-              <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Terang</button>
-              <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sepia</button>
-              <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sistem</button>
+            <label class="block text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-2">Tema</label>
+            <div class="grid grid-cols-4 gap-1.5" id="themeBtnGroup">
+              <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="theme-btn py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs">Gelap</button>
+              <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="theme-btn py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs">Terang</button>
+              <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="theme-btn py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs">Sepia</button>
+              <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="theme-btn py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs">Sistem</button>
             </div>
           </div>
 
           <!-- Font Family (only on reading pages) -->
           <div id="readerFontSection" class="hidden">
-            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Jenis Font</label>
+            <label class="block text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-2">Jenis Font</label>
             <div class="grid grid-cols-2 gap-2" id="fontFamilyBtnGroup">
-              <button data-font="font-family-serif" onclick="setGlobalFont('font-family-serif')" class="font-btn py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm" style="font-family: Georgia, 'Times New Roman', serif;">Serif</button>
-              <button data-font="font-family-sans" onclick="setGlobalFont('font-family-sans')" class="font-btn py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm" style="font-family: system-ui, -apple-system, sans-serif;">Sans-serif</button>
+              <button data-font="font-family-serif" onclick="setGlobalFont('font-family-serif')" class="font-btn py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs" style="font-family: Georgia, 'Times New Roman', serif;">Serif</button>
+              <button data-font="font-family-sans" onclick="setGlobalFont('font-family-sans')" class="font-btn py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-transparent hover:border-indigo-500/40 transition font-medium text-xs" style="font-family: system-ui, -apple-system, sans-serif;">Sans-serif</button>
             </div>
           </div>
 
           <!-- Font Size (only on reading pages) -->
           <div id="readerSizeSection" class="hidden">
-            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Ukuran Font</label>
+            <label class="block text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-2">Ukuran Font</label>
             <div class="flex items-center gap-3">
-              <button onclick="stepFontSize(-1)" class="w-11 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-lg shrink-0">A-</button>
+              <button onclick="stepFontSize(-1)" class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-sm shrink-0" title="Kecilkan Font">A-</button>
               <div class="flex-1 text-center">
-                <span id="fontSizeLabel" class="text-sm font-bold text-zinc-900 dark:text-white">Sedang</span>
+                <span id="fontSizeLabel" class="text-xs font-semibold text-zinc-800 dark:text-zinc-200">Sedang</span>
               </div>
-              <button onclick="stepFontSize(1)" class="w-11 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-lg shrink-0">A+</button>
+              <button onclick="stepFontSize(1)" class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-sm shrink-0" title="Besarkan Font">A+</button>
             </div>
           </div>
         </div>
@@ -277,17 +277,19 @@ if (auth?.userId && user) {
 
         document.querySelectorAll('.theme-btn').forEach(btn => {
           const isActive = btn.dataset.theme === currentTheme;
-          btn.classList.toggle('bg-indigo-500', isActive);
+          btn.classList.toggle('bg-indigo-600', isActive);
           btn.classList.toggle('!text-white', isActive);
-          btn.classList.toggle('border-indigo-500', isActive);
+          btn.classList.toggle('border-indigo-600', isActive);
+          btn.classList.toggle('shadow-sm', isActive);
           btn.classList.toggle('bg-zinc-100', !isActive);
           btn.classList.toggle('dark:bg-zinc-800', !isActive);
         });
         document.querySelectorAll('.font-btn').forEach(btn => {
           const isActive = btn.dataset.font === currentFont;
-          btn.classList.toggle('bg-indigo-500', isActive);
+          btn.classList.toggle('bg-indigo-600', isActive);
           btn.classList.toggle('!text-white', isActive);
-          btn.classList.toggle('border-indigo-500', isActive);
+          btn.classList.toggle('border-indigo-600', isActive);
+          btn.classList.toggle('shadow-sm', isActive);
           btn.classList.toggle('bg-zinc-100', !isActive);
           btn.classList.toggle('dark:bg-zinc-800', !isActive);
         });
@@ -317,29 +319,54 @@ if (auth?.userId && user) {
         const settingsModal = document.getElementById('globalSettingsModal');
         const settingsCloseBtn = document.getElementById('globalSettingsCloseBtn');
         const settingsModalContent = document.getElementById('globalSettingsModalContent');
+        const gearSvg = document.getElementById('globalSettingsGearSvg');
 
         function openModal() {
           if(!settingsModal) return;
           highlightActiveButtons();
           settingsModal.classList.remove('hidden');
-          document.body.style.overflow = 'hidden';
+          if (window.innerWidth < 768) {
+            document.body.style.overflow = 'hidden';
+          }
+          if (gearSvg) {
+            gearSvg.classList.add('rotate-45', 'text-indigo-600', 'dark:text-indigo-400');
+          }
           setTimeout(() => {
             settingsModal.classList.remove('opacity-0');
-            settingsModalContent.classList.remove('scale-95');
-            settingsModalContent.classList.add('scale-100');
+            if (settingsModalContent) {
+              settingsModalContent.classList.remove('scale-95');
+              settingsModalContent.classList.add('scale-100');
+            }
           }, 10);
         }
 
         function closeModal() {
           if(!settingsModal) return;
           settingsModal.classList.add('opacity-0');
-          settingsModalContent.classList.remove('scale-100');
-          settingsModalContent.classList.add('scale-95');
-          document.body.style.overflow = 'auto';
-          setTimeout(() => { settingsModal.classList.add('hidden'); }, 300);
+          if (settingsModalContent) {
+            settingsModalContent.classList.remove('scale-100');
+            settingsModalContent.classList.add('scale-95');
+          }
+          if (gearSvg) {
+            gearSvg.classList.remove('rotate-45', 'text-indigo-600', 'dark:text-indigo-400');
+          }
+          document.body.style.overflow = '';
+          setTimeout(() => { 
+            settingsModal.classList.add('hidden'); 
+          }, 200);
         }
 
-        if (settingsBtn) settingsBtn.addEventListener('click', openModal);
+        function toggleModal(e) {
+          if (e) e.stopPropagation();
+          if(!settingsModal) return;
+          if (settingsModal.classList.contains('hidden')) {
+            openModal();
+          } else {
+            closeModal();
+          }
+        }
+
+        if (settingsBtn) settingsBtn.addEventListener('click', toggleModal);
         if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeModal);
         if (settingsModal) settingsModal.addEventListener('click', (e) => { 
           if (e.target === settingsModal) closeModal(); 
