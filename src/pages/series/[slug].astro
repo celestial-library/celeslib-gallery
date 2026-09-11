@@ -235,42 +235,30 @@ if (Astro.request.method === "POST") {
       const chapterSearchMorph = document.getElementById('chapterSearchMorphIcon') as MorphIconElement | null;
       const chapterSortMorph = document.getElementById('chapterSortMorphIcon') as MorphIconElement | null;
       
-      const prevPageBtn = document.getElementById('prevPageBtn') as HTMLButtonElement | null;
-      const nextPageBtn = document.getElementById('nextPageBtn') as HTMLButtonElement | null;
-      const paginationDots = document.getElementById('paginationDots');
-      const paginationContainer = document.getElementById('paginationContainer');
-      
       if (!container) return;
 
       let isAscending = true;
       let searchQuery = "";
-      let currentPage = 0;
-      const itemsPerPage = 10;
       
       // Get all items in original order
       let allItems = Array.from(container.querySelectorAll('.chapter-item')) as HTMLElement[];
       const totalItems = allItems.length;
       
-      // Calculate initial page based on last read chapter
+      // Calculate initial scroll position based on last read chapter
       const lastReadAttr = container.getAttribute('data-last-read');
       const lastReadNumber = lastReadAttr ? parseInt(lastReadAttr, 10) : -1;
       
+      let firstUnreadItem: HTMLElement | null = null;
       if (lastReadNumber > -1 && totalItems > 0) {
-        // Find the index of the first unread chapter
-        let firstUnreadIdx = allItems.findIndex(item => {
+        // Find the first unread chapter element
+        firstUnreadItem = allItems.find(item => {
           const title = item.querySelector('h3')?.textContent || '';
           const match = title.match(/Chapter (\d+)/);
           if (match) {
             return parseInt(match[1], 10) > lastReadNumber;
           }
           return false;
-        });
-        
-        if (firstUnreadIdx === -1) {
-          // If all read, go to last page
-          firstUnreadIdx = totalItems - 1;
-        }
-        currentPage = Math.floor(firstUnreadIdx / itemsPerPage);
+        }) || null;
       }
 
       function renderVisibility() {
@@ -288,99 +276,15 @@ if (Astro.request.method === "POST") {
         // Re-append items in the correct order for DOM
         filteredItems.forEach(item => container!.appendChild(item));
 
-        const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
-        
-        // Ensure currentPage is within bounds after filter/sort
-        if (currentPage >= totalPages) currentPage = Math.max(0, totalPages - 1);
-
-        const startIndex = currentPage * itemsPerPage;
-        const endIndex = startIndex + itemsPerPage;
-
         // Toggle visibility
         allItems.forEach(item => item.classList.add('hidden'));
-        filteredItems.slice(startIndex, endIndex).forEach(item => item.classList.remove('hidden'));
-
-        // Update Pagination UI
-        if (paginationContainer) {
-          if (totalPages <= 1) {
-            paginationContainer.classList.add('hidden');
-          } else {
-            paginationContainer.classList.remove('hidden');
-            if (prevPageBtn) prevPageBtn.disabled = currentPage === 0;
-            if (nextPageBtn) nextPageBtn.disabled = currentPage >= totalPages - 1;
-            
-            if (paginationDots) {
-              paginationDots.innerHTML = '';
-              for (let i = 0; i < totalPages; i++) {
-                const dot = document.createElement('button');
-                const isActive = i === currentPage;
-                dot.className = `w-2 h-2 rounded-full transition-all ${isActive ? 'bg-indigo-600 dark:bg-indigo-500 scale-125' : 'bg-zinc-300 dark:bg-zinc-700 hover:bg-zinc-400 dark:hover:bg-zinc-600'}`;
-                dot.setAttribute('aria-label', `Page ${i + 1}`);
-                dot.addEventListener('click', () => {
-                  currentPage = i;
-                  renderVisibility();
-                });
-                paginationDots.appendChild(dot);
-              }
-            }
-          }
-        }
-      }
-
-      if (prevPageBtn) {
-        prevPageBtn.addEventListener('click', () => {
-          if (currentPage > 0) {
-            currentPage--;
-            renderVisibility();
-          }
-        });
-      }
-
-      if (nextPageBtn) {
-        nextPageBtn.addEventListener('click', () => {
-          currentPage++;
-          renderVisibility();
-        });
-      }
-
-      // === SWIPE LOGIC ===
-      let touchStartX = 0;
-      let touchEndX = 0;
-
-      container.addEventListener('touchstart', e => {
-        touchStartX = e.changedTouches[0].screenX;
-      }, { passive: true });
-
-      container.addEventListener('touchend', e => {
-        touchEndX = e.changedTouches[0].screenX;
-        handleSwipe();
-      }, { passive: true });
-
-      function handleSwipe() {
-        const threshold = 50; // minimum distance to be considered a swipe
-        const diff = touchEndX - touchStartX;
-        
-        if (diff < -threshold) {
-          // Swiped left -> next page
-          if (nextPageBtn && !nextPageBtn.disabled) {
-            currentPage++;
-            renderVisibility();
-          }
-        } else if (diff > threshold) {
-          // Swiped right -> prev page
-          if (prevPageBtn && !prevPageBtn.disabled) {
-            currentPage--;
-            renderVisibility();
-          }
-        }
+        filteredItems.forEach(item => item.classList.remove('hidden'));
       }
 
       // === SORT LOGIC ===
       if (sortBtn) {
         sortBtn.addEventListener('click', () => {
           isAscending = !isAscending;
-          // When sorting changes, usually better to reset to page 0
-          currentPage = 0;
           renderVisibility();
           chapterSortMorph?.morphTo(isAscending ? ArrowDownWideNarrow : ArrowDownNarrowWide, "bouncy");
         });
@@ -399,20 +303,26 @@ if (Astro.request.method === "POST") {
             chapterSearchMorph?.morphTo(Search, "bouncy");
             searchInput.value = "";
             searchQuery = "";
-            currentPage = 0;
             renderVisibility();
           }
         });
 
         searchInput.addEventListener('input', (e) => {
           searchQuery = (e.target as HTMLInputElement).value.toLowerCase();
-          currentPage = 0;
           renderVisibility();
         });
       }
 
       // Initial render
       renderVisibility();
+      
+      // Auto scroll to first unread
+      if (firstUnreadItem) {
+        // Use a slight timeout to ensure DOM layout is complete before scrolling
+        setTimeout(() => {
+          firstUnreadItem!.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+      }
     }
 
     function initBookmark() {
@@ -565,7 +475,7 @@ if (Astro.request.method === "POST") {
              </div>
           </div>
 
-          <div id="chaptersContainer" class="flex flex-col gap-2 pr-2 custom-scrollbar" data-last-read={lastReadChapterNumber}>
+          <div id="chaptersContainer" class="flex flex-col gap-2 overflow-y-auto max-h-[470px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber}>
             {chapters.map((chapter: any, index: number) => {
               const isRead = lastReadChapterNumber >= chapter.chapter_number;
               return (
@@ -590,19 +500,7 @@ if (Astro.request.method === "POST") {
               </div>
             )}
           </div>
-          {chapters.length > 0 && (
-            <div id="paginationContainer" class="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-black/5 dark:border-white/5 transition-colors">
-               <button id="prevPageBtn" class="p-1 text-zinc-400 hover:text-black dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
-                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
-               </button>
-               <div id="paginationDots" class="flex items-center gap-1.5 mx-2">
-                 <!-- Dots will be injected here -->
-               </div>
-               <button id="nextPageBtn" class="p-1 text-zinc-400 hover:text-black dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
-                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-               </button>
-            </div>
-          )}
+
         </div>
 
         <div class="bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-md p-6 md:p-8 shadow-lg transition-colors">
