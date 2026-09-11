@@ -41,7 +41,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const filename = `covers/${crypto.randomUUID()}.${ext}`;
 
     // 5. Akses Cloudflare R2 Binding via modern 'cloudflare:workers' (Astro v6)
-    const bucket = (env as any)?.ASSETS_BUCKET;
+    let bucket: any;
+    try {
+      bucket = (env as any)?.ASSETS_BUCKET;
+    } catch {
+      bucket = undefined;
+    }
 
     if (!bucket) {
       console.warn('R2 ASSETS_BUCKET binding tidak aktif (local dev). Menyimpan file ke public/uploads/covers/ secara lokal.');

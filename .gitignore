@@ -38,3 +38,8 @@ supabase/
 # Local task notes & security logs (Local only, do not commit to GitHub)
 TASK_*.md
 firewall-events-*.json
+
+# Local uploaded assets
+public/uploads/covers/*
+!public/uploads/covers/.gitkeep
+

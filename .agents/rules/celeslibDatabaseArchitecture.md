@@ -1,5 +1,5 @@
 ---
-trigger: always
+trigger: always_on
 ---
 
 # Celeslib Database & RLS Architecture Guardrails
