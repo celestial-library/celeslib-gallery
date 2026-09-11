@@ -341,16 +341,38 @@ const popularNovels = [...novels].sort((a, b) => {
     const wrapper = document.getElementById('hero-carousel-wrapper');
     const carousel = document.getElementById('hero-carousel');
 
-    if (!carousel || carousel.children.length === 0) return;
+    if (!carousel || carousel.children.length <= 1) return;
+
+    // Clone the first and last child for infinite loop illusion
+    const firstClone = carousel.firstElementChild.cloneNode(true) as HTMLElement;
+    const lastClone = carousel.lastElementChild.cloneNode(true) as HTMLElement;
+    
+    carousel.appendChild(firstClone);
+    carousel.insertBefore(lastClone, carousel.firstElementChild);
 
     const totalSlides = carousel.children.length;
-    let currentIndex = 0;
+    let currentIndex = 1; // Start at the first original slide
     let autoPlayTimer: any = null;
+    let isTransitioning = false;
+
+    // Snap to the first real slide instantly on load
+    carousel.classList.remove('scroll-smooth');
+    setTimeout(() => {
+      goToSlide(currentIndex, false);
+      setTimeout(() => {
+        carousel.classList.add('scroll-smooth');
+        startAutoPlay();
+      }, 50);
+    }, 10);
 
     function goToSlide(index: number, smooth: boolean = true) {
-      if (index < 0) index = totalSlides - 1;
-      if (index >= totalSlides) index = 0;
       currentIndex = index;
+
+      if (!smooth) {
+        carousel.classList.remove('scroll-smooth');
+      } else {
+        carousel.classList.add('scroll-smooth');
+      }
 
       const targetChild = carousel.children[currentIndex] as HTMLElement;
       if (targetChild) {
@@ -363,13 +385,35 @@ const popularNovels = [...novels].sort((a, b) => {
     }
 
     function nextSlide() {
-      const isLooping = currentIndex + 1 >= totalSlides;
-      goToSlide(currentIndex + 1, !isLooping);
+      if (isTransitioning) return;
+      if (currentIndex >= totalSlides - 1) return;
+      isTransitioning = true;
+      goToSlide(currentIndex + 1, true);
+
+      if (currentIndex === totalSlides - 1) {
+        setTimeout(() => {
+          isTransitioning = false;
+          goToSlide(1, false);
+        }, 400);
+      } else {
+        setTimeout(() => isTransitioning = false, 400);
+      }
     }
 
     function prevSlide() {
-      const isLooping = currentIndex - 1 < 0;
-      goToSlide(currentIndex - 1, !isLooping);
+      if (isTransitioning) return;
+      if (currentIndex <= 0) return;
+      isTransitioning = true;
+      goToSlide(currentIndex - 1, true);
+
+      if (currentIndex === 0) {
+        setTimeout(() => {
+          isTransitioning = false;
+          goToSlide(totalSlides - 2, false);
+        }, 400);
+      } else {
+        setTimeout(() => isTransitioning = false, 400);
+      }
     }
 
     function startAutoPlay() {
