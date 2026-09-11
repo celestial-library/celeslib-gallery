@@ -109,29 +109,7 @@ const popularNovels = [...novels].sort((a, b) => {
         ))}
       </div>
 
-      <!-- Navigation Arrow: Previous -->
-      <button 
-        type="button" 
-        id="hero-prev-btn" 
-        class="hidden sm:flex absolute left-3 md:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/10 items-center justify-center shadow-xl transition-all duration-200 opacity-70 hover:opacity-100 hover:scale-105 active:scale-95 cursor-pointer focus:opacity-100 focus:outline-none"
-        aria-label="Slide sebelumnya"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 md:w-6 md:h-6 -ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
-        </svg>
-      </button>
 
-      <!-- Navigation Arrow: Next -->
-      <button 
-        type="button" 
-        id="hero-next-btn" 
-        class="hidden sm:flex absolute right-3 md:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/10 items-center justify-center shadow-xl transition-all duration-200 opacity-70 hover:opacity-100 hover:scale-105 active:scale-95 cursor-pointer focus:opacity-100 focus:outline-none"
-        aria-label="Slide berikutnya"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 md:w-6 md:h-6 -mr-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
 
       <!-- Indicators: Dots & Slide Counter -->
       <div class="absolute bottom-4 right-4 md:bottom-6 md:right-6 z-20 flex items-center gap-2.5 bg-black/60 backdrop-blur-md border border-white/10 rounded-full px-3 py-1.5 shadow-lg">
@@ -380,8 +358,7 @@ const popularNovels = [...novels].sort((a, b) => {
   function initHeroCarousel() {
     const wrapper = document.getElementById('hero-carousel-wrapper');
     const carousel = document.getElementById('hero-carousel');
-    const prevBtn = document.getElementById('hero-prev-btn');
-    const nextBtn = document.getElementById('hero-next-btn');
+
     const counter = document.getElementById('hero-slide-counter');
     const dots = document.querySelectorAll('.hero-dot');
 
@@ -442,24 +419,6 @@ const popularNovels = [...novels].sort((a, b) => {
       }
     }
 
-    // Button event listeners
-    if (prevBtn) {
-      prevBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        prevSlide();
-        startAutoPlay();
-      });
-    }
-
-    if (nextBtn) {
-      nextBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        nextSlide();
-        startAutoPlay();
-      });
-    }
 
     // Dot click listeners
     dots.forEach((dot) => {
