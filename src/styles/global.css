@@ -93,4 +93,30 @@
   #reader-article s {
     text-decoration: line-through;
   }
+
+  /* Clerk UserButton Custom Sizing & Mobile Display */
+  clerk-show {
+    display: inline-flex !important;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .cl-userButton-root,
+  .cl-userButtonTrigger {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    outline: none !important;
+  }
+  .cl-userButtonAvatarBox,
+  .cl-userButtonTrigger .cl-avatarBox {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  @media (min-width: 768px) {
+    .cl-userButtonAvatarBox,
+    .cl-userButtonTrigger .cl-avatarBox {
+      width: 40px !important;
+      height: 40px !important;
+    }
+  }
 }

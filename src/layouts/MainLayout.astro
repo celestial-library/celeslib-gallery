@@ -86,22 +86,20 @@ if (auth?.userId && user) {
             <MorphIcon icon={Search} size={20} id="mobileSearchMorphIcon" />
           </button>
 
+          <Show when="signed-out">
+            <SignInButton mode="modal" asChild>
+              <button class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3.5 md:px-6 py-1.5 md:py-2 rounded-full font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition text-xs md:text-sm shadow-md shrink-0">
+                Masuk / Daftar
+              </button>
+            </SignInButton>
+          </Show>
+
           <Show when="signed-in">
-            <div slot="fallback">
-              <SignInButton mode="modal" asChild>
-                <button class="bg-zinc-900 text-white dark:bg-white dark:text-black px-4 md:px-6 py-1.5 md:py-2 rounded-full font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition text-xs md:text-sm shadow-lg shrink-0">
-                  Masuk / Daftar
-                </button>
-              </SignInButton>
-            </div>
-
             <a href="/library" class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition hidden sm:block">My Library</a>
-            
-            <span class="text-xs md:text-sm font-semibold text-zinc-700 dark:text-zinc-200 hidden sm:block">
-              {user?.username || user?.firstName || 'Reader'}
-            </span>
 
-            <UserButton />
+            <div class="flex items-center justify-center shrink-0 min-w-[36px] min-h-[36px]">
+              <UserButton />
+            </div>
           </Show>
         </div>
 

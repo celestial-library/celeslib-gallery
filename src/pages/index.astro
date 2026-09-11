@@ -82,7 +82,7 @@ const popularNovels = [...novels].sort((a, b) => {
             <div class="relative z-10 w-[90%] md:w-[65%] h-full flex flex-col justify-end p-5 pb-6 md:p-10 md:pb-10 min-w-0">
               <div class="flex flex-wrap gap-2 mb-2">
                 {novel.tags?.slice(0, 2).map((tag: string) => (
-                  <span class="bg-indigo-500/10 text-indigo-500 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">#{tag}</span>
+                  <span class="bg-indigo-500/10 text-indigo-500 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">{tag}</span>
                 ))}
                 <span class="bg-green-500/10 text-green-500 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">{novel.status}</span>
               </div>
@@ -138,27 +138,35 @@ const popularNovels = [...novels].sort((a, b) => {
       <section class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-8">
         {cards ? (
           cards.map((item: any) => (
-            <a href={`/read/${item.chapters?.id}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-indigo-400/50 dark:hover:border-indigo-400/30">
+            <a href={`/read/${item.chapters?.id}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end bg-zinc-900 no-underline group transition-all shadow-md hover:-translate-y-0.5 border border-transparent hover:border-indigo-500/50">
               <div class="absolute inset-0 z-0">
-                {item.novels?.cover_url && <img src={item.novels.cover_url} alt="" class="w-full h-full object-cover opacity-25 dark:opacity-30 group-hover:opacity-40 dark:group-hover:opacity-50 transition-opacity" />}
-                <div class="absolute inset-0 bg-gradient-to-t from-white/80 dark:from-[#0a0a0a]/92 to-transparent transition-colors"></div>
+                {item.novels?.cover_url && (
+                  <img src={item.novels.cover_url} alt="" class="w-full h-full object-cover object-[center_25%] opacity-55 group-hover:opacity-70 transition-opacity duration-300" />
+                )}
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/20"></div>
               </div>
               <div class="relative z-10 p-3 md:p-4 w-full">
-                <h3 class="font-bold text-black dark:text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{item.novels?.title}</h3>
-                <p class="text-zinc-600 dark:text-zinc-400 text-[11px] md:text-xs font-medium m-0 transition-colors">Lanjutkan: <span class="text-indigo-500 dark:text-indigo-400 font-bold">Bab {item.chapters?.chapter_number}</span></p>
+                <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider mb-0.5 block drop-shadow-sm">Lanjutkan Membaca</span>
+                <h3 class="font-bold text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">{item.novels?.title}</h3>
+                <p class="text-zinc-300 text-[11px] md:text-xs font-medium m-0 drop-shadow-sm">Lanjutkan: <span class="text-indigo-300 font-bold">Bab {item.chapters?.chapter_number}</span></p>
               </div>
             </a>
           ))
         ) : (
           updatedCards!.map((novel: any) => (
-            <a href={`/series/${novel.slug}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-indigo-400/50 dark:hover:border-indigo-400/30">
+            <a href={`/series/${novel.slug}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end bg-zinc-900 no-underline group transition-all shadow-md hover:-translate-y-0.5 border border-transparent hover:border-indigo-500/50">
               <div class="absolute inset-0 z-0">
-                {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover opacity-25 dark:opacity-30 group-hover:opacity-40 dark:group-hover:opacity-50 transition-opacity" />}
-                <div class="absolute inset-0 bg-gradient-to-t from-white/80 dark:from-[#0a0a0a]/92 to-transparent transition-colors"></div>
+                {novel.cover_url && (
+                  <img src={novel.cover_url} alt="" class="w-full h-full object-cover object-[center_25%] opacity-55 group-hover:opacity-70 transition-opacity duration-300" />
+                )}
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/20"></div>
               </div>
               <div class="relative z-10 p-3 md:p-4 w-full">
-                <h3 class="font-bold text-black dark:text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
-                <p class="text-zinc-600 dark:text-zinc-400 text-[11px] md:text-xs font-medium m-0 transition-colors">Recently Updated · <span class="text-zinc-500">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span></p>
+                <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-0.5 block drop-shadow-sm">Recently Updated</span>
+                <h3 class="font-bold text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">{novel.title}</h3>
+                <p class="text-zinc-300 text-[11px] md:text-xs font-medium m-0 drop-shadow-sm">
+                  {novel.updated_at ? timeAgo(novel.updated_at) : ''}
+                </p>
               </div>
             </a>
           ))
@@ -169,7 +177,7 @@ const popularNovels = [...novels].sort((a, b) => {
   <!-- ═══════════════ RECOMMENDED (Bento Layout) ═══════════════ -->
   {recommendedNovels.length > 0 && (
     <section class="mb-10" id="recommended">
-      <h2 class="text-lg font-bold text-black dark:text-white mb-4 pb-2 border-b-2 border-black/10 dark:border-white/6 transition-colors">Recommended</h2>
+      <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Recommended</h2>
 
       <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-4 bg-white dark:bg-[#14141a] rounded-sm p-3.5 md:p-4 border border-black/5 dark:border-white/4 shadow-sm dark:shadow-none transition-colors h-full">
 
@@ -226,7 +234,7 @@ const popularNovels = [...novels].sort((a, b) => {
   <!-- ═══════════════ UPDATE (Grid Utama) ═══════════════ -->
   {updateNovels.length > 0 && (
     <section class="mb-10" id="update">
-      <h2 class="text-lg font-bold text-black dark:text-white mb-4 pb-2 border-b-2 border-black/10 dark:border-white/6 transition-colors">Update</h2>
+      <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Update</h2>
       {error && <p class="text-red-500 text-sm mb-4">Gagal memuat data: {error.message}</p>}
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 md:gap-2">
         {updateNovels.map((novel) => {
@@ -265,7 +273,7 @@ const popularNovels = [...novels].sort((a, b) => {
   <!-- ═══════════════ POPULAR (Tab + Grid) ═══════════════ -->
   {popularNovels.length > 0 && (
     <section class="mb-10" id="popular">
-      <h2 class="text-lg font-bold text-black dark:text-white mb-4 pb-2 border-b-2 border-black/10 dark:border-white/6 transition-colors">Popular</h2>
+      <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Popular</h2>
 
       <!-- Tabs -->
       <div class="flex gap-1.5 flex-wrap mb-4" id="pop-tabs">

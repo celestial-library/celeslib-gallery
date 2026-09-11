@@ -35,8 +35,7 @@ const formattedViews = Intl.NumberFormat('en-US', { notation: 'compact', maximum
 const chapters = novel.chapters?.sort((a: any, b: any) => a.chapter_number - b.chapter_number) || [];
 const firstChapter = chapters[0];
 
-// 2. PARALLEL FETCH: Saves Count, Bookmark status, & Rekomendasi
-const [savesResult, bookmarkResult, recsResult] = await Promise.all([
+const [savesResult, bookmarkResult, recsResult, historyResult] = await Promise.all([
   supabase
     .from('user_library')
     .select('*', { count: 'exact', head: true })
@@ -55,12 +54,23 @@ const [savesResult, bookmarkResult, recsResult] = await Promise.all([
     .neq('id', novel.id)
     .neq('status', 'pending')
     .neq('status', 'rejected')
-    .limit(4)
+    .limit(4),
+  userId
+    ? supabaseAdmin
+        .from('reading_history')
+        .select('last_chapter_id')
+        .eq('user_id', userId)
+        .eq('novel_id', novel.id)
+        .maybeSingle()
+    : Promise.resolve({ data: null })
 ]);
 
 const totalBookmarks = savesResult.count || 0;
 const isBookmarked = !!bookmarkResult.data;
 const recommendations = recsResult.data || [];
+const lastReadChapterId = historyResult.data?.last_chapter_id;
+const lastReadChapter = chapters.find(c => c.id === lastReadChapterId);
+const lastReadChapterNumber = lastReadChapter ? lastReadChapter.chapter_number : -1;
 
 // 4. ACTION HANDLER: Menangani POST Request untuk Bookmark
 if (Astro.request.method === "POST") {
@@ -108,15 +118,16 @@ if (Astro.request.method === "POST") {
           class="w-full h-full object-cover object-center scale-105 transition-transform duration-1000 ease-out" 
         />
         <!-- Multi-layer gradient overlays untuk keterbacaan teks maksimal -->
-        <div class="absolute inset-0 bg-gradient-to-t from-zinc-50 dark:from-[#0a0a0a] via-black/60 to-black/30"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-[#f4ecd8] via-black/60 to-black/30"></div>
         <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
         <div class="absolute inset-0 backdrop-blur-[1px]"></div>
       </div>
     ) : novel.cover_url ? (
-      <div class="absolute inset-0 z-0 pointer-events-none">
+      <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         <div class="absolute inset-0 bg-[#0a0a0a]"></div>
-        <img src={novel.cover_url} alt="" class="w-full h-full object-cover blur-[50px] opacity-80 transform scale-150" />
-        <div class="absolute inset-0 bg-gradient-to-t from-zinc-50 dark:from-[#0a0a0a] via-black/70 to-black/30"></div>
+        <img src={novel.cover_url} alt="" class="w-full h-full object-cover object-center blur-[8px] opacity-60 scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-[#f4ecd8] via-black/60 to-black/20"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
       </div>
     ) : (
       <div class="absolute inset-0 z-0 bg-gradient-to-b from-zinc-900 to-[#0a0a0a]"></div>
@@ -221,50 +232,113 @@ if (Astro.request.method === "POST") {
       const searchBtn = document.getElementById('searchChaptersBtn');
       const searchContainer = document.getElementById('chapterSearchContainer');
       const searchInput = document.getElementById('chapterSearchInput') as HTMLInputElement | null;
-      const seeMoreBtn = document.getElementById('seeMoreBtn');
-      const seeMoreContainer = document.getElementById('seeMoreContainer');
       const chapterSearchMorph = document.getElementById('chapterSearchMorphIcon') as MorphIconElement | null;
       const chapterSortMorph = document.getElementById('chapterSortMorphIcon') as MorphIconElement | null;
       
+      const prevPageBtn = document.getElementById('prevPageBtn') as HTMLButtonElement | null;
+      const nextPageBtn = document.getElementById('nextPageBtn') as HTMLButtonElement | null;
+      const paginationDots = document.getElementById('paginationDots');
+      const paginationContainer = document.getElementById('paginationContainer');
+      
       if (!container) return;
 
-      let isExpanded = false;
       let isAscending = true;
       let searchQuery = "";
+      let currentPage = 0;
+      const itemsPerPage = 10;
+      
+      // Get all items in original order
+      let allItems = Array.from(container.querySelectorAll('.chapter-item')) as HTMLElement[];
+      const totalItems = allItems.length;
+      
+      // Calculate initial page based on last read chapter
+      const lastReadAttr = container.getAttribute('data-last-read');
+      const lastReadNumber = lastReadAttr ? parseInt(lastReadAttr, 10) : -1;
+      
+      if (lastReadNumber > -1 && totalItems > 0) {
+        // Find the index of the first unread chapter
+        let firstUnreadIdx = allItems.findIndex(item => {
+          const title = item.querySelector('h3')?.textContent || '';
+          const match = title.match(/Chapter (\d+)/);
+          if (match) {
+            return parseInt(match[1], 10) > lastReadNumber;
+          }
+          return false;
+        });
+        
+        if (firstUnreadIdx === -1) {
+          // If all read, go to last page
+          firstUnreadIdx = totalItems - 1;
+        }
+        currentPage = Math.floor(firstUnreadIdx / itemsPerPage);
+      }
 
       function renderVisibility() {
-        const items = Array.from(container.querySelectorAll('.chapter-item'));
-        let visibleCount = 0;
-        items.forEach((item) => {
+        // Apply search filter
+        const filteredItems = allItems.filter(item => {
           const title = item.querySelector('h3')?.textContent?.toLowerCase() || '';
-          const matchesSearch = searchQuery === "" || title.includes(searchQuery);
-          
-          if (matchesSearch) {
-            visibleCount++;
-            if (!isExpanded && visibleCount > 5 && searchQuery === "") {
-              item.classList.add('hidden');
-            } else {
-              item.classList.remove('hidden');
-            }
-          } else {
-            item.classList.add('hidden');
-          }
+          return searchQuery === "" || title.includes(searchQuery);
         });
 
-        // Hide 'See More' if searching or if everything is expanded
-        if (seeMoreContainer) {
-          if (searchQuery !== "" || isExpanded || items.length <= 5) {
-            seeMoreContainer.classList.add('hidden');
+        // Apply sort
+        if (!isAscending) {
+          filteredItems.reverse();
+        }
+        
+        // Re-append items in the correct order for DOM
+        filteredItems.forEach(item => container!.appendChild(item));
+
+        const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
+        
+        // Ensure currentPage is within bounds after filter/sort
+        if (currentPage >= totalPages) currentPage = Math.max(0, totalPages - 1);
+
+        const startIndex = currentPage * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+
+        // Toggle visibility
+        allItems.forEach(item => item.classList.add('hidden'));
+        filteredItems.slice(startIndex, endIndex).forEach(item => item.classList.remove('hidden'));
+
+        // Update Pagination UI
+        if (paginationContainer) {
+          if (totalPages <= 1) {
+            paginationContainer.classList.add('hidden');
           } else {
-            seeMoreContainer.classList.remove('hidden');
+            paginationContainer.classList.remove('hidden');
+            if (prevPageBtn) prevPageBtn.disabled = currentPage === 0;
+            if (nextPageBtn) nextPageBtn.disabled = currentPage >= totalPages - 1;
+            
+            if (paginationDots) {
+              paginationDots.innerHTML = '';
+              for (let i = 0; i < totalPages; i++) {
+                const dot = document.createElement('button');
+                const isActive = i === currentPage;
+                dot.className = `w-2 h-2 rounded-full transition-all ${isActive ? 'bg-indigo-600 dark:bg-indigo-500 scale-125' : 'bg-zinc-300 dark:bg-zinc-700 hover:bg-zinc-400 dark:hover:bg-zinc-600'}`;
+                dot.setAttribute('aria-label', `Page ${i + 1}`);
+                dot.addEventListener('click', () => {
+                  currentPage = i;
+                  renderVisibility();
+                });
+                paginationDots.appendChild(dot);
+              }
+            }
           }
         }
       }
 
-      // See More Logic
-      if (seeMoreBtn) {
-        seeMoreBtn.addEventListener('click', () => {
-          isExpanded = true;
+      if (prevPageBtn) {
+        prevPageBtn.addEventListener('click', () => {
+          if (currentPage > 0) {
+            currentPage--;
+            renderVisibility();
+          }
+        });
+      }
+
+      if (nextPageBtn) {
+        nextPageBtn.addEventListener('click', () => {
+          currentPage++;
           renderVisibility();
         });
       }
@@ -273,11 +347,9 @@ if (Astro.request.method === "POST") {
       if (sortBtn) {
         sortBtn.addEventListener('click', () => {
           isAscending = !isAscending;
-          const items = Array.from(container.querySelectorAll('.chapter-item'));
-          
-          items.reverse().forEach(item => container.appendChild(item));
+          // When sorting changes, usually better to reset to page 0
+          currentPage = 0;
           renderVisibility();
-          
           chapterSortMorph?.morphTo(isAscending ? ArrowDownWideNarrow : ArrowDownNarrowWide, "bouncy");
         });
       }
@@ -295,15 +367,20 @@ if (Astro.request.method === "POST") {
             chapterSearchMorph?.morphTo(Search, "bouncy");
             searchInput.value = "";
             searchQuery = "";
+            currentPage = 0;
             renderVisibility();
           }
         });
 
         searchInput.addEventListener('input', (e) => {
           searchQuery = (e.target as HTMLInputElement).value.toLowerCase();
+          currentPage = 0;
           renderVisibility();
         });
       }
+
+      // Initial render
+      renderVisibility();
     }
 
     function initBookmark() {
@@ -424,7 +501,7 @@ if (Astro.request.method === "POST") {
            </span>
            {novel.tags?.map((tag: string) => (
              <span class="bg-white dark:bg-black border border-black/10 dark:border-white/5 text-zinc-700 dark:text-zinc-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
-               #{tag}
+               {tag}
              </span>
            ))}
         </div>
@@ -456,29 +533,43 @@ if (Astro.request.method === "POST") {
              </div>
           </div>
 
-          <div id="chaptersContainer" class="flex flex-col gap-2 pr-2 custom-scrollbar">
-            {chapters.map((chapter: any, index: number) => (
-              <a href={`/read/${chapter.id}`} class={`chapter-item flex items-center justify-between p-3 rounded-sm bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors group ${index >= 5 ? 'hidden' : ''}`}>
-                <div class="flex items-center gap-4">
-                  <div>
-                    <h3 class="text-zinc-800 dark:text-zinc-300 font-bold text-sm group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{chapter.title}</h3>
-                    <p class="text-zinc-500 dark:text-zinc-600 text-[10px] font-medium mt-0.5 transition-colors">{new Date(chapter.created_at).toLocaleDateString('id-ID')}</p>
+          <div id="chaptersContainer" class="flex flex-col gap-2 pr-2 custom-scrollbar" data-last-read={lastReadChapterNumber}>
+            {chapters.map((chapter: any, index: number) => {
+              const isRead = lastReadChapterNumber >= chapter.chapter_number;
+              return (
+                <a href={`/read/${chapter.id}`} data-index={index} class={`chapter-item flex items-center justify-between p-3 rounded-sm bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors group hidden`}>
+                  <div class="flex items-center gap-4">
+                    <div>
+                      <h3 class={`font-bold text-sm transition-colors ${isRead ? 'text-zinc-400 dark:text-zinc-500' : 'text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400'}`}>
+                        Chapter {chapter.chapter_number}
+                      </h3>
+                      <p class={`text-[10px] font-medium mt-0.5 transition-colors ${isRead ? 'text-zinc-300 dark:text-zinc-700' : 'text-zinc-500 dark:text-zinc-600'}`}>{new Date(chapter.created_at).toLocaleDateString('id-ID')}</p>
+                    </div>
                   </div>
-                </div>
-                <div class="flex items-center gap-3">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-zinc-400 dark:text-zinc-700 group-hover:text-black dark:group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                </div>
-              </a>
-            ))}
+                  <div class="flex items-center gap-3">
+                    {isRead && <span class="text-[9px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 rounded-sm">Read</span>}
+                    <svg xmlns="http://www.w3.org/2000/svg" class={`h-5 w-5 transition-colors ${isRead ? 'text-zinc-300 dark:text-zinc-700' : 'text-zinc-400 dark:text-zinc-700 group-hover:text-black dark:group-hover:text-white'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                  </div>
+                </a>
+              );
+            })}
             {chapters.length === 0 && (
               <div class="text-center py-10 border border-dashed border-black/10 dark:border-white/5 rounded-sm transition-colors">
                 <p class="text-zinc-600 dark:text-zinc-500 text-sm font-medium transition-colors">No chapters published yet.</p>
               </div>
             )}
           </div>
-          {chapters.length > 5 && (
-            <div id="seeMoreContainer" class="text-center mt-6 pt-4 border-t border-black/5 dark:border-white/5 transition-colors">
-               <button id="seeMoreBtn" class="text-zinc-600 dark:text-zinc-500 text-xs font-bold hover:text-black dark:hover:text-white transition-colors">See more ⌄</button>
+          {chapters.length > 0 && (
+            <div id="paginationContainer" class="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-black/5 dark:border-white/5 transition-colors">
+               <button id="prevPageBtn" class="p-1 text-zinc-400 hover:text-black dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+               </button>
+               <div id="paginationDots" class="flex items-center gap-1.5 mx-2">
+                 <!-- Dots will be injected here -->
+               </div>
+               <button id="nextPageBtn" class="p-1 text-zinc-400 hover:text-black dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+               </button>
             </div>
           )}
         </div>
@@ -495,7 +586,7 @@ if (Astro.request.method === "POST") {
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 cursor-pointer hover:text-black dark:hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 cursor-pointer hover:text-black dark:hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                  </div>
-                 <button class="bg-indigo-600 text-white px-8 py-2 rounded-full text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">Reply</button>
+                 <button class="bg-indigo-600 text-white px-8 py-2 rounded-md text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">Reply</button>
                </div>
              </div>
            </div>
@@ -513,17 +604,17 @@ if (Astro.request.method === "POST") {
             </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
               {recommendations.map((rec) => (
-                <a href={`/series/${rec.slug}`} class="group relative rounded-md overflow-hidden aspect-[3/4] bg-white dark:bg-[#121214] border border-black/10 dark:border-white/5 hover:border-indigo-500 transition-colors shadow-lg">
+                <a href={`/series/${rec.slug}`} class="group relative rounded-lg overflow-hidden aspect-[3/4.2] bg-zinc-900 transition-all shadow-md hover:-translate-y-1">
                   {rec.cover_url ? (
-                    <img src={rec.cover_url} class="w-full h-full object-cover transition duration-500 opacity-60 group-hover:opacity-100" />
+                    <img src={rec.cover_url} alt={rec.title} class="w-full h-full object-cover" loading="lazy" />
                   ) : (
-                    <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-700 text-[10px] font-bold uppercase transition-colors">No Cover</div>
+                    <div class="w-full h-full flex items-center justify-center text-zinc-500 text-[10px] font-bold uppercase">No Cover</div>
                   )}
-                  <div class="absolute inset-0 bg-gradient-to-t from-white/95 via-white/40 dark:from-black/95 dark:via-black/40 to-transparent transition-colors"></div>
-                  <div class="absolute bottom-0 left-0 w-full p-4">
-                    <h3 class="text-black dark:text-white font-bold text-sm line-clamp-2 leading-tight mb-1.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{rec.title}</h3>
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent pointer-events-none"></div>
+                  <div class="absolute bottom-0 left-0 w-full p-3.5 md:p-4 z-10">
+                    <h3 class="text-white font-bold text-sm line-clamp-2 leading-tight mb-1.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">{rec.title}</h3>
                     <div class="flex gap-2">
-                       {rec.tags?.[0] && <span class="text-[9px] font-black text-zinc-600 dark:text-zinc-400 uppercase tracking-widest transition-colors">#{rec.tags[0]}</span>}
+                       {rec.tags?.[0] && <span class="text-[9px] font-bold text-zinc-300 uppercase tracking-widest">{rec.tags[0]}</span>}
                     </div>
                   </div>
                 </a>
