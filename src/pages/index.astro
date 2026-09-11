@@ -295,7 +295,7 @@ const popularNovels = [...novels].sort((a, b) => {
               </div>
               <div class="px-0.5">
                 <h3 class="text-zinc-900 dark:text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
-                <span class="text-zinc-600 text-[9px] font-medium">{novel.chapter_count || 0} chapters</span>
+                <span class="text-zinc-600 text-[9px] font-medium">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span>
               </div>
             </a>
           );
