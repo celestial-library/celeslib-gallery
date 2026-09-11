@@ -95,7 +95,7 @@ const popularNovels = [...novels].sort((a, b) => {
             </div>
             
             <!-- Left Side Content -->
-            <div class="relative z-10 w-[90%] md:w-[65%] h-full flex flex-col justify-end p-5 pb-6 md:p-10 md:pb-10 min-w-0 pointer-events-none">
+            <div class="relative z-10 w-[90%] md:w-[65%] h-full flex flex-col justify-end p-5 pb-6 md:py-10 md:pr-10 md:pl-20 min-w-0 pointer-events-none">
               <div class="flex flex-wrap gap-2 mb-2 pointer-events-auto">
                 {novel.tags?.slice(0, 2).map((tag: string) => (
                   <span class="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">{tag}</span>
@@ -372,49 +372,201 @@ const popularNovels = [...novels].sort((a, b) => {
 </MainLayout>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    // Hero Auto-scroll logic (Infinite Loop)
-    const heroCarousel = document.getElementById('hero-carousel');
-    if (heroCarousel && heroCarousel.children.length > 0) {
-      let autoPlayInterval;
-      const totalItems = heroCarousel.children.length;
-      const halfCount = totalItems / 2;
-      
-      const scrollNext = () => {
-        const itemWidth = heroCarousel.children[0].offsetWidth + parseFloat(getComputedStyle(heroCarousel).gap || 0);
-        
-        // If we are at or past the clone boundary, silently jump back
-        if (heroCarousel.scrollLeft >= itemWidth * halfCount - 5) {
-          heroCarousel.style.scrollBehavior = 'auto'; // Disable smooth scroll temporarily
-          heroCarousel.scrollLeft -= (itemWidth * halfCount);
-          heroCarousel.offsetHeight; // Force layout recalculation
-          heroCarousel.style.scrollBehavior = 'smooth';
+  function initHeroCarousel() {
+    const wrapper = document.getElementById('hero-carousel-wrapper');
+    const carousel = document.getElementById('hero-carousel');
+    const prevBtn = document.getElementById('hero-prev-btn');
+    const nextBtn = document.getElementById('hero-next-btn');
+    const counter = document.getElementById('hero-slide-counter');
+    const dots = document.querySelectorAll('.hero-dot');
+
+    if (!carousel || carousel.children.length === 0) return;
+
+    const totalSlides = carousel.children.length;
+    let currentIndex = 0;
+    let autoPlayTimer: any = null;
+
+    function updateIndicators(index: number) {
+      if (counter) {
+        counter.textContent = `${index + 1} / ${totalSlides}`;
+      }
+      dots.forEach((dot, idx) => {
+        if (idx === index) {
+          dot.classList.remove('w-1.5', 'bg-white/40');
+          dot.classList.add('w-5', 'bg-indigo-500');
+        } else {
+          dot.classList.remove('w-5', 'bg-indigo-500');
+          dot.classList.add('w-1.5', 'bg-white/40');
         }
-        
-        // Now scroll to the next item
-        const nextScroll = heroCarousel.scrollLeft + itemWidth;
-        heroCarousel.scrollTo({ left: nextScroll, behavior: 'smooth' });
-      };
-
-      const startAutoPlay = () => {
-        clearInterval(autoPlayInterval); // Prevent multiple intervals
-        heroCarousel.style.scrollBehavior = 'smooth';
-        autoPlayInterval = setInterval(scrollNext, 4000);
-      };
-
-      const stopAutoPlay = () => {
-        clearInterval(autoPlayInterval);
-      };
-
-      startAutoPlay();
-      
-      heroCarousel.addEventListener('mouseenter', stopAutoPlay);
-      heroCarousel.addEventListener('mouseleave', startAutoPlay);
-      heroCarousel.addEventListener('touchstart', stopAutoPlay, { passive: true });
-      heroCarousel.addEventListener('touchend', startAutoPlay, { passive: true });
+      });
     }
 
-    // Popular tabs — toggle active styling
+    function goToSlide(index: number, smooth: boolean = true) {
+      if (index < 0) index = totalSlides - 1;
+      if (index >= totalSlides) index = 0;
+      currentIndex = index;
+
+      const targetChild = carousel.children[currentIndex] as HTMLElement;
+      if (targetChild) {
+        const targetLeft = targetChild.offsetLeft - carousel.offsetLeft;
+        carousel.scrollTo({
+          left: targetLeft,
+          behavior: smooth ? 'smooth' : 'auto'
+        });
+      }
+      updateIndicators(currentIndex);
+    }
+
+    function nextSlide() {
+      goToSlide(currentIndex + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentIndex - 1);
+    }
+
+    function startAutoPlay() {
+      stopAutoPlay();
+      autoPlayTimer = setInterval(nextSlide, 5000);
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+    }
+
+    // Button event listeners
+    if (prevBtn) {
+      prevBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        prevSlide();
+        startAutoPlay();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        nextSlide();
+        startAutoPlay();
+      });
+    }
+
+    // Dot click listeners
+    dots.forEach((dot) => {
+      dot.addEventListener('click', (e) => {
+        e.preventDefault();
+        const dotIndex = parseInt((dot as HTMLElement).dataset.dotIndex || '0', 10);
+        goToSlide(dotIndex);
+        startAutoPlay();
+      });
+    });
+
+    // Mouse Drag to Slide for Desktop
+    let isMouseDown = false;
+    let startX = 0;
+    let scrollStart = 0;
+    let draggedDistance = 0;
+    let isDragging = false;
+
+    carousel.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return; // Only left click
+      isMouseDown = true;
+      isDragging = false;
+      draggedDistance = 0;
+      startX = e.pageX - carousel.offsetLeft;
+      scrollStart = carousel.scrollLeft;
+      stopAutoPlay();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isMouseDown) return;
+      const currentX = e.pageX - carousel.offsetLeft;
+      draggedDistance = currentX - startX;
+      if (Math.abs(draggedDistance) > 8) {
+        isDragging = true;
+        carousel.classList.add('cursor-grabbing');
+        carousel.classList.remove('cursor-grab', 'scroll-smooth');
+        carousel.scrollLeft = scrollStart - draggedDistance;
+      }
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (!isMouseDown) return;
+      isMouseDown = false;
+      carousel.classList.remove('cursor-grabbing');
+      carousel.classList.add('cursor-grab', 'scroll-smooth');
+
+      if (isDragging) {
+        if (draggedDistance < -60) {
+          nextSlide();
+        } else if (draggedDistance > 60) {
+          prevSlide();
+        } else {
+          goToSlide(currentIndex);
+        }
+        setTimeout(() => {
+          isDragging = false;
+        }, 50);
+      }
+      startAutoPlay();
+    });
+
+    // Prevent link navigation if drag occurred
+    carousel.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (Math.abs(draggedDistance) > 10) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      });
+    });
+
+    // Scroll listener for manual swipe (mobile touch / trackpad)
+    let scrollTimeout: any = null;
+    carousel.addEventListener('scroll', () => {
+      if (isMouseDown) return;
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        const itemWidth = (carousel.children[0] as HTMLElement)?.offsetWidth || 1;
+        const gap = 16;
+        const approxIndex = Math.round(carousel.scrollLeft / (itemWidth + gap));
+        if (approxIndex >= 0 && approxIndex < totalSlides && approxIndex !== currentIndex) {
+          currentIndex = approxIndex;
+          updateIndicators(currentIndex);
+        }
+      }, 100);
+    }, { passive: true });
+
+    // Hover pauses auto-play
+    if (wrapper) {
+      wrapper.addEventListener('mouseenter', stopAutoPlay);
+      wrapper.addEventListener('mouseleave', startAutoPlay);
+      wrapper.addEventListener('touchstart', stopAutoPlay, { passive: true });
+      wrapper.addEventListener('touchend', startAutoPlay, { passive: true });
+    }
+
+    // Keyboard Arrow navigation when focused
+    wrapper?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        prevSlide();
+        startAutoPlay();
+      } else if (e.key === 'ArrowRight') {
+        nextSlide();
+        startAutoPlay();
+      }
+    });
+
+    // Start auto-play
+    startAutoPlay();
+    updateIndicators(0);
+  }
+
+  function initPopularTabs() {
     const popTabs = document.querySelectorAll('#pop-tabs button');
     popTabs.forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -426,5 +578,14 @@ const popularNovels = [...novels].sort((a, b) => {
         tab.classList.add('bg-indigo-600', 'border-indigo-600', 'text-white');
       });
     });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initHeroCarousel();
+    initPopularTabs();
+  });
+  document.addEventListener('astro:after-swap', () => {
+    initHeroCarousel();
+    initPopularTabs();
   });
 </script>

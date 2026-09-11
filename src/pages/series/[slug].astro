@@ -2,7 +2,7 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import { supabase, supabaseAdmin } from '../../lib/supabase';
 import MorphIcon from 'morphicons/astro';
-import { Bookmark, Check, Search, X, ArrowDownWideNarrow, ArrowDownNarrowWide } from 'lucide';
+import { Bookmark, Check, Search, X, ArrowDownWideNarrow, ArrowDownNarrowWide, ChevronRight } from 'lucide';
 
 const { slug } = Astro.params;
 const auth = Astro.locals.auth();
@@ -578,9 +578,8 @@ if (Astro.request.method === "POST") {
                       <p class={`text-[10px] font-medium mt-0.5 transition-colors ${isRead ? 'text-zinc-300 dark:text-zinc-700' : 'text-zinc-500 dark:text-zinc-600'}`}>{new Date(chapter.created_at).toLocaleDateString('id-ID')}</p>
                     </div>
                   </div>
-                  <div class="flex items-center gap-3">
-                    {isRead && <span class="text-[9px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 rounded-sm">Read</span>}
-                    <svg xmlns="http://www.w3.org/2000/svg" class={`h-5 w-5 transition-colors ${isRead ? 'text-zinc-300 dark:text-zinc-700' : 'text-zinc-400 dark:text-zinc-700 group-hover:text-black dark:group-hover:text-white'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                  <div class={`transition-colors flex items-center justify-center ${isRead ? 'text-indigo-600 dark:text-indigo-400 opacity-70' : 'text-zinc-400 dark:text-zinc-600 group-hover:text-black dark:group-hover:text-white'}`}>
+                    <MorphIcon icon={isRead ? Check : ChevronRight} size={20} />
                   </div>
                 </a>
               );
