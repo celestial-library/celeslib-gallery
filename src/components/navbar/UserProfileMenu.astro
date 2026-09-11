@@ -1,0 +1,234 @@
+---
+import { SignOutButton } from '@clerk/astro/components';
+
+interface Props {
+  user: any;
+  role?: string;
+  align?: 'right' | 'left';
+}
+
+const { user, role = 'reader', align = 'right' } = Astro.props;
+
+const username = user?.username || user?.firstName || 'Pengguna';
+const email = user?.emailAddresses?.[0]?.emailAddress || '';
+const avatarUrl = user?.imageUrl;
+const initial = username.charAt(0).toUpperCase();
+
+const isAdmin = role === 'admin';
+const isAuthor = role === 'author' || role === 'admin';
+---
+
+<div class="relative inline-flex items-center shrink-0" id="user-profile-menu-container">
+  <!-- Trigger Button: Avatar -->
+  <button 
+    type="button" 
+    id="user-profile-btn"
+    aria-expanded="false"
+    aria-haspopup="true"
+    aria-label="Menu Pengguna"
+    class="relative flex items-center justify-center rounded-full p-0.5 transition-all duration-200 hover:ring-2 hover:ring-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shrink-0"
+  >
+    {avatarUrl ? (
+      <img 
+        src={avatarUrl} 
+        alt={username} 
+        class="w-8.5 h-8.5 md:w-9 md:h-9 rounded-full object-cover border border-zinc-200 dark:border-white/10 shadow-sm"
+        loading="eager"
+        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+      />
+    ) : null}
+    <div class={`w-8.5 h-8.5 md:w-9 md:h-9 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-500 text-white font-bold text-sm flex items-center justify-center border border-white/20 shadow-sm ${avatarUrl ? 'hidden' : ''}`}>
+      {initial}
+    </div>
+  </button>
+
+  <!-- Dropdown Menu Popover -->
+  <div 
+    id="user-profile-dropdown"
+    class={`hidden absolute top-full ${align === 'right' ? 'right-0' : 'left-0'} mt-2.5 w-64 md:w-72 bg-white dark:bg-[#121214] border border-zinc-200 dark:border-white/10 rounded-xl shadow-2xl z-[100] py-2 origin-top-right transition-all duration-150 transform opacity-0 scale-95`}
+    role="menu"
+    aria-orientation="vertical"
+  >
+    <!-- User Info Header -->
+    <div class="px-4 py-3 border-b border-zinc-100 dark:border-white/5 flex items-center gap-3">
+      {avatarUrl ? (
+        <img 
+          src={avatarUrl} 
+          alt="" 
+          class="w-10 h-10 rounded-full object-cover border border-zinc-200 dark:border-white/10 shrink-0" 
+        />
+      ) : (
+        <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">
+          {initial}
+        </div>
+      )}
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-bold text-zinc-900 dark:text-white truncate leading-tight">{username}</p>
+        {email && (
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5 leading-tight">{email}</p>
+        )}
+        <div class="mt-1.5 flex items-center">
+          {isAdmin ? (
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider uppercase bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              Super Admin
+            </span>
+          ) : isAuthor ? (
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              Author
+            </span>
+          ) : (
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold tracking-wider uppercase bg-zinc-500/10 text-zinc-400 border border-zinc-500/20">
+              Reader
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <div class="py-1.5">
+      <a 
+        href="/library" 
+        class="flex items-center gap-3 px-4 py-2 text-xs md:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition"
+        role="menuitem"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span>My Library</span>
+      </a>
+
+      {isAuthor && (
+        <a 
+          href="/author" 
+          class="flex items-center gap-3 px-4 py-2 text-xs md:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition"
+          role="menuitem"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          <span>Studio Author</span>
+        </a>
+      )}
+
+      {isAdmin && (
+        <a 
+          href="/admin" 
+          class="flex items-center gap-3 px-4 py-2 text-xs md:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition"
+          role="menuitem"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>Panel Admin</span>
+        </a>
+      )}
+
+      <!-- Kelola Akun (Clerk modal trigger) -->
+      <button 
+        type="button" 
+        id="clerk-manage-account-btn"
+        class="w-full flex items-center gap-3 px-4 py-2 text-xs md:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition text-left cursor-pointer"
+        role="menuitem"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Kelola Akun</span>
+      </button>
+    </div>
+
+    <!-- Divider & Sign Out -->
+    <div class="pt-1 border-t border-zinc-100 dark:border-white/5">
+      <SignOutButton redirectUrl="/" asChild>
+        <button 
+          type="button" 
+          class="w-full flex items-center gap-3 px-4 py-2 text-xs md:text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition text-left cursor-pointer"
+          role="menuitem"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Keluar</span>
+        </button>
+      </SignOutButton>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function setupUserMenu() {
+    function init() {
+      const container = document.getElementById('user-profile-menu-container');
+      const btn = document.getElementById('user-profile-btn');
+      const dropdown = document.getElementById('user-profile-dropdown');
+      const manageAccountBtn = document.getElementById('clerk-manage-account-btn');
+
+      if (!btn || !dropdown) return;
+
+      let isOpen = false;
+
+      function openMenu() {
+        isOpen = true;
+        btn.setAttribute('aria-expanded', 'true');
+        dropdown.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          dropdown.classList.remove('opacity-0', 'scale-95');
+          dropdown.classList.add('opacity-100', 'scale-100');
+        });
+      }
+
+      function closeMenu() {
+        if (!isOpen) return;
+        isOpen = false;
+        btn.setAttribute('aria-expanded', 'false');
+        dropdown.classList.remove('opacity-100', 'scale-100');
+        dropdown.classList.add('opacity-0', 'scale-95');
+        setTimeout(() => {
+          if (!isOpen) dropdown.classList.add('hidden');
+        }, 150);
+      }
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isOpen) closeMenu();
+        else openMenu();
+      });
+
+      // Handle manage account click via Clerk
+      if (manageAccountBtn) {
+        manageAccountBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeMenu();
+          if (window.Clerk && typeof window.Clerk.openUserProfile === 'function') {
+            window.Clerk.openUserProfile();
+          } else {
+            console.warn('Clerk is not yet loaded on this page.');
+          }
+        });
+      }
+
+      // Close on click outside
+      document.addEventListener('click', (e) => {
+        if (isOpen && container && !container.contains(e.target)) {
+          closeMenu();
+        }
+      });
+
+      // Close on escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) {
+          closeMenu();
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+    document.addEventListener('astro:after-swap', init);
+  })();
+</script>

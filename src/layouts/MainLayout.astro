@@ -9,6 +9,7 @@ import { supabase, supabaseAdmin } from '../lib/supabase';
 import Footer from '../components/Footer.astro';
 import MorphIcon from 'morphicons/astro';
 import { Search, X } from 'lucide';
+import UserProfileMenu from '../components/navbar/UserProfileMenu.astro';
 interface Props {
   title?: string;
   hideNav?: boolean;
@@ -33,6 +34,8 @@ const isFullWidth = fullWidth || isSeriesPage || isStudioPage;
 const isSearchPage = Astro.url.pathname.startsWith('/search');
 const user = await Astro.locals.currentUser();
 
+let userRole = 'reader';
+
 if (auth?.userId && user) {
   const userEmail = user.emailAddresses[0]?.emailAddress;
   
@@ -55,6 +58,7 @@ if (auth?.userId && user) {
   const roleToSet = existingProfile?.role 
     ? existingProfile.role 
     : (adminEmails.includes(userEmail) ? 'admin' : 'reader');
+  userRole = roleToSet;
 
   // 3. SINKRONISASI AMAN (menggunakan admin client agar bypass RLS)
   const { error } = await supabaseAdmin
@@ -97,9 +101,13 @@ if (auth?.userId && user) {
           <Show when="signed-in">
             <a href="/library" class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition hidden sm:block">My Library</a>
 
-            <div class="flex items-center justify-center shrink-0 min-w-[36px] min-h-[36px]">
-              <UserButton />
-            </div>
+            {user ? (
+              <UserProfileMenu user={user} role={userRole} />
+            ) : (
+              <div class="flex items-center justify-center shrink-0 min-w-[36px] min-h-[36px]">
+                <UserButton />
+              </div>
+            )}
           </Show>
         </div>
 

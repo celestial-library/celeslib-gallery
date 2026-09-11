@@ -67,24 +67,40 @@ const popularNovels = [...novels].sort((a, b) => {
 <MainLayout>
   <!-- ═══════════════ HERO CAROUSEL (NOVELPIA STYLE) ═══════════════ -->
   {heroNovels.length > 0 && (
-    <div class="relative w-full mb-4">
-      <div class="flex overflow-x-auto pb-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden gap-4" id="hero-carousel" style="-ms-overflow-style: none; scrollbar-width: none;">
-        {[...heroNovels, ...heroNovels].map((novel, index) => (
-          <a href={`/series/${novel.slug}`} class={`relative w-full shrink-0 snap-center rounded-xl overflow-hidden bg-[#18181a] border border-white/5 h-[240px] md:h-[320px] flex items-center`}>
-            <!-- Background Image (Masked Fade without full blur) -->
+    <div class="relative w-full mb-6 group select-none" id="hero-carousel-wrapper">
+      <!-- Carousel Container -->
+      <div 
+        class="flex overflow-x-auto pb-1 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden gap-4 cursor-grab active:cursor-grabbing scroll-smooth" 
+        id="hero-carousel" 
+        style="-ms-overflow-style: none; scrollbar-width: none;"
+      >
+        {heroNovels.map((novel, index) => (
+          <a 
+            href={`/series/${novel.slug}`} 
+            data-hero-slide={index}
+            class="relative w-full shrink-0 snap-center rounded-xl overflow-hidden bg-[#18181a] border border-white/5 h-[240px] md:h-[340px] flex items-center group/card transition-all"
+            draggable="false"
+          >
+            <!-- Background Image (Masked Fade) -->
             <div class="absolute inset-0 z-0 pointer-events-none" style="-webkit-mask-image: radial-gradient(ellipse at 100% 20%, black 20%, transparent 75%); mask-image: radial-gradient(ellipse at 100% 20%, black 20%, transparent 75%);">
               {novel.cover_url && (
-                <img src={novel.cover_url} alt="" class="w-full h-full object-cover object-[center_20%] opacity-80" />
+                <img 
+                  src={novel.cover_url} 
+                  alt="" 
+                  class="w-full h-full object-cover object-[center_20%] opacity-80 transition-opacity duration-300 pointer-events-none" 
+                  loading="eager"
+                  draggable="false"
+                />
               )}
             </div>
             
             <!-- Left Side Content -->
-            <div class="relative z-10 w-[90%] md:w-[65%] h-full flex flex-col justify-end p-5 pb-6 md:p-10 md:pb-10 min-w-0">
-              <div class="flex flex-wrap gap-2 mb-2">
+            <div class="relative z-10 w-[90%] md:w-[65%] h-full flex flex-col justify-end p-5 pb-6 md:p-10 md:pb-10 min-w-0 pointer-events-none">
+              <div class="flex flex-wrap gap-2 mb-2 pointer-events-auto">
                 {novel.tags?.slice(0, 2).map((tag: string) => (
-                  <span class="bg-indigo-500/10 text-indigo-500 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">{tag}</span>
+                  <span class="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">{tag}</span>
                 ))}
-                <span class="bg-green-500/10 text-green-500 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">{novel.status}</span>
+                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">{novel.status}</span>
               </div>
               <h1 class="text-2xl md:text-4xl font-black text-white mb-2 leading-tight tracking-tight line-clamp-2 drop-shadow-md">{novel.title}</h1>
               <p class="text-zinc-400 text-xs md:text-sm leading-relaxed max-w-xl line-clamp-2 md:line-clamp-3">{novel.description}</p>
@@ -92,38 +108,45 @@ const popularNovels = [...novels].sort((a, b) => {
           </a>
         ))}
       </div>
-      
-      <!-- Custom CSS for thin scrollbar -->
-      <style>
-        .custom-thin-scrollbar::-webkit-scrollbar {
-          height: 6px;
-        }
-        .custom-thin-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .custom-thin-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(100, 100, 100, 0.2);
-          border-radius: 10px;
-        }
-        .custom-thin-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(100, 100, 100, 0.5);
-        }
-        .dark .custom-thin-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.1);
-        }
-        .dark .custom-thin-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(255, 255, 255, 0.3);
-        }
-        @media (max-width: 639px) {
-          .mobile-hide-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-          }
-          .mobile-hide-scrollbar::-webkit-scrollbar {
-            display: none;
-          }
-        }
-      </style>
+
+      <!-- Navigation Arrow: Previous -->
+      <button 
+        type="button" 
+        id="hero-prev-btn" 
+        class="hidden sm:flex absolute left-3 md:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/10 items-center justify-center shadow-xl transition-all duration-200 opacity-70 hover:opacity-100 hover:scale-105 active:scale-95 cursor-pointer focus:opacity-100 focus:outline-none"
+        aria-label="Slide sebelumnya"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 md:w-6 md:h-6 -ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <!-- Navigation Arrow: Next -->
+      <button 
+        type="button" 
+        id="hero-next-btn" 
+        class="hidden sm:flex absolute right-3 md:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/10 items-center justify-center shadow-xl transition-all duration-200 opacity-70 hover:opacity-100 hover:scale-105 active:scale-95 cursor-pointer focus:opacity-100 focus:outline-none"
+        aria-label="Slide berikutnya"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 md:w-6 md:h-6 -mr-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
+      <!-- Indicators: Dots & Slide Counter -->
+      <div class="absolute bottom-4 right-4 md:bottom-6 md:right-6 z-20 flex items-center gap-2.5 bg-black/60 backdrop-blur-md border border-white/10 rounded-full px-3 py-1.5 shadow-lg">
+        <span id="hero-slide-counter" class="text-[11px] font-mono font-bold text-white/90">1 / {heroNovels.length}</span>
+        <div class="flex items-center gap-1.5" id="hero-dots-container">
+          {heroNovels.map((_, index) => (
+            <button
+              type="button"
+              data-dot-index={index}
+              class={`hero-dot h-1.5 rounded-full transition-all duration-300 cursor-pointer ${index === 0 ? 'w-5 bg-indigo-500' : 'w-1.5 bg-white/40 hover:bg-white/70'}`}
+              aria-label={`Pindah ke slide ${index + 1}`}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   )}
 

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import AdminSidebar from '../components/admin/AdminSidebar.astro';
 import { Show, UserButton } from '@clerk/astro/components';
+import UserProfileMenu from '../components/navbar/UserProfileMenu.astro';
 
 interface Props {
   title: string;
@@ -44,7 +45,11 @@ const user = await Astro.locals.currentUser();
                 <p class="text-xs font-bold text-white leading-none">{user?.username || user?.firstName}</p>
                 <p class="text-[9px] font-mono text-indigo-400 uppercase tracking-wider mt-1">Super Admin</p>
               </div>
-              <UserButton />
+              {user ? (
+                <UserProfileMenu user={user} role="admin" />
+              ) : (
+                <UserButton />
+              )}
             </Show>
           </div>
         </nav>
