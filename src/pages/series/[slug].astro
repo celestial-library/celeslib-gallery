@@ -343,6 +343,38 @@ if (Astro.request.method === "POST") {
         });
       }
 
+      // === SWIPE LOGIC ===
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      container.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      container.addEventListener('touchend', e => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+      }, { passive: true });
+
+      function handleSwipe() {
+        const threshold = 50; // minimum distance to be considered a swipe
+        const diff = touchEndX - touchStartX;
+        
+        if (diff < -threshold) {
+          // Swiped left -> next page
+          if (nextPageBtn && !nextPageBtn.disabled) {
+            currentPage++;
+            renderVisibility();
+          }
+        } else if (diff > threshold) {
+          // Swiped right -> prev page
+          if (prevPageBtn && !prevPageBtn.disabled) {
+            currentPage--;
+            renderVisibility();
+          }
+        }
+      }
+
       // === SORT LOGIC ===
       if (sortBtn) {
         sortBtn.addEventListener('click', () => {
