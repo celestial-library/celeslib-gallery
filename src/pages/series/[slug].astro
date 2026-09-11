@@ -438,11 +438,11 @@ if (Astro.request.method === "POST") {
         </div>
 
         <div class="flex flex-wrap gap-2">
-           <span class="bg-white dark:bg-black border border-black/10 dark:border-white/5 text-zinc-700 dark:text-zinc-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
+           <span class="grow text-center bg-white dark:bg-black border border-black/10 dark:border-white/5 text-zinc-700 dark:text-zinc-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
              {novel.status}
            </span>
            {novel.tags?.map((tag: string) => (
-             <span class="bg-white dark:bg-black border border-black/10 dark:border-white/5 text-zinc-700 dark:text-zinc-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
+             <span class="grow text-center bg-white dark:bg-black border border-black/10 dark:border-white/5 text-zinc-700 dark:text-zinc-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
                {tag}
              </span>
            ))}
