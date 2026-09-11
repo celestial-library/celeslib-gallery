@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import { supabase } from '../lib/supabase';
+import { timeAgo } from '../lib/date';
 import MorphIcon from 'morphicons/astro';
 import { SlidersHorizontal, X } from 'lucide';
 
@@ -113,24 +114,6 @@ const getPageUrl = (pageNumber: number) => {
 
 const allTypes = ['Comic', 'Novel']; // Disesuaikan dengan referensi gambar
 const allStatuses = ['Ongoing', 'Completed', 'Hiatus', 'Dropped'];
-
-// PERBAIKAN: Mengembalikan fungsi timeAgo yang hilang
-function timeAgo(dateString: string) {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  const seconds = Math.floor((new Date().getTime() - date.getTime()) / 1000);
-  let interval = seconds / 31536000;
-  if (interval > 1) return Math.floor(interval) + " tahun lalu";
-  interval = seconds / 2592000;
-  if (interval > 1) return Math.floor(interval) + " bulan lalu";
-  interval = seconds / 86400;
-  if (interval > 1) return Math.floor(interval) + " hari lalu";
-  interval = seconds / 3600;
-  if (interval > 1) return Math.floor(interval) + " jam lalu";
-  interval = seconds / 60;
-  if (interval > 1) return Math.floor(interval) + " menit lalu";
-  return "Baru saja";
-}
 
 function formatCompact(num: number) {
   return Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(num || 0).toLowerCase();

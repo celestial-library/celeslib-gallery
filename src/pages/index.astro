@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import { supabase } from '../lib/supabase';
+import { timeAgo } from '../lib/date';
 
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
@@ -48,18 +49,6 @@ const novels = allNovels || [];
 // ──────────────────────────────────────────
 function getLatestChapter(novel: any): number {
   return novel.latest_chapter_number || 0;
-}
-
-function timeAgo(dateStr: string): string {
-  const now = new Date();
-  const date = new Date(dateStr);
-  const diffMs = now.getTime() - date.getTime();
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-  if (diffHours < 1) return 'Baru saja';
-  if (diffHours < 24) return `${diffHours} jam lalu`;
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays < 7) return `${diffDays} hari lalu`;
-  return `${Math.floor(diffDays / 7)} minggu lalu`;
 }
 
 // ──────────────────────────────────────────

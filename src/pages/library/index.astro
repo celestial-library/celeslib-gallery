@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { supabase, supabaseAdmin } from '../../lib/supabase';
+import { timeAgo } from '../../lib/date';
 
 // 1. Proteksi Halaman
 const auth = Astro.locals.auth();
@@ -91,23 +92,6 @@ if (sortBy === 'recently_updated') {
 } else {
   const dateField = activeTab === 'history' ? 'updated_at' : 'created_at';
   displayItems.sort((a: any, b: any) => new Date(b[dateField]).getTime() - new Date(a[dateField]).getTime());
-}
-
-function timeAgo(dateString: string) {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  const seconds = Math.floor((new Date().getTime() - date.getTime()) / 1000);
-  let interval = seconds / 31536000;
-  if (interval > 1) return Math.floor(interval) + " tahun lalu";
-  interval = seconds / 2592000;
-  if (interval > 1) return Math.floor(interval) + " bulan lalu";
-  interval = seconds / 86400;
-  if (interval > 1) return Math.floor(interval) + " hari lalu";
-  interval = seconds / 3600;
-  if (interval > 1) return Math.floor(interval) + " jam lalu";
-  interval = seconds / 60;
-  if (interval > 1) return Math.floor(interval) + " menit lalu";
-  return "Baru saja";
 }
 ---
 
