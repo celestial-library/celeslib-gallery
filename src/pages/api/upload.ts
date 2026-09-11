@@ -30,7 +30,16 @@ export const POST: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Ukuran file melebihi batas maksimal 5 MB' }), { status: 400 });
     }
 
-    // 4. Ekstraksi Ekstensi & Pembuatan Key Unik
+    // 4. Ekstraksi Ekstensi & Tipe Aset (Folder Routing)
+    const rawType = (formData.get('type')?.toString() || new URL(request.url).searchParams.get('type') || 'cover').toLowerCase();
+    const validFolders: Record<string, string> = {
+      cover: 'covers',
+      banner: 'banners',
+      illustration: 'illustrations',
+      avatar: 'avatars',
+    };
+    const folder = validFolders[rawType] || 'covers';
+
     const extensionMap: Record<string, string> = {
       'image/jpeg': 'jpg',
       'image/png': 'png',
@@ -38,7 +47,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       'image/gif': 'gif',
     };
     const ext = extensionMap[file.type] || 'jpg';
-    const filename = `covers/${crypto.randomUUID()}.${ext}`;
+    const filename = `${folder}/${crypto.randomUUID()}.${ext}`;
 
     // 5. Akses Cloudflare R2 Binding via modern 'cloudflare:workers' (Astro v6)
     let bucket: any;
@@ -49,11 +58,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     if (!bucket) {
-      console.warn('R2 ASSETS_BUCKET binding tidak aktif (local dev). Menyimpan file ke public/uploads/covers/ secara lokal.');
+      console.warn(`R2 ASSETS_BUCKET binding tidak aktif (local dev). Menyimpan file ke public/uploads/${folder}/ secara lokal.`);
       try {
         const fs = await import('node:fs/promises');
         const path = await import('node:path');
-        const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'covers');
+        const uploadDir = path.join(process.cwd(), 'public', 'uploads', folder);
         await fs.mkdir(uploadDir, { recursive: true });
         const localFileName = `${crypto.randomUUID()}.${ext}`;
         const filePath = path.join(uploadDir, localFileName);
@@ -62,8 +71,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
         return new Response(JSON.stringify({
           success: true,
-          url: `/uploads/covers/${localFileName}`,
-          filename: `covers/${localFileName}`,
+          url: `/uploads/${folder}/${localFileName}`,
+          filename: `${folder}/${localFileName}`,
           isLocal: true,
         }), { status: 200 });
       } catch (localErr: any) {

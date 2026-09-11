@@ -9,6 +9,7 @@ const userId = auth?.userId;
 // Edge Caching untuk pengunjung publik (anonim)
 if (!userId) {
   Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
+  Astro.response.headers.set('Vary', 'Accept-Encoding, Cookie');
 }
 
 // ──────────────────────────────────────────

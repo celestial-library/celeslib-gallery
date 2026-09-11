@@ -11,7 +11,8 @@ const userId = auth?.userId;
 
 // Edge Caching untuk pengunjung publik (anonim) pada request GET
 if (!userId && Astro.request.method === "GET") {
-  Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
+  Astro.response.headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
+  Astro.response.headers.set('Vary', 'Accept-Encoding, Cookie');
 }
 
 // 1. LOGIKA POST: Menerima Komentar Baru

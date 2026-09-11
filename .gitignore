@@ -40,6 +40,6 @@ TASK_*.md
 firewall-events-*.json
 
 # Local uploaded assets
-public/uploads/covers/*
-!public/uploads/covers/.gitkeep
+public/uploads/*/*
+!public/uploads/*/.gitkeep
 

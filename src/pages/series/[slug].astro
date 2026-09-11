@@ -11,13 +11,14 @@ const userId = auth?.userId;
 // Edge Caching untuk pengunjung publik (anonim) pada request GET
 if (!userId && Astro.request.method === 'GET') {
   Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
+  Astro.response.headers.set('Vary', 'Accept-Encoding, Cookie');
 }
 
 // 1. Fetch Data Novel Utama (Optimized: specific columns, filter published chapters)
 const { data: novel, error } = await supabase
   .from('novels')
   .select(`
-    id, title, slug, cover_url, status, tags, description, views, author_id, chapter_count, latest_chapter_number,
+    id, title, slug, cover_url, banner_url, status, tags, description, views, author_id, chapter_count, latest_chapter_number,
     profiles ( username, avatar_url ),
     chapters ( id, title, chapter_number, created_at, status )
   `)
