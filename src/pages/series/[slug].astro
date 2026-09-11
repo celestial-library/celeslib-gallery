@@ -97,14 +97,29 @@ if (Astro.request.method === "POST") {
   </div>
 
   <!-- Hero Header -->
-  <div class="relative w-full min-h-[300px] md:min-h-[400px] overflow-hidden pt-24 pb-8 flex flex-col justify-end">
-    <!-- Blurred Background -->
-    {novel.cover_url && (
+  <div class="relative w-full min-h-[340px] md:min-h-[460px] overflow-hidden pt-24 pb-10 flex flex-col justify-end">
+    <!-- Hero Backdrop / Banner -->
+    {novel.banner_url ? (
+      <div class="absolute inset-0 z-0 pointer-events-none">
+        <div class="absolute inset-0 bg-[#0a0a0a]"></div>
+        <img 
+          src={novel.banner_url} 
+          alt={novel.title} 
+          class="w-full h-full object-cover object-center scale-105 transition-transform duration-1000 ease-out" 
+        />
+        <!-- Multi-layer gradient overlays untuk keterbacaan teks maksimal -->
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-50 dark:from-[#0a0a0a] via-black/60 to-black/30"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
+        <div class="absolute inset-0 backdrop-blur-[1px]"></div>
+      </div>
+    ) : novel.cover_url ? (
       <div class="absolute inset-0 z-0 pointer-events-none">
         <div class="absolute inset-0 bg-[#0a0a0a]"></div>
         <img src={novel.cover_url} alt="" class="w-full h-full object-cover blur-[50px] opacity-80 transform scale-150" />
-        <div class="absolute inset-0 bg-black/50"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-50 dark:from-[#0a0a0a] via-black/70 to-black/30"></div>
       </div>
+    ) : (
+      <div class="absolute inset-0 z-0 bg-gradient-to-b from-zinc-900 to-[#0a0a0a]"></div>
     )}
     
     <!-- Hero Content -->

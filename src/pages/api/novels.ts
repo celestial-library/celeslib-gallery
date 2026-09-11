@@ -14,6 +14,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const title = formData.get('title')?.toString();
     const description = formData.get('description')?.toString() || '';
     const cover_url = formData.get('cover_url')?.toString() || '';
+    const banner_url = formData.get('banner_url')?.toString() || null;
     
     // Tag biasanya dipisah koma (misal: "Action, Fantasy, Romance")
     const tagsString = formData.get('tags')?.toString() || '';
@@ -39,6 +40,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         slug,
         description,
         cover_url,
+        banner_url,
         tags,
         status: 'pending' // WAJIB 'pending' agar melewati meja admin dulu
       })
