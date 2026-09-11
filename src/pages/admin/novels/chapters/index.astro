@@ -61,11 +61,28 @@ if (novelError || !novel) {
     </a>
   </div>
 
-  <div class="bg-[#121214] border border-white/5 rounded-xl overflow-hidden">
+  <div class="bg-[#121214] border border-white/5 rounded-xl overflow-hidden relative">
+    
+    <!-- Bulk Delete Toolbar -->
+    <div id="bulkDeleteContainer" class="hidden absolute top-0 left-0 right-0 h-[45px] bg-indigo-900/90 backdrop-blur-sm z-10 items-center justify-between px-6 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <span id="selectedCount" class="text-xs font-bold text-white font-mono tracking-widest uppercase">0 terpilih</span>
+      </div>
+      <form id="bulkDeleteForm" action="/admin/novels/chapters/delete" method="POST" class="flex items-center">
+        <input type="hidden" name="novel_id" value={novelId} />
+        <button type="button" id="bulkDeleteBtn" class="bg-red-500/20 hover:bg-red-500/40 text-red-300 hover:text-red-100 border border-red-500/30 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Terpilih
+        </button>
+      </form>
+    </div>
+
     <div class="overflow-x-auto">
       <table class="w-full text-left text-sm">
         <thead class="bg-black/40 text-zinc-500 font-mono text-[10px] tracking-widest uppercase border-b border-white/5">
           <tr>
+            <th class="px-6 py-3.5 w-12 text-center">
+              <input type="checkbox" id="selectAll" class="rounded-sm border-white/10 bg-black/20 text-indigo-500 focus:ring-indigo-500/30 cursor-pointer" />
+            </th>
             <th class="px-6 py-3.5 w-24">Urutan</th>
             <th class="px-6 py-3.5">Judul Chapter</th>
             <th class="px-6 py-3.5 text-center">Tanggal Rilis</th>
@@ -76,6 +93,9 @@ if (novelError || !novel) {
           {chapters && chapters.length > 0 ? (
             chapters.map((ch) => (
               <tr class="hover:bg-white/[0.02] transition group">
+                <td class="px-6 py-3.5 text-center">
+                  <input type="checkbox" value={ch.id} class="rowCheckbox rounded-sm border-white/10 bg-black/20 text-indigo-500 focus:ring-indigo-500/30 cursor-pointer" />
+                </td>
                 <td class="px-6 py-3.5">
                   <span class="bg-white/5 text-zinc-300 font-mono text-[11px] px-2 py-0.5 rounded-sm border border-white/5">#{ch.chapter_number}</span>
                 </td>
@@ -105,7 +125,7 @@ if (novelError || !novel) {
             ))
           ) : (
             <tr>
-              <td colspan="4" class="px-6 py-16 text-center">
+              <td colspan="5" class="px-6 py-16 text-center">
                 <div class="flex flex-col items-center gap-2 opacity-30 text-zinc-400">
                     <i data-lucide="layers" class="w-8 h-8"></i>
                     <p class="text-xs font-mono uppercase tracking-widest">Belum ada bab yang diunggah</p>
@@ -117,4 +137,56 @@ if (novelError || !novel) {
       </table>
     </div>
   </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const selectAll = document.getElementById('selectAll') as HTMLInputElement;
+      const rowCheckboxes = document.querySelectorAll('.rowCheckbox') as NodeListOf<HTMLInputElement>;
+      const bulkDeleteContainer = document.getElementById('bulkDeleteContainer');
+      const selectedCount = document.getElementById('selectedCount');
+      const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+      const bulkDeleteForm = document.getElementById('bulkDeleteForm') as HTMLFormElement;
+
+      function updateUI() {
+        const checked = document.querySelectorAll('.rowCheckbox:checked').length;
+        if (checked > 0) {
+          bulkDeleteContainer?.classList.remove('hidden');
+          bulkDeleteContainer?.classList.add('flex');
+          if (selectedCount) selectedCount.textContent = `${checked} terpilih`;
+        } else {
+          bulkDeleteContainer?.classList.add('hidden');
+          bulkDeleteContainer?.classList.remove('flex');
+        }
+        if (selectAll) selectAll.checked = checked === rowCheckboxes.length && checked > 0;
+      }
+
+      selectAll?.addEventListener('change', (e) => {
+        rowCheckboxes.forEach(cb => cb.checked = (e.target as HTMLInputElement).checked);
+        updateUI();
+      });
+
+      rowCheckboxes.forEach(cb => cb.addEventListener('change', updateUI));
+
+      bulkDeleteBtn?.addEventListener('click', () => {
+        const checkedBoxes = document.querySelectorAll('.rowCheckbox:checked') as NodeListOf<HTMLInputElement>;
+        if (checkedBoxes.length === 0) return;
+        
+        if (!confirm(`Hapus ${checkedBoxes.length} bab terpilih secara permanen?`)) return;
+        
+        // Remove old inputs
+        bulkDeleteForm.querySelectorAll('input[name="ids"]').forEach(el => el.remove());
+        
+        // Add checked inputs
+        checkedBoxes.forEach(cb => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'ids';
+          input.value = cb.value;
+          bulkDeleteForm.appendChild(input);
+        });
+        
+        bulkDeleteForm.submit();
+      });
+    });
+  </script>
 </AdminLayout>

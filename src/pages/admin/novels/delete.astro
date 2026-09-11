@@ -17,9 +17,12 @@ if (profile?.role !== 'admin') {
 if (Astro.request.method === 'POST') {
   const fd = await Astro.request.formData();
   const id = fd.get('id');
+  const ids = fd.getAll('ids');
   
-  if (id) {
-    const { error } = await supabaseAdmin.from('novels').delete().eq('id', id);
+  const itemsToDelete = ids.length > 0 ? ids.map(String) : (id ? [String(id)] : []);
+  
+  if (itemsToDelete.length > 0) {
+    const { error } = await supabaseAdmin.from('novels').delete().in('id', itemsToDelete);
     if (error) console.error("Admin Delete Novel Error:", error.message);
   }
 }

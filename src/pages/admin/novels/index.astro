@@ -35,11 +35,27 @@ const { data: novels } = await supabaseAdmin
     </a>
   </div>
 
-  <div class="bg-[#121214] border border-white/5 rounded-xl overflow-hidden">
+  <div class="bg-[#121214] border border-white/5 rounded-xl overflow-hidden relative">
+    
+    <!-- Bulk Delete Toolbar -->
+    <div id="bulkDeleteContainer" class="hidden absolute top-0 left-0 right-0 h-[45px] bg-indigo-900/90 backdrop-blur-sm z-10 items-center justify-between px-5 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <span id="selectedCount" class="text-xs font-bold text-white font-mono tracking-widest uppercase">0 terpilih</span>
+      </div>
+      <form id="bulkDeleteForm" action="/admin/novels/delete" method="POST" class="flex items-center">
+        <button type="button" id="bulkDeleteBtn" class="bg-red-500/20 hover:bg-red-500/40 text-red-300 hover:text-red-100 border border-red-500/30 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Terpilih
+        </button>
+      </form>
+    </div>
+
     <div class="overflow-x-auto">
       <table class="w-full text-left text-sm text-zinc-300">
         <thead class="bg-black/40 text-zinc-500 font-mono text-[10px] tracking-widest uppercase border-b border-white/5">
           <tr>
+            <th class="px-5 py-3.5 w-12 text-center">
+              <input type="checkbox" id="selectAll" class="rounded-sm border-white/10 bg-black/20 text-indigo-500 focus:ring-indigo-500/30 cursor-pointer" />
+            </th>
             <th class="px-5 py-3.5 w-20">Cover</th>
             <th class="px-5 py-3.5">Info Novel</th>
             <th class="px-5 py-3.5 text-center">Status</th>
@@ -50,6 +66,9 @@ const { data: novels } = await supabaseAdmin
         <tbody class="divide-y divide-white/5">
             {novels?.map((n) => (
                 <tr class="hover:bg-white/[0.02] transition group">
+                <td class="px-5 py-3 text-center">
+                  <input type="checkbox" value={n.id} class="rowCheckbox rounded-sm border-white/10 bg-black/20 text-indigo-500 focus:ring-indigo-500/30 cursor-pointer" />
+                </td>
                 <td class="px-5 py-3 w-16">
                     <div class="w-10 h-14 bg-zinc-900 rounded-sm overflow-hidden border border-white/10 flex items-center justify-center">
                     {n.cover_url ? (
@@ -124,4 +143,56 @@ const { data: novels } = await supabaseAdmin
       </table>
     </div>
   </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const selectAll = document.getElementById('selectAll') as HTMLInputElement;
+      const rowCheckboxes = document.querySelectorAll('.rowCheckbox') as NodeListOf<HTMLInputElement>;
+      const bulkDeleteContainer = document.getElementById('bulkDeleteContainer');
+      const selectedCount = document.getElementById('selectedCount');
+      const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+      const bulkDeleteForm = document.getElementById('bulkDeleteForm') as HTMLFormElement;
+
+      function updateUI() {
+        const checked = document.querySelectorAll('.rowCheckbox:checked').length;
+        if (checked > 0) {
+          bulkDeleteContainer?.classList.remove('hidden');
+          bulkDeleteContainer?.classList.add('flex');
+          if (selectedCount) selectedCount.textContent = `${checked} terpilih`;
+        } else {
+          bulkDeleteContainer?.classList.add('hidden');
+          bulkDeleteContainer?.classList.remove('flex');
+        }
+        if (selectAll) selectAll.checked = checked === rowCheckboxes.length && checked > 0;
+      }
+
+      selectAll?.addEventListener('change', (e) => {
+        rowCheckboxes.forEach(cb => cb.checked = (e.target as HTMLInputElement).checked);
+        updateUI();
+      });
+
+      rowCheckboxes.forEach(cb => cb.addEventListener('change', updateUI));
+
+      bulkDeleteBtn?.addEventListener('click', () => {
+        const checkedBoxes = document.querySelectorAll('.rowCheckbox:checked') as NodeListOf<HTMLInputElement>;
+        if (checkedBoxes.length === 0) return;
+        
+        if (!confirm(`Hapus ${checkedBoxes.length} novel terpilih secara permanen?`)) return;
+        
+        // Remove old inputs
+        bulkDeleteForm.querySelectorAll('input[name="ids"]').forEach(el => el.remove());
+        
+        // Add checked inputs
+        checkedBoxes.forEach(cb => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'ids';
+          input.value = cb.value;
+          bulkDeleteForm.appendChild(input);
+        });
+        
+        bulkDeleteForm.submit();
+      });
+    });
+  </script>
 </AdminLayout>
