@@ -1,6 +1,8 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import { supabase } from '../lib/supabase';
+import MorphIcon from 'morphicons/astro';
+import { SlidersHorizontal, X } from 'lucide';
 
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
@@ -20,6 +22,7 @@ const typeFilter = Astro.url.searchParams.get('type') || 'all';
 const statusFilter = Astro.url.searchParams.get('status') || 'all';
 const includeGenres = Astro.url.searchParams.getAll('include_genre');
 const excludeGenres = Astro.url.searchParams.getAll('exclude_genre');
+const isFilterOpen = (typeFilter !== 'all' || statusFilter !== 'all' || includeGenres.length > 0 || excludeGenres.length > 0 || orderBy !== 'latest');
 
 // 2. Batas Item Per Halaman
 const ITEMS_PER_PAGE = 20;
@@ -149,8 +152,8 @@ function formatCompact(num: number) {
         <button type="submit" class="hidden">Search</button>
 
         <!-- Filter Toggle Button -->
-        <button type="button" id="filterToggleBtn" class="flex-shrink-0 flex items-center justify-center bg-zinc-100 dark:bg-[#1a1a1c] border border-black/5 dark:border-white/5 rounded-lg w-[52px] h-[52px] hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-zinc-700 dark:text-zinc-300 focus:outline-none">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+        <button type="button" id="filterToggleBtn" class="flex-shrink-0 flex items-center justify-center bg-zinc-100 dark:bg-[#1a1a1c] border border-black/5 dark:border-white/5 rounded-lg w-[52px] h-[52px] hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-zinc-700 dark:text-zinc-300 focus:outline-none cursor-pointer" title="Filter" aria-label="Toggle Filter">
+          <MorphIcon icon={isFilterOpen ? X : SlidersHorizontal} size={20} id="filterToggleMorphIcon" />
         </button>
       </div>
 
@@ -381,16 +384,29 @@ function formatCompact(num: number) {
   </div>
 </MainLayout>
 
-<script is:inline>
-  document.addEventListener('DOMContentLoaded', () => {
+<script>
+  import { SlidersHorizontal, X } from 'lucide';
+  import type { MorphIconElement } from 'morphicons/element';
+
+  function initSearchPage() {
     // Filter Toggle Logic
     const filterToggleBtn = document.getElementById('filterToggleBtn');
     const filterContainer = document.getElementById('filterContainer');
+    const filterMorph = document.getElementById('filterToggleMorphIcon') as MorphIconElement | null;
 
     if (filterToggleBtn && filterContainer) {
-      filterToggleBtn.addEventListener('click', () => {
-        filterContainer.classList.toggle('hidden');
-      });
+      if (filterToggleBtn.dataset.bound !== 'true') {
+        filterToggleBtn.dataset.bound = 'true';
+        filterToggleBtn.addEventListener('click', () => {
+          const isHidden = filterContainer.classList.contains('hidden');
+          filterContainer.classList.toggle('hidden');
+          if (isHidden) {
+            filterMorph?.morphTo(X, 'bouncy');
+          } else {
+            filterMorph?.morphTo(SlidersHorizontal, 'bouncy');
+          }
+        });
+      }
     }
 
     // Genre Multi-State Logic
@@ -516,5 +532,8 @@ function formatCompact(num: number) {
 
     setupDropdown('sortDropdownBtn', 'sortDropdownMenu', 'sortDropdownIcon');
     setupDropdown('statusDropdownBtn', 'statusDropdownMenu', 'statusDropdownIcon');
-  });
+  }
+
+  document.addEventListener('DOMContentLoaded', initSearchPage);
+  document.addEventListener('astro:page-load', initSearchPage);
 </script>

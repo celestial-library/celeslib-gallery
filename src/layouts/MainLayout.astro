@@ -7,6 +7,8 @@ import {
 } from '@clerk/astro/components';
 import { supabase, supabaseAdmin } from '../lib/supabase';
 import Footer from '../components/Footer.astro';
+import MorphIcon from 'morphicons/astro';
+import { Search, X } from 'lucide';
 const auth = Astro.locals.auth();
 const isReadPage = Astro.url.pathname.startsWith('/read/');
 const isSeriesPage = Astro.url.pathname.startsWith('/series/');
@@ -24,7 +26,7 @@ if (auth?.userId && user) {
   ];
 
   // 1. CEK DATA LAMA: Ambil role user saat ini dari database
-  const { data: existingProfile } = await supabase
+  const { data: existingProfile } = await supabaseAdmin
     .from('profiles')
     .select('role')
     .eq('id', auth.userId)
@@ -86,6 +88,9 @@ if (auth?.userId && user) {
 
             <UserButton />
           </Show>
+          <button type="button" id="mobileSearchToggle" class={`md:hidden text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 ${isSearchPage ? 'hidden' : ''}`} aria-label="Open search">
+            <MorphIcon icon={Search} size={20} id="mobileSearchMorphIcon" />
+          </button>
         </div>
 
         <div id="searchContainer" class={`hidden md:flex absolute inset-0 md:static bg-white/95 dark:bg-zinc-950/95 md:bg-transparent z-50 px-4 items-center justify-center md:px-0 md:w-auto w-full md:ml-auto md:mr-6 ${isSearchPage ? 'md:hidden lg:flex' : ''}`}>
@@ -105,10 +110,8 @@ if (auth?.userId && user) {
               Cari
             </button>
           </form>
-          <button type="button" id="mobileSearchClose" class="md:hidden ml-4 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition shrink-0" aria-label="Close search">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+          <button type="button" id="mobileSearchClose" class="md:hidden ml-4 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition shrink-0 flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5" aria-label="Close search">
+            <MorphIcon icon={X} size={20} id="mobileSearchCloseMorphIcon" />
           </button>
         </div>
       </nav>
@@ -136,8 +139,8 @@ if (auth?.userId && user) {
       <div class="bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 rounded-3xl w-full max-w-sm flex flex-col shadow-2xl transform scale-95 transition-transform duration-300" id="globalSettingsModalContent">
         <div class="p-5 border-b border-zinc-200 dark:border-white/5 flex justify-between items-center bg-zinc-50 dark:bg-[#121214] rounded-t-3xl">
           <h2 class="text-lg font-black text-zinc-900 dark:text-white">Personalisasi</h2>
-          <button id="globalSettingsCloseBtn" class="text-zinc-500 hover:text-black dark:hover:text-white transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          <button id="globalSettingsCloseBtn" class="text-zinc-500 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5" aria-label="Tutup Pengaturan">
+            <MorphIcon icon={X} size={20} id="settingsCloseMorphIcon" />
           </button>
         </div>
         
@@ -312,28 +315,9 @@ if (auth?.userId && user) {
       showReaderSections();
 
       // ==========================================
-      // MOBILE SEARCH & MODAL LOGIC
+      // SETTINGS MODAL LOGIC
       // ==========================================
       document.addEventListener('DOMContentLoaded', () => {
-        const mobileSearchToggle = document.getElementById('mobileSearchToggle');
-        const mobileSearchClose = document.getElementById('mobileSearchClose');
-        const searchContainer = document.getElementById('searchContainer');
-        const mobileSearchInput = document.getElementById('mobileSearchInput');
-
-        if (mobileSearchToggle && searchContainer && mobileSearchClose) {
-          mobileSearchToggle.addEventListener('click', () => {
-            searchContainer.classList.remove('hidden');
-            searchContainer.classList.add('flex');
-            setTimeout(() => {
-              if (mobileSearchInput) mobileSearchInput.focus();
-            }, 100);
-          });
-
-          mobileSearchClose.addEventListener('click', () => {
-            searchContainer.classList.add('hidden');
-            searchContainer.classList.remove('flex');
-          });
-        }
         const settingsBtn = document.getElementById('globalSettingsToggleBtn');
         const settingsModal = document.getElementById('globalSettingsModal');
         const settingsCloseBtn = document.getElementById('globalSettingsCloseBtn');
@@ -380,6 +364,45 @@ if (auth?.userId && user) {
         // Apply font settings again after DOM is ready (for reader pages)
         applyFontSettings();
       });
+    </script>
+
+    <script>
+      import { Search, X } from "lucide";
+      import type { MorphIconElement } from "morphicons/element";
+
+      function initMobileSearchMorph() {
+        const mobileSearchToggle = document.getElementById('mobileSearchToggle');
+        const mobileSearchClose = document.getElementById('mobileSearchClose');
+        const searchContainer = document.getElementById('searchContainer');
+        const mobileSearchInput = document.getElementById('mobileSearchInput') as HTMLInputElement | null;
+        const searchMorph = document.getElementById('mobileSearchMorphIcon') as MorphIconElement | null;
+        const closeMorph = document.getElementById('mobileSearchCloseMorphIcon') as MorphIconElement | null;
+
+        if (mobileSearchToggle && searchContainer && mobileSearchClose) {
+          if (mobileSearchToggle.dataset.bound === "true") return;
+          mobileSearchToggle.dataset.bound = "true";
+
+          mobileSearchToggle.addEventListener('click', () => {
+            searchContainer.classList.remove('hidden');
+            searchContainer.classList.add('flex');
+            searchMorph?.morphTo(X, "snappy");
+            closeMorph?.morphTo(X, "bouncy");
+            setTimeout(() => {
+              if (mobileSearchInput) mobileSearchInput.focus();
+            }, 100);
+          });
+
+          mobileSearchClose.addEventListener('click', () => {
+            closeMorph?.morphTo(Search, "snappy");
+            searchMorph?.morphTo(Search, "bouncy");
+            searchContainer.classList.add('hidden');
+            searchContainer.classList.remove('flex');
+          });
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', initMobileSearchMorph);
+      document.addEventListener('astro:page-load', initMobileSearchMorph);
     </script>
   </body>
 </html>
