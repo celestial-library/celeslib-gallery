@@ -20,7 +20,7 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
 <MainLayout>
   <div class="max-w-3xl mx-auto mt-10 mb-20 p-8 bg-[#121214] border border-white/10 rounded-3xl shadow-2xl">
     <div class="mb-8 border-b border-white/5 pb-6">
-      <a href="/author" class="text-blue-500 font-bold text-sm uppercase tracking-widest hover:text-blue-400 transition mb-4 inline-block">
+      <a href="/author" class="text-indigo-500 font-bold text-sm uppercase tracking-widest hover:text-indigo-400 transition mb-4 inline-block">
         &larr; Kembali ke Dashboard
       </a>
       <h1 class="text-3xl font-black text-white mt-2">Buat Karya Baru</h1>
@@ -30,12 +30,12 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
     <form id="newNovelForm" class="flex flex-col gap-6">
       <div>
         <label class="block text-sm font-bold text-zinc-300 mb-2">Judul Novel <span class="text-red-500">*</span></label>
-        <input type="text" name="title" required placeholder="Contoh: Shadow Realm Chronicles" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
+        <input type="text" name="title" required placeholder="Contoh: Shadow Realm Chronicles" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition" />
       </div>
 
       <div>
         <label class="block text-sm font-bold text-zinc-300 mb-2">Deskripsi / Sinopsis <span class="text-red-500">*</span></label>
-        <textarea name="description" required rows="6" placeholder="Ceritakan garis besar kisah ini untuk memikat pembaca..." class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition"></textarea>
+        <textarea name="description" required rows="6" placeholder="Ceritakan garis besar kisah ini untuk memikat pembaca..." class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition"></textarea>
       </div>
 
       <div>
@@ -43,11 +43,11 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
         
         <!-- File Uploader ke Cloudflare R2 -->
         <div class="flex flex-col sm:flex-row gap-4 items-start mb-3">
-          <label class="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-zinc-700 hover:border-blue-500 rounded-2xl p-4 w-full sm:w-48 aspect-[3/4] bg-black/40 transition group relative overflow-hidden">
+          <label class="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-zinc-700 hover:border-indigo-500 rounded-2xl p-4 w-full sm:w-48 aspect-[3/4] bg-black/40 transition group relative overflow-hidden">
             <input type="file" id="coverFileInput" accept="image/jpeg,image/png,image/webp" class="hidden" />
             <img id="coverPreview" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Cover" />
             <div id="uploadPlaceholder" class="flex flex-col items-center text-center p-2">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-zinc-500 group-hover:text-blue-400 mb-2 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-zinc-500 group-hover:text-indigo-400 mb-2 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <span class="text-xs font-bold text-zinc-300 group-hover:text-white">Pilih File Cover</span>
@@ -57,7 +57,7 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
 
           <div class="flex-1 w-full">
             <p class="text-xs text-zinc-400 mb-2 font-medium">Atau masukkan URL eksternal secara langsung:</p>
-            <input type="url" id="coverUrlInput" name="cover_url" placeholder="https://cdn.celeslib.cloud/covers/... atau direct link" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-500 transition" />
+            <input type="url" id="coverUrlInput" name="cover_url" placeholder="https://cdn.celeslib.cloud/covers/... atau direct link" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-indigo-500 transition" />
             <p class="text-[11px] text-zinc-500 mt-2">Gambar yang diunggah akan otomatis disimpan di Cloudflare R2 CDN (`cdn.celeslib.cloud`) untuk akses instan tanpa batas kuota.</p>
           </div>
         </div>
@@ -65,14 +65,14 @@ if (profile?.role !== 'author' && profile?.role !== 'admin') {
 
       <div>
         <label class="block text-sm font-bold text-zinc-300 mb-2">Tag / Genre</label>
-        <input type="text" name="tags" placeholder="Action, Fantasy, Romance (Pisahkan dengan koma)" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
+        <input type="text" name="tags" placeholder="Action, Fantasy, Romance (Pisahkan dengan koma)" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition" />
       </div>
 
       <div id="errorMsg" class="hidden p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-sm font-medium"></div>
 
       <div class="flex justify-end gap-4 mt-6 pt-6 border-t border-white/5">
         <a href="/author" class="px-6 py-3 rounded-full font-bold text-zinc-400 hover:text-white transition flex items-center">Batal</a>
-        <button type="submit" id="submitBtn" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-500/20 flex items-center justify-center min-w-[160px]">
+        <button type="submit" id="submitBtn" class="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-500/20 flex items-center justify-center min-w-[160px]">
           Ajukan Novel
         </button>
       </div>

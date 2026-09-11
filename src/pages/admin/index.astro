@@ -126,7 +126,7 @@ const { data: allUsers } = await supabaseAdmin
       >
         Total Author
       </p>
-      <h3 class="text-4xl font-black text-blue-500">{totalAuthors || 0}</h3>
+      <h3 class="text-4xl font-black text-indigo-500">{totalAuthors || 0}</h3>
     </div>
     <div
       class="bg-zinc-900 border border-zinc-800 p-6 rounded-3xl shadow-xl hover:border-zinc-700 transition"
@@ -165,7 +165,7 @@ const { data: allUsers } = await supabaseAdmin
                     )}
                   </div>
                   <div>
-                    <h3 class="font-bold text-white group-hover:text-blue-400 transition-colors text-sm md:text-base">
+                    <h3 class="font-bold text-white group-hover:text-indigo-400 transition-colors text-sm md:text-base">
                       {novel.title}
                     </h3>
                     <p class="text-xs text-zinc-500">
@@ -216,7 +216,7 @@ const { data: allUsers } = await supabaseAdmin
         <h2
           class="text-2xl font-black text-white mb-6 border-b border-zinc-800 pb-4 flex items-center gap-3"
         >
-          <span class="w-2 h-6 bg-blue-600 rounded-full"></span>
+          <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
           Aktivitas Terkini
         </h2>
 
@@ -227,7 +227,7 @@ const { data: allUsers } = await supabaseAdmin
                 <div class="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-20 transition">
                   <i data-lucide="book-open" class="w-8 h-8" />
                 </div>
-                <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-1">
+                <p class="text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-1">
                   Update Chapter
                 </p>
                 <h4 class="text-xs font-bold text-white line-clamp-1">
@@ -264,7 +264,7 @@ const { data: allUsers } = await supabaseAdmin
 
           {
             latestNovels?.map((nov: any) => (
-              <div class="p-4 bg-zinc-900/50 border border-zinc-800 rounded-2xl relative overflow-hidden group border-l-4 border-l-blue-600">
+              <div class="p-4 bg-zinc-900/50 border border-zinc-800 rounded-2xl relative overflow-hidden group border-l-4 border-l-indigo-600">
                 <p class="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1">
                   Novel Baru Masuk
                 </p>
@@ -319,7 +319,7 @@ const { data: allUsers } = await supabaseAdmin
                         )}
                       </div>
                       <div>
-                        <p class="font-bold text-white group-hover:text-blue-400 transition-colors">
+                        <p class="font-bold text-white group-hover:text-indigo-400 transition-colors">
                           {u.username || "Anonim"}
                         </p>
                         <p class="text-[11px] text-zinc-600 uppercase tracking-tighter">
@@ -335,7 +335,7 @@ const { data: allUsers } = await supabaseAdmin
                         u.role === "admin"
                           ? "bg-red-500/10 text-red-500 border border-red-500/20"
                           : u.role === "author"
-                            ? "bg-blue-500/10 text-blue-500 border border-blue-500/20"
+                            ? "bg-indigo-500/10 text-indigo-500 border border-indigo-500/20"
                             : "bg-zinc-800 text-zinc-400"
                       }`}
                     >
@@ -351,7 +351,7 @@ const { data: allUsers } = await supabaseAdmin
                       <input type="hidden" name="user_id" value={u.id} />
                       <select
                         name="new_role"
-                        class="bg-zinc-950 border border-zinc-800 text-white text-[11px] font-bold rounded-lg px-2.5 py-2 focus:outline-none focus:border-blue-600 transition cursor-pointer"
+                        class="bg-zinc-950 border border-zinc-800 text-white text-[11px] font-bold rounded-lg px-2.5 py-2 focus:outline-none focus:border-indigo-600 transition cursor-pointer"
                       >
                         <option value="reader" selected={u.role === "reader"}>
                           Reader
@@ -365,7 +365,7 @@ const { data: allUsers } = await supabaseAdmin
                       </select>
                       <button
                         type="submit"
-                        class="bg-white text-black font-black text-[10px] uppercase px-4 py-2 rounded-lg hover:bg-blue-500 hover:text-white transition cursor-pointer"
+                        class="bg-white text-black font-black text-[10px] uppercase px-4 py-2 rounded-lg hover:bg-indigo-500 hover:text-white transition cursor-pointer"
                       >
                         Update
                       </button>

@@ -92,7 +92,7 @@ const popularNovels = [...novels].sort((a, b) => {
             <div class="relative z-10 w-[90%] md:w-[65%] h-full flex flex-col justify-end p-5 pb-6 md:p-10 md:pb-10 min-w-0">
               <div class="flex flex-wrap gap-2 mb-2">
                 {novel.tags?.slice(0, 2).map((tag: string) => (
-                  <span class="bg-blue-500/10 text-blue-500 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">#{tag}</span>
+                  <span class="bg-indigo-500/10 text-indigo-500 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">#{tag}</span>
                 ))}
                 <span class="bg-green-500/10 text-green-500 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">{novel.status}</span>
               </div>
@@ -148,26 +148,26 @@ const popularNovels = [...novels].sort((a, b) => {
       <section class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-8">
         {cards ? (
           cards.map((item: any) => (
-            <a href={`/read/${item.chapters?.id}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
+            <a href={`/read/${item.chapters?.id}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-indigo-400/50 dark:hover:border-indigo-400/30">
               <div class="absolute inset-0 z-0">
                 {item.novels?.cover_url && <img src={item.novels.cover_url} alt="" class="w-full h-full object-cover opacity-25 dark:opacity-30 group-hover:opacity-40 dark:group-hover:opacity-50 transition-opacity" />}
                 <div class="absolute inset-0 bg-gradient-to-t from-white/80 dark:from-[#0a0a0a]/92 to-transparent transition-colors"></div>
               </div>
               <div class="relative z-10 p-3 md:p-4 w-full">
-                <h3 class="font-bold text-black dark:text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{item.novels?.title}</h3>
-                <p class="text-zinc-600 dark:text-zinc-400 text-[11px] md:text-xs font-medium m-0 transition-colors">Lanjutkan: <span class="text-blue-500 dark:text-blue-400 font-bold">Bab {item.chapters?.chapter_number}</span></p>
+                <h3 class="font-bold text-black dark:text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{item.novels?.title}</h3>
+                <p class="text-zinc-600 dark:text-zinc-400 text-[11px] md:text-xs font-medium m-0 transition-colors">Lanjutkan: <span class="text-indigo-500 dark:text-indigo-400 font-bold">Bab {item.chapters?.chapter_number}</span></p>
               </div>
             </a>
           ))
         ) : (
           updatedCards!.map((novel: any) => (
-            <a href={`/series/${novel.slug}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-blue-400/50 dark:hover:border-blue-400/30">
+            <a href={`/series/${novel.slug}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end border border-black/5 dark:border-white/5 bg-white dark:bg-[#121214] no-underline group transition-all hover:border-indigo-400/50 dark:hover:border-indigo-400/30">
               <div class="absolute inset-0 z-0">
                 {novel.cover_url && <img src={novel.cover_url} alt="" class="w-full h-full object-cover opacity-25 dark:opacity-30 group-hover:opacity-40 dark:group-hover:opacity-50 transition-opacity" />}
                 <div class="absolute inset-0 bg-gradient-to-t from-white/80 dark:from-[#0a0a0a]/92 to-transparent transition-colors"></div>
               </div>
               <div class="relative z-10 p-3 md:p-4 w-full">
-                <h3 class="font-bold text-black dark:text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                <h3 class="font-bold text-black dark:text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
                 <p class="text-zinc-600 dark:text-zinc-400 text-[11px] md:text-xs font-medium m-0 transition-colors">Recently Updated · <span class="text-zinc-500">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span></p>
               </div>
             </a>
@@ -197,7 +197,7 @@ const popularNovels = [...novels].sort((a, b) => {
                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 dark:opacity-100"></div>
               </div>
               <span class="text-zinc-500 text-[10px] font-medium px-0.5">{novel.chapter_count || 0} Chapters</span>
-              <h3 class="text-zinc-800 dark:text-zinc-300 text-xs font-semibold line-clamp-2 leading-snug px-0.5 m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+              <h3 class="text-zinc-800 dark:text-zinc-300 text-xs font-semibold line-clamp-2 leading-snug px-0.5 m-0 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
             </a>
           ))}
         </div>
@@ -217,7 +217,7 @@ const popularNovels = [...novels].sort((a, b) => {
                 <div class="flex flex-col justify-center min-w-0 gap-1.5 pr-2">
                   <span class="text-green-500 dark:text-green-400 text-[11px] font-bold capitalize leading-none">{novel.status}</span>
                   <span class="text-zinc-500 text-xs font-medium leading-none">{novel.chapter_count || 0} Ch</span>
-                  <h3 class="text-zinc-800 dark:text-zinc-300 text-sm font-bold line-clamp-2 leading-snug m-0 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                  <h3 class="text-zinc-800 dark:text-zinc-300 text-sm font-bold line-clamp-2 leading-snug m-0 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
                 </div>
               </a>
             ))}
@@ -262,7 +262,7 @@ const popularNovels = [...novels].sort((a, b) => {
                 <div class="absolute inset-0 bg-transparent group-hover:bg-black/10 dark:group-hover:bg-black/30 transition-colors duration-300"></div>
               </div>
               <div class="px-0.5">
-                <h3 class="text-zinc-900 dark:text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                <h3 class="text-zinc-900 dark:text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
                 <span class="text-zinc-600 text-[9px] font-medium">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span>
               </div>
             </a>
@@ -279,7 +279,7 @@ const popularNovels = [...novels].sort((a, b) => {
 
       <!-- Tabs -->
       <div class="flex gap-1.5 flex-wrap mb-4" id="pop-tabs">
-        <button class="text-xs text-white font-medium px-3.5 py-1.5 rounded-sm bg-blue-600 border border-blue-600 cursor-pointer transition-all sh-tab-active" data-period="all">All</button>
+        <button class="text-xs text-white font-medium px-3.5 py-1.5 rounded-sm bg-indigo-600 border border-indigo-600 cursor-pointer transition-all sh-tab-active" data-period="all">All</button>
         <button class="text-xs text-zinc-600 dark:text-zinc-400 font-medium px-3.5 py-1.5 rounded-sm bg-transparent border border-black/10 dark:border-white/8 cursor-pointer transition-all hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5" data-period="weekly">Weekly</button>
         <button class="text-xs text-zinc-600 dark:text-zinc-400 font-medium px-3.5 py-1.5 rounded-sm bg-transparent border border-black/10 dark:border-white/8 cursor-pointer transition-all hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5" data-period="monthly">Monthly</button>
       </div>
@@ -305,7 +305,7 @@ const popularNovels = [...novels].sort((a, b) => {
                 <div class="absolute inset-0 bg-transparent group-hover:bg-black/10 dark:group-hover:bg-black/30 transition-colors duration-300"></div>
               </div>
               <div class="px-0.5">
-                <h3 class="text-zinc-900 dark:text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                <h3 class="text-zinc-900 dark:text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
                 <span class="text-zinc-600 text-[9px] font-medium">{novel.chapter_count || 0} chapters</span>
               </div>
             </a>
@@ -398,11 +398,11 @@ const popularNovels = [...novels].sort((a, b) => {
     popTabs.forEach((tab) => {
       tab.addEventListener('click', () => {
         popTabs.forEach((t) => {
-          t.classList.remove('bg-blue-600', 'border-blue-600', 'text-white');
+          t.classList.remove('bg-indigo-600', 'border-indigo-600', 'text-white');
           t.classList.add('bg-transparent', 'border-black/10', 'dark:border-white/8', 'text-zinc-600', 'dark:text-zinc-400');
         });
         tab.classList.remove('bg-transparent', 'border-black/10', 'dark:border-white/8', 'text-zinc-600', 'dark:text-zinc-400');
-        tab.classList.add('bg-blue-600', 'border-blue-600', 'text-white');
+        tab.classList.add('bg-indigo-600', 'border-indigo-600', 'text-white');
       });
     });
   });

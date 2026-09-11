@@ -19,11 +19,11 @@ const menuItems = [
           href={item.href}
           class={`flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all group ${
             activePage === item.id 
-            ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' 
+            ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' 
             : 'text-zinc-400 hover:bg-white/5 hover:text-white'
           }`}
         >
-          <i data-lucide={item.icon} class={`w-5 h-5 ${activePage === item.id ? 'text-white' : 'text-zinc-500 group-hover:text-blue-400'}`}></i>
+          <i data-lucide={item.icon} class={`w-5 h-5 ${activePage === item.id ? 'text-white' : 'text-zinc-500 group-hover:text-indigo-400'}`}></i>
           {item.label}
         </a>
       ))}

@@ -33,19 +33,19 @@ if (Astro.request.method === 'POST') {
       <div class="space-y-4">
         <label class="block text-xs font-black uppercase text-zinc-500 tracking-widest">Cover Novel (R2 CDN)</label>
         
-        <label for="cover-file-input" class="cursor-pointer aspect-[3/4] bg-zinc-900 border-2 border-dashed border-zinc-800 hover:border-blue-500 rounded-3xl flex flex-col items-center justify-center overflow-hidden relative group transition">
+        <label for="cover-file-input" class="cursor-pointer aspect-[3/4] bg-zinc-900 border-2 border-dashed border-zinc-800 hover:border-indigo-500 rounded-3xl flex flex-col items-center justify-center overflow-hidden relative group transition">
           <input type="file" id="cover-file-input" accept="image/jpeg,image/png,image/webp" class="hidden" />
           <img id="cover-preview-img" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Cover" />
           
           <div id="upload-placeholder" class="flex flex-col items-center text-center p-4">
-            <i data-lucide="upload-cloud" class="w-10 h-10 text-zinc-600 group-hover:text-blue-400 mb-2 transition"></i>
+            <i data-lucide="upload-cloud" class="w-10 h-10 text-zinc-600 group-hover:text-indigo-400 mb-2 transition"></i>
             <span class="text-xs font-bold text-zinc-300 group-hover:text-white">Pilih atau Seret Cover</span>
             <span class="text-[10px] text-zinc-500 mt-1">JPG, PNG, WebP (Maks 5MB)</span>
-            <span class="mt-3 text-[10px] bg-blue-500/10 text-blue-400 px-2.5 py-1 rounded-full border border-blue-500/20 font-bold uppercase tracking-wider">Cloudflare R2</span>
+            <span class="mt-3 text-[10px] bg-indigo-500/10 text-indigo-400 px-2.5 py-1 rounded-full border border-indigo-500/20 font-bold uppercase tracking-wider">Cloudflare R2</span>
           </div>
 
           <div id="upload-loading" class="hidden absolute inset-0 bg-black/85 flex flex-col items-center justify-center p-4 text-center">
-            <div class="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mb-2"></div>
+            <div class="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mb-2"></div>
             <span class="text-xs font-bold text-white">Mengunggah ke R2 CDN...</span>
           </div>
         </label>
@@ -64,26 +64,26 @@ if (Astro.request.method === 'POST') {
       <div class="md:col-span-2 space-y-6 bg-zinc-900 p-8 rounded-3xl border border-zinc-800">
         <div>
           <label class="block text-xs font-black uppercase text-zinc-500 mb-2">Judul Novel <span class="text-red-500">*</span></label>
-          <input type="text" name="title" required placeholder="Contoh: The Beginning After The End" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition" />
+          <input type="text" name="title" required placeholder="Contoh: The Beginning After The End" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-indigo-600 outline-none transition" />
         </div>
 
         <div>
           <label class="block text-xs font-black uppercase text-zinc-500 mb-2">Slug URL <span class="text-red-500">*</span></label>
-          <input type="text" name="slug" required placeholder="contoh-judul-novel" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition" />
+          <input type="text" name="slug" required placeholder="contoh-judul-novel" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-indigo-600 outline-none transition" />
         </div>
 
         <div>
           <label class="block text-xs font-black uppercase text-zinc-500 mb-2">URL Cover Novel</label>
-          <input type="url" name="cover_url" id="cover-input" placeholder="https://cdn.celeslib.cloud/covers/... atau direct link gambar" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition text-sm" />
+          <input type="url" name="cover_url" id="cover-input" placeholder="https://cdn.celeslib.cloud/covers/... atau direct link gambar" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-indigo-600 outline-none transition text-sm" />
           <p class="text-[11px] text-zinc-500 mt-1.5">Otomatis terisi jika mengunggah file di sebelah kiri.</p>
         </div>
 
         <div>
           <label class="block text-xs font-black uppercase text-zinc-500 mb-2">Sinopsis / Deskripsi</label>
-          <textarea name="description" rows="5" placeholder="Tuliskan sinopsis lengkap novel ini..." class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-600 outline-none transition"></textarea>
+          <textarea name="description" rows="5" placeholder="Tuliskan sinopsis lengkap novel ini..." class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-indigo-600 outline-none transition"></textarea>
         </div>
 
-        <button type="submit" id="submit-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-2xl transition uppercase tracking-widest shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 cursor-pointer">
+        <button type="submit" id="submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-4 rounded-2xl transition uppercase tracking-widest shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 cursor-pointer">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           <span>Simpan & Terbitkan</span>
         </button>

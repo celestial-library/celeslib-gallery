@@ -76,7 +76,7 @@ if (novelError || !novel) {
                 </td>
                 <td class="px-8 py-4">
                   <div class="flex justify-end gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
-                    <a href={`/admin/novels/chapters/edit?id=${ch.id}`} class="p-2.5 bg-zinc-800 hover:bg-blue-600 text-zinc-400 hover:text-white rounded-xl transition shadow-sm" title="Edit Bab">
+                    <a href={`/admin/novels/chapters/edit?id=${ch.id}`} class="p-2.5 bg-zinc-800 hover:bg-indigo-600 text-zinc-400 hover:text-white rounded-xl transition shadow-sm" title="Edit Bab">
                       <i data-lucide="edit-3" class="w-4 h-4"></i>
                     </a>
                     <form action="/admin/novels/chapters/delete" method="POST" onsubmit="return confirm('Hapus bab ini secara permanen?')">

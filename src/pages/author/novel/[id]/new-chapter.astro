@@ -34,7 +34,7 @@ if (novelError || !novel) {
 <MainLayout>
   <div class="max-w-4xl mx-auto mt-8 mb-24 bg-[#121214] border border-white/10 rounded-2xl p-6 md:p-10 shadow-2xl">
     <div class="mb-8 border-b border-white/5 pb-6">
-      <a href="/author" class="text-blue-500 font-bold text-sm uppercase tracking-widest hover:text-blue-400 transition mb-4 inline-block">
+      <a href="/author" class="text-indigo-500 font-bold text-sm uppercase tracking-widest hover:text-indigo-400 transition mb-4 inline-block">
         &larr; Kembali
       </a>
       <h1 class="text-2xl md:text-3xl font-black text-white mt-2">Tulis Bab Baru</h1>
@@ -49,17 +49,17 @@ if (novelError || !novel) {
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div class="md:col-span-3">
           <label class="block text-sm font-bold text-zinc-300 mb-2">Judul Bab <span class="text-red-500">*</span></label>
-          <input type="text" name="title" required placeholder="Contoh: Pertemuan di Ujung Dunia" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
+          <input type="text" name="title" required placeholder="Contoh: Pertemuan di Ujung Dunia" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition" />
         </div>
         <div>
           <label class="block text-sm font-bold text-zinc-300 mb-2">Nomor Bab <span class="text-red-500">*</span></label>
-          <input type="number" step="0.1" name="chapter_number" required placeholder="1" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition" />
+          <input type="number" step="0.1" name="chapter_number" required placeholder="1" class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 transition" />
         </div>
       </div>
 
       <div>
         <label class="block text-sm font-bold text-zinc-300 mb-2">Isi Cerita <span class="text-red-500">*</span></label>
-        <textarea name="content" required rows="20" placeholder="Ketik isi cerita di sini..." class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white font-serif leading-relaxed focus:outline-none focus:border-blue-500 transition"></textarea>
+        <textarea name="content" required rows="20" placeholder="Ketik isi cerita di sini..." class="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white font-serif leading-relaxed focus:outline-none focus:border-indigo-500 transition"></textarea>
       </div>
 
       <div id="errorMsg" class="hidden p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-sm font-medium"></div>
@@ -68,7 +68,7 @@ if (novelError || !novel) {
         <button type="button" onclick="submitForm('draft')" class="px-6 py-3 rounded-full font-bold bg-zinc-800 text-white hover:bg-zinc-700 transition">
           Simpan sebagai Draf
         </button>
-        <button type="button" onclick="submitForm('published')" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-500/20">
+        <button type="button" onclick="submitForm('published')" class="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-500/20">
           Publikasikan Bab
         </button>
       </div>

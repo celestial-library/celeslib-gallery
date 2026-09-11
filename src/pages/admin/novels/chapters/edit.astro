@@ -46,7 +46,7 @@ if (Astro.request.method === 'POST') {
       
       <div class="flex items-center gap-3">
           <a href={`/admin/novels/chapters?novel_id=${ch.novel_id}`} class="px-6 py-3 bg-zinc-800 text-white font-bold rounded-xl hover:bg-zinc-700 transition text-sm">Batal</a>
-          <button type="submit" form="edit-chapter-form" class="px-8 py-3 bg-white text-black font-black rounded-xl uppercase tracking-widest hover:bg-blue-600 hover:text-white transition text-sm shadow-lg shadow-white/5">
+          <button type="submit" form="edit-chapter-form" class="px-8 py-3 bg-white text-black font-black rounded-xl uppercase tracking-widest hover:bg-indigo-600 hover:text-white transition text-sm shadow-lg shadow-white/5">
             Simpan Perubahan
           </button>
       </div>
@@ -62,7 +62,7 @@ if (Astro.request.method === 'POST') {
             name="title" 
             value={ch.title} 
             required
-            class="w-full bg-zinc-900 border border-zinc-800 p-4 rounded-xl text-white font-bold text-xl outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition shadow-inner" 
+            class="w-full bg-zinc-900 border border-zinc-800 p-4 rounded-xl text-white font-bold text-xl outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/20 transition shadow-inner" 
           />
         </div>
         <div>
@@ -73,7 +73,7 @@ if (Astro.request.method === 'POST') {
             name="chapter_number" 
             value={ch.chapter_number} 
             required
-            class="w-full bg-zinc-900 border border-zinc-800 p-4 rounded-xl text-white font-mono text-xl text-center outline-none focus:border-blue-500 transition" 
+            class="w-full bg-zinc-900 border border-zinc-800 p-4 rounded-xl text-white font-mono text-xl text-center outline-none focus:border-indigo-500 transition" 
           />
           <p class="text-[9px] text-zinc-600 mt-1.5 italic text-center">Gunakan desimal (misal 1.5) untuk bab ekstra.</p>
         </div>
@@ -85,7 +85,7 @@ if (Astro.request.method === 'POST') {
           name="content" 
           id="markdown-editor"
           required
-          class="w-full bg-zinc-900 border border-zinc-800 p-10 rounded-1xl text-zinc-100 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 leading-relaxed text-lg shadow-2xl transition"
+          class="w-full bg-zinc-900 border border-zinc-800 p-10 rounded-1xl text-zinc-100 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 leading-relaxed text-lg shadow-2xl transition"
         >{ch.content}</textarea>
         <p class="text-right text-xs text-zinc-700 mt-2 font-mono" id="word-count">0 kata</p>
       </div>

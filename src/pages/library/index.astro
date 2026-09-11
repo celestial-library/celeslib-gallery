@@ -136,7 +136,7 @@ function timeAgo(dateString: string) {
         <input type="hidden" name="tab" value={activeTab} />
         
         <div class="flex items-center gap-3">
-          <select name="sort" class="bg-zinc-200 dark:bg-[#121214] border border-black/10 dark:border-white/5 rounded-lg px-4 py-2.5 text-sm font-bold text-black dark:text-white focus:outline-none focus:border-blue-500 transition cursor-pointer min-w-[180px]" onchange="document.getElementById('libraryFilterForm').submit()">
+          <select name="sort" class="bg-zinc-200 dark:bg-[#121214] border border-black/10 dark:border-white/5 rounded-lg px-4 py-2.5 text-sm font-bold text-black dark:text-white focus:outline-none focus:border-indigo-500 transition cursor-pointer min-w-[180px]" onchange="document.getElementById('libraryFilterForm').submit()">
             <option value="recently_added" selected={sortBy === 'recently_added'}>{activeTab === 'history' ? 'Recently Read' : 'Recently Added'}</option>
             <option value="recently_updated" selected={sortBy === 'recently_updated'}>Recently Updated</option>
             <option value="alphabetical" selected={sortBy === 'alphabetical'}>Alphabetical (A-Z)</option>
@@ -180,7 +180,7 @@ function timeAgo(dateString: string) {
           }
 
           return (
-            <div class="flex bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 hover:border-blue-500 dark:hover:border-blue-500 transition-colors duration-300 rounded-xl p-3 md:p-4 gap-4 md:gap-5 group shadow-lg relative cursor-pointer" onclick={`window.location.href='${continueLink}'`}>
+            <div class="flex bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 hover:border-indigo-500 dark:hover:border-indigo-500 transition-colors duration-300 rounded-xl p-3 md:p-4 gap-4 md:gap-5 group shadow-lg relative cursor-pointer" onclick={`window.location.href='${continueLink}'`}>
               
               {/* Cover */}
               <div class="relative w-28 md:w-36 flex-shrink-0 aspect-[3/4.5] rounded-lg overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5">
@@ -194,7 +194,7 @@ function timeAgo(dateString: string) {
 
               {/* Teks & Konten Kanan */}
               <div class="flex-1 flex flex-col py-1 min-w-0 pr-2">
-                <h3 class="font-bold text-black dark:text-white text-base md:text-lg leading-snug line-clamp-1 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{novel.title}</h3>
+                <h3 class="font-bold text-black dark:text-white text-base md:text-lg leading-snug line-clamp-1 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
                 
                 <div class="flex items-center gap-4 mt-2">
                   <div class="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 text-xs font-medium transition-colors">
@@ -205,7 +205,7 @@ function timeAgo(dateString: string) {
 
                 {/* Tombol Continue Reading & Hapus Bookmark */}
                 <div class="mt-4 flex items-center gap-3 relative z-30">
-                   <a href={continueLink} onclick="event.stopPropagation();" class="bg-blue-600 text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-600/20">
+                   <a href={continueLink} onclick="event.stopPropagation();" class="bg-indigo-600 text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">
                      Continue reading &rsaquo;
                    </a>
                    
@@ -214,7 +214,7 @@ function timeAgo(dateString: string) {
                      <form method="POST" action={`/library?tab=bookmarks`} onclick="event.stopPropagation();">
                         <input type="hidden" name="action" value="remove_bookmark" />
                         <input type="hidden" name="novel_id" value={novel.id} />
-                        <button type="submit" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-500 transition text-white flex items-center justify-center shadow-lg shadow-blue-600/20 tooltip-trigger" title="Hapus Bookmark">
+                        <button type="submit" class="w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-500 transition text-white flex items-center justify-center shadow-lg shadow-indigo-600/20 tooltip-trigger" title="Hapus Bookmark">
                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" /></svg>
                         </button>
                      </form>

@@ -89,7 +89,7 @@ if (auth?.userId && user) {
         </div>
 
         <div id="searchContainer" class={`hidden md:flex absolute inset-0 md:static bg-white/95 dark:bg-zinc-950/95 md:bg-transparent z-50 px-4 items-center justify-center md:px-0 md:w-auto w-full md:ml-auto md:mr-6 ${isSearchPage ? 'md:hidden lg:flex' : ''}`}>
-          <form action="/search" method="GET" class="flex w-full md:w-auto items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-blue-500 transition">
+          <form action="/search" method="GET" class="flex w-full md:w-auto items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-indigo-500 transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
@@ -146,10 +146,10 @@ if (auth?.userId && user) {
           <div>
             <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Tema</label>
             <div class="grid grid-cols-4 gap-2" id="themeBtnGroup">
-              <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm">Gelap</button>
-              <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm">Terang</button>
-              <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm">Sepia</button>
-              <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm">Sistem</button>
+              <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Gelap</button>
+              <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Terang</button>
+              <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sepia</button>
+              <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="theme-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sistem</button>
             </div>
           </div>
 
@@ -157,8 +157,8 @@ if (auth?.userId && user) {
           <div id="readerFontSection" class="hidden">
             <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Jenis Font</label>
             <div class="grid grid-cols-2 gap-2" id="fontFamilyBtnGroup">
-              <button data-font="font-family-serif" onclick="setGlobalFont('font-family-serif')" class="font-btn py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm" style="font-family: Georgia, 'Times New Roman', serif;">Serif</button>
-              <button data-font="font-family-sans" onclick="setGlobalFont('font-family-sans')" class="font-btn py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-blue-500 transition font-bold text-sm" style="font-family: system-ui, -apple-system, sans-serif;">Sans-serif</button>
+              <button data-font="font-family-serif" onclick="setGlobalFont('font-family-serif')" class="font-btn py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm" style="font-family: Georgia, 'Times New Roman', serif;">Serif</button>
+              <button data-font="font-family-sans" onclick="setGlobalFont('font-family-sans')" class="font-btn py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm" style="font-family: system-ui, -apple-system, sans-serif;">Sans-serif</button>
             </div>
           </div>
 
@@ -166,11 +166,11 @@ if (auth?.userId && user) {
           <div id="readerSizeSection" class="hidden">
             <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Ukuran Font</label>
             <div class="flex items-center gap-3">
-              <button onclick="stepFontSize(-1)" class="w-11 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-blue-500 transition flex items-center justify-center font-bold text-lg shrink-0">A-</button>
+              <button onclick="stepFontSize(-1)" class="w-11 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-lg shrink-0">A-</button>
               <div class="flex-1 text-center">
                 <span id="fontSizeLabel" class="text-sm font-bold text-zinc-900 dark:text-white">Sedang</span>
               </div>
-              <button onclick="stepFontSize(1)" class="w-11 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-blue-500 transition flex items-center justify-center font-bold text-lg shrink-0">A+</button>
+              <button onclick="stepFontSize(1)" class="w-11 h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-lg shrink-0">A+</button>
             </div>
           </div>
         </div>
@@ -279,17 +279,17 @@ if (auth?.userId && user) {
 
         document.querySelectorAll('.theme-btn').forEach(btn => {
           const isActive = btn.dataset.theme === currentTheme;
-          btn.classList.toggle('bg-blue-500', isActive);
+          btn.classList.toggle('bg-indigo-500', isActive);
           btn.classList.toggle('!text-white', isActive);
-          btn.classList.toggle('border-blue-500', isActive);
+          btn.classList.toggle('border-indigo-500', isActive);
           btn.classList.toggle('bg-zinc-100', !isActive);
           btn.classList.toggle('dark:bg-zinc-800', !isActive);
         });
         document.querySelectorAll('.font-btn').forEach(btn => {
           const isActive = btn.dataset.font === currentFont;
-          btn.classList.toggle('bg-blue-500', isActive);
+          btn.classList.toggle('bg-indigo-500', isActive);
           btn.classList.toggle('!text-white', isActive);
-          btn.classList.toggle('border-blue-500', isActive);
+          btn.classList.toggle('border-indigo-500', isActive);
           btn.classList.toggle('bg-zinc-100', !isActive);
           btn.classList.toggle('dark:bg-zinc-800', !isActive);
         });

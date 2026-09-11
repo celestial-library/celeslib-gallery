@@ -319,7 +319,7 @@ if (Astro.request.method === "POST") {
              <span class="text-[9px] text-zinc-600 dark:text-zinc-500 uppercase font-bold tracking-widest transition-colors">Views</span>
            </div>
            <div class="text-center flex-1 border-l border-black/5 dark:border-white/5 transition-colors">
-             <div class="flex items-center justify-center gap-1 text-blue-500 mb-1">
+             <div class="flex items-center justify-center gap-1 text-indigo-500 mb-1">
                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm11 1H6v8l4-2 4 2V6z" clip-rule="evenodd" /></svg>
                <span class="font-bold text-sm">{totalBookmarks}</span>
              </div>
@@ -342,8 +342,8 @@ if (Astro.request.method === "POST") {
             </button>
           </div>
           <div class="flex gap-2">
-            <input type="number" placeholder="Custom amount" class="w-full bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-md px-3 py-2 text-xs text-black dark:text-white focus:outline-none focus:border-blue-500 transition-colors" />
-            <button class="bg-blue-600 text-white px-5 py-2 rounded-md text-xs font-bold hover:bg-blue-500 transition">Donate</button>
+            <input type="number" placeholder="Custom amount" class="w-full bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-md px-3 py-2 text-xs text-black dark:text-white focus:outline-none focus:border-indigo-500 transition-colors" />
+            <button class="bg-indigo-600 text-white px-5 py-2 rounded-md text-xs font-bold hover:bg-indigo-500 transition">Donate</button>
           </div>
         </div>
 
@@ -372,7 +372,7 @@ if (Astro.request.method === "POST") {
              <div class="flex items-center gap-2 md:gap-4">
                <!-- Search Input (Hidden by default) -->
                <div id="chapterSearchContainer" class="hidden items-center relative">
-                 <input type="text" id="chapterSearchInput" placeholder="Cari chapter..." class="bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-sm px-3 py-1.5 text-xs text-black dark:text-white focus:outline-none focus:border-blue-500 w-24 md:w-32 transition-colors" />
+                 <input type="text" id="chapterSearchInput" placeholder="Cari chapter..." class="bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-sm px-3 py-1.5 text-xs text-black dark:text-white focus:outline-none focus:border-indigo-500 w-24 md:w-32 transition-colors" />
                </div>
                
                <button id="searchChaptersBtn" class="text-zinc-600 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors" title="Search Chapter">
@@ -390,7 +390,7 @@ if (Astro.request.method === "POST") {
               <a href={`/read/${chapter.id}`} class={`chapter-item flex items-center justify-between p-3 rounded-sm bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors group ${index >= 5 ? 'hidden' : ''}`}>
                 <div class="flex items-center gap-4">
                   <div>
-                    <h3 class="text-zinc-800 dark:text-zinc-300 font-bold text-sm group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{chapter.title}</h3>
+                    <h3 class="text-zinc-800 dark:text-zinc-300 font-bold text-sm group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{chapter.title}</h3>
                     <p class="text-zinc-500 dark:text-zinc-600 text-[10px] font-medium mt-0.5 transition-colors">{new Date(chapter.created_at).toLocaleDateString('id-ID')}</p>
                   </div>
                 </div>
@@ -424,7 +424,7 @@ if (Astro.request.method === "POST") {
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 cursor-pointer hover:text-black dark:hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 cursor-pointer hover:text-black dark:hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                  </div>
-                 <button class="bg-blue-600 text-white px-8 py-2 rounded-full text-xs font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-600/20">Reply</button>
+                 <button class="bg-indigo-600 text-white px-8 py-2 rounded-full text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">Reply</button>
                </div>
              </div>
            </div>
@@ -442,7 +442,7 @@ if (Astro.request.method === "POST") {
             </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
               {recommendations.map((rec) => (
-                <a href={`/series/${rec.slug}`} class="group relative rounded-md overflow-hidden aspect-[3/4] bg-white dark:bg-[#121214] border border-black/10 dark:border-white/5 hover:border-blue-500 transition-colors shadow-lg">
+                <a href={`/series/${rec.slug}`} class="group relative rounded-md overflow-hidden aspect-[3/4] bg-white dark:bg-[#121214] border border-black/10 dark:border-white/5 hover:border-indigo-500 transition-colors shadow-lg">
                   {rec.cover_url ? (
                     <img src={rec.cover_url} class="w-full h-full object-cover transition duration-500 opacity-60 group-hover:opacity-100" />
                   ) : (
@@ -450,7 +450,7 @@ if (Astro.request.method === "POST") {
                   )}
                   <div class="absolute inset-0 bg-gradient-to-t from-white/95 via-white/40 dark:from-black/95 dark:via-black/40 to-transparent transition-colors"></div>
                   <div class="absolute bottom-0 left-0 w-full p-4">
-                    <h3 class="text-black dark:text-white font-bold text-sm line-clamp-2 leading-tight mb-1.5 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">{rec.title}</h3>
+                    <h3 class="text-black dark:text-white font-bold text-sm line-clamp-2 leading-tight mb-1.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{rec.title}</h3>
                     <div class="flex gap-2">
                        {rec.tags?.[0] && <span class="text-[9px] font-black text-zinc-600 dark:text-zinc-400 uppercase tracking-widest transition-colors">#{rec.tags[0]}</span>}
                     </div>
