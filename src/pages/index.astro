@@ -96,12 +96,7 @@ const popularNovels = [...novels].sort((a, b) => {
             
             <!-- Left Side Content -->
             <div class="relative z-10 w-[90%] md:w-[65%] h-full flex flex-col justify-end p-5 pb-6 md:py-10 md:pr-10 md:pl-20 min-w-0 pointer-events-none">
-              <div class="flex flex-wrap gap-2 mb-2 pointer-events-auto">
-                {novel.tags?.slice(0, 2).map((tag: string) => (
-                  <span class="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">{tag}</span>
-                ))}
-                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] md:text-xs font-bold px-2 py-0.5 rounded-sm uppercase tracking-wider">{novel.status}</span>
-              </div>
+
               <h1 class="text-2xl md:text-4xl font-black text-white mb-2 leading-tight tracking-tight line-clamp-2 drop-shadow-md">{novel.title}</h1>
               <p class="text-zinc-400 text-xs md:text-sm leading-relaxed max-w-xl line-clamp-2 md:line-clamp-3">{novel.description}</p>
             </div>
@@ -111,20 +106,7 @@ const popularNovels = [...novels].sort((a, b) => {
 
 
 
-      <!-- Indicators: Dots & Slide Counter -->
-      <div class="absolute bottom-4 right-4 md:bottom-6 md:right-6 z-20 flex items-center gap-2.5 bg-black/60 backdrop-blur-md border border-white/10 rounded-full px-3 py-1.5 shadow-lg">
-        <span id="hero-slide-counter" class="text-[11px] font-mono font-bold text-white/90">1 / {heroNovels.length}</span>
-        <div class="flex items-center gap-1.5" id="hero-dots-container">
-          {heroNovels.map((_, index) => (
-            <button
-              type="button"
-              data-dot-index={index}
-              class={`hero-dot h-1.5 rounded-full transition-all duration-300 cursor-pointer ${index === 0 ? 'w-5 bg-indigo-500' : 'w-1.5 bg-white/40 hover:bg-white/70'}`}
-              aria-label={`Pindah ke slide ${index + 1}`}
-            />
-          ))}
-        </div>
-      </div>
+
     </div>
   )}
 
@@ -359,29 +341,11 @@ const popularNovels = [...novels].sort((a, b) => {
     const wrapper = document.getElementById('hero-carousel-wrapper');
     const carousel = document.getElementById('hero-carousel');
 
-    const counter = document.getElementById('hero-slide-counter');
-    const dots = document.querySelectorAll('.hero-dot');
-
     if (!carousel || carousel.children.length === 0) return;
 
     const totalSlides = carousel.children.length;
     let currentIndex = 0;
     let autoPlayTimer: any = null;
-
-    function updateIndicators(index: number) {
-      if (counter) {
-        counter.textContent = `${index + 1} / ${totalSlides}`;
-      }
-      dots.forEach((dot, idx) => {
-        if (idx === index) {
-          dot.classList.remove('w-1.5', 'bg-white/40');
-          dot.classList.add('w-5', 'bg-indigo-500');
-        } else {
-          dot.classList.remove('w-5', 'bg-indigo-500');
-          dot.classList.add('w-1.5', 'bg-white/40');
-        }
-      });
-    }
 
     function goToSlide(index: number, smooth: boolean = true) {
       if (index < 0) index = totalSlides - 1;
@@ -396,15 +360,16 @@ const popularNovels = [...novels].sort((a, b) => {
           behavior: smooth ? 'smooth' : 'auto'
         });
       }
-      updateIndicators(currentIndex);
     }
 
     function nextSlide() {
-      goToSlide(currentIndex + 1);
+      const isLooping = currentIndex + 1 >= totalSlides;
+      goToSlide(currentIndex + 1, !isLooping);
     }
 
     function prevSlide() {
-      goToSlide(currentIndex - 1);
+      const isLooping = currentIndex - 1 < 0;
+      goToSlide(currentIndex - 1, !isLooping);
     }
 
     function startAutoPlay() {
@@ -420,15 +385,6 @@ const popularNovels = [...novels].sort((a, b) => {
     }
 
 
-    // Dot click listeners
-    dots.forEach((dot) => {
-      dot.addEventListener('click', (e) => {
-        e.preventDefault();
-        const dotIndex = parseInt((dot as HTMLElement).dataset.dotIndex || '0', 10);
-        goToSlide(dotIndex);
-        startAutoPlay();
-      });
-    });
 
     // Mouse Drag to Slide for Desktop
     let isMouseDown = false;
