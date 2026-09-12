@@ -467,7 +467,10 @@ const nextChapter = nextResult.data || null;
 
   /* TIPPY OVERRIDES */
   .tippy-box {
-    max-width: 350px !important;
+    width: max-content !important;
+    max-width: 320px !important;
+    white-space: normal;
+    word-break: break-word;
     text-align: left;
     font-size: 0.95rem;
     line-height: 1.6;
@@ -476,12 +479,13 @@ const nextChapter = nextResult.data || null;
   }
   
   .tippy-content {
-    padding: 8px 12px !important;
+    padding: 10px 14px !important;
   }
   
   .dark .tippy-box[data-theme~='light'] {
-    background-color: #f4f4f5; /* zinc-100 */
-    color: #18181b; /* zinc-900 */
+    background-color: #27272a;
+    color: #e4e4e7;
+    border: 1px solid #3f3f46;
   }
 
   /* SCROLLBAR TOC */
