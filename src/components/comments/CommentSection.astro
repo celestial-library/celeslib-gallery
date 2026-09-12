@@ -50,7 +50,7 @@ const getReplies = (parentId: string) =>
   </form>
 
   <!-- Daftar Komentar -->
-  <div class="space-y-6 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+  <div class="space-y-6 max-h-150 overflow-y-auto pr-2 custom-scrollbar">
     {topLevelComments && topLevelComments.length > 0 ? (
       topLevelComments.map((comment) => {
         const isLiked = comment.comment_likes?.some((like: CommentLike) => like.user_id === userId);
@@ -60,7 +60,7 @@ const getReplies = (parentId: string) =>
           <div class="flex flex-col gap-2">
             <div class="flex gap-3">
               {/* Avatar */}
-              <div class="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 flex-shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
+              <div class="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
                 {comment.profiles?.avatar_url ? (
                   <img src={comment.profiles.avatar_url} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
@@ -145,7 +145,7 @@ const getReplies = (parentId: string) =>
                     const replyLikeCount = reply.comment_likes?.length || 0;
                     return (
                       <div class="flex gap-2">
-                        <div class="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 flex-shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
+                        <div class="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
                           {reply.profiles?.avatar_url ? (
                             <img src={reply.profiles.avatar_url} class="w-full h-full object-cover" loading="lazy" />
                           ) : (

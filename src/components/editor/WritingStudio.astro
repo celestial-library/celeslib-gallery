@@ -40,7 +40,7 @@ const {
 
       <div class="min-w-0">
         <div class="flex items-center gap-2 text-xs">
-          <a href={backUrl} class="font-bold text-indigo-400 hover:underline uppercase tracking-wider truncate max-w-[140px] sm:max-w-xs">{novel.title}</a>
+          <a href={backUrl} class="font-bold text-indigo-400 hover:underline uppercase tracking-wider truncate max-w-35 sm:max-w-xs">{novel.title}</a>
           <span class="text-zinc-600">/</span>
           <span class="text-zinc-400 font-mono text-[11px]">{isEdit ? 'Sunting Bab' : 'Bab Baru'}</span>
         </div>
@@ -59,7 +59,7 @@ const {
 
     <!-- Center: Word Count HUD & Mode Switch -->
     <div class="hidden md:flex items-center gap-4">
-      <div class="flex items-center gap-2 px-3 py-1 rounded-md bg-white/[0.02] border border-white/5 text-xs font-mono text-zinc-400">
+      <div class="flex items-center gap-2 px-3 py-1 rounded-md bg-white/2 border border-white/5 text-xs font-mono text-zinc-400">
         <span id="statWordCount" class="font-bold text-zinc-200">0 kata</span>
         <span class="text-zinc-700">|</span>
         <span id="statCharCount">0 huruf</span>
@@ -149,7 +149,7 @@ const {
   <!-- ════════════════════════════════════════════════════════════════
        3. STICKY FORMATTING TOOLBAR (Ala Medium / Substack)
   ════════════════════════════════════════════════════════════════ -->
-  <div class="sticky top-[57px] z-30 bg-[#0a0a0c]/80 backdrop-blur-md border-b border-white/5 py-1.5 px-4 sm:px-8">
+  <div class="sticky top-14.25 z-30 bg-[#0a0a0c]/80 backdrop-blur-md border-b border-white/5 py-1.5 px-4 sm:px-8">
     <div class="max-w-4xl mx-auto flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
       <div class="flex items-center gap-1" id="tiptapToolbar">
         <button type="button" data-action="bold" class="t-btn px-2.5 py-1 rounded text-xs font-bold text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Tebal (Ctrl+B)">
@@ -162,7 +162,7 @@ const {
           S
         </button>
 
-        <span class="w-[1px] h-3.5 bg-white/10 mx-1"></span>
+        <span class="w-px h-3.5 bg-white/10 mx-1"></span>
 
         <button type="button" data-action="h2" class="t-btn px-2.5 py-1 rounded text-xs font-bold text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Subjudul H2">
           H2
@@ -171,7 +171,7 @@ const {
           H3
         </button>
 
-        <span class="w-[1px] h-3.5 bg-white/10 mx-1"></span>
+        <span class="w-px h-3.5 bg-white/10 mx-1"></span>
 
         <!-- Novel-specific instant wrappers -->
         <button type="button" data-action="dialogue-jp" class="t-btn px-2.5 py-1 rounded text-xs font-bold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10 transition" title="Dialog Gaya Jepang 「...」">
@@ -187,7 +187,7 @@ const {
           “ Narasi
         </button>
 
-        <span class="w-[1px] h-3.5 bg-white/10 mx-1"></span>
+        <span class="w-px h-3.5 bg-white/10 mx-1"></span>
 
         <button type="button" data-action="undo" class="t-btn px-2 py-1 rounded text-xs text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Undo (Ctrl+Z)">
           ↶
@@ -208,7 +208,7 @@ const {
     <button type="button" data-tiptap="bold" class="bubble-btn px-2 py-1 rounded text-xs font-bold text-zinc-300 hover:text-white hover:bg-white/10 transition">B</button>
     <button type="button" data-tiptap="italic" class="bubble-btn px-2 py-1 rounded text-xs font-serif italic text-zinc-300 hover:text-white hover:bg-white/10 transition">I</button>
     <button type="button" data-tiptap="strike" class="bubble-btn px-2 py-1 rounded text-xs line-through text-zinc-300 hover:text-white hover:bg-white/10 transition">S</button>
-    <span class="w-[1px] h-3.5 bg-white/10 mx-0.5"></span>
+    <span class="w-px h-3.5 bg-white/10 mx-0.5"></span>
     <button type="button" data-tiptap="dialogue-jp" class="bubble-btn px-2 py-1 rounded text-xs font-bold text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/15 transition">「」</button>
     <button type="button" data-tiptap="dialogue-quote" class="bubble-btn px-2 py-1 rounded text-xs font-bold text-zinc-300 hover:text-white hover:bg-white/10 transition">“”</button>
     <button type="button" data-tiptap="h2" class="bubble-btn px-2 py-1 rounded text-xs font-bold text-zinc-300 hover:text-white hover:bg-white/10 transition">H2</button>
@@ -230,7 +230,7 @@ const {
         
         <!-- CHAPTER METADATA CHIP & NUMBER -->
         <div class="flex items-center gap-3">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.03] border border-white/10 text-xs font-mono">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/3 border border-white/10 text-xs font-mono">
             <span class="text-zinc-500 uppercase tracking-widest text-[10px]">BAB</span>
             <input 
               type="number" 
@@ -262,10 +262,10 @@ const {
         </div>
 
         <!-- ELEGANT SUBTLE DIVIDER -->
-        <div class="w-full h-[1px] bg-gradient-to-r from-white/10 via-white/5 to-transparent"></div>
+        <div class="w-full h-px bg-linear-to-r from-white/10 via-white/5 to-transparent"></div>
 
         <!-- PROSEMIRROR WYSIWYG CANVAS -->
-        <div class="min-h-[600px] cursor-text">
+        <div class="min-h-150 cursor-text">
           <div id="tiptap-editor"></div>
         </div>
       </div>

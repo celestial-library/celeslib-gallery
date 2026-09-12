@@ -260,7 +260,7 @@ const nextChapter = nextResult.data || null;
     }
   </Fragment>
 
-  <TocModal currentChapterId={id} novelTitle={chapter.novels.title} allChapters={allChapters} />
+  <TocModal currentChapterId={id || ""} novelTitle={chapter.novels.title} allChapters={allChapters} />
 
   <div
     class="max-w-3xl mx-auto mt-6 mb-8 text-center reader-border border-b border-black/5 dark:border-white/5 pb-8 px-4 md:px-0 reader-header transition-colors flex flex-col items-center justify-center gap-2"

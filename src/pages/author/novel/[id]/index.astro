@@ -180,7 +180,7 @@ const draftCount = chapters?.filter(c => c.status === 'draft').length || 0;
                 {chapters.map((ch) => {
                   const words = ch.content ? ch.content.trim().split(/\s+/).length : 0;
                   return (
-                    <tr class="chapter-row hover:bg-white/[0.02] transition group" data-status={ch.status}>
+                    <tr class="chapter-row hover:bg-white/2 transition group" data-status={ch.status}>
                       <td class="px-6 py-4 font-mono font-bold text-indigo-400">
                         #{ch.chapter_number}
                       </td>

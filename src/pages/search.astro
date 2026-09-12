@@ -140,13 +140,13 @@ function formatCompact(num: number) {
           value={q} 
           placeholder="Search series..." 
           minlength="3"
-          class="w-full h-[50px] bg-zinc-100 dark:bg-[#1a1a1c] border border-black/5 dark:border-white/5 rounded-lg px-4 text-black dark:text-white focus:outline-none text-base md:text-lg font-medium transition-colors" 
+          class="w-full h-12.5 bg-zinc-100 dark:bg-[#1a1a1c] border border-black/5 dark:border-white/5 rounded-lg px-4 text-black dark:text-white focus:outline-none text-base md:text-lg font-medium transition-colors" 
         />
         {q && (
           <button 
             type="submit" 
             onclick="document.querySelector('input[name=q]').value='';" 
-            class="absolute right-[62px] top-1/2 -translate-y-1/2 text-zinc-500 hover:text-black dark:hover:text-white transition cursor-pointer flex items-center justify-center p-1"
+            class="absolute right-15.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-black dark:hover:text-white transition cursor-pointer flex items-center justify-center p-1"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
@@ -157,7 +157,7 @@ function formatCompact(num: number) {
         <button 
           type="button" 
           id="filterToggleBtn" 
-          class="flex-shrink-0 flex items-center justify-center bg-zinc-100 dark:bg-[#1a1a1c] border border-black/5 dark:border-white/5 rounded-lg w-[50px] h-[50px] hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-zinc-700 dark:text-zinc-300 focus:outline-none cursor-pointer" 
+          class="shrink-0 flex items-center justify-center bg-zinc-100 dark:bg-[#1a1a1c] border border-black/5 dark:border-white/5 rounded-lg w-12.5 h-12.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-zinc-700 dark:text-zinc-300 focus:outline-none cursor-pointer" 
           title="Filter" 
           aria-label="Toggle Filter"
         >
@@ -190,7 +190,7 @@ function formatCompact(num: number) {
 
               <div class="flex flex-col gap-3 min-w-0 flex-1">
                 <span class="text-zinc-400 font-bold text-xs uppercase tracking-wider">Genre</span>
-                <div class="flex flex-wrap overflow-y-auto max-h-[120px] gap-2 items-start pr-2 scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-700" id="genreContainer">
+                <div class="flex flex-wrap overflow-y-auto max-h-30 gap-2 items-start pr-2 scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-700" id="genreContainer">
                   {uniqueGenres.map(genre => {
                     let state = 'neutral';
                     if (includeGenres.includes(genre)) state = 'include';
@@ -221,12 +221,12 @@ function formatCompact(num: number) {
               <div class="flex flex-col gap-3 relative z-40">
                 <span class="text-zinc-400 font-bold text-xs uppercase tracking-wider">Sort by</span>
                 <div class="relative group" id="sortDropdown">
-                  <button type="button" id="sortDropdownBtn" class="px-4 py-1.5 rounded bg-zinc-200 dark:bg-[#1e1e1e] hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-semibold text-zinc-800 dark:text-zinc-300 flex items-center justify-between min-w-[140px] gap-2 focus:outline-none">
+                  <button type="button" id="sortDropdownBtn" class="px-4 py-1.5 rounded bg-zinc-200 dark:bg-[#1e1e1e] hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-semibold text-zinc-800 dark:text-zinc-300 flex items-center justify-between min-w-35 gap-2 focus:outline-none">
                     <span id="sortDropdownLabel">{orderBy === 'popular' ? 'Popular' : 'Latest'}</span>
                     <svg class="w-4 h-4 transition-transform duration-300" id="sortDropdownIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                   </button>
                   
-                  <div id="sortDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-[140px] bg-white dark:bg-[#1a1a1c] border border-black/10 dark:border-white/10 rounded-xl shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible translate-y-[-10px] transition-all duration-300">
+                  <div id="sortDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-35 bg-white dark:bg-[#1a1a1c] border border-black/10 dark:border-white/10 rounded-xl shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible -translate-y-2.5 transition-all duration-300">
                     <label class="cursor-pointer block">
                       <input type="radio" name="order_by" value="latest" checked={orderBy === 'latest'} class="hidden peer" />
                       <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#121214] peer-checked:bg-indigo-600 peer-checked:text-white transition">Latest</div>
@@ -242,12 +242,12 @@ function formatCompact(num: number) {
               <div class="flex flex-col gap-3 relative z-30">
                 <span class="text-zinc-400 font-bold text-xs uppercase tracking-wider">Status</span>
                 <div class="relative group" id="statusDropdown">
-                  <button type="button" id="statusDropdownBtn" class="px-4 py-1.5 rounded bg-zinc-200 dark:bg-[#1e1e1e] hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-semibold text-zinc-800 dark:text-zinc-300 flex items-center justify-between min-w-[140px] gap-2 focus:outline-none">
+                  <button type="button" id="statusDropdownBtn" class="px-4 py-1.5 rounded bg-zinc-200 dark:bg-[#1e1e1e] hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-semibold text-zinc-800 dark:text-zinc-300 flex items-center justify-between min-w-35 gap-2 focus:outline-none">
                     <span id="statusDropdownLabel">{statusFilter === 'all' ? 'Any' : statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)}</span>
                     <svg class="w-4 h-4 transition-transform duration-300" id="statusDropdownIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                   </button>
                   
-                  <div id="statusDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-[140px] bg-white dark:bg-[#1a1a1c] border border-black/10 dark:border-white/10 rounded-xl shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible translate-y-[-10px] transition-all duration-300">
+                  <div id="statusDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-35 bg-white dark:bg-[#1a1a1c] border border-black/10 dark:border-white/10 rounded-xl shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible -translate-y-2.5 transition-all duration-300">
                     <label class="cursor-pointer block">
                       <input type="radio" name="status" value="all" checked={statusFilter === 'all'} class="hidden peer" />
                       <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#121214] peer-checked:bg-indigo-600 peer-checked:text-white transition">Any</div>
@@ -297,7 +297,7 @@ function formatCompact(num: number) {
             <div class="flex gap-4 md:gap-5 group relative py-3 md:py-4 transition-colors border-b lg:border-transparent border-black/5 dark:border-white/5 last:border-transparent">
               <a href={`/series/${novel.slug}`} class="absolute inset-0 z-10" aria-label={`View ${novel.title}`}></a>
               
-              <div class="relative w-[105px] md:w-[130px] flex-shrink-0 self-start aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
+              <div class="relative w-26.25 md:w-32.5 shrink-0 self-start aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
@@ -509,7 +509,7 @@ function formatCompact(num: number) {
         document.querySelectorAll('[id$="DropdownMenu"]').forEach(m => {
            if (m.id !== menuId) {
              m.classList.remove('opacity-100', 'visible', 'translate-y-0');
-             m.classList.add('opacity-0', 'invisible', 'translate-y-[-10px]');
+             m.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
            }
         });
         document.querySelectorAll('[id$="DropdownIcon"]').forEach(i => {
@@ -519,12 +519,12 @@ function formatCompact(num: number) {
         if (isExpanded) {
           // Close
           menu.classList.remove('opacity-100', 'visible', 'translate-y-0');
-          menu.classList.add('opacity-0', 'invisible', 'translate-y-[-10px]');
+          menu.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
           icon.classList.remove('rotate-180');
         } else {
           // Open
           menu.classList.add('opacity-100', 'visible', 'translate-y-0');
-          menu.classList.remove('opacity-0', 'invisible', 'translate-y-[-10px]');
+          menu.classList.remove('opacity-0', 'invisible', '-translate-y-2.5');
           icon.classList.add('rotate-180');
         }
       });
@@ -533,7 +533,7 @@ function formatCompact(num: number) {
       document.addEventListener('click', (e) => {
         if (!btn.contains(e.target) && !menu.contains(e.target)) {
           menu.classList.remove('opacity-100', 'visible', 'translate-y-0');
-          menu.classList.add('opacity-0', 'invisible', 'translate-y-[-10px]');
+          menu.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
           icon.classList.remove('rotate-180');
         }
       });

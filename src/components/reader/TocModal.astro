@@ -13,7 +13,7 @@ const { currentChapterId, novelTitle, allChapters } = Astro.props;
 
 <div
   id="tocModal"
-  class="fixed inset-0 z-[60] bg-white/80 dark:bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 md:p-0 opacity-0 transition-opacity duration-300"
+  class="fixed inset-0 z-60 bg-white/80 dark:bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 md:p-0 opacity-0 transition-opacity duration-300"
 >
   <div
     class="bg-white dark:bg-[#0e0e10] border border-black/10 dark:border-white/10 rounded-xl w-full max-w-lg h-[80vh] flex flex-col shadow-2xl transform scale-95 transition-transform duration-300"
@@ -92,6 +92,7 @@ const { currentChapterId, novelTitle, allChapters } = Astro.props;
     function openModal(modal: HTMLElement | null, content: HTMLElement | null) {
       if (!modal || !content) return;
       modal.classList.remove("hidden");
+      modal.classList.add("flex");
       document.body.style.overflow = "hidden";
       tocMorph?.morphTo(X, "bouncy");
       setTimeout(() => {
@@ -117,6 +118,7 @@ const { currentChapterId, novelTitle, allChapters } = Astro.props;
       tocMorph?.morphTo(List, "snappy");
       setTimeout(() => {
         modal.classList.add("hidden");
+        modal.classList.remove("flex");
       }, 300);
     }
 

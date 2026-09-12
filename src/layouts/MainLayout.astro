@@ -83,7 +83,7 @@ if (auth?.userId && user) {
   </head>
   <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen transition-colors duration-300" data-read-page={hideGlobalNav ? "true" : "false"}>
     {!hideGlobalNav && (
-      <nav class="relative grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-colors duration-300">
+      <nav class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-colors duration-300">
         <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-zinc-900 dark:text-white col-span-1">CELESLIB</a>
         
         <div class="flex items-center justify-end gap-3 md:gap-6 col-span-1 md:order-last">
@@ -105,7 +105,7 @@ if (auth?.userId && user) {
             {user ? (
               <UserProfileMenu user={user} role={userRole} />
             ) : (
-              <div class="flex items-center justify-center shrink-0 min-w-[36px] min-h-[36px]">
+              <div class="flex items-center justify-center shrink-0 min-w-9 min-h-9">
                 <UserButton />
               </div>
             )}
@@ -117,7 +117,7 @@ if (auth?.userId && user) {
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <input type="search" id="mobileSearchInput" name="q" placeholder="Cari novel..." class="peer bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 flex-grow md:w-48" autocomplete="off" />
+            <input type="search" id="mobileSearchInput" name="q" placeholder="Cari novel..." class="peer bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 grow md:w-48" autocomplete="off" />
             
             <button type="reset" class="hidden peer-[:not(:placeholder-shown)]:flex items-center justify-center p-1 text-zinc-500 hover:text-black dark:hover:text-white mr-1 transition rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800" aria-label="Clear search">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -130,7 +130,7 @@ if (auth?.userId && user) {
             </button>
 
             <!-- Custom Tooltip -->
-            <div id="searchErrorTooltip" class="absolute top-[calc(100%+8px)] left-0 md:left-auto md:right-0 w-max max-w-[280px] bg-zinc-800 dark:bg-[#1f2128] border border-zinc-700 dark:border-white/5 px-4 py-2.5 rounded-lg shadow-xl opacity-0 invisible transition-all duration-300 translate-y-[-10px] z-[100] pointer-events-none">
+            <div id="searchErrorTooltip" class="absolute top-[calc(100%+8px)] left-0 md:left-auto md:right-0 w-max max-w-70 bg-zinc-800 dark:bg-[#1f2128] border border-zinc-700 dark:border-white/5 px-4 py-2.5 rounded-lg shadow-xl opacity-0 invisible transition-all duration-300 -translate-y-2.5 z-100 pointer-events-none">
               <p class="text-zinc-200 dark:text-zinc-300 font-medium text-[11px] md:text-xs">Ketik Minimal 3 Huruf untuk Mencari</p>
             </div>
           </form>
@@ -142,7 +142,7 @@ if (auth?.userId && user) {
     )}
 
     <main class={`w-full relative z-10 flex flex-col min-h-[calc(100vh-100px)] ${isFullWidth ? '' : 'max-w-7xl mx-auto px-4 md:px-6 mt-6'}`}>
-      <div class="flex-grow">
+      <div class="grow">
         <slot />
       </div>
       {!shouldHideFooter && <Footer />}
@@ -151,7 +151,7 @@ if (auth?.userId && user) {
     <Toast />
 
     {!isStudioPage && (
-      <div id="floatingNavContainer" class={`fixed z-[101] flex transition-all duration-300 ${isReadPage ? 'bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex-row items-center gap-1 md:gap-2 bg-white/90 dark:bg-[#1c1c1e]/90 backdrop-blur-xl p-1.5 px-3 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-zinc-200 dark:border-white/10 opacity-0 pointer-events-none translate-y-4' : 'bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3'}`}>
+      <div id="floatingNavContainer" class={`fixed z-101 flex transition-all duration-300 ${isReadPage ? 'bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex-row items-center gap-1 md:gap-2 bg-white/90 dark:bg-[#1c1c1e]/90 backdrop-blur-xl p-1.5 px-3 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-zinc-200 dark:border-white/10 opacity-0 pointer-events-none translate-y-4' : 'bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3'}`}>
         <slot name="floating-buttons" />
         <button id="globalSettingsToggleBtn" class={`text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-all duration-200 flex items-center justify-center group relative ${isReadPage ? 'p-3 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg' : 'rounded-full bg-white dark:bg-zinc-800 p-3 md:p-3.5 shadow-xl hover:scale-105 border border-zinc-200 dark:border-white/10'}`} title="Personalisasi" aria-label="Personalisasi">
           <svg id="globalSettingsGearSvg" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -163,7 +163,7 @@ if (auth?.userId && user) {
       </div>
     )}
 
-    <div id="globalSettingsModal" class={`fixed inset-0 z-[100] bg-black/40 dark:bg-black/60 md:bg-transparent md:backdrop-blur-none backdrop-blur-xs hidden flex ${isReadPage ? 'items-center md:items-end justify-center p-4 md:p-0 md:pb-36' : 'items-center md:items-end justify-center md:justify-end p-4 md:p-0 md:pr-10 md:pb-32'} opacity-0 transition-opacity duration-200`}>
+    <div id="globalSettingsModal" class={`fixed inset-0 z-100 bg-black/40 dark:bg-black/60 md:bg-transparent md:backdrop-blur-none backdrop-blur-xs hidden ${isReadPage ? 'items-center md:items-end justify-center p-4 md:p-0 md:pb-36' : 'items-center md:items-end justify-center md:justify-end p-4 md:p-0 md:pr-10 md:pb-32'} opacity-0 transition-opacity duration-200`}>
       <div class={`bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 rounded-lg w-full max-w-sm flex flex-col shadow-2xl transform scale-95 transition-all duration-200 ${isReadPage ? 'origin-bottom' : 'origin-bottom md:origin-bottom-right'}`} id="globalSettingsModalContent">
         <div class="p-5 border-b border-zinc-200 dark:border-white/5 flex justify-between items-center bg-zinc-50 dark:bg-[#121214] rounded-t-lg">
           <h2 class="text-lg font-black text-zinc-900 dark:text-white">Personalisasi</h2>
@@ -358,6 +358,7 @@ if (auth?.userId && user) {
           if(!settingsModal) return;
           highlightActiveButtons();
           settingsModal.classList.remove('hidden');
+          settingsModal.classList.add('flex');
           if (window.innerWidth < 768) {
             document.body.style.overflow = 'hidden';
           }
@@ -385,7 +386,8 @@ if (auth?.userId && user) {
           }
           document.body.style.overflow = '';
           setTimeout(() => { 
-            settingsModal.classList.add('hidden'); 
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex'); 
           }, 200);
         }
 
@@ -441,22 +443,22 @@ if (auth?.userId && user) {
             const val = mobileSearchInput.value.trim();
             if (val.length > 0 && val.length < 3) {
               e.preventDefault();
-              searchErrorTooltip.classList.remove('opacity-0', 'invisible', 'translate-y-[-10px]');
+              searchErrorTooltip.classList.remove('opacity-0', 'invisible', '-translate-y-2.5');
               setTimeout(() => {
-                searchErrorTooltip.classList.add('opacity-0', 'invisible', 'translate-y-[-10px]');
+                searchErrorTooltip.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
               }, 3000);
             } else if (val.length === 0) {
               // Kalau kosong kita prevent default untuk cegah submit kosong, lalu munculkan error tooltip
               e.preventDefault();
-              searchErrorTooltip.classList.remove('opacity-0', 'invisible', 'translate-y-[-10px]');
+              searchErrorTooltip.classList.remove('opacity-0', 'invisible', '-translate-y-2.5');
               setTimeout(() => {
-                searchErrorTooltip.classList.add('opacity-0', 'invisible', 'translate-y-[-10px]');
+                searchErrorTooltip.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
               }, 3000);
             }
           });
 
           mobileSearchInput.addEventListener('input', () => {
-             searchErrorTooltip.classList.add('opacity-0', 'invisible', 'translate-y-[-10px]');
+             searchErrorTooltip.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
           });
         }
 

@@ -2,7 +2,7 @@
 ---
 <div
   id="global-toast"
-  class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 opacity-0 translate-y-4 pointer-events-none flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border backdrop-blur-md max-w-[90vw] sm:max-w-md w-max"
+  class="fixed bottom-6 left-1/2 -translate-x-1/2 z-100 transform transition-all duration-300 opacity-0 translate-y-4 pointer-events-none flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border backdrop-blur-md max-w-[90vw] sm:max-w-md w-max"
   role="alert"
 >
   <div id="toast-icon-container" class="shrink-0 flex items-center justify-center w-6 h-6 rounded-full border">
@@ -27,7 +27,7 @@
     if (!toast || !messageEl || !iconContainer || !icon) return;
 
     // Reset classes
-    toast.className = "fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] transform transition-all duration-300 pointer-events-none flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border backdrop-blur-md max-w-[90vw] sm:max-w-md w-max";
+    toast.className = "fixed bottom-6 left-1/2 -translate-x-1/2 z-100 transform transition-all duration-300 pointer-events-none flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border backdrop-blur-md max-w-[90vw] sm:max-w-md w-max";
     iconContainer.className = "shrink-0 flex items-center justify-center w-6 h-6 rounded-full border";
 
     // Configure based on type

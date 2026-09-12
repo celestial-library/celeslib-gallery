@@ -38,7 +38,7 @@ const { data: novels } = await supabaseAdmin
   <div class="bg-[#121214] border border-white/5 rounded-xl overflow-hidden relative">
     
     <!-- Bulk Delete Toolbar -->
-    <div id="bulkDeleteContainer" class="hidden absolute top-0 left-0 right-0 h-[45px] bg-indigo-900/90 backdrop-blur-sm z-10 items-center justify-between px-5 border-b border-white/10">
+    <div id="bulkDeleteContainer" class="hidden absolute top-0 left-0 right-0 h-11.25 bg-indigo-900/90 backdrop-blur-sm z-10 items-center justify-between px-5 border-b border-white/10">
       <div class="flex items-center gap-3">
         <span id="selectedCount" class="text-xs font-bold text-white font-mono tracking-widest uppercase">0 terpilih</span>
       </div>
@@ -65,7 +65,7 @@ const { data: novels } = await supabaseAdmin
         </thead>
         <tbody class="divide-y divide-white/5">
             {novels?.map((n) => (
-                <tr class="hover:bg-white/[0.02] transition group">
+                <tr class="hover:bg-white/2 transition group">
                 <td class="px-5 py-3 text-center">
                   <input type="checkbox" value={n.id} class="rowCheckbox rounded-sm border-white/10 bg-black/20 text-indigo-500 focus:ring-indigo-500/30 cursor-pointer" />
                 </td>

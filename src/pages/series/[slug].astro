@@ -127,7 +127,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
         />
         <!-- Multi-layer gradient overlays untuk keterbacaan teks maksimal -->
         <div class="absolute inset-0 bg-gradient-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-[#f4ecd8] via-black/60 to-black/30"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
+        <div class="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
         <div class="absolute inset-0 backdrop-blur-[1px]"></div>
       </div>
     ) : novel.cover_url ? (
@@ -135,7 +135,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
         <div class="absolute inset-0 bg-[#0a0a0a]"></div>
         <img src={novel.cover_url} alt="" class="w-full h-full object-cover object-center blur-[8px] opacity-60 scale-105" />
         <div class="absolute inset-0 bg-gradient-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-[#f4ecd8] via-black/60 to-black/20"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
+        <div class="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
       </div>
     ) : (
       <div class="absolute inset-0 z-0 bg-gradient-to-b from-zinc-900 to-[#0a0a0a]"></div>
@@ -146,7 +146,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
       <div class="max-w-6xl mx-auto w-full flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-end">
         
         <!-- Cover -->
-        <div class="w-[160px] md:w-[220px] aspect-[3/4] flex-shrink-0 rounded-sm overflow-hidden shadow-2xl relative">
+        <div class="w-[160px] md:w-[220px] aspect-[3/4] shrink-0 rounded-sm overflow-hidden shadow-2xl relative">
            {novel.cover_url ? (
              <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" />
            ) : (
