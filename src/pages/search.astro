@@ -2,6 +2,7 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import { supabase } from '../lib/supabase';
 import { timeAgo } from '../lib/date';
+import type { Novel } from '../lib/types';
 import MorphIcon from 'morphicons/astro';
 import { SlidersHorizontal, X } from 'lucide';
 
@@ -30,7 +31,7 @@ const ITEMS_PER_PAGE = 20;
 const from = (currentPage - 1) * ITEMS_PER_PAGE;
 const to = from + ITEMS_PER_PAGE - 1;
 
-let searchResults: any[] = [];
+let searchResults: Novel[] = [];
 let totalItems = 0;
 
 // 3. Master Genre List (Hemat kuota DB: Tidak scan seluruh tabel novel setiap search)

@@ -2,6 +2,8 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import { supabase } from '../lib/supabase';
 import { timeAgo } from '../lib/date';
+import type { Novel, ReadingHistoryItem } from '../lib/types';
+import NovelCard from '../components/ui/NovelCard.astro';
 
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
@@ -15,7 +17,7 @@ if (!userId) {
 // ──────────────────────────────────────────
 // 1. CONTINUE READING (logged-in users only)
 // ──────────────────────────────────────────
-let continueReading: any[] = [];
+let continueReading: ReadingHistoryItem[] = [];
 if (userId) {
   const { data: history } = await supabase
     .from('reading_history')
@@ -48,7 +50,7 @@ const novels = allNovels || [];
 // ──────────────────────────────────────────
 // 3. HELPERS
 // ──────────────────────────────────────────
-function getLatestChapter(novel: any): number {
+function getLatestChapter(novel: Novel): number {
   return novel.latest_chapter_number || 0;
 }
 
@@ -120,7 +122,7 @@ const popularNovels = [...novels].sort((a, b) => {
     return (
       <section class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-8">
         {cards ? (
-          cards.map((item: any) => (
+          cards.map((item) => (
             <a href={`/read/${item.chapters?.id}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end bg-zinc-900 no-underline group transition-all shadow-md hover:-translate-y-0.5 border border-transparent hover:border-indigo-500/50">
               <div class="absolute inset-0 z-0">
                 {item.novels?.cover_url && (
@@ -136,7 +138,7 @@ const popularNovels = [...novels].sort((a, b) => {
             </a>
           ))
         ) : (
-          updatedCards!.map((novel: any) => (
+          updatedCards!.map((novel) => (
             <a href={`/series/${novel.slug}`} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end bg-zinc-900 no-underline group transition-all shadow-md hover:-translate-y-0.5 border border-transparent hover:border-indigo-500/50">
               <div class="absolute inset-0 z-0">
                 {novel.cover_url && (
@@ -220,37 +222,9 @@ const popularNovels = [...novels].sort((a, b) => {
       <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Update</h2>
       {error && <p class="text-red-500 text-sm mb-4">Gagal memuat data: {error.message}</p>}
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 md:gap-2">
-        {updateNovels.map((novel) => {
-          const latestCh = getLatestChapter(novel);
-          const primaryTag = novel.tags?.[0] || '';
-          return (
-            <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
-              <div class="relative aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
-                {novel.cover_url ? (
-                  <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
-                ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px] font-bold">No Cover</div>
-                )}
-                {/* Badge chapter */}
-                {latestCh > 0 && (
-                  <span class="absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-white/80 dark:bg-black/80 text-black dark:text-zinc-200 text-[9px] font-semibold px-1.5 py-0.5 rounded-sm backdrop-blur-sm transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                      <polyline points="14 2 14 8 20 8"></polyline>
-                    </svg>
-                    {latestCh}
-                  </span>
-                )}
-                {/* Hover overlay */}
-                <div class="absolute inset-0 bg-transparent group-hover:bg-black/10 dark:group-hover:bg-black/30 transition-colors duration-300"></div>
-              </div>
-              <div class="px-0.5">
-                <h3 class="text-zinc-900 dark:text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
-                <span class="text-zinc-600 text-[9px] font-medium">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span>
-              </div>
-            </a>
-          );
-        })}
+        {updateNovels.map((novel) => (
+          <NovelCard novel={novel} />
+        ))}
       </div>
     </section>
   )}
@@ -268,35 +242,9 @@ const popularNovels = [...novels].sort((a, b) => {
       </div>
 
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 md:gap-2">
-        {popularNovels.map((novel) => {
-          const latestCh = getLatestChapter(novel);
-          const primaryTag = novel.tags?.[0] || '';
-          return (
-            <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
-              <div class="relative aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
-                {novel.cover_url ? (
-                  <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
-                ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px] font-bold">No Cover</div>
-                )}
-                {latestCh > 0 && (
-                  <span class="absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-white/80 dark:bg-black/80 text-black dark:text-zinc-200 text-[9px] font-semibold px-1.5 py-0.5 rounded-sm backdrop-blur-sm transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                      <polyline points="14 2 14 8 20 8"></polyline>
-                    </svg>
-                    {latestCh}
-                  </span>
-                )}
-                <div class="absolute inset-0 bg-transparent group-hover:bg-black/10 dark:group-hover:bg-black/30 transition-colors duration-300"></div>
-              </div>
-              <div class="px-0.5">
-                <h3 class="text-zinc-900 dark:text-zinc-200 text-[11px] font-semibold line-clamp-2 leading-tight m-0 mb-0.5 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
-                <span class="text-zinc-600 text-[9px] font-medium">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span>
-              </div>
-            </a>
-          );
-        })}
+        {popularNovels.map((novel) => (
+          <NovelCard novel={novel} />
+        ))}
       </div>
     </section>
   )}

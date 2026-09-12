@@ -1,0 +1,79 @@
+/**
+ * Celeslib Webnovel — Shared Type Definitions
+ *
+ * Interfaces yang merepresentasikan tabel Supabase dan relasi-relasinya.
+ * Digunakan di seluruh komponen .astro untuk menghilangkan `: any`.
+ */
+
+// ─── Profiles ────────────────────────────────────────────────
+export interface Profile {
+  id: string;
+  username: string;
+  avatar_url: string | null;
+}
+
+// ─── Novels ──────────────────────────────────────────────────
+export interface Novel {
+  id: string;
+  title: string;
+  slug: string;
+  cover_url: string | null;
+  banner_url: string | null;
+  description: string | null;
+  status: string;
+  tags: string[] | null;
+  views: number;
+  author_id: string;
+  author_name_override: string | null;
+  chapter_count: number;
+  latest_chapter_number: number;
+  updated_at: string;
+  rating?: number;
+  type?: string;
+
+  // Relasi (opsional, tergantung query select)
+  profiles?: Profile;
+  chapters?: Chapter[];
+  user_library?: { count: number }[];
+}
+
+// ─── Chapters ────────────────────────────────────────────────
+export interface Chapter {
+  id: string;
+  novel_id: string;
+  chapter_number: number;
+  title: string | null;
+  content: string | null;
+  created_at: string;
+  status: string;
+}
+
+// ─── Comments ────────────────────────────────────────────────
+export interface CommentLike {
+  id?: string;
+  user_id: string;
+}
+
+export interface Comment {
+  id: string;
+  content: string;
+  created_at: string;
+  user_id: string;
+  novel_id: string | null;
+  chapter_id: string | null;
+  parent_id: string | null;
+  profiles: Profile | null;
+  comment_likes: CommentLike[];
+}
+
+// ─── Reading History ─────────────────────────────────────────
+export interface ReadingHistoryItem {
+  updated_at: string;
+  novels: Pick<Novel, 'title' | 'slug' | 'cover_url'> | null;
+  chapters: Pick<Chapter, 'id' | 'chapter_number' | 'title'> | null;
+}
+
+// ─── Chapter with Novel relation (for read page) ─────────────
+export interface ChapterWithNovel extends Chapter {
+  novels: Pick<Novel, 'id' | 'title' | 'slug' | 'cover_url'> | null;
+}

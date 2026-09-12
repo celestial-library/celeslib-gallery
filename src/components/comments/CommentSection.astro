@@ -1,0 +1,283 @@
+---
+/**
+ * CommentSection — Sesi Komentar Reusable
+ *
+ * Digunakan di: series/[slug].astro dan read/[id].astro
+ * Menampilkan form komentar, daftar komentar, balasan, like, dan hapus.
+ * Interaksi AJAX (tanpa full-page reload) ditangani via scoped <script>.
+ */
+import type { Comment, CommentLike } from '../../lib/types';
+import { timeAgo } from '../../lib/date';
+
+interface Props {
+  comments: Comment[];
+  userId: string | null | undefined;
+  emptyMessage?: string;
+}
+
+const { comments, userId, emptyMessage = 'Be the first to comment!' } = Astro.props;
+
+const topLevelComments = comments.filter((c) => !c.parent_id);
+const getReplies = (parentId: string) =>
+  comments
+    .filter((c) => c.parent_id === parentId)
+    .sort(
+      (a, b) =>
+        new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+    );
+---
+
+<div id="comments">
+  <h2 class="text-xl md:text-2xl font-black text-black dark:text-white mb-4 transition-colors">
+    Comments ({comments?.length || 0})
+  </h2>
+
+  <!-- Form Komentar -->
+  <form action="#comments" method="POST" class="mb-8" id="commentForm" data-logged-in={!!userId ? 'true' : 'false'}>
+    <input type="hidden" name="action" value="add_comment" />
+    <div class="bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/10 focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 rounded-md overflow-hidden transition-all duration-200">
+      <textarea name="content" required={!!userId} rows="3" placeholder="Write a comment..." class="w-full bg-transparent text-black dark:text-white p-4 focus:outline-none text-sm resize-none placeholder-zinc-400 dark:placeholder-zinc-500 transition-colors"></textarea>
+      <div class="flex items-center justify-end p-3 bg-zinc-200/50 dark:bg-zinc-900 border-t border-black/10 dark:border-white/10 transition-colors">
+        {userId ? (
+          <button type="submit" class="bg-indigo-600 text-white px-8 py-2 rounded-md text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">Kirim</button>
+        ) : (
+          <button type="button" id="commentLoginBtn" class="bg-indigo-600 text-white px-8 py-2 rounded-md text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">Log In</button>
+        )}
+      </div>
+    </div>
+  </form>
+
+  <!-- Daftar Komentar -->
+  <div class="space-y-6 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+    {topLevelComments && topLevelComments.length > 0 ? (
+      topLevelComments.map((comment) => {
+        const isLiked = comment.comment_likes?.some((like: CommentLike) => like.user_id === userId);
+        const likeCount = comment.comment_likes?.length || 0;
+        const replies = getReplies(comment.id);
+        return (
+          <div class="flex flex-col gap-2">
+            <div class="flex gap-3">
+              {/* Avatar */}
+              <div class="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 flex-shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
+                {comment.profiles?.avatar_url ? (
+                  <img src={comment.profiles.avatar_url} class="w-full h-full object-cover" loading="lazy" />
+                ) : (
+                  <div class="w-full h-full flex items-center justify-center">
+                    <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase transition-colors">
+                      {comment.profiles?.username?.charAt(0) || "U"}
+                    </span>
+                  </div>
+                )}
+              </div>
+              <div class="flex-1 min-w-0">
+                {/* Bubble Komentar */}
+                <div class="inline-block bg-zinc-100 dark:bg-zinc-900 rounded-2xl px-4 py-2.5 transition-colors">
+                  <h4 class="font-bold text-[13px] text-black dark:text-zinc-300 transition-colors mb-0.5">
+                    {comment.profiles?.username || "Anonim"}
+                  </h4>
+                  <p class="text-sm text-zinc-800 dark:text-zinc-100 whitespace-pre-wrap leading-snug transition-colors">
+                    {comment.content}
+                  </p>
+                </div>
+                {/* Actions */}
+                <div class="flex items-center gap-4 px-3 mt-1">
+                  <span class="text-[11px] font-medium text-zinc-500 transition-colors">
+                    {timeAgo(comment.created_at)}
+                  </span>
+                  <form action="#comments" method="POST" class="inline">
+                    <input type="hidden" name="action" value="toggle_like" />
+                    <input type="hidden" name="comment_id" value={comment.id} />
+                    {userId ? (
+                      <button type="submit" class={`text-[12px] font-bold transition-colors ${isLiked ? 'text-indigo-600 dark:text-indigo-400' : 'text-zinc-500 hover:text-black dark:hover:text-white'}`}>
+                        Like {likeCount > 0 && `(${likeCount})`}
+                      </button>
+                    ) : (
+                      <button type="button" class="text-[12px] font-bold text-zinc-500 hover:text-black dark:hover:text-white transition-colors" onclick="document.getElementById('commentLoginBtn')?.click()">
+                        Like {likeCount > 0 && `(${likeCount})`}
+                      </button>
+                    )}
+                  </form>
+                  <button type="button" class="text-[12px] font-bold text-zinc-500 hover:text-black dark:hover:text-white transition-colors" onclick={userId ? `document.getElementById('reply-form-${comment.id}').classList.toggle('hidden')` : "document.getElementById('commentLoginBtn')?.click()"}>
+                    Reply
+                  </button>
+                  {userId === comment.user_id && (
+                    <form action="#comments" method="POST" class="inline" onsubmit="return confirm('Hapus komentar ini?')">
+                      <input type="hidden" name="action" value="delete_comment" />
+                      <input type="hidden" name="comment_id" value={comment.id} />
+                      <button type="submit" class="text-[12px] font-bold text-red-500 hover:text-red-600 transition-colors">Hapus</button>
+                    </form>
+                  )}
+                </div>
+
+                {/* Form Balasan */}
+                {userId && (
+                  <form action="#comments" method="POST" id={`reply-form-${comment.id}`} class="hidden mt-2 max-w-xl w-full">
+                    <input type="hidden" name="action" value="add_comment" />
+                    <input type="hidden" name="parent_id" value={comment.id} />
+                    <div class="flex gap-2 items-start">
+                      <div class="flex-1 bg-zinc-100 dark:bg-[#3a3b3c] rounded-2xl py-2 px-3 focus-within:ring-1 focus-within:ring-zinc-300 dark:focus-within:ring-zinc-600 transition-colors">
+                        <input type="text" name="content" required placeholder="Tulis balasan..." class="w-full bg-transparent border-none focus:outline-none text-[13.5px] text-black dark:text-zinc-100 placeholder-zinc-500 dark:placeholder-zinc-400 mb-2" />
+                        <div class="flex items-center justify-end">
+                          <button type="submit" class="text-blue-600 dark:text-blue-500 hover:text-blue-700 dark:hover:text-blue-400 transition-colors p-1 flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="lucide lucide-send"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+
+            {/* Balasan */}
+            {replies.length > 0 && (
+              <details class="group pl-12 mt-1" open>
+                <summary class="flex items-center gap-1.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-[11px] font-bold text-zinc-500 hover:text-black dark:hover:text-white transition-colors mb-3 select-none">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-open:rotate-180 transition-transform"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  <span class="group-open:hidden">Lihat {replies.length} balasan</span>
+                  <span class="hidden group-open:inline">Sembunyikan balasan</span>
+                </summary>
+                <div class="flex flex-col gap-2">
+                  {replies.map((reply) => {
+                    const replyIsLiked = reply.comment_likes?.some((like: CommentLike) => like.user_id === userId);
+                    const replyLikeCount = reply.comment_likes?.length || 0;
+                    return (
+                      <div class="flex gap-2">
+                        <div class="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 flex-shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
+                          {reply.profiles?.avatar_url ? (
+                            <img src={reply.profiles.avatar_url} class="w-full h-full object-cover" loading="lazy" />
+                          ) : (
+                            <div class="w-full h-full flex items-center justify-center">
+                              <span class="text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase transition-colors">
+                                {reply.profiles?.username?.charAt(0) || "U"}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class="inline-block bg-zinc-100 dark:bg-zinc-900 rounded-2xl px-4 py-2 transition-colors">
+                            <h4 class="font-bold text-xs text-black dark:text-zinc-300 transition-colors mb-0.5">
+                              {reply.profiles?.username || "Anonim"}
+                            </h4>
+                            <p class="text-[13px] text-zinc-800 dark:text-zinc-100 whitespace-pre-wrap leading-snug transition-colors">
+                              {reply.content}
+                            </p>
+                          </div>
+                          <div class="flex items-center gap-4 px-3 mt-1">
+                            <span class="text-[10px] font-medium text-zinc-500 transition-colors">
+                              {timeAgo(reply.created_at)}
+                            </span>
+                            <form action="#comments" method="POST" class="inline">
+                              <input type="hidden" name="action" value="toggle_like" />
+                              <input type="hidden" name="comment_id" value={reply.id} />
+                              {userId ? (
+                                <button type="submit" class={`text-[11px] font-bold transition-colors ${replyIsLiked ? 'text-indigo-600 dark:text-indigo-400' : 'text-zinc-500 hover:text-black dark:hover:text-white'}`}>
+                                  Like {replyLikeCount > 0 && `(${replyLikeCount})`}
+                                </button>
+                              ) : (
+                                <button type="button" class="text-[11px] font-bold text-zinc-500 hover:text-black dark:hover:text-white transition-colors" onclick="document.getElementById('commentLoginBtn')?.click()">
+                                  Like {replyLikeCount > 0 && `(${replyLikeCount})`}
+                                </button>
+                              )}
+                            </form>
+                            <button type="button" class="text-[11px] font-bold text-zinc-500 hover:text-black dark:hover:text-white transition-colors" onclick={userId ? `document.getElementById('reply-form-${comment.id}').classList.remove('hidden'); document.getElementById('reply-form-${comment.id}').querySelector('input[name=content]').focus();` : "document.getElementById('commentLoginBtn')?.click()"}>
+                              Reply
+                            </button>
+                            {userId === reply.user_id && (
+                              <form action="#comments" method="POST" class="inline" onsubmit="return confirm('Hapus balasan ini?')">
+                                <input type="hidden" name="action" value="delete_comment" />
+                                <input type="hidden" name="comment_id" value={reply.id} />
+                                <button type="submit" class="text-[11px] font-bold text-red-500 hover:text-red-600 transition-colors">Hapus</button>
+                              </form>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </details>
+            )}
+          </div>
+        );
+      })
+    ) : (
+      <div class="text-center py-10 border border-dashed border-black/10 dark:border-white/5 rounded-md transition-colors">
+        <p class="text-zinc-500 dark:text-zinc-600 text-sm font-medium transition-colors">{emptyMessage}</p>
+      </div>
+    )}
+    {comments && comments.length > 0 && (
+      <div class="pt-6 pb-2 flex items-center justify-center gap-3 opacity-50">
+        <div class="h-px bg-zinc-400 dark:bg-zinc-600 flex-1"></div>
+        <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Akhir Komentar</span>
+        <div class="h-px bg-zinc-400 dark:bg-zinc-600 flex-1"></div>
+      </div>
+    )}
+  </div>
+</div>
+
+<script>
+  function initCommentSection() {
+    const commentLoginBtn = document.getElementById("commentLoginBtn");
+    if (commentLoginBtn) {
+      commentLoginBtn.addEventListener("click", () => {
+        if ((window as any).Clerk) {
+          (window as any).Clerk.openSignIn();
+        } else {
+          window.location.href = "/";
+        }
+      });
+    }
+
+    // Intercept Comment Forms for seamless SPA-like experience
+    document.addEventListener("submit", async (e) => {
+      const form = e.target as HTMLFormElement | null;
+      if (form && form.closest("#comments")) {
+        e.preventDefault();
+
+        const formData = new FormData(form);
+
+        // Visual feedback
+        const inputs = form.querySelectorAll("input, textarea, button");
+        inputs.forEach((el) => ((el as HTMLElement).style.opacity = "0.5"));
+        inputs.forEach((el) => ((el as HTMLElement).style.pointerEvents = "none"));
+
+        try {
+          const response = await fetch(window.location.href, {
+            method: "POST",
+            body: formData,
+          });
+
+          if (response.ok) {
+            const html = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, "text/html");
+
+            const newComments = doc.getElementById("comments");
+            const currentComments = document.getElementById("comments");
+            if (newComments && currentComments) {
+              currentComments.innerHTML = newComments.innerHTML;
+            }
+          } else if (response.status === 429) {
+            const msg = await response.text();
+            alert(msg || "Tunggu sebentar sebelum berkomentar lagi.");
+          }
+        } catch (err) {
+          console.error("Failed to submit comment action", err);
+          inputs.forEach((el) => ((el as HTMLElement).style.opacity = "1"));
+          inputs.forEach((el) => ((el as HTMLElement).style.pointerEvents = "auto"));
+        }
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", initCommentSection);
+  document.addEventListener("astro:page-load", initCommentSection);
+</script>
+
+<style>
+  .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background: #27272a; border-radius: 10px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+</style>

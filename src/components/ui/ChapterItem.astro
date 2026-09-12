@@ -1,0 +1,45 @@
+---
+/**
+ * ChapterItem — Item Daftar Bab Reusable
+ *
+ * Digunakan di: series/[slug].astro
+ * Menampilkan nomor bab, tanggal, status baca, dan ikon navigasi.
+ */
+import type { Chapter } from '../../lib/types';
+import MorphIcon from 'morphicons/astro';
+import { Check, ChevronRight } from 'lucide';
+
+interface Props {
+  chapter: Chapter;
+  index: number;
+  isRead: boolean;
+}
+
+const { chapter, index, isRead } = Astro.props;
+---
+
+<a
+  href={`/read/${chapter.id}`}
+  data-index={index}
+  class={`chapter-item flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors group hidden`}
+>
+  <div class="flex items-center gap-4">
+    <div>
+      <h3
+        class={`font-bold text-lg transition-colors ${isRead ? 'text-zinc-400 dark:text-zinc-500' : 'text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400'}`}
+      >
+        Chapter {chapter.chapter_number}
+      </h3>
+      <p
+        class={`text-[13px] font-medium mt-1 transition-colors ${isRead ? 'text-zinc-300 dark:text-zinc-700' : 'text-zinc-500 dark:text-zinc-600'}`}
+      >
+        {new Date(chapter.created_at).toLocaleDateString('id-ID')}
+      </p>
+    </div>
+  </div>
+  <div
+    class={`transition-colors flex items-center justify-center ${isRead ? 'text-indigo-600 dark:text-indigo-400 opacity-70' : 'text-zinc-400 dark:text-zinc-600 group-hover:text-black dark:group-hover:text-white'}`}
+  >
+    <MorphIcon icon={isRead ? Check : ChevronRight} size={20} />
+  </div>
+</a>
