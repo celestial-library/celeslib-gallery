@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { supabase, supabaseAdmin } from '../../lib/supabase';
+import { timeAgo } from '../../lib/date';
 import MorphIcon from 'morphicons/astro';
 import { Bookmark, Check, Search, X, ArrowDownWideNarrow, ArrowDownNarrowWide, ChevronRight } from 'lucide';
 
@@ -34,8 +35,14 @@ const formattedViews = Intl.NumberFormat('en-US', { notation: 'compact', maximum
 // Urutkan chapter dari awal ke akhir
 const chapters = novel.chapters?.sort((a: any, b: any) => a.chapter_number - b.chapter_number) || [];
 const firstChapter = chapters[0];
+const lastChapter = chapters[chapters.length - 1];
 
-const [savesResult, bookmarkResult, recsResult, historyResult] = await Promise.all([
+// Handle ?latest=true redirect from search page
+if (Astro.url.searchParams.get('latest') === 'true' && lastChapter) {
+  return Astro.redirect(`/read/${lastChapter.id}`);
+}
+
+const [savesResult, bookmarkResult, recsResult, historyResult, commentsResult] = await Promise.all([
   supabase
     .from('user_library')
     .select('*', { count: 'exact', head: true })
@@ -62,7 +69,14 @@ const [savesResult, bookmarkResult, recsResult, historyResult] = await Promise.a
         .eq('user_id', userId)
         .eq('novel_id', novel.id)
         .maybeSingle()
-    : Promise.resolve({ data: null })
+    : Promise.resolve({ data: null }),
+  supabase
+    .from('comments')
+    .select('*, profiles(username, avatar_url)')
+    .eq('novel_id', novel.id)
+    .is('chapter_id', null)
+    .order('created_at', { ascending: false })
+    .limit(50)
 ]);
 
 const totalBookmarks = savesResult.count || 0;
@@ -71,6 +85,7 @@ const recommendations = recsResult.data || [];
 const lastReadChapterId = historyResult.data?.last_chapter_id;
 const lastReadChapter = chapters.find(c => c.id === lastReadChapterId);
 const lastReadChapterNumber = lastReadChapter ? lastReadChapter.chapter_number : -1;
+const seriesComments = commentsResult.data || [];
 
 // 4. ACTION HANDLER: Menangani POST Request untuk Bookmark
 if (Astro.request.method === "POST") {
@@ -84,6 +99,15 @@ if (Astro.request.method === "POST") {
       await supabaseAdmin.from('user_library').insert({ user_id: userId, novel_id: novel.id });
     } else if (action === "remove_bookmark") {
       await supabaseAdmin.from('user_library').delete().eq('user_id', userId).eq('novel_id', novel.id);
+    } else if (action === "add_comment") {
+      const content = formData.get("content")?.toString().trim();
+      if (content) {
+        await supabaseAdmin.from("comments").insert({
+          novel_id: novel.id,
+          user_id: userId,
+          content: content,
+        });
+      }
     }
 
     return Astro.redirect(`/series/${slug}`);
@@ -164,7 +188,7 @@ if (Astro.request.method === "POST") {
                  No Chapters
                </button>
              )}
-              <form method="POST" id="bookmarkForm" class="flex-1 md:flex-none">
+              <form method="POST" id="bookmarkForm" class="flex-1 md:flex-none" data-logged-in={!!userId ? 'true' : 'false'}>
                 {isBookmarked ? (
                   <>
                     <input type="hidden" name="action" value="remove_bookmark" />
@@ -338,6 +362,16 @@ if (Astro.request.method === "POST") {
 
         bookmarkForm.addEventListener("submit", async (e) => {
           e.preventDefault();
+          
+          if (bookmarkForm.dataset.loggedIn !== "true") {
+            if (window.Clerk) {
+              window.Clerk.openSignIn();
+            } else {
+              window.location.href = '/';
+            }
+            return;
+          }
+
           const actionInput = bookmarkForm.querySelector('input[name="action"]') as HTMLInputElement | null;
           if (!actionInput) return;
 
@@ -377,10 +411,24 @@ if (Astro.request.method === "POST") {
       }
     }
 
+    function initComment() {
+      const commentLoginBtn = document.getElementById("commentLoginBtn");
+      if (commentLoginBtn) {
+        commentLoginBtn.addEventListener("click", () => {
+          if (window.Clerk) {
+            window.Clerk.openSignIn();
+          } else {
+            window.location.href = "/";
+          }
+        });
+      }
+    }
+
     function initAll() {
       initDesc();
       initChapterControls();
       initBookmark();
+      initComment();
     }
 
     // Run on initial load
@@ -497,23 +545,59 @@ if (Astro.request.method === "POST") {
         </div>
 
         <div>
-           <h2 class="text-xl md:text-2xl font-black text-black dark:text-white mb-4 transition-colors">Comments (0)</h2>
+           <h2 class="text-xl md:text-2xl font-black text-black dark:text-white mb-4 transition-colors">Comments ({seriesComments?.length || 0})</h2>
            
-           <div class="mb-8">
+           <form method="POST" class="mb-8" id="commentForm" data-logged-in={!!userId ? 'true' : 'false'}>
+             <input type="hidden" name="action" value="add_comment" />
              <div class="bg-zinc-100 dark:bg-black rounded-md overflow-hidden transition-colors">
-               <textarea rows="3" placeholder="Write a comment..." class="w-full bg-transparent text-black dark:text-white p-4 focus:outline-none text-sm resize-none placeholder-zinc-400 dark:placeholder-zinc-700 transition-colors"></textarea>
-               <div class="flex items-center justify-between p-3 bg-zinc-200/50 dark:bg-[#0a0a0a] border-t border-black/5 dark:border-white/5 transition-colors">
-                 <div class="flex gap-4 text-zinc-500 dark:text-zinc-600 px-2 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 cursor-pointer hover:text-black dark:hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 cursor-pointer hover:text-black dark:hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                 </div>
-                 <button class="bg-indigo-600 text-white px-8 py-2 rounded-md text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">Reply</button>
+               <textarea name="content" required={!!userId} rows="3" placeholder="Write a comment..." class="w-full bg-transparent text-black dark:text-white p-4 focus:outline-none text-sm resize-none placeholder-zinc-400 dark:placeholder-zinc-700 transition-colors"></textarea>
+               <div class="flex items-center justify-end p-3 bg-zinc-200/50 dark:bg-[#0a0a0a] border-t border-black/5 dark:border-white/5 transition-colors">
+                 {userId ? (
+                   <button type="submit" class="bg-indigo-600 text-white px-8 py-2 rounded-md text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">Post Comment</button>
+                 ) : (
+                   <button type="button" id="commentLoginBtn" class="bg-indigo-600 text-white px-8 py-2 rounded-md text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">Log In</button>
+                 )}
                </div>
              </div>
-           </div>
+           </form>
 
-           <div class="text-center py-10 border border-dashed border-black/10 dark:border-white/5 rounded-md transition-colors">
-             <p class="text-zinc-500 dark:text-zinc-600 text-sm font-medium transition-colors">Be the first to comment on this novel!</p>
+           <div class="space-y-4">
+             {seriesComments && seriesComments.length > 0 ? (
+               seriesComments.map((comment: any) => (
+                 <div class="flex gap-3">
+                   <div class="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 flex-shrink-0 overflow-hidden shadow-sm transition-colors">
+                     {comment.profiles?.avatar_url ? (
+                       <img src={comment.profiles.avatar_url} class="w-full h-full object-cover" loading="lazy" />
+                     ) : (
+                       <div class="w-full h-full flex items-center justify-center">
+                         <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase transition-colors">
+                           {comment.profiles?.username?.charAt(0) || "U"}
+                         </span>
+                       </div>
+                     )}
+                   </div>
+                   <div class="flex-1">
+                     <div class="bg-zinc-100 dark:bg-black rounded-r-xl rounded-bl-xl p-4 border border-transparent dark:border-white/5 shadow-sm transition-colors">
+                       <div class="flex items-center justify-between mb-1">
+                         <h4 class="font-bold text-sm text-black dark:text-white transition-colors">
+                           {comment.profiles?.username || "Anonim"}
+                         </h4>
+                         <span class="text-[10px] font-medium text-zinc-500 transition-colors">
+                           {timeAgo(comment.created_at)}
+                         </span>
+                       </div>
+                       <p class="text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed transition-colors">
+                         {comment.content}
+                       </p>
+                     </div>
+                   </div>
+                 </div>
+               ))
+             ) : (
+               <div class="text-center py-10 border border-dashed border-black/10 dark:border-white/5 rounded-md transition-colors">
+                 <p class="text-zinc-500 dark:text-zinc-600 text-sm font-medium transition-colors">Be the first to comment on this novel!</p>
+               </div>
+             )}
            </div>
         </div>
 

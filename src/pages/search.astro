@@ -293,9 +293,10 @@ function formatCompact(num: number) {
           const savesCount = novel.user_library?.[0]?.count || 0;
 
           return (
-            <a href={`/series/${novel.slug}`} class="flex gap-4 md:gap-5 group relative p-3 -mx-3 md:p-4 md:-mx-4 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors border-b lg:border-transparent border-black/5 dark:border-white/5 last:border-transparent">
+            <div class="flex gap-4 md:gap-5 group relative py-3 md:py-4 transition-colors border-b lg:border-transparent border-black/5 dark:border-white/5 last:border-transparent">
+              <a href={`/series/${novel.slug}`} class="absolute inset-0 z-10" aria-label={`View ${novel.title}`}></a>
               
-              <div class="relative w-[105px] md:w-[130px] flex-shrink-0 self-start aspect-[3/4.2] rounded-lg overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
+              <div class="relative w-[105px] md:w-[130px] flex-shrink-0 self-start aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
@@ -333,15 +334,15 @@ function formatCompact(num: number) {
                   {novel.description || 'Sinopsis belum tersedia untuk novel ini.'}
                 </p>
 
-                <div class="mt-auto pt-3">
-                  <div class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 rounded-lg px-3 py-2 transition-colors">
-                    <span class="text-[11px] font-bold text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Chapter {latestChapterNum}</span>
+                <div class="mt-auto pt-3 relative z-20">
+                  <a href={`/series/${novel.slug}?latest=true`} class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 rounded-lg px-3 py-2 transition-colors group/chapter">
+                    <span class="text-[11px] font-bold text-zinc-800 dark:text-zinc-300 group-hover/chapter:text-indigo-600 dark:group-hover/chapter:text-indigo-400 transition-colors">Chapter {latestChapterNum}</span>
                     <span class="text-[10px] font-medium text-zinc-500 uppercase tracking-wider">{timeAgo(latestDate)}</span>
-                  </div>
+                  </a>
                 </div>
               </div>
-            </a>
-          )
+            </div>
+          );
         })
       ) : isQueryTooShort ? (
         <div class="col-span-full py-20 flex items-center justify-center">
