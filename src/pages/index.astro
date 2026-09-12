@@ -5,6 +5,7 @@ import { timeAgo } from '../lib/date';
 import type { Novel, ReadingHistoryItem } from '../lib/types';
 import NovelCard from '../components/ui/NovelCard.astro';
 import HorizontalNovelCard from '../components/ui/HorizontalNovelCard.astro';
+import HeroCarousel from '../components/home/HeroCarousel.astro';
 
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
@@ -69,49 +70,7 @@ const popularNovels = [...novels].sort((a, b) => {
 
 <MainLayout>
   <!-- ═══════════════ HERO CAROUSEL (NOVELPIA STYLE) ═══════════════ -->
-  {heroNovels.length > 0 && (
-    <div class="relative w-full mb-6 group select-none" id="hero-carousel-wrapper">
-      <!-- Carousel Container -->
-      <div 
-        class="flex overflow-x-auto pb-1 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden gap-4 cursor-grab active:cursor-grabbing scroll-smooth" 
-        id="hero-carousel" 
-        style="-ms-overflow-style: none; scrollbar-width: none;"
-      >
-        {heroNovels.map((novel, index) => (
-          <a 
-            href={`/series/${novel.slug}`} 
-            data-hero-slide={index}
-            class="relative w-full shrink-0 snap-center rounded-xl overflow-hidden bg-[#18181a] border border-white/5 h-[240px] md:h-[340px] flex items-center group/card transition-all"
-            draggable="false"
-          >
-            <!-- Background Image (Masked Fade) -->
-            <div class="absolute inset-0 z-0 pointer-events-none" style="-webkit-mask-image: radial-gradient(ellipse at 100% 20%, black 20%, transparent 75%); mask-image: radial-gradient(ellipse at 100% 20%, black 20%, transparent 75%);">
-              {novel.cover_url && (
-                <img 
-                  src={novel.cover_url} 
-                  alt="" 
-                  class="w-full h-full object-cover object-[center_20%] opacity-80 transition-opacity duration-300 pointer-events-none" 
-                  loading="eager"
-                  draggable="false"
-                />
-              )}
-            </div>
-            
-            <!-- Left Side Content -->
-            <div class="relative z-10 w-[90%] md:w-[65%] h-full flex flex-col justify-end p-5 pb-6 md:py-10 md:pr-10 md:pl-10 min-w-0 pointer-events-none">
-
-              <h1 class="text-2xl md:text-4xl font-black text-white mb-2 leading-tight tracking-tight line-clamp-2 drop-shadow-md">{novel.title}</h1>
-              <p class="text-zinc-400 text-xs md:text-sm leading-relaxed max-w-xl line-clamp-2 md:line-clamp-3">{novel.description}</p>
-            </div>
-          </a>
-        ))}
-      </div>
-
-
-
-
-    </div>
-  )}
+  <HeroCarousel heroNovels={heroNovels} />
 
   <!-- ═══════════════ CONTINUE READING / RECENTLY UPDATED ═══════════════ -->
   {(() => {
@@ -278,198 +237,7 @@ const popularNovels = [...novels].sort((a, b) => {
 </MainLayout>
 
 <script>
-  function initHeroCarousel() {
-    const wrapper = document.getElementById('hero-carousel-wrapper');
-    const carousel = document.getElementById('hero-carousel');
 
-    if (!carousel || carousel.children.length <= 1) return;
-
-    // Clone the first and last child for infinite loop illusion
-    const firstClone = carousel.firstElementChild.cloneNode(true) as HTMLElement;
-    const lastClone = carousel.lastElementChild.cloneNode(true) as HTMLElement;
-    
-    carousel.appendChild(firstClone);
-    carousel.insertBefore(lastClone, carousel.firstElementChild);
-
-    const totalSlides = carousel.children.length;
-    let currentIndex = 1; // Start at the first original slide
-    let autoPlayTimer: any = null;
-    let isTransitioning = false;
-
-    // Snap to the first real slide instantly on load
-    carousel.classList.remove('scroll-smooth');
-    setTimeout(() => {
-      goToSlide(currentIndex, false);
-      setTimeout(() => {
-        carousel.classList.add('scroll-smooth');
-        startAutoPlay();
-      }, 50);
-    }, 10);
-
-    function goToSlide(index: number, smooth: boolean = true) {
-      currentIndex = index;
-
-      if (!smooth) {
-        carousel.classList.remove('scroll-smooth');
-      } else {
-        carousel.classList.add('scroll-smooth');
-      }
-
-      const targetChild = carousel.children[currentIndex] as HTMLElement;
-      if (targetChild) {
-        const targetLeft = targetChild.offsetLeft - carousel.offsetLeft;
-        carousel.scrollTo({
-          left: targetLeft,
-          behavior: smooth ? 'smooth' : 'auto'
-        });
-      }
-    }
-
-    function nextSlide() {
-      if (isTransitioning) return;
-      if (currentIndex >= totalSlides - 1) return;
-      isTransitioning = true;
-      goToSlide(currentIndex + 1, true);
-
-      if (currentIndex === totalSlides - 1) {
-        setTimeout(() => {
-          isTransitioning = false;
-          goToSlide(1, false);
-        }, 400);
-      } else {
-        setTimeout(() => isTransitioning = false, 400);
-      }
-    }
-
-    function prevSlide() {
-      if (isTransitioning) return;
-      if (currentIndex <= 0) return;
-      isTransitioning = true;
-      goToSlide(currentIndex - 1, true);
-
-      if (currentIndex === 0) {
-        setTimeout(() => {
-          isTransitioning = false;
-          goToSlide(totalSlides - 2, false);
-        }, 400);
-      } else {
-        setTimeout(() => isTransitioning = false, 400);
-      }
-    }
-
-    function startAutoPlay() {
-      stopAutoPlay();
-      autoPlayTimer = setInterval(nextSlide, 5000);
-    }
-
-    function stopAutoPlay() {
-      if (autoPlayTimer) {
-        clearInterval(autoPlayTimer);
-        autoPlayTimer = null;
-      }
-    }
-
-
-
-    // Mouse Drag to Slide for Desktop
-    let isMouseDown = false;
-    let startX = 0;
-    let scrollStart = 0;
-    let draggedDistance = 0;
-    let isDragging = false;
-
-    carousel.addEventListener('mousedown', (e) => {
-      if (e.button !== 0) return; // Only left click
-      isMouseDown = true;
-      isDragging = false;
-      draggedDistance = 0;
-      startX = e.pageX - carousel.offsetLeft;
-      scrollStart = carousel.scrollLeft;
-      stopAutoPlay();
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!isMouseDown) return;
-      const currentX = e.pageX - carousel.offsetLeft;
-      draggedDistance = currentX - startX;
-      if (Math.abs(draggedDistance) > 8) {
-        isDragging = true;
-        carousel.classList.add('cursor-grabbing');
-        carousel.classList.remove('cursor-grab', 'scroll-smooth');
-        carousel.scrollLeft = scrollStart - draggedDistance;
-      }
-    });
-
-    window.addEventListener('mouseup', (e) => {
-      if (!isMouseDown) return;
-      isMouseDown = false;
-      carousel.classList.remove('cursor-grabbing');
-      carousel.classList.add('cursor-grab', 'scroll-smooth');
-
-      if (isDragging) {
-        if (draggedDistance < -60) {
-          nextSlide();
-        } else if (draggedDistance > 60) {
-          prevSlide();
-        } else {
-          goToSlide(currentIndex);
-        }
-        setTimeout(() => {
-          isDragging = false;
-        }, 50);
-      }
-      startAutoPlay();
-    });
-
-    // Prevent link navigation if drag occurred
-    carousel.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', (e) => {
-        if (Math.abs(draggedDistance) > 10) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      });
-    });
-
-    // Scroll listener for manual swipe (mobile touch / trackpad)
-    let scrollTimeout: any = null;
-    carousel.addEventListener('scroll', () => {
-      if (isMouseDown) return;
-      clearTimeout(scrollTimeout);
-      scrollTimeout = setTimeout(() => {
-        const itemWidth = (carousel.children[0] as HTMLElement)?.offsetWidth || 1;
-        const gap = 16;
-        const approxIndex = Math.round(carousel.scrollLeft / (itemWidth + gap));
-        if (approxIndex >= 0 && approxIndex < totalSlides && approxIndex !== currentIndex) {
-          currentIndex = approxIndex;
-          updateIndicators(currentIndex);
-        }
-      }, 100);
-    }, { passive: true });
-
-    // Hover pauses auto-play
-    if (wrapper) {
-      wrapper.addEventListener('mouseenter', stopAutoPlay);
-      wrapper.addEventListener('mouseleave', startAutoPlay);
-      wrapper.addEventListener('touchstart', stopAutoPlay, { passive: true });
-      wrapper.addEventListener('touchend', startAutoPlay, { passive: true });
-    }
-
-    // Keyboard Arrow navigation when focused
-    wrapper?.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') {
-        prevSlide();
-        startAutoPlay();
-      } else if (e.key === 'ArrowRight') {
-        nextSlide();
-        startAutoPlay();
-      }
-    });
-
-    // Start auto-play
-    startAutoPlay();
-    updateIndicators(0);
-  }
 
   function initPopularTabs() {
     const popTabs = document.querySelectorAll('#pop-tabs button');
@@ -486,11 +254,9 @@ const popularNovels = [...novels].sort((a, b) => {
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initHeroCarousel();
     initPopularTabs();
   });
   document.addEventListener('astro:after-swap', () => {
-    initHeroCarousel();
     initPopularTabs();
   });
 </script>

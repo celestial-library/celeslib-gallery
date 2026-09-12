@@ -1,0 +1,155 @@
+---
+import MorphIcon from "morphicons/astro";
+import { X } from "lucide";
+
+interface Props {
+  currentChapterId: string;
+  novelTitle: string;
+  allChapters: { id: string; chapter_number: number; title: string; }[] | null | undefined;
+}
+
+const { currentChapterId, novelTitle, allChapters } = Astro.props;
+---
+
+<div
+  id="tocModal"
+  class="fixed inset-0 z-[60] bg-white/80 dark:bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 md:p-0 opacity-0 transition-opacity duration-300"
+>
+  <div
+    class="bg-white dark:bg-[#0e0e10] border border-black/10 dark:border-white/10 rounded-xl w-full max-w-lg h-[80vh] flex flex-col shadow-2xl transform scale-95 transition-transform duration-300"
+    id="tocModalContent"
+  >
+    <div
+      class="p-6 border-b border-black/5 dark:border-white/5 flex justify-between items-center bg-zinc-100 dark:bg-[#121214] rounded-t-xl transition-colors"
+    >
+      <div>
+        <h2
+          class="text-xl font-black text-black dark:text-white transition-colors"
+        >
+          Daftar Isi
+        </h2>
+        <p
+          class="text-xs text-zinc-600 dark:text-zinc-500 font-medium mt-1 transition-colors"
+        >
+          {novelTitle}
+        </p>
+      </div>
+      <button
+        id="tocCloseBtn"
+        class="text-zinc-500 dark:text-zinc-500 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 p-2 rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+        aria-label="Tutup Daftar Isi"
+      >
+        <MorphIcon icon={X} size={20} id="tocCloseMorphIcon" />
+      </button>
+    </div>
+    <div
+      class="p-4 overflow-y-auto flex-1 custom-scrollbar scroll-smooth"
+      id="tocListContainer"
+    >
+      <div class="flex flex-col gap-2">
+        {
+          allChapters?.map((c) => (
+            <a
+              href={`/read/${c.id}`}
+              id={`toc-chapter-${c.id}`}
+              class={`p-4 rounded-lg flex items-center gap-4 transition ${c.id === currentChapterId ? "bg-indigo-600/10 border border-indigo-500/30" : "bg-zinc-50 dark:bg-black/40 hover:bg-zinc-200 dark:hover:bg-zinc-900 border border-black/5 dark:border-transparent hover:border-black/10 dark:hover:border-white/5"}`}
+            >
+              <span
+                class={`font-black text-xl w-10 text-center ${c.id === currentChapterId ? "text-indigo-500" : "text-zinc-400 dark:text-zinc-600"}`}
+              >
+                {c.chapter_number}
+              </span>
+              <span
+                class={`font-medium line-clamp-2 leading-snug ${c.id === currentChapterId ? "text-black dark:text-white" : "text-zinc-600 dark:text-zinc-400"}`}
+              >
+                {c.title}
+              </span>
+              {c.id === currentChapterId && (
+                <div class="ml-auto flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
+                </div>
+              )}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { List, X } from "lucide";
+  import type { MorphIconElement } from "morphicons/element";
+
+  function initTocModal() {
+    const tocBtn = document.getElementById("tocToggleBtn");
+    const tocModal = document.getElementById("tocModal");
+    const tocCloseBtn = document.getElementById("tocCloseBtn");
+    const tocModalContent = document.getElementById("tocModalContent");
+    const tocMorph = document.getElementById("tocToggleMorphIcon") as MorphIconElement | null;
+    const currentChapterId = window.location.pathname.split("/").pop();
+
+    function openModal(modal: HTMLElement | null, content: HTMLElement | null) {
+      if (!modal || !content) return;
+      modal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      tocMorph?.morphTo(X, "bouncy");
+      setTimeout(() => {
+        modal.classList.remove("opacity-0");
+        content.classList.remove("scale-95");
+        content.classList.add("scale-100");
+
+        // Auto-scroll TOC
+        if (modal === tocModal) {
+          const currentItem = document.getElementById(`toc-chapter-${currentChapterId}`);
+          if (currentItem)
+            currentItem.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 10);
+    }
+
+    function closeModal(modal: HTMLElement | null, content: HTMLElement | null) {
+      if (!modal || !content) return;
+      modal.classList.add("opacity-0");
+      content.classList.remove("scale-100");
+      content.classList.add("scale-95");
+      document.body.style.overflow = "auto";
+      tocMorph?.morphTo(List, "snappy");
+      setTimeout(() => {
+        modal.classList.add("hidden");
+      }, 300);
+    }
+
+    if (tocBtn && tocBtn.dataset.bound !== "true") {
+      tocBtn.dataset.bound = "true";
+      tocBtn.addEventListener("click", () => {
+        if (tocModal && !tocModal.classList.contains("hidden")) {
+          closeModal(tocModal, tocModalContent);
+        } else {
+          openModal(tocModal, tocModalContent);
+        }
+      });
+    }
+
+    if (tocCloseBtn && tocCloseBtn.dataset.bound !== "true") {
+      tocCloseBtn.dataset.bound = "true";
+      tocCloseBtn.addEventListener("click", () => closeModal(tocModal, tocModalContent));
+    }
+
+    if (tocModal && tocModal.dataset.bound !== "true") {
+      tocModal.dataset.bound = "true";
+      tocModal.addEventListener("click", (e) => {
+        if (e.target === tocModal) closeModal(tocModal, tocModalContent);
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && tocModal && !tocModal.classList.contains("hidden")) {
+        closeModal(tocModal, tocModalContent);
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initTocModal);
+  document.addEventListener('astro:after-swap', initTocModal);
+</script>
