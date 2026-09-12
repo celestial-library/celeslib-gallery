@@ -368,15 +368,28 @@ const nextChapter = nextResult.data || null;
     <CommentSection comments={chapterComments} userId={userId} chapterId={id} emptyMessage="Be the first to comment on this chapter!" />
   </div>
 
-  <script is:inline src="https://unpkg.com/@popperjs/core@2"></script>
-  <script is:inline src="https://unpkg.com/tippy.js@6"></script>
-  <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/animations/scale.css" />
-  <script is:inline define:vars={{ translatorNotes }}>
-    document.addEventListener("DOMContentLoaded", () => {
-      if (!window.tippy) return;
+  <div id="translator-notes-data" data-notes={JSON.stringify(translatorNotes)} style="display: none;"></div>
+
+  <script>
+    import tippy from 'tippy.js';
+    import 'tippy.js/dist/tippy.css';
+    import 'tippy.js/animations/scale.css';
+    import 'tippy.js/themes/light.css';
+
+    document.addEventListener("astro:page-load", () => {
       const article = document.getElementById("reader-article");
       if (!article) return;
       
+      const notesDataElement = document.getElementById("translator-notes-data");
+      if (!notesDataElement) return;
+      
+      let translatorNotes = [];
+      try {
+        translatorNotes = JSON.parse(notesDataElement.dataset.notes || "[]");
+      } catch(e) {
+        console.error("Failed to parse translator notes", e);
+      }
+
       const links = article.querySelectorAll("a[href^='#']");
       links.forEach((link) => {
         // Extract everything after the '#' symbol
@@ -384,21 +397,28 @@ const nextChapter = nextResult.data || null;
         if (!hrefVal) return;
         const refId = hrefVal.substring(1);
         
+        // Find matching note
+        // @ts-ignore
         const note = translatorNotes.find((n) => n.ref_id === refId);
         if (note) {
           // Add Tailwind classes for styling (fallback if global CSS is overriden)
           link.classList.add("footnote-link");
           
-          window.tippy(link, {
+          tippy(link, {
             content: note.note_text,
             animation: 'scale',
             placement: 'top',
             theme: 'light',
             arrow: true,
             interactive: true,
-            allowHTML: true
+            allowHTML: true,
+            trigger: 'mouseenter click focus', // trigger on hover or click (mobile)
+            hideOnClick: 'toggle' // allows tapping on mobile to hide it
           });
-          link.addEventListener('click', (e) => e.preventDefault());
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          });
         }
       });
     });
@@ -415,6 +435,10 @@ const nextChapter = nextResult.data || null;
     transition: all 0.2s ease-in-out;
     padding: 0 2px;
     border-radius: 4px;
+    vertical-align: super;
+    font-size: 0.75em;
+    line-height: 0;
+    display: inline-block;
   }
   
   .dark #reader-article a[href^="#"], .dark .footnote-link {
