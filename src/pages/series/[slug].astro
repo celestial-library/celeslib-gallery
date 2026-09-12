@@ -753,6 +753,44 @@ if (Astro.request.method === "POST") {
       body: JSON.stringify({ novel_id: novelId })
     }).catch(err => console.error('Gagal mencatat views:', err));
   }
+
+  // Intercept Comment Forms for seamless SPA-like experience
+  document.addEventListener('submit', async (e) => {
+    const form = e.target;
+    if (form && form.closest('#comments')) {
+      e.preventDefault();
+      
+      const formData = new FormData(form);
+      
+      // Visual feedback: Disable inputs/buttons during fetch
+      const inputs = form.querySelectorAll('input, textarea, button');
+      inputs.forEach(el => el.style.opacity = '0.5');
+      inputs.forEach(el => el.style.pointerEvents = 'none');
+
+      try {
+        const response = await fetch(window.location.href, {
+          method: 'POST',
+          body: formData
+        });
+        
+        if (response.ok) {
+          const html = await response.text();
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          
+          const newComments = doc.getElementById('comments');
+          if (newComments) {
+            document.getElementById('comments').innerHTML = newComments.innerHTML;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to submit comment action', err);
+        // Restore styles if failed
+        inputs.forEach(el => el.style.opacity = '1');
+        inputs.forEach(el => el.style.pointerEvents = 'auto');
+      }
+    }
+  });
 </script>
 
 <style>
