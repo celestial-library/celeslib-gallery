@@ -112,11 +112,11 @@ if (auth?.userId && user) {
         </div>
 
         <div id="searchContainer" class={`hidden md:flex absolute inset-0 md:static bg-white/95 dark:bg-zinc-950/95 md:bg-transparent z-50 px-4 items-center justify-center md:px-0 md:w-auto w-full md:ml-auto md:mr-6 ${isSearchPage ? 'md:hidden lg:flex' : ''}`}>
-          <form action="/search" method="GET" class="flex w-full md:w-auto items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-indigo-500 transition">
+          <form id="navbarSearchForm" action="/search" method="GET" class="relative flex w-full md:w-auto items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-indigo-500 transition" novalidate>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <input type="search" id="mobileSearchInput" name="q" placeholder="Cari novel..." class="peer bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 flex-grow md:w-48" minlength="3" required />
+            <input type="search" id="mobileSearchInput" name="q" placeholder="Cari novel..." class="peer bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 flex-grow md:w-48" autocomplete="off" />
             
             <button type="reset" class="hidden peer-[:not(:placeholder-shown)]:flex items-center justify-center p-1 text-zinc-500 hover:text-black dark:hover:text-white mr-1 transition rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800" aria-label="Clear search">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -127,6 +127,11 @@ if (auth?.userId && user) {
             <button type="submit" class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition shrink-0">
               Cari
             </button>
+
+            <!-- Custom Tooltip -->
+            <div id="searchErrorTooltip" class="absolute top-[calc(100%+8px)] left-0 md:left-auto md:right-0 w-max max-w-[280px] bg-zinc-800 dark:bg-[#1f2128] border border-zinc-700 dark:border-white/5 px-4 py-2.5 rounded-lg shadow-xl opacity-0 invisible transition-all duration-300 translate-y-[-10px] z-[100] pointer-events-none">
+              <p class="text-zinc-200 dark:text-zinc-300 font-medium text-[11px] md:text-xs">Ketik Minimal 3 Huruf untuk Mencari</p>
+            </div>
           </form>
           <button type="button" id="mobileSearchClose" class="md:hidden ml-4 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition shrink-0 flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5" aria-label="Close search">
             <MorphIcon icon={X} size={20} id="mobileSearchCloseMorphIcon" />
@@ -424,6 +429,33 @@ if (auth?.userId && user) {
         const mobileSearchInput = document.getElementById('mobileSearchInput') as HTMLInputElement | null;
         const searchMorph = document.getElementById('mobileSearchMorphIcon') as MorphIconElement | null;
         const closeMorph = document.getElementById('mobileSearchCloseMorphIcon') as MorphIconElement | null;
+
+        const searchForm = document.getElementById('navbarSearchForm') as HTMLFormElement | null;
+        const searchErrorTooltip = document.getElementById('searchErrorTooltip');
+
+        if (searchForm && mobileSearchInput && searchErrorTooltip) {
+          searchForm.addEventListener('submit', (e) => {
+            const val = mobileSearchInput.value.trim();
+            if (val.length > 0 && val.length < 3) {
+              e.preventDefault();
+              searchErrorTooltip.classList.remove('opacity-0', 'invisible', 'translate-y-[-10px]');
+              setTimeout(() => {
+                searchErrorTooltip.classList.add('opacity-0', 'invisible', 'translate-y-[-10px]');
+              }, 3000);
+            } else if (val.length === 0) {
+              // Kalau kosong kita prevent default untuk cegah submit kosong, lalu munculkan error tooltip
+              e.preventDefault();
+              searchErrorTooltip.classList.remove('opacity-0', 'invisible', 'translate-y-[-10px]');
+              setTimeout(() => {
+                searchErrorTooltip.classList.add('opacity-0', 'invisible', 'translate-y-[-10px]');
+              }, 3000);
+            }
+          });
+
+          mobileSearchInput.addEventListener('input', () => {
+             searchErrorTooltip.classList.add('opacity-0', 'invisible', 'translate-y-[-10px]');
+          });
+        }
 
         if (mobileSearchToggle && searchContainer && mobileSearchClose) {
           if (mobileSearchToggle.dataset.bound === "true") return;
