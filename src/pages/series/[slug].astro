@@ -2,13 +2,14 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import { supabase, supabaseAdmin } from '../../lib/supabase';
 import { timeAgo } from '../../lib/date';
-import type { Comment, Chapter } from '../../lib/types';
+import type { Comment, Chapter, Novel } from '../../lib/types';
 import MorphIcon from 'morphicons/astro';
 import { Bookmark, Check, Search, X, ArrowDownWideNarrow, ArrowDownNarrowWide, ChevronRight } from 'lucide';
 import { Share2, AlertCircle, BookOpen, Clock, PenTool, Hash, Filter, ChevronDown, ChevronUp, Image as ImageIcon, Star, MessageSquare } from 'lucide';
 import CommentSection from '../../components/comments/CommentSection.astro';
 import BookmarkButton from '../../components/ui/BookmarkButton.astro';
 import NovelCard from '../../components/ui/NovelCard.astro';
+import ChapterItem from '../../components/ui/ChapterItem.astro';
 
 const { slug } = Astro.params;
 const auth = Astro.locals.auth();

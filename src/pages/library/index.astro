@@ -77,7 +77,7 @@ function normalizeRows(rows: (LibraryRow | HistoryRow)[], isHistory: boolean): L
         novel,
       } satisfies LibraryDisplayItem;
     })
-    .filter((item): item is LibraryDisplayItem => item !== null);
+    .filter(Boolean) as LibraryDisplayItem[];
 }
 
 let displayItems: LibraryDisplayItem[];
