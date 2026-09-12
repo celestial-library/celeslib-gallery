@@ -48,6 +48,12 @@ Our stack is carefully chosen to provide maximum performance and an incredible d
 - **Secure Authentication:** User data is protected with Clerk.
 - **Seamless Library Management:** Track, manage, and read your novels with a smooth UI.
 
+## AI Agent Onboarding
+
+This repository is designed to be highly friendly to AI assistants (like Cursor, Copilot, or Antigravity). 
+If you are an AI agent starting a new task, **you must read `.agents/ONBOARDING.md` first** to understand the project's core rules, custom skills, workflows, and strict architectural guardrails.
+
+
 ## Architecture
 
 ```text
