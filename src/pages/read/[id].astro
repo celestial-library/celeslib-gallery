@@ -376,7 +376,7 @@ const nextChapter = nextResult.data || null;
     import 'tippy.js/animations/scale.css';
     import 'tippy.js/themes/light.css';
 
-    document.addEventListener("astro:page-load", () => {
+    function initTippy() {
       const article = document.getElementById("reader-article");
       if (!article) return;
       
@@ -392,6 +392,10 @@ const nextChapter = nextResult.data || null;
 
       const links = article.querySelectorAll("a[href^='#']");
       links.forEach((link) => {
+        // Prevent duplicate initialization if astro:page-load fires
+        // @ts-ignore
+        if (link._tippy) return;
+
         // Extract everything after the '#' symbol
         const hrefVal = link.getAttribute("href");
         if (!hrefVal) return;
@@ -421,7 +425,12 @@ const nextChapter = nextResult.data || null;
           });
         }
       });
-    });
+    }
+
+    // Execute immediately on page load
+    initTippy();
+    // Re-execute if ViewTransitions is ever enabled
+    document.addEventListener("astro:page-load", initTippy);
   </script>
 </MainLayout>
 
