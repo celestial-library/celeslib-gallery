@@ -95,11 +95,18 @@ if (orderBy === 'latest') {
 }
 
 // 5. Eksekusi Kueri
-const { data, count, error } = await dbQuery.range(from, to);
+let isQueryTooShort = q.length > 0 && q.length < 3;
 
-if (!error && data) {
-  searchResults = data;
-  totalItems = count || 0;
+if (isQueryTooShort) {
+  searchResults = [];
+  totalItems = 0;
+} else {
+  const { data, count, error } = await dbQuery.range(from, to);
+
+  if (!error && data) {
+    searchResults = data;
+    totalItems = count || 0;
+  }
 }
 
 const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
@@ -131,6 +138,7 @@ function formatCompact(num: number) {
           name="q" 
           value={q} 
           placeholder="Search series..." 
+          minlength="3"
           class="w-full h-[50px] bg-zinc-100 dark:bg-[#1a1a1c] border border-black/5 dark:border-white/5 rounded-lg px-4 text-black dark:text-white focus:outline-none text-base md:text-lg font-medium transition-colors" 
         />
         {q && (
@@ -335,6 +343,12 @@ function formatCompact(num: number) {
             </a>
           )
         })
+      ) : isQueryTooShort ? (
+        <div class="col-span-full py-20 flex items-center justify-center">
+          <div class="bg-zinc-800 dark:bg-[#1f2128] border border-zinc-700 dark:border-white/5 px-8 py-5 rounded-xl shadow-lg">
+            <p class="text-zinc-200 dark:text-zinc-300 font-medium text-center text-sm md:text-base">Ketik Minimal 3 Huruf untuk Mencari</p>
+          </div>
+        </div>
       ) : (
         <div class="col-span-full py-24 text-center border border-dashed border-zinc-300 dark:border-zinc-800 rounded-3xl bg-zinc-50 dark:bg-[#0a0a0a] transition-colors">
           <p class="text-zinc-500 font-medium text-lg mb-2">No results found.</p>
