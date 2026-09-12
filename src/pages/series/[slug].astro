@@ -581,7 +581,7 @@ if (Astro.request.method === "POST") {
              </div>
            </form>
 
-           <div class="space-y-6">
+           <div class="space-y-6 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
              {topLevelComments && topLevelComments.length > 0 ? (
                topLevelComments.map((comment: any) => {
                  const isLiked = comment.comment_likes?.some((like: any) => like.user_id === userId);
@@ -653,8 +653,14 @@ if (Astro.request.method === "POST") {
                    </div>
 
                    {replies.length > 0 && (
-                     <div class="flex flex-col gap-2 pl-12 mt-1">
-                       {replies.map((reply: any) => {
+                     <details class="group pl-12 mt-1" open>
+                       <summary class="flex items-center gap-1.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-[11px] font-bold text-zinc-500 hover:text-black dark:hover:text-white transition-colors mb-3 select-none">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-open:rotate-180 transition-transform"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                         <span class="group-open:hidden">Lihat {replies.length} balasan</span>
+                         <span class="hidden group-open:inline">Sembunyikan balasan</span>
+                       </summary>
+                       <div class="flex flex-col gap-2">
+                         {replies.map((reply: any) => {
                          const replyIsLiked = reply.comment_likes?.some((like: any) => like.user_id === userId);
                          const replyLikeCount = reply.comment_likes?.length || 0;
                          return (
@@ -703,8 +709,9 @@ if (Astro.request.method === "POST") {
                              </div>
                            </div>
                          );
-                       })}
-                     </div>
+                         })}
+                       </div>
+                     </details>
                    )}
                  </div>
                  );
@@ -712,6 +719,13 @@ if (Astro.request.method === "POST") {
              ) : (
                <div class="text-center py-10 border border-dashed border-black/10 dark:border-white/5 rounded-md transition-colors">
                  <p class="text-zinc-500 dark:text-zinc-600 text-sm font-medium transition-colors">Be the first to comment on this novel!</p>
+               </div>
+             )}
+             {comments && comments.length > 0 && (
+               <div class="pt-6 pb-2 flex items-center justify-center gap-3 opacity-50">
+                 <div class="h-px bg-zinc-400 dark:bg-zinc-600 flex-1"></div>
+                 <span class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Akhir dari komentar</span>
+                 <div class="h-px bg-zinc-400 dark:bg-zinc-600 flex-1"></div>
                </div>
              )}
            </div>
