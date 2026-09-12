@@ -282,7 +282,7 @@ function formatCompact(num: number) {
       </h2>
     </div>
 
-     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 mb-12">
+     <div class="flex flex-col lg:grid lg:grid-cols-2 gap-y-2 gap-x-6 md:gap-y-4 mb-12">
       {searchResults.length > 0 ? (
         searchResults.map((novel) => {
           // Bab terbaru langsung dari kolom denormalisasi
@@ -293,9 +293,9 @@ function formatCompact(num: number) {
           const savesCount = novel.user_library?.[0]?.count || 0;
 
           return (
-            <a href={`/series/${novel.slug}`} class="flex bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 hover:border-indigo-500 dark:hover:border-indigo-500 transition-colors duration-300 rounded-xl p-3 md:p-4 gap-4 md:gap-5 group shadow-lg">
+            <a href={`/series/${novel.slug}`} class="flex gap-4 md:gap-5 group relative p-3 -mx-3 md:p-4 md:-mx-4 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors border-b lg:border-transparent border-black/5 dark:border-white/5 last:border-transparent">
               
-              <div class="relative w-28 md:w-36 flex-shrink-0 aspect-[3/4.5] rounded-lg overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5">
+              <div class="relative w-[105px] md:w-[130px] flex-shrink-0 self-start aspect-[3/4.2] rounded-lg overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
@@ -305,7 +305,7 @@ function formatCompact(num: number) {
                 <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 dark:group-hover:bg-black/20 transition-colors duration-300 z-10"></div>
               </div>
 
-              <div class="flex-1 flex flex-col py-1 min-w-0">
+              <div class="flex-1 flex flex-col min-w-0 py-0.5">
                 <h3 class="font-bold text-black dark:text-white text-base md:text-lg leading-snug line-clamp-1 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
                 
                 <div class="flex items-center gap-4 mt-2">
@@ -325,7 +325,7 @@ function formatCompact(num: number) {
 
                 <div class="flex flex-wrap gap-1.5 mt-3">
                   {novel.tags?.slice(0, 3).map((tag: string) => (
-                    <span class="bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wide shadow-sm transition-colors">{tag}</span>
+                    <span class="bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wide transition-colors">{tag}</span>
                   ))}
                 </div>
 
@@ -333,9 +333,9 @@ function formatCompact(num: number) {
                   {novel.description || 'Sinopsis belum tersedia untuk novel ini.'}
                 </p>
 
-                <div class="mt-auto pt-4">
-                  <div class="flex items-center justify-between bg-zinc-100 dark:bg-black/40 border border-black/5 dark:border-white/5 rounded-lg px-3 py-2 group-hover:bg-zinc-200 dark:group-hover:bg-zinc-900 transition-colors">
-                    <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300 group-hover:text-black dark:group-hover:text-white transition-colors">Chapter {latestChapterNum}</span>
+                <div class="mt-auto pt-3">
+                  <div class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 rounded-lg px-3 py-2 transition-colors">
+                    <span class="text-[11px] font-bold text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Chapter {latestChapterNum}</span>
                     <span class="text-[10px] font-medium text-zinc-500 uppercase tracking-wider">{timeAgo(latestDate)}</span>
                   </div>
                 </div>
