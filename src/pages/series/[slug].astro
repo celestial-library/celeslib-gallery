@@ -523,10 +523,10 @@ if (Astro.request.method === "POST") {
                 <a href={`/read/${chapter.id}`} data-index={index} class={`chapter-item flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors group hidden`}>
                   <div class="flex items-center gap-4">
                     <div>
-                      <h3 class={`font-bold text-base transition-colors ${isRead ? 'text-zinc-400 dark:text-zinc-500' : 'text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400'}`}>
+                      <h3 class={`font-bold text-lg transition-colors ${isRead ? 'text-zinc-400 dark:text-zinc-500' : 'text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400'}`}>
                         Chapter {chapter.chapter_number}
                       </h3>
-                      <p class={`text-[11px] font-medium mt-1 transition-colors ${isRead ? 'text-zinc-300 dark:text-zinc-700' : 'text-zinc-500 dark:text-zinc-600'}`}>{new Date(chapter.created_at).toLocaleDateString('id-ID')}</p>
+                      <p class={`text-[13px] font-medium mt-1 transition-colors ${isRead ? 'text-zinc-300 dark:text-zinc-700' : 'text-zinc-500 dark:text-zinc-600'}`}>{new Date(chapter.created_at).toLocaleDateString('id-ID')}</p>
                     </div>
                   </div>
                   <div class={`transition-colors flex items-center justify-center ${isRead ? 'text-indigo-600 dark:text-indigo-400 opacity-70' : 'text-zinc-400 dark:text-zinc-600 group-hover:text-black dark:group-hover:text-white'}`}>
@@ -576,19 +576,19 @@ if (Astro.request.method === "POST") {
                        </div>
                      )}
                    </div>
-                   <div class="flex-1">
-                     <div class="bg-zinc-100 dark:bg-black rounded-r-xl rounded-bl-xl p-4 border border-transparent dark:border-white/5 shadow-sm transition-colors">
-                       <div class="flex items-center justify-between mb-1">
-                         <h4 class="font-bold text-sm text-black dark:text-white transition-colors">
-                           {comment.profiles?.username || "Anonim"}
-                         </h4>
-                         <span class="text-[10px] font-medium text-zinc-500 transition-colors">
-                           {timeAgo(comment.created_at)}
-                         </span>
-                       </div>
-                       <p class="text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed transition-colors">
+                   <div class="flex-1 min-w-0">
+                     <div class="inline-block bg-zinc-100 dark:bg-zinc-900 rounded-2xl px-4 py-2.5 transition-colors">
+                       <h4 class="font-bold text-[13px] text-black dark:text-zinc-300 transition-colors mb-0.5">
+                         {comment.profiles?.username || "Anonim"}
+                       </h4>
+                       <p class="text-sm text-zinc-800 dark:text-zinc-100 whitespace-pre-wrap leading-snug transition-colors">
                          {comment.content}
                        </p>
+                     </div>
+                     <div class="px-3 mt-1">
+                       <span class="text-[11px] font-medium text-zinc-500 hover:underline cursor-pointer transition-colors">
+                         {timeAgo(comment.created_at)}
+                       </span>
                      </div>
                    </div>
                  </div>
