@@ -72,11 +72,11 @@ const [savesResult, bookmarkResult, recsResult, historyResult, commentsResult] =
     : Promise.resolve({ data: null }),
   supabase
     .from('comments')
-    .select('*, profiles(username, avatar_url)')
+    .select('*, profiles(username, avatar_url), comment_likes(user_id)')
     .eq('novel_id', novel.id)
     .is('chapter_id', null)
     .order('created_at', { ascending: false })
-    .limit(50)
+    .limit(100)
 ]);
 
 const totalBookmarks = savesResult.count || 0;
@@ -86,6 +86,8 @@ const lastReadChapterId = historyResult.data?.last_chapter_id;
 const lastReadChapter = chapters.find(c => c.id === lastReadChapterId);
 const lastReadChapterNumber = lastReadChapter ? lastReadChapter.chapter_number : -1;
 const seriesComments = commentsResult.data || [];
+const topLevelComments = seriesComments.filter((c: any) => !c.parent_id);
+const getReplies = (parentId: string) => seriesComments.filter((c: any) => c.parent_id === parentId).sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
 
 // 4. ACTION HANDLER: Menangani POST Request untuk Bookmark
 if (Astro.request.method === "POST") {
@@ -101,12 +103,30 @@ if (Astro.request.method === "POST") {
       await supabaseAdmin.from('user_library').delete().eq('user_id', userId).eq('novel_id', novel.id);
     } else if (action === "add_comment") {
       const content = formData.get("content")?.toString().trim();
+      const parentId = formData.get("parent_id")?.toString();
       if (content) {
         await supabaseAdmin.from("comments").insert({
           novel_id: novel.id,
           user_id: userId,
           content: content,
+          parent_id: parentId || null
         });
+      }
+    } else if (action === "toggle_like") {
+      const commentId = formData.get("comment_id")?.toString();
+      if (commentId) {
+        const { data: existingLike } = await supabaseAdmin
+          .from('comment_likes')
+          .select('id')
+          .eq('comment_id', commentId)
+          .eq('user_id', userId)
+          .maybeSingle();
+          
+        if (existingLike) {
+           await supabaseAdmin.from('comment_likes').delete().eq('id', existingLike.id);
+        } else {
+           await supabaseAdmin.from('comment_likes').insert({ comment_id: commentId, user_id: userId });
+        }
       }
     }
 
@@ -561,38 +581,129 @@ if (Astro.request.method === "POST") {
              </div>
            </form>
 
-           <div class="space-y-4">
-             {seriesComments && seriesComments.length > 0 ? (
-               seriesComments.map((comment: any) => (
-                 <div class="flex gap-3">
-                   <div class="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 flex-shrink-0 overflow-hidden shadow-sm transition-colors">
-                     {comment.profiles?.avatar_url ? (
-                       <img src={comment.profiles.avatar_url} class="w-full h-full object-cover" loading="lazy" />
-                     ) : (
-                       <div class="w-full h-full flex items-center justify-center">
-                         <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase transition-colors">
-                           {comment.profiles?.username?.charAt(0) || "U"}
-                         </span>
+           <div class="space-y-6">
+             {topLevelComments && topLevelComments.length > 0 ? (
+               topLevelComments.map((comment: any) => {
+                 const isLiked = comment.comment_likes?.some((like: any) => like.user_id === userId);
+                 const likeCount = comment.comment_likes?.length || 0;
+                 const replies = getReplies(comment.id);
+                 return (
+                 <div class="flex flex-col gap-2">
+                   <div class="flex gap-3">
+                     <div class="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 flex-shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
+                       {comment.profiles?.avatar_url ? (
+                         <img src={comment.profiles.avatar_url} class="w-full h-full object-cover" loading="lazy" />
+                       ) : (
+                         <div class="w-full h-full flex items-center justify-center">
+                           <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase transition-colors">
+                             {comment.profiles?.username?.charAt(0) || "U"}
+                           </span>
+                         </div>
+                       )}
+                     </div>
+                     <div class="flex-1 min-w-0">
+                       <div class="inline-block bg-zinc-100 dark:bg-zinc-900 rounded-2xl px-4 py-2.5 transition-colors">
+                         <h4 class="font-bold text-[13px] text-black dark:text-zinc-300 transition-colors mb-0.5">
+                           {comment.profiles?.username || "Anonim"}
+                         </h4>
+                         <p class="text-sm text-zinc-800 dark:text-zinc-100 whitespace-pre-wrap leading-snug transition-colors">
+                           {comment.content}
+                         </p>
                        </div>
-                     )}
-                   </div>
-                   <div class="flex-1 min-w-0">
-                     <div class="inline-block bg-zinc-100 dark:bg-zinc-900 rounded-2xl px-4 py-2.5 transition-colors">
-                       <h4 class="font-bold text-[13px] text-black dark:text-zinc-300 transition-colors mb-0.5">
-                         {comment.profiles?.username || "Anonim"}
-                       </h4>
-                       <p class="text-sm text-zinc-800 dark:text-zinc-100 whitespace-pre-wrap leading-snug transition-colors">
-                         {comment.content}
-                       </p>
+                       <div class="flex items-center gap-4 px-3 mt-1">
+                         <span class="text-[11px] font-medium text-zinc-500 transition-colors">
+                           {timeAgo(comment.created_at)}
+                         </span>
+                         <form method="POST" class="inline">
+                           <input type="hidden" name="action" value="toggle_like" />
+                           <input type="hidden" name="comment_id" value={comment.id} />
+                           {userId ? (
+                             <button type="submit" class={`text-[12px] font-bold transition-colors ${isLiked ? 'text-indigo-600 dark:text-indigo-400' : 'text-zinc-500 hover:text-black dark:hover:text-white'}`}>
+                               Like {likeCount > 0 && `(${likeCount})`}
+                             </button>
+                           ) : (
+                             <button type="button" class="text-[12px] font-bold text-zinc-500 hover:text-black dark:hover:text-white transition-colors" onclick="document.getElementById('commentLoginBtn')?.click()">
+                               Like {likeCount > 0 && `(${likeCount})`}
+                             </button>
+                           )}
+                         </form>
+                         <button type="button" class="text-[12px] font-bold text-zinc-500 hover:text-black dark:hover:text-white transition-colors" onclick={userId ? `document.getElementById('reply-form-${comment.id}').classList.toggle('hidden')` : "document.getElementById('commentLoginBtn')?.click()"}>
+                           Reply
+                         </button>
+                       </div>
+                       
+                       {userId && (
+                         <form method="POST" id={`reply-form-${comment.id}`} class="hidden mt-3 max-w-sm">
+                           <input type="hidden" name="action" value="add_comment" />
+                           <input type="hidden" name="parent_id" value={comment.id} />
+                           <div class="flex gap-2 items-center">
+                             <input type="text" name="content" required placeholder={`Reply to ${comment.profiles?.username || 'Anonim'}...`} class="flex-1 bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/10 rounded-full px-4 py-1.5 text-xs focus:outline-none focus:border-indigo-500 text-black dark:text-white transition-colors" />
+                             <button type="submit" class="bg-indigo-600 text-white rounded-full p-1.5 hover:bg-indigo-500 transition flex items-center justify-center h-8 w-8 shrink-0">
+                               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
+                             </button>
+                           </div>
+                         </form>
+                       )}
                      </div>
-                     <div class="px-3 mt-1">
-                       <span class="text-[11px] font-medium text-zinc-500 hover:underline cursor-pointer transition-colors">
-                         {timeAgo(comment.created_at)}
-                       </span>
-                     </div>
                    </div>
+
+                   {replies.length > 0 && (
+                     <div class="flex flex-col gap-2 pl-12 mt-1">
+                       {replies.map((reply: any) => {
+                         const replyIsLiked = reply.comment_likes?.some((like: any) => like.user_id === userId);
+                         const replyLikeCount = reply.comment_likes?.length || 0;
+                         return (
+                           <div class="flex gap-2">
+                             <div class="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 flex-shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
+                               {reply.profiles?.avatar_url ? (
+                                 <img src={reply.profiles.avatar_url} class="w-full h-full object-cover" loading="lazy" />
+                               ) : (
+                                 <div class="w-full h-full flex items-center justify-center">
+                                   <span class="text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase transition-colors">
+                                     {reply.profiles?.username?.charAt(0) || "U"}
+                                   </span>
+                                 </div>
+                               )}
+                             </div>
+                             <div class="flex-1 min-w-0">
+                               <div class="inline-block bg-zinc-100 dark:bg-zinc-900 rounded-2xl px-4 py-2 transition-colors">
+                                 <h4 class="font-bold text-xs text-black dark:text-zinc-300 transition-colors mb-0.5">
+                                   {reply.profiles?.username || "Anonim"}
+                                 </h4>
+                                 <p class="text-[13px] text-zinc-800 dark:text-zinc-100 whitespace-pre-wrap leading-snug transition-colors">
+                                   {reply.content}
+                                 </p>
+                               </div>
+                               <div class="flex items-center gap-4 px-3 mt-1">
+                                 <span class="text-[10px] font-medium text-zinc-500 transition-colors">
+                                   {timeAgo(reply.created_at)}
+                                 </span>
+                                 <form method="POST" class="inline">
+                                   <input type="hidden" name="action" value="toggle_like" />
+                                   <input type="hidden" name="comment_id" value={reply.id} />
+                                   {userId ? (
+                                     <button type="submit" class={`text-[11px] font-bold transition-colors ${replyIsLiked ? 'text-indigo-600 dark:text-indigo-400' : 'text-zinc-500 hover:text-black dark:hover:text-white'}`}>
+                                       Like {replyLikeCount > 0 && `(${replyLikeCount})`}
+                                     </button>
+                                   ) : (
+                                     <button type="button" class="text-[11px] font-bold text-zinc-500 hover:text-black dark:hover:text-white transition-colors" onclick="document.getElementById('commentLoginBtn')?.click()">
+                                       Like {replyLikeCount > 0 && `(${replyLikeCount})`}
+                                     </button>
+                                   )}
+                                 </form>
+                                 <button type="button" class="text-[11px] font-bold text-zinc-500 hover:text-black dark:hover:text-white transition-colors" onclick={userId ? `document.getElementById('reply-form-${comment.id}').classList.remove('hidden'); document.getElementById('reply-form-${comment.id}').querySelector('input[name=content]').focus();` : "document.getElementById('commentLoginBtn')?.click()"}>
+                                   Reply
+                                 </button>
+                               </div>
+                             </div>
+                           </div>
+                         );
+                       })}
+                     </div>
+                   )}
                  </div>
-               ))
+                 );
+               })
              ) : (
                <div class="text-center py-10 border border-dashed border-black/10 dark:border-white/5 rounded-md transition-colors">
                  <p class="text-zinc-500 dark:text-zinc-600 text-sm font-medium transition-colors">Be the first to comment on this novel!</p>
