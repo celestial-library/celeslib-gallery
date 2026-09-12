@@ -5,8 +5,9 @@ import { timeAgo } from '../../lib/date';
 import type { Comment, Chapter } from '../../lib/types';
 import MorphIcon from 'morphicons/astro';
 import { Bookmark, Check, Search, X, ArrowDownWideNarrow, ArrowDownNarrowWide, ChevronRight } from 'lucide';
-import ChapterItem from '../../components/ui/ChapterItem.astro';
+import { Share2, AlertCircle, BookOpen, Clock, PenTool, Hash, Filter, ChevronDown, ChevronUp, Image as ImageIcon, Star, MessageSquare } from 'lucide';
 import CommentSection from '../../components/comments/CommentSection.astro';
+import BookmarkButton from '../../components/ui/BookmarkButton.astro';
 import NovelCard from '../../components/ui/NovelCard.astro';
 
 const { slug } = Astro.params;
@@ -169,25 +170,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
                  No Chapters
                </button>
              )}
-              <form method="POST" id="bookmarkForm" class="flex-1 md:flex-none" data-logged-in={!!userId ? 'true' : 'false'} data-novel-id={novel.id}>
-                {isBookmarked ? (
-                  <>
-                    <input type="hidden" name="action" value="remove_bookmark" />
-                    <button type="submit" id="bookmarkBtn" class="w-full md:w-auto bg-zinc-800 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-zinc-700 transition flex items-center justify-center gap-2 shadow-lg text-sm group cursor-pointer">
-                      <MorphIcon icon={Check} size={16} id="bookmarkMorphIcon" />
-                      <span>Bookmarked</span>
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <input type="hidden" name="action" value="add_bookmark" />
-                    <button type="submit" id="bookmarkBtn" class="w-full md:w-auto bg-zinc-800 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-zinc-700 transition flex items-center justify-center gap-2 shadow-lg text-sm group cursor-pointer">
-                      <MorphIcon icon={Bookmark} size={16} id="bookmarkMorphIcon" />
-                      <span>Bookmark</span>
-                    </button>
-                  </>
-                )}
-              </form>
+              <BookmarkButton novelId={novel.id} isBookmarked={!!isBookmarked} userId={userId} />
              
              <button class="bg-zinc-800 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-zinc-700 transition flex items-center justify-center gap-2 shadow-lg text-sm w-full md:w-auto md:flex-none">
                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></svg>
@@ -332,67 +315,6 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
       }
     }
 
-    function initBookmark() {
-      const bookmarkForm = document.getElementById("bookmarkForm") as HTMLFormElement | null;
-      const bookmarkBtn = document.getElementById("bookmarkBtn") as HTMLButtonElement | null;
-      const bookmarkIcon = document.getElementById("bookmarkMorphIcon") as MorphIconElement | null;
-
-      if (bookmarkForm && bookmarkBtn && bookmarkIcon) {
-        if (bookmarkForm.dataset.bound === "true") return;
-        bookmarkForm.dataset.bound = "true";
-
-        bookmarkForm.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          
-          if (bookmarkForm.dataset.loggedIn !== "true") {
-            if (window.Clerk) {
-              window.Clerk.openSignIn();
-            } else {
-              window.location.href = '/';
-            }
-            return;
-          }
-
-          const actionInput = bookmarkForm.querySelector('input[name="action"]') as HTMLInputElement | null;
-          if (!actionInput) return;
-
-          const isAdding = actionInput.value === "add_bookmark";
-          const btnText = bookmarkBtn.querySelector("span");
-
-          // Morph dengan spring physics instan
-          bookmarkIcon.morphTo(isAdding ? Check : Bookmark, "bouncy");
-
-          // Update teks dan counter secara optimis
-          if (btnText) btnText.textContent = isAdding ? "Bookmarked" : "Bookmark";
-          actionInput.value = isAdding ? "remove_bookmark" : "add_bookmark";
-
-          const counterEl = document.getElementById("totalBookmarksCount");
-          if (counterEl) {
-            const currentCount = parseInt(counterEl.textContent || "0", 10);
-            counterEl.textContent = String(Math.max(0, currentCount + (isAdding ? 1 : -1)));
-          }
-
-          try {
-            const novelId = bookmarkForm.dataset.novelId;
-            const res = await fetch("/api/bookmarks", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                action: isAdding ? "add_bookmark" : "remove_bookmark",
-                novel_id: novelId,
-              }),
-            });
-            if (!res.ok) throw new Error("Gagal mengupdate bookmark");
-          } catch (err) {
-            console.error("Bookmark sync error:", err);
-            // Rollback jika error
-            bookmarkIcon.morphTo(isAdding ? Bookmark : Check, "snappy");
-            if (btnText) btnText.textContent = isAdding ? "Bookmark" : "Bookmarked";
-            actionInput.value = isAdding ? "add_bookmark" : "remove_bookmark";
-          }
-        });
-      }
-    }
 
     function initComment() {
       const commentLoginBtn = document.getElementById("commentLoginBtn");
@@ -410,7 +332,6 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
     function initAll() {
       initDesc();
       initChapterControls();
-      initBookmark();
       initComment();
     }
 

@@ -293,12 +293,12 @@ const getReplies = (parentId: string) =>
             }
           } else if (response.status === 429) {
             const data = await response.json().catch(() => null);
-            alert(data?.error || "Tunggu sebentar sebelum berkomentar lagi.");
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data?.error || "Tunggu sebentar sebelum berkomentar lagi.", type: 'error' } }));
             inputs.forEach((el) => ((el as HTMLElement).style.opacity = "1"));
             inputs.forEach((el) => ((el as HTMLElement).style.pointerEvents = "auto"));
           } else {
             const data = await response.json().catch(() => null);
-            alert(data?.error || "Gagal memproses komentar.");
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data?.error || "Gagal memproses komentar.", type: 'error' } }));
             inputs.forEach((el) => ((el as HTMLElement).style.opacity = "1"));
             inputs.forEach((el) => ((el as HTMLElement).style.pointerEvents = "auto"));
           }

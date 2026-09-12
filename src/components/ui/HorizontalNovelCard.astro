@@ -1,0 +1,25 @@
+---
+interface Props {
+  href: string;
+  coverUrl: string | null | undefined;
+  title: string | undefined;
+  topLabel: string;
+  topLabelClass?: string;
+}
+
+const { href, coverUrl, title, topLabel, topLabelClass = "text-indigo-400" } = Astro.props;
+---
+
+<a href={href} class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end bg-zinc-900 no-underline group transition-all shadow-md hover:-translate-y-0.5 border border-transparent hover:border-indigo-500/50">
+  <div class="absolute inset-0 z-0">
+    {coverUrl && (
+      <img src={coverUrl} alt="" class="w-full h-full object-cover object-[center_25%] opacity-55 group-hover:opacity-70 transition-opacity duration-300" />
+    )}
+    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/20"></div>
+  </div>
+  <div class="relative z-10 p-3 md:p-4 w-full">
+    <span class={`text-[10px] font-bold uppercase tracking-wider mb-0.5 block drop-shadow-sm ${topLabelClass}`}>{topLabel}</span>
+    <h3 class="font-bold text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">{title}</h3>
+    <slot name="subtext" />
+  </div>
+</a>

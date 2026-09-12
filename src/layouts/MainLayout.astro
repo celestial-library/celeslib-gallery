@@ -10,6 +10,7 @@ import Footer from '../components/Footer.astro';
 import MorphIcon from 'morphicons/astro';
 import { Search, X } from 'lucide';
 import UserProfileMenu from '../components/navbar/UserProfileMenu.astro';
+import Toast from '../components/ui/Toast.astro';
 interface Props {
   title?: string;
   hideNav?: boolean;
@@ -146,6 +147,8 @@ if (auth?.userId && user) {
       </div>
       {!shouldHideFooter && <Footer />}
     </main>
+
+    <Toast />
 
     {!isStudioPage && (
       <div id="floatingNavContainer" class={`fixed z-[101] flex transition-all duration-300 ${isReadPage ? 'bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex-row items-center gap-1 md:gap-2 bg-white/90 dark:bg-[#1c1c1e]/90 backdrop-blur-xl p-1.5 px-3 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-zinc-200 dark:border-white/10 opacity-0 pointer-events-none translate-y-4' : 'bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3'}`}>
