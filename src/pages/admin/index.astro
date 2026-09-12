@@ -1,6 +1,7 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
 import { supabase, supabaseAdmin } from "../../lib/supabase";
+import type { AdminChapterActivity, AdminUserActivity, AdminNovelActivity } from "../../lib/types";
 
 // 1. Cek Keamanan
 const auth = Astro.locals.auth();
@@ -224,7 +225,7 @@ const { data: allUsers } = await supabaseAdmin
 
         <div class="space-y-3">
           {
-            latestChapters?.map((chap: any) => (
+            latestChapters?.map((chap: AdminChapterActivity) => (
               <div class="p-3.5 bg-[#121214] border border-white/5 rounded-xl relative overflow-hidden group hover:border-white/10 transition">
                 <div class="absolute top-0 right-0 p-2.5 opacity-10 group-hover:opacity-20 transition">
                   <i data-lucide="book-open" class="w-5 h-5" />
@@ -246,7 +247,7 @@ const { data: allUsers } = await supabaseAdmin
           }
 
           {
-            newUsers?.map((u: any) => (
+            newUsers?.map((u: AdminUserActivity) => (
               <div class="p-3.5 bg-[#121214] border border-white/5 rounded-xl relative overflow-hidden group hover:border-white/10 transition">
                 <div class="absolute top-0 right-0 p-2.5 opacity-10 group-hover:opacity-20 transition">
                   <i data-lucide="user-plus" class="w-5 h-5" />
@@ -265,7 +266,7 @@ const { data: allUsers } = await supabaseAdmin
           }
 
           {
-            latestNovels?.map((nov: any) => (
+            latestNovels?.map((nov: AdminNovelActivity) => (
               <div class="p-3.5 bg-[#121214] border border-white/5 rounded-xl relative overflow-hidden group border-l-2 border-l-indigo-500 hover:border-white/10 transition">
                 <p class="text-[9px] font-mono font-bold text-zinc-400 uppercase tracking-wider mb-1">
                   Novel Masuk

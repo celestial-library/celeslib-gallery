@@ -93,26 +93,9 @@ const seriesComments = (commentsResult.data || []) as Comment[];
 const topLevelComments = seriesComments.filter((c) => !c.parent_id);
 const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_id === parentId).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
 
-// 4. ACTION HANDLER: Menangani POST Request untuk Bookmark saja
-// (Comment, Like, Delete handlers dipindahkan ke /api/comments)
-if (Astro.request.method === "POST") {
-  try {
-    const formData = await Astro.request.formData();
-    const action = formData.get("action");
-
-    if (!userId) return Astro.redirect('/');
-
-    if (action === "add_bookmark") {
-      await supabaseAdmin.from('user_library').insert({ user_id: userId, novel_id: novel.id });
-    } else if (action === "remove_bookmark") {
-      await supabaseAdmin.from('user_library').delete().eq('user_id', userId).eq('novel_id', novel.id);
-    }
-
-    return Astro.redirect(`/series/${slug}`);
-  } catch (err) {
-    console.error("Bookmark Error:", err);
-  }
-}
+// 4. POST handlers fully migrated to API endpoints:
+//    - Bookmarks → /api/bookmarks (client-side fetch in initBookmark())
+//    - Comments  → /api/comments  (client-side fetch in CommentSection.astro)
 ---
 
 <MainLayout>

@@ -123,3 +123,24 @@ export interface LibraryDisplayItem {
   isHistory: boolean;
   novel: LibraryNovel;
 }
+
+// ─── Admin Dashboard Types ───────────────────────────────────
+
+/** Chapter activity item in admin dashboard (from select: title, created_at, novels(title)) */
+export interface AdminChapterActivity {
+  title: string | null;
+  created_at: string;
+  novels: { title: string } | null;
+}
+
+/** New user item in admin dashboard (from select: username, created_at) */
+export interface AdminUserActivity {
+  username: string | null;
+  created_at: string;
+}
+
+/** Novel activity item in admin dashboard (from select: title, created_at) */
+export interface AdminNovelActivity {
+  title: string;
+  created_at: string;
+}
