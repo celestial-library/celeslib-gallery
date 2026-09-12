@@ -39,7 +39,7 @@ const { data: chapter, error } = await supabase
 if (error || !chapter) return Astro.redirect("/404");
 
 // 3. PARALLEL FETCH: Prev/Next Chapters (LIMIT 1) + TOC + Comments
-const [prevResult, nextResult, tocResult, commentsResult] = await Promise.all([
+const [prevResult, nextResult, tocResult, commentsResult, notesResult] = await Promise.all([
   // Previous chapter (1 row only)
   supabase
     .from("chapters")
@@ -74,10 +74,16 @@ const [prevResult, nextResult, tocResult, commentsResult] = await Promise.all([
     .eq("chapter_id", id)
     .order("created_at", { ascending: false })
     .limit(100),
+  // Translator Notes
+  supabase
+    .from("translator_notes")
+    .select("ref_id, note_text")
+    .eq("chapter_id", id)
 ]);
 
 const allChapters = tocResult.data || [];
 const chapterComments = (commentsResult.data || []) as Comment[];
+const translatorNotes = notesResult.data || [];
 
 const prevChapter = prevResult.data || null;
 const nextChapter = nextResult.data || null;
@@ -361,9 +367,69 @@ const nextChapter = nextResult.data || null;
   <div class="max-w-3xl mx-auto mt-20 mb-32 px-5 md:px-0 transition-colors">
     <CommentSection comments={chapterComments} userId={userId} chapterId={id} emptyMessage="Be the first to comment on this chapter!" />
   </div>
+
+  <script is:inline src="https://unpkg.com/@popperjs/core@2"></script>
+  <script is:inline src="https://unpkg.com/tippy.js@6"></script>
+  <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/animations/scale.css" />
+  <script is:inline define:vars={{ translatorNotes }}>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.tippy) return;
+      const article = document.getElementById("reader-article");
+      if (!article) return;
+      
+      const links = article.querySelectorAll("a[href^='#']");
+      links.forEach((link) => {
+        // Extract everything after the '#' symbol
+        const hrefVal = link.getAttribute("href");
+        if (!hrefVal) return;
+        const refId = hrefVal.substring(1);
+        
+        const note = translatorNotes.find((n) => n.ref_id === refId);
+        if (note) {
+          // Add Tailwind classes for styling (fallback if global CSS is overriden)
+          link.classList.add("footnote-link");
+          
+          window.tippy(link, {
+            content: note.note_text,
+            animation: 'scale',
+            placement: 'top',
+            theme: 'light',
+            arrow: true,
+            interactive: true,
+            allowHTML: true
+          });
+          link.addEventListener('click', (e) => e.preventDefault());
+        }
+      });
+    });
+  </script>
 </MainLayout>
 
 <style is:global>
+  /* FOOTNOTE STYLES */
+  #reader-article a[href^="#"], .footnote-link {
+    color: #4f46e5; /* indigo-600 */
+    cursor: pointer;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+    padding: 0 2px;
+    border-radius: 4px;
+  }
+  
+  .dark #reader-article a[href^="#"], .dark .footnote-link {
+    color: #818cf8; /* indigo-400 */
+  }
+  
+  #reader-article a[href^="#"]:hover, .footnote-link:hover {
+    text-decoration: underline;
+    background-color: rgba(79, 70, 229, 0.1);
+  }
+  
+  .dark #reader-article a[href^="#"]:hover, .dark .footnote-link:hover {
+    background-color: rgba(129, 140, 248, 0.15);
+  }
+
   /* SCROLLBAR TOC */
   .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
