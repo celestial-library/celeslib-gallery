@@ -564,10 +564,10 @@ if (Astro.request.method === "POST") {
 
         </div>
 
-        <div>
+        <div id="comments">
            <h2 class="text-xl md:text-2xl font-black text-black dark:text-white mb-4 transition-colors">Comments ({seriesComments?.length || 0})</h2>
            
-           <form method="POST" class="mb-8" id="commentForm" data-logged-in={!!userId ? 'true' : 'false'}>
+           <form action="#comments" method="POST" class="mb-8" id="commentForm" data-logged-in={!!userId ? 'true' : 'false'}>
              <input type="hidden" name="action" value="add_comment" />
              <div class="bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/10 focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 rounded-md overflow-hidden transition-all duration-200">
                <textarea name="content" required={!!userId} rows="3" placeholder="Write a comment..." class="w-full bg-transparent text-black dark:text-white p-4 focus:outline-none text-sm resize-none placeholder-zinc-400 dark:placeholder-zinc-500 transition-colors"></textarea>
@@ -614,7 +614,7 @@ if (Astro.request.method === "POST") {
                          <span class="text-[11px] font-medium text-zinc-500 transition-colors">
                            {timeAgo(comment.created_at)}
                          </span>
-                         <form method="POST" class="inline">
+                         <form action="#comments" method="POST" class="inline">
                            <input type="hidden" name="action" value="toggle_like" />
                            <input type="hidden" name="comment_id" value={comment.id} />
                            {userId ? (
@@ -633,7 +633,7 @@ if (Astro.request.method === "POST") {
                        </div>
                        
                        {userId && (
-                         <form method="POST" id={`reply-form-${comment.id}`} class="hidden mt-3 max-w-sm">
+                         <form action="#comments" method="POST" id={`reply-form-${comment.id}`} class="hidden mt-3 max-w-sm">
                            <input type="hidden" name="action" value="add_comment" />
                            <input type="hidden" name="parent_id" value={comment.id} />
                            <div class="flex gap-2 items-center">
@@ -678,7 +678,7 @@ if (Astro.request.method === "POST") {
                                  <span class="text-[10px] font-medium text-zinc-500 transition-colors">
                                    {timeAgo(reply.created_at)}
                                  </span>
-                                 <form method="POST" class="inline">
+                                 <form action="#comments" method="POST" class="inline">
                                    <input type="hidden" name="action" value="toggle_like" />
                                    <input type="hidden" name="comment_id" value={reply.id} />
                                    {userId ? (
