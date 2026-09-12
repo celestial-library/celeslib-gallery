@@ -21,7 +21,8 @@ const { chapter, index, isRead } = Astro.props;
 <a
   href={`/read/${chapter.id}`}
   data-index={index}
-  class={`chapter-item flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors group hidden`}
+  class={`chapter-item flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors group`}
+  style="display: none;"
 >
   <div class="flex items-center gap-4">
     <div>

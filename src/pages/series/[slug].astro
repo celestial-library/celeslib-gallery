@@ -21,24 +21,26 @@ if (!userId && Astro.request.method === 'GET') {
 }
 
 // 1. Fetch Data Novel Utama (Optimized: specific columns, filter published chapters)
-const { data: novel, error } = await supabase
+const { data: novelData, error } = await supabase
   .from('novels')
   .select(`
-    id, title, slug, cover_url, banner_url, status, tags, description, views, author_id, chapter_count, latest_chapter_number, author_name_override,
+    id, title, slug, cover_url, banner_url, status, tags, description, views, author_id, chapter_count, latest_chapter_number, author_name_override, updated_at,
     profiles ( username, avatar_url ),
     chapters ( id, title, chapter_number, created_at, status )
   `)
   .eq('slug', slug)
   .single();
 
-if (error || !novel) return Astro.redirect('/404');
+if (error || !novelData) return Astro.redirect('/404');
+
+const novel = novelData as unknown as Novel;
 
 // 1.5 Format Views (Optimis +1 untuk tampilan)
 const currentViews = (novel.views || 0) + 1;
 const formattedViews = Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(currentViews).toLowerCase();
 
-// Urutkan chapter dari awal ke akhir
-const chapters = novel.chapters?.sort((a: Chapter, b: Chapter) => a.chapter_number - b.chapter_number) || [];
+type PartialChapter = Pick<Chapter, 'id' | 'title' | 'chapter_number' | 'created_at' | 'status'>;
+const chapters = (novel.chapters as unknown as PartialChapter[])?.sort((a, b) => a.chapter_number - b.chapter_number) || [];
 const firstChapter = chapters[0];
 const lastChapter = chapters[chapters.length - 1];
 
@@ -115,7 +117,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
   </div>
 
   <!-- Hero Header -->
-  <div class="relative w-full min-h-[340px] md:min-h-[460px] overflow-hidden pt-24 pb-10 flex flex-col justify-end">
+  <div class="relative w-full min-h-85 md:min-h-115 overflow-hidden pt-24 pb-10 flex flex-col justify-end">
     <!-- Hero Backdrop / Banner -->
     {novel.banner_url ? (
       <div class="absolute inset-0 z-0 pointer-events-none">
@@ -126,19 +128,19 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
           class="w-full h-full object-cover object-center scale-105 transition-transform duration-1000 ease-out" 
         />
         <!-- Multi-layer gradient overlays untuk keterbacaan teks maksimal -->
-        <div class="absolute inset-0 bg-gradient-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-[#f4ecd8] via-black/60 to-black/30"></div>
+        <div class="absolute inset-0 bg-linear-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-[#f4ecd8] via-black/60 to-black/30"></div>
         <div class="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
-        <div class="absolute inset-0 backdrop-blur-[1px]"></div>
+        <div class="absolute inset-0 backdrop-blur-xs"></div>
       </div>
     ) : novel.cover_url ? (
       <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         <div class="absolute inset-0 bg-[#0a0a0a]"></div>
-        <img src={novel.cover_url} alt="" class="w-full h-full object-cover object-center blur-[8px] opacity-60 scale-105" />
-        <div class="absolute inset-0 bg-gradient-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-[#f4ecd8] via-black/60 to-black/20"></div>
+        <img src={novel.cover_url} alt="" class="w-full h-full object-cover object-center blur-sm opacity-60 scale-105" />
+        <div class="absolute inset-0 bg-linear-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-[#f4ecd8] via-black/60 to-black/20"></div>
         <div class="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
       </div>
     ) : (
-      <div class="absolute inset-0 z-0 bg-gradient-to-b from-zinc-900 to-[#0a0a0a]"></div>
+      <div class="absolute inset-0 z-0 bg-linear-to-b from-zinc-900 to-[#0a0a0a]"></div>
     )}
     
     <!-- Hero Content -->
@@ -146,7 +148,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
       <div class="max-w-6xl mx-auto w-full flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-end">
         
         <!-- Cover -->
-        <div class="w-[160px] md:w-[220px] aspect-[3/4] shrink-0 rounded-sm overflow-hidden shadow-2xl relative">
+        <div class="w-40 md:w-55 aspect-3/4 shrink-0 rounded-sm overflow-hidden shadow-2xl relative">
            {novel.cover_url ? (
              <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" />
            ) : (
@@ -186,7 +188,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
   <div class="max-w-6xl mx-auto w-full px-4 md:px-8 mt-8 text-left">
     <div id="desc-container" class="text-zinc-600 dark:text-zinc-300 text-sm md:text-base leading-relaxed line-clamp-3 relative group transition-all duration-300 max-w-4xl">
       {novel.description}
-      <div id="read-more-wrapper" class="absolute bottom-0 right-0 bg-gradient-to-l from-zinc-50 dark:from-[#0a0a0a] via-zinc-50 dark:via-[#0a0a0a] pl-16 pr-1 hidden">
+      <div id="read-more-wrapper" class="absolute bottom-0 right-0 bg-linear-to-l from-zinc-50 dark:from-[#0a0a0a] via-zinc-50 dark:via-[#0a0a0a] pl-16 pr-1 hidden">
         <button id="read-more-btn" class="text-indigo-600 dark:text-indigo-400 font-bold cursor-pointer hover:text-indigo-500 text-sm">... Read More</button>
       </div>
     </div>
@@ -267,8 +269,8 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
         filteredItems.forEach(item => container!.appendChild(item));
 
         // Toggle visibility
-        allItems.forEach(item => item.classList.add('hidden'));
-        filteredItems.forEach(item => item.classList.remove('hidden'));
+        allItems.forEach(item => item.style.display = 'none');
+        filteredItems.forEach(item => item.style.display = 'flex');
       }
 
       // === SORT LOGIC ===
@@ -283,9 +285,14 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
       // === SEARCH LOGIC ===
       if (searchBtn && searchContainer && searchInput) {
         searchBtn.addEventListener('click', () => {
-          const isOpening = searchContainer.classList.contains('hidden');
-          searchContainer.classList.toggle('hidden');
-          searchContainer.classList.toggle('flex');
+          const isOpening = searchContainer.classList.contains('hidden') || searchContainer.style.display === 'none';
+          if (isOpening) {
+            searchContainer.classList.remove('hidden');
+            searchContainer.style.display = 'flex';
+          } else {
+            searchContainer.classList.add('hidden');
+            searchContainer.style.display = 'none';
+          }
           if (isOpening) {
             chapterSearchMorph?.morphTo(X, "snappy");
             searchInput.focus();
@@ -420,11 +427,11 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
              </div>
           </div>
 
-          <div id="chaptersContainer" class="flex flex-col gap-2 overflow-y-auto max-h-[470px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber}>
-            {chapters.map((chapter: Chapter, index: number) => {
+          <div id="chaptersContainer" class="flex flex-col gap-2 overflow-y-auto max-h-117.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber}>
+            {chapters.map((chapter: any, index: number) => {
               const isRead = lastReadChapterNumber >= chapter.chapter_number;
               return (
-                <ChapterItem chapter={chapter} index={index} isRead={isRead} />
+                <ChapterItem chapter={chapter as Chapter} index={index} isRead={isRead} />
               );
             })}
             {chapters.length === 0 && (
@@ -446,13 +453,13 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
             </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
               {recommendations.map((rec, index) => (
-                <a href={`/series/${rec.slug}`} class={`group relative rounded-lg overflow-hidden aspect-[3/4.2] bg-zinc-900 transition-all shadow-md hover:-translate-y-1 ${index >= 2 ? 'hidden md:block' : ''}`}>
+                <a href={`/series/${rec.slug}`} class={`group relative rounded-lg overflow-hidden aspect-3/4.2 bg-zinc-900 transition-all shadow-md hover:-translate-y-1 ${index >= 2 ? 'hidden md:block' : ''}`}>
                   {rec.cover_url ? (
                     <img src={rec.cover_url} alt={rec.title} class="w-full h-full object-cover" loading="lazy" />
                   ) : (
                     <div class="w-full h-full flex items-center justify-center text-zinc-500 text-[10px] font-bold uppercase">No Cover</div>
                   )}
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent pointer-events-none"></div>
+                  <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-transparent pointer-events-none"></div>
                   <div class="absolute bottom-0 left-0 w-full p-3.5 md:p-4 z-10">
                     <h3 class="text-white font-bold text-sm line-clamp-2 leading-tight mb-1.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">{rec.title}</h3>
                     <div class="flex gap-2">

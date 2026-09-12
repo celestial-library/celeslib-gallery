@@ -34,12 +34,12 @@ const totalChaptersCount = myNovels?.reduce((sum, n) => sum + (n.chapter_count |
 <MainLayout title="Author Studio Dashboard">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
     <!-- AUTHOR PROFILE & METRICS BANNER -->
-    <div class="relative rounded-xl bg-gradient-to-br from-[#141417] via-[#121214] to-[#0c0c0e] border border-white/10 p-6 sm:p-8 shadow-xl overflow-hidden mb-8">
+    <div class="relative rounded-xl bg-linear-to-br from-[#141417] via-[#121214] to-[#0c0c0e] border border-white/10 p-6 sm:p-8 shadow-xl overflow-hidden mb-8">
       <div class="absolute -right-16 -top-16 w-80 h-80 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
       <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div class="flex items-center gap-4 sm:gap-5">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-indigo-600/20 shrink-0 overflow-hidden">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-linear-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-indigo-600/20 shrink-0 overflow-hidden">
             {profile?.avatar_url ? (
               <img src={profile.avatar_url} class="w-full h-full object-cover" alt="Avatar" />
             ) : (
@@ -116,7 +116,7 @@ const totalChaptersCount = myNovels?.reduce((sum, n) => sum + (n.chapter_count |
           >
             <!-- TOP CARD SECTION -->
             <div class="flex gap-4 items-start mb-4">
-              <div class="w-20 aspect-[3/4] bg-zinc-900 rounded-md overflow-hidden shadow-md border border-white/10 shrink-0">
+              <div class="w-20 aspect-3/4 bg-zinc-900 rounded-md overflow-hidden shadow-md border border-white/10 shrink-0">
                 {novel.cover_url ? (
                   <img 
                     src={novel.cover_url} 

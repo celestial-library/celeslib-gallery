@@ -52,7 +52,7 @@ const uniqueGenres = [...MASTER_GENRES].sort();
 // 4. Bangun Kueri Dinamis Supabase (Optimized: Tanpa join berat ke chapters)
 let dbQuery = supabase
   .from('novels')
-  .select('id, title, slug, cover_url, status, tags, description, views, chapter_count, latest_chapter_number, updated_at, user_library(count)', { count: 'exact' });
+  .select('id, title, slug, cover_url, banner_url, status, tags, description, views, chapter_count, latest_chapter_number, updated_at, author_id, author_name_override, user_library(count)', { count: 'exact' });
 
 if (q) dbQuery = dbQuery.ilike('title', `%${q}%`);
 
@@ -105,7 +105,7 @@ if (isQueryTooShort) {
   const { data, count, error } = await dbQuery.range(from, to);
 
   if (!error && data) {
-    searchResults = data;
+    searchResults = data as unknown as Novel[];
     totalItems = count || 0;
   }
 }
@@ -297,7 +297,7 @@ function formatCompact(num: number) {
             <div class="flex gap-4 md:gap-5 group relative py-3 md:py-4 transition-colors border-b lg:border-transparent border-black/5 dark:border-white/5 last:border-transparent">
               <a href={`/series/${novel.slug}`} class="absolute inset-0 z-10" aria-label={`View ${novel.title}`}></a>
               
-              <div class="relative w-26.25 md:w-32.5 shrink-0 self-start aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
+              <div class="relative w-26.25 md:w-32.5 shrink-0 self-start aspect-3/4.2 rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
@@ -422,7 +422,7 @@ function formatCompact(num: number) {
     const genreBtns = document.querySelectorAll('.genre-btn');
     genreBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        let currentState = btn.getAttribute('data-state');
+        let currentState = btn.getAttribute('data-state') || 'neutral';
         let newState = 'neutral';
         if (currentState === 'neutral') newState = 'include';
         else if (currentState === 'include') newState = 'exclude';
@@ -479,22 +479,24 @@ function formatCompact(num: number) {
     }
 
     // Dropdown Labels Update on Selection (Since no auto-submit anymore)
-    document.querySelectorAll('input[name="order_by"]').forEach(radio => {
+    document.querySelectorAll('input[name="order_by"]').forEach((radio) => {
       radio.addEventListener('change', (e) => {
+        const target = e.target as HTMLInputElement;
         const label = document.getElementById('sortDropdownLabel');
-        if (label) label.textContent = e.target.nextElementSibling.textContent;
+        if (label && target.nextElementSibling) label.textContent = target.nextElementSibling.textContent;
       });
     });
 
-    document.querySelectorAll('input[name="status"]').forEach(radio => {
+    document.querySelectorAll('input[name="status"]').forEach((radio) => {
       radio.addEventListener('change', (e) => {
+        const target = e.target as HTMLInputElement;
         const label = document.getElementById('statusDropdownLabel');
-        if (label) label.textContent = e.target.nextElementSibling.textContent;
+        if (label && target.nextElementSibling) label.textContent = target.nextElementSibling.textContent;
       });
     });
 
     // Dropdowns Setup function
-    function setupDropdown(btnId, menuId, iconId) {
+    function setupDropdown(btnId: string, menuId: string, iconId: string) {
       const btn = document.getElementById(btnId);
       const menu = document.getElementById(menuId);
       const icon = document.getElementById(iconId);
@@ -531,7 +533,7 @@ function formatCompact(num: number) {
 
       // Menutup dropdown ketika klik di luar elemen
       document.addEventListener('click', (e) => {
-        if (!btn.contains(e.target) && !menu.contains(e.target)) {
+        if (!btn.contains(e.target as Node) && !menu.contains(e.target as Node)) {
           menu.classList.remove('opacity-100', 'visible', 'translate-y-0');
           menu.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
           icon.classList.remove('rotate-180');

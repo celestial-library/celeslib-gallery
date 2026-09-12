@@ -54,13 +54,13 @@ const draftCount = chapters?.filter(c => c.status === 'draft').length || 0;
       {novel.banner_url && (
         <div class="absolute inset-0 opacity-15 pointer-events-none">
           <img src={novel.banner_url} class="w-full h-full object-cover blur-md" alt="" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#121214] via-[#121214]/80 to-transparent"></div>
+          <div class="absolute inset-0 bg-linear-to-t from-[#121214] via-[#121214]/80 to-transparent"></div>
         </div>
       )}
 
       <div class="relative z-10 flex flex-col md:flex-row gap-6 items-start">
         <!-- Novel Cover -->
-        <div class="w-28 sm:w-36 aspect-[3/4] bg-zinc-900 rounded-md overflow-hidden shadow-lg border border-white/10 shrink-0">
+        <div class="w-28 sm:w-36 aspect-3/4 bg-zinc-900 rounded-md overflow-hidden shadow-lg border border-white/10 shrink-0">
           {novel.cover_url ? (
             <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" />
           ) : (

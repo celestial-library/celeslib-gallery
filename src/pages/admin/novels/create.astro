@@ -51,7 +51,7 @@ if (Astro.request.method === 'POST') {
       <div class="space-y-3">
         <label class="block text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400">Cover Novel (R2 CDN)</label>
         
-        <label for="cover-file-input" class="cursor-pointer aspect-[3/4] bg-[#121214] border-2 border-dashed border-white/10 hover:border-indigo-500/50 rounded-xl flex flex-col items-center justify-center overflow-hidden relative group transition">
+        <label for="cover-file-input" class="cursor-pointer aspect-3/4 bg-[#121214] border-2 border-dashed border-white/10 hover:border-indigo-500/50 rounded-xl flex flex-col items-center justify-center overflow-hidden relative group transition">
           <input type="file" id="cover-file-input" accept="image/jpeg,image/png,image/webp" class="hidden" />
           <img id="cover-preview-img" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Cover" />
           
@@ -62,18 +62,18 @@ if (Astro.request.method === 'POST') {
             <span class="mt-3 text-[9px] font-mono font-bold bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded-sm border border-indigo-500/20 uppercase tracking-wider">Cloudflare R2</span>
           </div>
 
-          <div id="upload-loading" class="hidden absolute inset-0 bg-black/85 flex flex-col items-center justify-center p-4 text-center">
+          <div id="upload-loading" class="absolute inset-0 bg-black/85 flex flex-col items-center justify-center p-4 text-center" style="display: none;">
             <div class="w-7 h-7 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mb-2"></div>
             <span class="text-xs font-bold text-white">Mengunggah ke R2 CDN...</span>
           </div>
         </label>
 
-        <div id="upload-status" class="hidden text-xs font-medium text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-lg">
+        <div id="upload-status" class="text-xs font-medium text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-lg" style="display: none;">
           <i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i>
           <span>Cover berhasil diunggah ke R2</span>
         </div>
 
-        <div id="upload-error" class="hidden text-xs font-medium text-red-400 bg-red-500/10 border border-red-500/20 p-2.5 rounded-lg"></div>
+        <div id="upload-error" class="text-xs font-medium text-red-400 bg-red-500/10 border border-red-500/20 p-2.5 rounded-lg" style="display: none;"></div>
 
         <p class="text-[10px] text-zinc-500 leading-relaxed font-mono">*Pilih file untuk upload otomatis ke CDN Cloudflare R2, atau masukkan URL eksternal di sebelah kanan.</p>
       </div>
@@ -140,9 +140,9 @@ if (Astro.request.method === 'POST') {
     previewImg.src = objectUrl;
     previewImg.classList.remove('hidden');
     placeholder.classList.add('hidden');
-    loading.classList.remove('hidden');
-    statusEl.classList.add('hidden');
-    errorEl.classList.add('hidden');
+    loading.style.display = 'flex';
+    statusEl.style.display = 'none';
+    errorEl.style.display = 'none';
     if (submitBtn) submitBtn.disabled = true;
 
     try {
@@ -163,14 +163,14 @@ if (Astro.request.method === 'POST') {
       if (data.url) {
         urlInput.value = data.url;
         previewImg.src = data.url;
-        statusEl.classList.remove('hidden');
+        statusEl.style.display = 'flex';
         if (window.lucide) window.lucide.createIcons();
       }
     } catch (err) {
       errorEl.textContent = err.message || 'Terjadi kesalahan saat upload';
-      errorEl.classList.remove('hidden');
+      errorEl.style.display = 'flex';
     } finally {
-      loading.classList.add('hidden');
+      loading.style.display = 'none';
       if (submitBtn) submitBtn.disabled = false;
     }
   });

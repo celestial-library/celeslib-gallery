@@ -13,6 +13,7 @@
 
 <script>
   // Simple Global Toast logic
+  declare global { interface Window { lucide: any; } }
   let toastTimeout: ReturnType<typeof setTimeout>;
 
   window.addEventListener('show-toast', (e: Event) => {
