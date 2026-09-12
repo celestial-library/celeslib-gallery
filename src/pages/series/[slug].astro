@@ -93,7 +93,8 @@ const seriesComments = (commentsResult.data || []) as Comment[];
 const topLevelComments = seriesComments.filter((c) => !c.parent_id);
 const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_id === parentId).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
 
-// 4. ACTION HANDLER: Menangani POST Request untuk Bookmark
+// 4. ACTION HANDLER: Menangani POST Request untuk Bookmark saja
+// (Comment, Like, Delete handlers dipindahkan ke /api/comments)
 if (Astro.request.method === "POST") {
   try {
     const formData = await Astro.request.formData();
@@ -105,58 +106,6 @@ if (Astro.request.method === "POST") {
       await supabaseAdmin.from('user_library').insert({ user_id: userId, novel_id: novel.id });
     } else if (action === "remove_bookmark") {
       await supabaseAdmin.from('user_library').delete().eq('user_id', userId).eq('novel_id', novel.id);
-    } else if (action === "add_comment") {
-      const content = formData.get("content")?.toString().trim();
-      const parentId = formData.get("parent_id")?.toString();
-      if (content) {
-        const { data: lastComment } = await supabaseAdmin
-          .from("comments")
-          .select("created_at")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (lastComment) {
-          const lastCommentTime = new Date(lastComment.created_at).getTime();
-          const now = Date.now();
-          if (now - lastCommentTime < 60 * 1000) {
-            return new Response("Tunggu 1 menit sebelum berkomentar lagi.", { status: 429 });
-          }
-        }
-
-        await supabaseAdmin.from("comments").insert({
-          novel_id: novel.id,
-          user_id: userId,
-          content: content,
-          parent_id: parentId || null
-        });
-      }
-    } else if (action === "delete_comment") {
-      const commentId = formData.get("comment_id")?.toString();
-      if (commentId) {
-        await supabaseAdmin
-          .from("comments")
-          .delete()
-          .eq("id", commentId)
-          .eq("user_id", userId);
-      }
-    } else if (action === "toggle_like") {
-      const commentId = formData.get("comment_id")?.toString();
-      if (commentId) {
-        const { data: existingLike } = await supabaseAdmin
-          .from('comment_likes')
-          .select('id')
-          .eq('comment_id', commentId)
-          .eq('user_id', userId)
-          .maybeSingle();
-          
-        if (existingLike) {
-           await supabaseAdmin.from('comment_likes').delete().eq('id', existingLike.id);
-        } else {
-           await supabaseAdmin.from('comment_likes').insert({ comment_id: commentId, user_id: userId });
-        }
-      }
     }
 
     return Astro.redirect(`/series/${slug}`);
@@ -237,7 +186,7 @@ if (Astro.request.method === "POST") {
                  No Chapters
                </button>
              )}
-              <form method="POST" id="bookmarkForm" class="flex-1 md:flex-none" data-logged-in={!!userId ? 'true' : 'false'}>
+              <form method="POST" id="bookmarkForm" class="flex-1 md:flex-none" data-logged-in={!!userId ? 'true' : 'false'} data-novel-id={novel.id}>
                 {isBookmarked ? (
                   <>
                     <input type="hidden" name="action" value="remove_bookmark" />
@@ -441,12 +390,14 @@ if (Astro.request.method === "POST") {
           }
 
           try {
-            const payload = new FormData();
-            payload.set("action", isAdding ? "add_bookmark" : "remove_bookmark");
-
-            const res = await fetch(window.location.href, {
+            const novelId = bookmarkForm.dataset.novelId;
+            const res = await fetch("/api/bookmarks", {
               method: "POST",
-              body: payload
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: isAdding ? "add_bookmark" : "remove_bookmark",
+                novel_id: novelId,
+              }),
             });
             if (!res.ok) throw new Error("Gagal mengupdate bookmark");
           } catch (err) {
@@ -581,7 +532,7 @@ if (Astro.request.method === "POST") {
 
         </div>
 
-        <CommentSection comments={seriesComments} userId={userId} emptyMessage="Be the first to comment on this novel!" />
+        <CommentSection comments={seriesComments} userId={userId} novelId={novel.id} emptyMessage="Be the first to comment on this novel!" />
 
         {recommendations && recommendations.length > 0 && (
           <div class="mt-4">

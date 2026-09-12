@@ -2,6 +2,7 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import { supabaseAdmin } from '../../lib/supabase';
 import { timeAgo } from '../../lib/date';
+import type { LibraryRow, HistoryRow, LibraryDisplayItem, LibraryNovel, LibraryChapter } from '../../lib/types';
 
 // 1. Proteksi Halaman
 const auth = Astro.locals.auth();
@@ -40,7 +41,7 @@ const { data: libraryData } = await supabaseAdmin
     created_at,
     novels (
       id, title, slug, cover_url, status, tags, description,
-      chapters ( chapter_number, created_at )
+      chapters ( id, chapter_number, created_at )
     )
   `)
   .eq('user_id', auth.userId)
@@ -61,37 +62,50 @@ const { data: historyData } = await supabaseAdmin
   .eq('user_id', auth.userId)
   .order('updated_at', { ascending: false });
 
-// 6. Normalisasi Data & Perbaikan Error TypeScript
-let displayItems: any[] = [];
-
-if (activeTab === 'history') {
-  displayItems = (historyData || []).map((item: any) => ({
-    ...item,
-    isHistory: true,
-    novel: Array.isArray(item.novels) ? item.novels[0] : item.novels
-  })).filter((item: any) => item.novel !== null);
-} else {
-  displayItems = (libraryData || []).map((item: any) => ({
-    ...item,
-    isHistory: false,
-    novel: Array.isArray(item.novels) ? item.novels[0] : item.novels
-  })).filter((item: any) => item.novel !== null);
+// 6. Normalisasi Data — Typed, zero `any`
+function normalizeRows(rows: (LibraryRow | HistoryRow)[], isHistory: boolean): LibraryDisplayItem[] {
+  return rows
+    .map((item) => {
+      const novel: LibraryNovel | undefined = Array.isArray(item.novels) ? item.novels[0] : item.novels;
+      if (!novel) return null;
+      return {
+        id: item.id,
+        created_at: 'created_at' in item ? item.created_at : '',
+        updated_at: 'updated_at' in item ? item.updated_at : undefined,
+        last_chapter_id: 'last_chapter_id' in item ? item.last_chapter_id : undefined,
+        isHistory,
+        novel,
+      } satisfies LibraryDisplayItem;
+    })
+    .filter((item): item is LibraryDisplayItem => item !== null);
 }
 
-// 7. Sort Logic
+let displayItems: LibraryDisplayItem[];
+
+if (activeTab === 'history') {
+  displayItems = normalizeRows((historyData || []) as HistoryRow[], true);
+} else {
+  displayItems = normalizeRows((libraryData || []) as LibraryRow[], false);
+}
+
+// 7. Sort Logic — fully typed
 if (sortBy === 'recently_updated') {
-  displayItems.sort((a: any, b: any) => {
+  displayItems.sort((a: LibraryDisplayItem, b: LibraryDisplayItem) => {
     const aChapters = a.novel.chapters || [];
     const bChapters = b.novel.chapters || [];
-    const aDate = aChapters.length > 0 ? aChapters.reduce((max: string, c: any) => c.created_at > max ? c.created_at : max, '0') : '0';
-    const bDate = bChapters.length > 0 ? bChapters.reduce((max: string, c: any) => c.created_at > max ? c.created_at : max, '0') : '0';
+    const aDate = aChapters.length > 0 ? aChapters.reduce((max: string, c: LibraryChapter) => c.created_at > max ? c.created_at : max, '0') : '0';
+    const bDate = bChapters.length > 0 ? bChapters.reduce((max: string, c: LibraryChapter) => c.created_at > max ? c.created_at : max, '0') : '0';
     return new Date(bDate).getTime() - new Date(aDate).getTime();
   });
 } else if (sortBy === 'alphabetical') {
-  displayItems.sort((a: any, b: any) => a.novel.title.localeCompare(b.novel.title));
+  displayItems.sort((a: LibraryDisplayItem, b: LibraryDisplayItem) => a.novel.title.localeCompare(b.novel.title));
 } else {
   const dateField = activeTab === 'history' ? 'updated_at' : 'created_at';
-  displayItems.sort((a: any, b: any) => new Date(b[dateField]).getTime() - new Date(a[dateField]).getTime());
+  displayItems.sort((a: LibraryDisplayItem, b: LibraryDisplayItem) => {
+    const aVal = (dateField === 'updated_at' ? a.updated_at : a.created_at) || '0';
+    const bVal = (dateField === 'updated_at' ? b.updated_at : b.created_at) || '0';
+    return new Date(bVal).getTime() - new Date(aVal).getTime();
+  });
 }
 ---
 
@@ -137,14 +151,14 @@ if (sortBy === 'recently_updated') {
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
       {displayItems.length > 0 ? (
-        displayItems.map((item: any) => {
+        displayItems.map((item: LibraryDisplayItem) => {
           const novel = item.novel;
           if (!novel) return null;
 
           // Hitung Bab
           let latestChapterNum = 0;
           if (novel.chapters && novel.chapters.length > 0) {
-            const sorted = [...novel.chapters].sort((a: any, b: any) => b.chapter_number - a.chapter_number);
+            const sorted = [...novel.chapters].sort((a: LibraryChapter, b: LibraryChapter) => b.chapter_number - a.chapter_number);
             latestChapterNum = sorted[0].chapter_number;
           }
           
@@ -154,12 +168,12 @@ if (sortBy === 'recently_updated') {
           
           if (item.isHistory && item.last_chapter_id) {
              continueLink = `/read/${item.last_chapter_id}`;
-             const lastReadChapter = novel.chapters?.find((c:any) => c.id === item.last_chapter_id);
+             const lastReadChapter = novel.chapters?.find((c: LibraryChapter) => c.id === item.last_chapter_id);
              if (lastReadChapter) {
                chapterText = `Ch ${lastReadChapter.chapter_number} / ${latestChapterNum}`;
              }
           } else if (novel.chapters && novel.chapters.length > 0) {
-             const sorted = [...novel.chapters].sort((a: any, b: any) => a.chapter_number - b.chapter_number);
+              const sorted = [...novel.chapters].sort((a: LibraryChapter, b: LibraryChapter) => a.chapter_number - b.chapter_number);
              continueLink = `/read/${sorted[0].id}`; 
           }
 

@@ -77,3 +77,49 @@ export interface ReadingHistoryItem {
 export interface ChapterWithNovel extends Chapter {
   novels: Pick<Novel, 'id' | 'title' | 'slug' | 'cover_url'> | null;
 }
+
+// ─── Library Page Types ──────────────────────────────────────
+
+/** Minimal chapter data returned inside library novel queries */
+export interface LibraryChapter {
+  id: string;
+  chapter_number: number;
+  created_at: string;
+}
+
+/** Novel shape as nested inside library/history queries */
+export interface LibraryNovel {
+  id: string;
+  title: string;
+  slug: string;
+  cover_url: string | null;
+  status: string;
+  tags: string[] | null;
+  description: string | null;
+  chapters: LibraryChapter[];
+}
+
+/** Raw row from user_library table (with nested novels) */
+export interface LibraryRow {
+  id: string;
+  created_at: string;
+  novels: LibraryNovel | LibraryNovel[];
+}
+
+/** Raw row from reading_history table (with nested novels) */
+export interface HistoryRow {
+  id: string;
+  updated_at: string;
+  last_chapter_id: string | null;
+  novels: LibraryNovel | LibraryNovel[];
+}
+
+/** Normalised display item used in the library page template */
+export interface LibraryDisplayItem {
+  id: string;
+  created_at: string;
+  updated_at?: string;
+  last_chapter_id?: string | null;
+  isHistory: boolean;
+  novel: LibraryNovel;
+}

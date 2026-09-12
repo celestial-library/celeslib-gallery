@@ -12,10 +12,12 @@ import { timeAgo } from '../../lib/date';
 interface Props {
   comments: Comment[];
   userId: string | null | undefined;
+  novelId?: string;
+  chapterId?: string;
   emptyMessage?: string;
 }
 
-const { comments, userId, emptyMessage = 'Be the first to comment!' } = Astro.props;
+const { comments, userId, novelId, chapterId, emptyMessage = 'Be the first to comment!' } = Astro.props;
 
 const topLevelComments = comments.filter((c) => !c.parent_id);
 const getReplies = (parentId: string) =>
@@ -27,7 +29,7 @@ const getReplies = (parentId: string) =>
     );
 ---
 
-<div id="comments">
+<div id="comments" data-novel-id={novelId || ''} data-chapter-id={chapterId || ''}>
   <h2 class="text-xl md:text-2xl font-black text-black dark:text-white mb-4 transition-colors">
     Comments ({comments?.length || 0})
   </h2>
@@ -229,13 +231,38 @@ const getReplies = (parentId: string) =>
       });
     }
 
-    // Intercept Comment Forms for seamless SPA-like experience
+    // Intercept Comment Forms — POST to /api/comments (JSON), then reload section
     document.addEventListener("submit", async (e) => {
       const form = e.target as HTMLFormElement | null;
       if (form && form.closest("#comments")) {
         e.preventDefault();
 
         const formData = new FormData(form);
+        const action = formData.get("action") as string;
+
+        // Build JSON payload from form data
+        const payload: Record<string, string> = { action };
+
+        if (action === "add_comment") {
+          const content = (formData.get("content") as string || "").trim();
+          if (!content) return;
+          payload.content = content;
+
+          // novel_id or chapter_id is embedded as data attrs on the #comments container
+          const commentsContainer = document.getElementById("comments");
+          const novelId = commentsContainer?.dataset.novelId;
+          const chapterId = commentsContainer?.dataset.chapterId;
+          if (novelId) payload.novel_id = novelId;
+          if (chapterId) payload.chapter_id = chapterId;
+
+          const parentId = formData.get("parent_id") as string;
+          if (parentId) payload.parent_id = parentId;
+        }
+
+        if (action === "delete_comment" || action === "toggle_like") {
+          const commentId = formData.get("comment_id") as string;
+          if (commentId) payload.comment_id = commentId;
+        }
 
         // Visual feedback
         const inputs = form.querySelectorAll("input, textarea, button");
@@ -243,24 +270,37 @@ const getReplies = (parentId: string) =>
         inputs.forEach((el) => ((el as HTMLElement).style.pointerEvents = "none"));
 
         try {
-          const response = await fetch(window.location.href, {
+          const response = await fetch("/api/comments", {
             method: "POST",
-            body: formData,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
           });
 
           if (response.ok) {
-            const html = await response.text();
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(html, "text/html");
+            // Reload page to refresh comment list from server
+            // We use a smooth fragment approach: fetch the current page HTML and swap #comments
+            const pageRes = await fetch(window.location.href);
+            if (pageRes.ok) {
+              const html = await pageRes.text();
+              const parser = new DOMParser();
+              const doc = parser.parseFromString(html, "text/html");
 
-            const newComments = doc.getElementById("comments");
-            const currentComments = document.getElementById("comments");
-            if (newComments && currentComments) {
-              currentComments.innerHTML = newComments.innerHTML;
+              const newComments = doc.getElementById("comments");
+              const currentComments = document.getElementById("comments");
+              if (newComments && currentComments) {
+                currentComments.innerHTML = newComments.innerHTML;
+              }
             }
           } else if (response.status === 429) {
-            const msg = await response.text();
-            alert(msg || "Tunggu sebentar sebelum berkomentar lagi.");
+            const data = await response.json().catch(() => null);
+            alert(data?.error || "Tunggu sebentar sebelum berkomentar lagi.");
+            inputs.forEach((el) => ((el as HTMLElement).style.opacity = "1"));
+            inputs.forEach((el) => ((el as HTMLElement).style.pointerEvents = "auto"));
+          } else {
+            const data = await response.json().catch(() => null);
+            alert(data?.error || "Gagal memproses komentar.");
+            inputs.forEach((el) => ((el as HTMLElement).style.opacity = "1"));
+            inputs.forEach((el) => ((el as HTMLElement).style.pointerEvents = "auto"));
           }
         } catch (err) {
           console.error("Failed to submit comment action", err);

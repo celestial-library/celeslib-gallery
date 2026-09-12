@@ -1,0 +1,89 @@
+import type { APIRoute } from 'astro';
+import { supabaseAdmin } from '../../lib/supabase';
+
+/**
+ * /api/bookmarks — Bookmark toggle API endpoint
+ *
+ * POST: Add or remove a novel from user's library
+ * Requires Clerk authentication via locals.auth()
+ *
+ * Request body (JSON):
+ *   action: 'add_bookmark' | 'remove_bookmark'
+ *   novel_id: string
+ */
+export const POST: APIRoute = async ({ request, locals }) => {
+  const auth = locals.auth();
+  if (!auth?.userId) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  try {
+    const body = await request.json();
+    const { action, novel_id } = body;
+
+    if (!novel_id) {
+      return new Response(JSON.stringify({ error: 'novel_id is required' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (action === 'add_bookmark') {
+      const { error } = await supabaseAdmin
+        .from('user_library')
+        .insert({ user_id: auth.userId, novel_id });
+
+      if (error) {
+        // Ignore duplicate key (already bookmarked)
+        if (error.code !== '23505') {
+          console.error('Bookmark insert error:', error.message);
+          return new Response(JSON.stringify({ error: error.message }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+      }
+
+      return new Response(JSON.stringify({ success: true, bookmarked: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (action === 'remove_bookmark') {
+      const { error } = await supabaseAdmin
+        .from('user_library')
+        .delete()
+        .eq('user_id', auth.userId)
+        .eq('novel_id', novel_id);
+
+      if (error) {
+        console.error('Bookmark delete error:', error.message);
+        return new Response(JSON.stringify({ error: error.message }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      return new Response(JSON.stringify({ success: true, bookmarked: false }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    return new Response(JSON.stringify({ error: 'Unknown action. Use add_bookmark or remove_bookmark.' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Internal Server Error';
+    console.error('Bookmarks API error:', message);
+    return new Response(JSON.stringify({ error: message }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+};
