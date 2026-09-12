@@ -53,7 +53,7 @@ const getReplies = (parentId: string) =>
   <div class="space-y-6 max-h-150 overflow-y-auto pr-2 custom-scrollbar">
     {topLevelComments && topLevelComments.length > 0 ? (
       topLevelComments.map((comment) => {
-        const isLiked = comment.comment_likes?.some((like: CommentLike) => like.user_id === userId);
+        const isLiked = comment.comment_likes?.some((like) => like.user_id === userId);
         const likeCount = comment.comment_likes?.length || 0;
         const replies = getReplies(comment.id);
         return (
@@ -141,7 +141,7 @@ const getReplies = (parentId: string) =>
                 </summary>
                 <div class="flex flex-col gap-2">
                   {replies.map((reply) => {
-                    const replyIsLiked = reply.comment_likes?.some((like: CommentLike) => like.user_id === userId);
+                    const replyIsLiked = reply.comment_likes?.some((like) => like.user_id === userId);
                     const replyLikeCount = reply.comment_likes?.length || 0;
                     return (
                       <div class="flex gap-2">
@@ -218,13 +218,13 @@ const getReplies = (parentId: string) =>
   </div>
 </div>
 
-<script>
+<script lang="ts">
   function initCommentSection() {
     const commentLoginBtn = document.getElementById("commentLoginBtn");
     if (commentLoginBtn) {
       commentLoginBtn.addEventListener("click", () => {
-        if ((window as any).Clerk) {
-          (window as any).Clerk.openSignIn();
+        if (window.Clerk) {
+          window.Clerk.openSignIn();
         } else {
           window.location.href = "/";
         }
@@ -233,18 +233,18 @@ const getReplies = (parentId: string) =>
 
     // Intercept Comment Forms — POST to /api/comments (JSON), then reload section
     document.addEventListener("submit", async (e) => {
-      const form = e.target as HTMLFormElement | null;
+      const form = e.target;
       if (form && form.closest("#comments")) {
         e.preventDefault();
 
         const formData = new FormData(form);
-        const action = formData.get("action") as string;
+        const action = formData.get("action");
 
         // Build JSON payload from form data
-        const payload: Record<string, string> = { action };
+        const payload = { action };
 
         if (action === "add_comment") {
-          const content = (formData.get("content") as string || "").trim();
+          const content = (formData.get("content") || "").trim();
           if (!content) return;
           payload.content = content;
 
@@ -255,19 +255,19 @@ const getReplies = (parentId: string) =>
           if (novelId) payload.novel_id = novelId;
           if (chapterId) payload.chapter_id = chapterId;
 
-          const parentId = formData.get("parent_id") as string;
+          const parentId = formData.get("parent_id");
           if (parentId) payload.parent_id = parentId;
         }
 
         if (action === "delete_comment" || action === "toggle_like") {
-          const commentId = formData.get("comment_id") as string;
+          const commentId = formData.get("comment_id");
           if (commentId) payload.comment_id = commentId;
         }
 
         // Visual feedback
         const inputs = form.querySelectorAll("input, textarea, button");
-        inputs.forEach((el) => ((el as HTMLElement).style.opacity = "0.5"));
-        inputs.forEach((el) => ((el as HTMLElement).style.pointerEvents = "none"));
+        inputs.forEach((el) => (el.style.opacity = "0.5"));
+        inputs.forEach((el) => (el.style.pointerEvents = "none"));
 
         try {
           const response = await fetch("/api/comments", {
@@ -294,18 +294,18 @@ const getReplies = (parentId: string) =>
           } else if (response.status === 429) {
             const data = await response.json().catch(() => null);
             window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data?.error || "Tunggu sebentar sebelum berkomentar lagi.", type: 'error' } }));
-            inputs.forEach((el) => ((el as HTMLElement).style.opacity = "1"));
-            inputs.forEach((el) => ((el as HTMLElement).style.pointerEvents = "auto"));
+            inputs.forEach((el) => (el.style.opacity = "1"));
+            inputs.forEach((el) => (el.style.pointerEvents = "auto"));
           } else {
             const data = await response.json().catch(() => null);
             window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data?.error || "Gagal memproses komentar.", type: 'error' } }));
-            inputs.forEach((el) => ((el as HTMLElement).style.opacity = "1"));
-            inputs.forEach((el) => ((el as HTMLElement).style.pointerEvents = "auto"));
+            inputs.forEach((el) => (el.style.opacity = "1"));
+            inputs.forEach((el) => (el.style.pointerEvents = "auto"));
           }
         } catch (err) {
           console.error("Failed to submit comment action", err);
-          inputs.forEach((el) => ((el as HTMLElement).style.opacity = "1"));
-          inputs.forEach((el) => ((el as HTMLElement).style.pointerEvents = "auto"));
+          inputs.forEach((el) => (el.style.opacity = "1"));
+          inputs.forEach((el) => (el.style.pointerEvents = "auto"));
         }
       }
     });

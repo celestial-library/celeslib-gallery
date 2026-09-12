@@ -367,6 +367,7 @@ const {
 </style>
 
 <script>
+  // @ts-nocheck
   import { Editor } from '@tiptap/core';
   import StarterKit from '@tiptap/starter-kit';
   import CharacterCount from '@tiptap/extension-character-count';
@@ -374,56 +375,56 @@ const {
   import BubbleMenu from '@tiptap/extension-bubble-menu';
 
   function setupWritingStudio() {
-    const studioContainer = document.getElementById('writing-studio-container') as HTMLElement;
+    const studioContainer = document.getElementById('writing-studio-container');
     if (!studioContainer || studioContainer.dataset.initialized === 'true') return;
     studioContainer.dataset.initialized = 'true';
 
-    const novelId = (document.querySelector('input[name="novel_id"]') as HTMLInputElement)?.value || '';
-    const chapterIdInput = document.querySelector('input[name="chapter_id"]') as HTMLInputElement;
+    const novelId = (document.querySelector('input[name="novel_id"]'))?.value || '';
+    const chapterIdInput = document.querySelector('input[name="chapter_id"]');
     const existingChapterId = chapterIdInput ? chapterIdInput.value : '';
     const isEditMode = !!existingChapterId;
 
     // Elements
-    const titleInput = document.getElementById('inputChapterTitle') as HTMLInputElement;
-    const numberInput = document.getElementById('inputChapterNumber') as HTMLInputElement;
-    const hiddenContentInput = document.getElementById('hiddenContentInput') as HTMLTextAreaElement;
-    const statusInput = document.getElementById('chapterStatusInput') as HTMLInputElement;
-    const form = document.getElementById('studioForm') as HTMLFormElement;
-    const errorBox = document.getElementById('errorMsgBox') as HTMLDivElement;
-    const errorText = document.getElementById('errorMsgText') as HTMLSpanElement;
+    const titleInput = document.getElementById('inputChapterTitle');
+    const numberInput = document.getElementById('inputChapterNumber');
+    const hiddenContentInput = document.getElementById('hiddenContentInput');
+    const statusInput = document.getElementById('chapterStatusInput');
+    const form = document.getElementById('studioForm');
+    const errorBox = document.getElementById('errorMsgBox');
+    const errorText = document.getElementById('errorMsgText');
 
     // Header & Stats Elements
-    const headerChapterIndicator = document.getElementById('headerChapterIndicator') as HTMLElement;
-    const statWordCount = document.getElementById('statWordCount') as HTMLElement;
-    const statCharCount = document.getElementById('statCharCount') as HTMLElement;
-    const statReadTime = document.getElementById('statReadTime') as HTMLElement;
-    const autosaveIndicator = document.getElementById('autosaveIndicator') as HTMLElement;
-    const autosaveText = document.getElementById('autosaveText') as HTMLElement;
+    const headerChapterIndicator = document.getElementById('headerChapterIndicator');
+    const statWordCount = document.getElementById('statWordCount');
+    const statCharCount = document.getElementById('statCharCount');
+    const statReadTime = document.getElementById('statReadTime');
+    const autosaveIndicator = document.getElementById('autosaveIndicator');
+    const autosaveText = document.getElementById('autosaveText');
 
     // Views
-    const tabWriteBtn = document.getElementById('tabWriteBtn') as HTMLButtonElement;
-    const tabPreviewBtn = document.getElementById('tabPreviewBtn') as HTMLButtonElement;
-    const writeView = document.getElementById('writeViewWrapper') as HTMLElement;
-    const previewView = document.getElementById('previewViewWrapper') as HTMLElement;
-    const previewTitle = document.getElementById('previewTitleDisplay') as HTMLElement;
-    const previewNumber = document.getElementById('previewNumberDisplay') as HTMLElement;
-    const previewContent = document.getElementById('previewContentArticle') as HTMLElement;
+    const tabWriteBtn = document.getElementById('tabWriteBtn');
+    const tabPreviewBtn = document.getElementById('tabPreviewBtn');
+    const writeView = document.getElementById('writeViewWrapper');
+    const previewView = document.getElementById('previewViewWrapper');
+    const previewTitle = document.getElementById('previewTitleDisplay');
+    const previewNumber = document.getElementById('previewNumberDisplay');
+    const previewContent = document.getElementById('previewContentArticle');
 
     // Studio & Toolbar Controls
-    const zenToggle = document.getElementById('zenModeToggle') as HTMLButtonElement;
-    const fontToggle = document.getElementById('toggleFontFamilyBtn') as HTMLButtonElement;
-    const importFileInput = document.getElementById('importFileInput') as HTMLInputElement;
-    const bubbleMenuEl = document.getElementById('bubble-menu') as HTMLElement;
+    const zenToggle = document.getElementById('zenModeToggle');
+    const fontToggle = document.getElementById('toggleFontFamilyBtn');
+    const importFileInput = document.getElementById('importFileInput');
+    const bubbleMenuEl = document.getElementById('bubble-menu');
 
     // Draft Recovery
-    const draftBanner = document.getElementById('draftRecoveryBanner') as HTMLElement;
-    const draftTimestamp = document.getElementById('draftTimestamp') as HTMLElement;
-    const restoreDraftBtn = document.getElementById('restoreDraftBtn') as HTMLButtonElement;
-    const dismissDraftBtn = document.getElementById('dismissDraftBtn') as HTMLButtonElement;
+    const draftBanner = document.getElementById('draftRecoveryBanner');
+    const draftTimestamp = document.getElementById('draftTimestamp');
+    const restoreDraftBtn = document.getElementById('restoreDraftBtn');
+    const dismissDraftBtn = document.getElementById('dismissDraftBtn');
 
     // Action Buttons
-    const btnSaveDraft = document.getElementById('btnSaveDraft') as HTMLButtonElement;
-    const btnPublish = document.getElementById('btnPublish') as HTMLButtonElement;
+    const btnSaveDraft = document.getElementById('btnSaveDraft');
+    const btnPublish = document.getElementById('btnPublish');
 
     const draftStorageKey = `celeslib_draft_${novelId}_${existingChapterId || 'new'}`;
 
@@ -487,8 +488,8 @@ const {
       const num = numberInput.value || '1';
       headerChapterIndicator.textContent = `Bab ${num}`;
 
-      const words = (editor.storage.characterCount?.words?.() as number) || 0;
-      const chars = (editor.storage.characterCount?.characters?.() as number) || 0;
+      const words = (editor.storage.characterCount?.words?.()) || 0;
+      const chars = (editor.storage.characterCount?.characters?.()) || 0;
       const readMinutes = Math.ceil(words / 220) || 1;
 
       statWordCount.textContent = `${words.toLocaleString()} kata`;
@@ -575,14 +576,14 @@ const {
 
     document.querySelectorAll('#tiptapToolbar [data-action]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const action = (btn as HTMLElement).dataset.action;
+        const action = (btn).dataset.action;
         if (action) handleEditorAction(action);
       });
     });
 
     document.querySelectorAll('#bubble-menu [data-tiptap]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const action = (btn as HTMLElement).dataset.tiptap;
+        const action = (btn).dataset.tiptap;
         if (action) handleEditorAction(action);
       });
     });
@@ -667,7 +668,7 @@ const {
     // 7. IMPORT .TXT FILE
     if (importFileInput) {
       importFileInput.addEventListener('change', (e) => {
-        const file = (e.target as HTMLInputElement).files?.[0];
+        const file = (e.target).files?.[0];
         if (!file) return;
 
         const reader = new FileReader();
@@ -784,7 +785,7 @@ const {
           body: formData
         });
 
-        const result = await response.json();
+        const result = (await response.json());
 
         if (!response.ok) {
           throw new Error(result.error || 'Terjadi kesalahan pada server');

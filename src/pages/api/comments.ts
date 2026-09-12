@@ -32,7 +32,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    const body = await request.json();
+    const body = (await request.json()) as { action: string; content?: string; novel_id?: string; chapter_id?: string; parent_id?: string; comment_id?: string; };
     const { action } = body;
 
     if (action === 'add_comment') {

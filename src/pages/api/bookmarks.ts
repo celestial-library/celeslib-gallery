@@ -21,7 +21,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    const body = await request.json();
+    const body = (await request.json()) as { action: string; novel_id: string };
     const { action, novel_id } = body;
 
     if (!novel_id) {

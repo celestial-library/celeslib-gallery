@@ -8,7 +8,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    const { novel_id, chapter_id } = await request.json();
+    const { novel_id, chapter_id } = (await request.json()) as { novel_id: string; chapter_id: string };
 
     if (!novel_id || !chapter_id) {
       return new Response(JSON.stringify({ error: 'novel_id and chapter_id are required' }), { status: 400 });

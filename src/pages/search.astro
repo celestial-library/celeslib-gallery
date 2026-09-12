@@ -465,13 +465,13 @@ function formatCompact(num: number) {
             const input = document.createElement('input');
             input.type = 'hidden';
             input.name = 'include_genre';
-            input.value = genre;
+            input.value = genre || '';
             hiddenInputsContainer.appendChild(input);
           } else if (state === 'exclude') {
             const input = document.createElement('input');
             input.type = 'hidden';
             input.name = 'exclude_genre';
-            input.value = genre;
+            input.value = genre || '';
             hiddenInputsContainer.appendChild(input);
           }
         });

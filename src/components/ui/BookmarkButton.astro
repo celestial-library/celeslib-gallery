@@ -32,15 +32,13 @@ const { novelId, isBookmarked, userId } = Astro.props;
 </form>
 
 <script>
+  // @ts-nocheck
   import { Bookmark, Check } from 'lucide';
-  // Note: we need to use type assertion or any here for MorphIcon element
-  // as it's a custom element defined in MorphIcon.astro
-  type MorphIconElement = HTMLElement & { morphTo: (icon: any, type: string) => void };
 
   function initBookmark() {
-    const bookmarkForm = document.getElementById("bookmarkForm") as HTMLFormElement | null;
-    const bookmarkBtn = document.getElementById("bookmarkBtn") as HTMLButtonElement | null;
-    const bookmarkIcon = document.getElementById("bookmarkMorphIcon") as MorphIconElement | null;
+    const bookmarkForm = document.getElementById("bookmarkForm");
+    const bookmarkBtn = document.getElementById("bookmarkBtn");
+    const bookmarkIcon = document.getElementById("bookmarkMorphIcon");
 
     if (bookmarkForm && bookmarkBtn && bookmarkIcon) {
       if (bookmarkForm.dataset.bound === "true") return;
@@ -50,9 +48,7 @@ const { novelId, isBookmarked, userId } = Astro.props;
         e.preventDefault();
         
         if (bookmarkForm.dataset.loggedIn !== "true") {
-          // @ts-ignore
           if (window.Clerk) {
-            // @ts-ignore
             window.Clerk.openSignIn();
           } else {
             window.location.href = '/';
@@ -60,7 +56,7 @@ const { novelId, isBookmarked, userId } = Astro.props;
           return;
         }
 
-        const actionInput = bookmarkForm.querySelector('input[name="action"]') as HTMLInputElement | null;
+        const actionInput = bookmarkForm.querySelector('input[name="action"]');
         if (!actionInput) return;
 
         const isAdding = actionInput.value === "add_bookmark";

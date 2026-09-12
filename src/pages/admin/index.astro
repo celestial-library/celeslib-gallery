@@ -228,7 +228,7 @@ const allUsersList = (allUsersData || []) as unknown as Profile[];
 
         <div class="space-y-3">
           {
-            latestChapters?.map((chap: AdminChapterActivity) => (
+            (latestChapters as unknown as AdminChapterActivity[])?.map((chap) => (
               <div class="p-3.5 bg-[#121214] border border-white/5 rounded-xl relative overflow-hidden group hover:border-white/10 transition">
                 <div class="absolute top-0 right-0 p-2.5 opacity-10 group-hover:opacity-20 transition">
                   <i data-lucide="book-open" class="w-5 h-5" />

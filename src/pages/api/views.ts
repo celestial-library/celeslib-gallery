@@ -3,7 +3,7 @@ import { supabase, supabaseAdmin } from '../../lib/supabase';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
-    const { novel_id } = await request.json();
+    const { novel_id } = (await request.json()) as { novel_id: string };
 
     if (!novel_id) {
       return new Response(JSON.stringify({ error: 'novel_id required' }), { status: 400 });

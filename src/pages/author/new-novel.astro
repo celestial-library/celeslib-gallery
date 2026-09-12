@@ -360,7 +360,7 @@ const popularGenres = [
             body: uploadData,
           });
 
-          const uploadJson = await uploadRes.json();
+          const uploadJson = (await uploadRes.json()) as { success: boolean; url?: string; error?: string };
           if (!uploadRes.ok) {
             throw new Error(uploadJson.error || 'Gagal mengupload cover');
           }
@@ -390,7 +390,7 @@ const popularGenres = [
             body: bannerUploadData,
           });
 
-          const bannerUploadJson = await bannerUploadRes.json();
+          const bannerUploadJson = (await bannerUploadRes.json()) as { success: boolean; url?: string; error?: string };
           if (!bannerUploadRes.ok) {
             throw new Error(bannerUploadJson.error || 'Gagal mengupload banner');
           }
@@ -408,7 +408,7 @@ const popularGenres = [
           body: formData
         });
 
-        const result = await response.json();
+        const result = (await response.json()) as { error?: string; redirect?: string };
 
         if (!response.ok) {
           throw new Error(result.error || 'Terjadi kesalahan pada server');

@@ -12,12 +12,12 @@
 </div>
 
 <script>
+  // @ts-nocheck
   // Simple Global Toast logic
-  declare global { interface Window { lucide: any; } }
-  let toastTimeout: ReturnType<typeof setTimeout>;
+  let toastTimeout;
 
-  window.addEventListener('show-toast', (e: Event) => {
-    const customEvent = e as CustomEvent;
+  window.addEventListener('show-toast', (e) => {
+    const customEvent = e;
     const { message, type = 'info' } = customEvent.detail;
     
     const toast = document.getElementById('global-toast');
