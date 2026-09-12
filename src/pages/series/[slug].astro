@@ -27,7 +27,8 @@ const { data: novelData, error } = await supabase
   .select(`
     id, title, slug, cover_url, banner_url, status, tags, description, views, author_id, chapter_count, latest_chapter_number, author_name_override, updated_at,
     profiles ( username, avatar_url ),
-    chapters ( id, title, chapter_number, created_at, status )
+    chapters ( id, title, chapter_number, created_at, status ),
+    novel_genres ( genres ( id, name, slug ) )
   `)
   .eq('slug', slug)
   .single();
@@ -35,6 +36,7 @@ const { data: novelData, error } = await supabase
 if (error || !novelData) return Astro.redirect('/404');
 
 const novel = novelData as unknown as Novel;
+const dbGenres = (novelData.novel_genres || []).map((ng: any) => ng.genres).filter(Boolean);
 
 // 1.5 Format Views (Optimis +1 untuk tampilan)
 const currentViews = (novel.views || 0) + 1;
@@ -321,6 +323,32 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
           firstUnreadItem!.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 100);
       }
+
+      // === CLIENT-SIDE READ HISTORY (CHECKMARKS) ===
+      try {
+        const novelId = container.getAttribute('data-novel-id');
+        const lastReadId = container.getAttribute('data-last-read-id');
+        if (novelId) {
+          const history = JSON.parse(localStorage.getItem('celeslib_read_chapters') || '{}');
+          const readChapters = history[novelId] || [];
+          
+          // Also include the server-provided lastReadChapterId just in case they switched devices
+          if (lastReadId && !readChapters.includes(lastReadId)) {
+            readChapters.push(lastReadId);
+          }
+
+          if (readChapters.length > 0) {
+            allItems.forEach(item => {
+              const chapterId = item.getAttribute('data-chapter-id');
+              if (chapterId && readChapters.includes(chapterId)) {
+                item.classList.add('is-read');
+              }
+            });
+          }
+        }
+      } catch(e) {
+        console.error("Error applying read history styles:", e);
+      }
     }
 
 
@@ -394,6 +422,11 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
            <span class="grow text-center bg-white dark:bg-black border border-black/10 dark:border-white/5 text-zinc-700 dark:text-zinc-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
              {novel.status}
            </span>
+           {dbGenres.map((genre: any) => (
+             <span class="grow text-center bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
+               {genre.name}
+             </span>
+           ))}
            {novel.tags?.map((tag: string) => (
              <span class="grow text-center bg-white dark:bg-black border border-black/10 dark:border-white/5 text-zinc-700 dark:text-zinc-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
                {tag}
@@ -428,11 +461,10 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
              </div>
           </div>
 
-          <div id="chaptersContainer" class="flex flex-col gap-2 overflow-y-auto max-h-117.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber}>
+          <div id="chaptersContainer" class="flex flex-col gap-2 overflow-y-auto max-h-117.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber} data-novel-id={novel.id} data-last-read-id={lastReadChapterId || ''}>
             {chapters.map((chapter: any, index: number) => {
-              const isRead = lastReadChapterNumber >= chapter.chapter_number;
               return (
-                <ChapterItem chapter={chapter as Chapter} index={index} isRead={isRead} />
+                <ChapterItem chapter={chapter as Chapter} index={index} />
               );
             })}
             {chapters.length === 0 && (

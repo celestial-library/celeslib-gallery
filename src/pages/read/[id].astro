@@ -642,6 +642,20 @@ const nextChapter = nextResult.data || null;
     isLoggedIn: !!userId,
   }}
 >
+  // Simpan riwayat baca ke localStorage (untuk checkmark di halaman daftar isi)
+  try {
+    if (novelId && chapterId) {
+      let history = JSON.parse(localStorage.getItem('celeslib_read_chapters') || '{}');
+      if (!history[novelId]) history[novelId] = [];
+      if (!history[novelId].includes(chapterId)) {
+        history[novelId].push(chapterId);
+        localStorage.setItem('celeslib_read_chapters', JSON.stringify(history));
+      }
+    }
+  } catch (e) {
+    console.error("Gagal menyimpan local history:", e);
+  }
+
   // Simpan riwayat baca secara asinkron di latar belakang
   if (isLoggedIn && novelId && chapterId) {
     fetch("/api/history", {
