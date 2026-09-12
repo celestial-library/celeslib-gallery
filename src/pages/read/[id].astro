@@ -417,6 +417,7 @@ const nextChapter = nextResult.data || null;
             interactive: true,
             allowHTML: true,
             maxWidth: 350,
+            offset: [0, 8], // Jauhkan bubble 8px dari teks cite
             trigger: 'mouseenter click focus', // trigger on hover or click (mobile)
             hideOnClick: 'toggle' // allows tapping on mobile to hide it
           });
@@ -466,12 +467,16 @@ const nextChapter = nextResult.data || null;
 
   /* TIPPY OVERRIDES */
   .tippy-box {
-    min-width: 200px !important;
+    max-width: 350px !important;
     text-align: left;
     font-size: 0.95rem;
     line-height: 1.6;
-    padding: 4px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .tippy-content {
+    padding: 8px 12px !important;
   }
   
   .dark .tippy-box[data-theme~='light'] {
