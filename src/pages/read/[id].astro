@@ -536,38 +536,7 @@ const nextChapter = nextResult.data || null;
   }
 </style>
 
-<script is:inline>
-  // ==========================================
-  // LOGIKA PERSONALISASI (READER SETTINGS)
-  // ==========================================
-  const article = document.getElementById("reader-article");
 
-  // Load dari memory browser atau gunakan default
-  let currentSize = localStorage.getItem("reader_font_size") || "font-size-md";
-  let currentFont =
-    localStorage.getItem("reader_font_family") || "font-family-serif";
-
-  // Terapkan saat halaman dimuat
-  if (article) article.classList.add(currentSize, currentFont);
-
-  // Fungsi mengubah setelan (Dipertahankan di memory barangkali dibutuhkan manual via konsol/plugin)
-
-  window.setFontSize = function (sizeClass) {
-    if (article) {
-      article.classList.remove("font-size-sm", "font-size-md", "font-size-lg");
-      article.classList.add(sizeClass);
-      localStorage.setItem("reader_font_size", sizeClass);
-    }
-  };
-
-  window.setFontFamily = function (fontClass) {
-    if (article) {
-      article.classList.remove("font-family-serif", "font-family-sans");
-      article.classList.add(fontClass);
-      localStorage.setItem("reader_font_family", fontClass);
-    }
-  };
-</script>
 
 <script>
   import { List, X } from "lucide";
