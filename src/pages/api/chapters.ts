@@ -57,6 +57,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const title = formData.get('title')?.toString()?.trim();
     const content = formData.get('content')?.toString()?.trim();
     const chapter_number = parseFloat(formData.get('chapter_number')?.toString() || '0');
+    const volume = formData.get('volume')?.toString() || null;
     const status = formData.get('status')?.toString() || 'draft';
     const redirect_url = formData.get('redirect_url')?.toString();
 
@@ -76,6 +77,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         title,
         content,
         chapter_number,
+        volume,
         status
       })
       .select('id')
@@ -111,6 +113,7 @@ export const PUT: APIRoute = async ({ request, locals }) => {
     const title = formData.get('title')?.toString()?.trim();
     const content = formData.get('content')?.toString()?.trim();
     const chapter_number = parseFloat(formData.get('chapter_number')?.toString() || '0');
+    const volume = formData.get('volume')?.toString() || null;
     const status = formData.get('status')?.toString() || 'draft';
     const redirect_url = formData.get('redirect_url')?.toString();
 
@@ -139,6 +142,7 @@ export const PUT: APIRoute = async ({ request, locals }) => {
         title,
         content,
         chapter_number,
+        volume,
         status
       })
       .eq('id', chapter_id);

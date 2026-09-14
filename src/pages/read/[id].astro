@@ -43,7 +43,7 @@ const [prevResult, nextResult, tocResult, commentsResult, notesResult] = await P
   // Previous chapter (1 row only)
   supabase
     .from("chapters")
-    .select("id, chapter_number, title")
+    .select("id, chapter_number, title, volume")
     .eq("novel_id", chapter.novels.id)
     .eq("status", "published")
     .lt("chapter_number", chapter.chapter_number)
@@ -53,7 +53,7 @@ const [prevResult, nextResult, tocResult, commentsResult, notesResult] = await P
   // Next chapter (1 row only)
   supabase
     .from("chapters")
-    .select("id, chapter_number, title")
+    .select("id, chapter_number, title, volume")
     .eq("novel_id", chapter.novels.id)
     .eq("status", "published")
     .gt("chapter_number", chapter.chapter_number)
@@ -63,7 +63,7 @@ const [prevResult, nextResult, tocResult, commentsResult, notesResult] = await P
   // TOC: lightweight list for modal (still needed)
   supabase
     .from("chapters")
-    .select("id, chapter_number, title")
+    .select("id, chapter_number, title, volume")
     .eq("novel_id", chapter.novels.id)
     .eq("status", "published")
     .order("chapter_number", { ascending: true }),

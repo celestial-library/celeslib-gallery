@@ -45,6 +45,7 @@ export interface Chapter {
   novel_id: string;
   chapter_number: number;
   title: string | null;
+  volume: string | null;
   content: string | null;
   created_at: string;
   status: string;
@@ -131,6 +132,7 @@ export interface LibraryDisplayItem {
 /** Chapter activity item in admin dashboard (from select: title, created_at, novels(title)) */
 export interface AdminChapterActivity {
   title: string | null;
+  volume: string | null;
   created_at: string;
   novels: { title: string } | null;
 }

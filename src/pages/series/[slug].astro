@@ -27,7 +27,7 @@ const { data: novelData, error } = await supabase
   .select(`
     id, title, slug, cover_url, banner_url, status, tags, description, views, author_id, chapter_count, latest_chapter_number, author_name_override, updated_at,
     profiles ( username, avatar_url ),
-    chapters ( id, title, chapter_number, created_at, status ),
+    chapters ( id, title, chapter_number, volume, created_at, status ),
     novel_genres ( genres ( id, name, slug ) )
   `)
   .eq('slug', slug)
@@ -42,7 +42,7 @@ const dbGenres = (novelData.novel_genres || []).map((ng: any) => ng.genres).filt
 const currentViews = (novel.views || 0) + 1;
 const formattedViews = Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(currentViews).toLowerCase();
 
-type PartialChapter = Pick<Chapter, 'id' | 'title' | 'chapter_number' | 'created_at' | 'status'>;
+type PartialChapter = Pick<Chapter, 'id' | 'title' | 'chapter_number' | 'volume' | 'created_at' | 'status'>;
 const chapters = (novel.chapters as unknown as PartialChapter[])?.sort((a, b) => a.chapter_number - b.chapter_number) || [];
 const firstChapter = chapters[0];
 const lastChapter = chapters[chapters.length - 1];
@@ -93,17 +93,17 @@ const totalBookmarks = savesResult.count || 0;
 const isBookmarked = !!bookmarkResult.data;
 const recommendations = recsResult.data || [];
 // --- Volume Logic ---
-const CHUNK_SIZE = 100;
-const volumes = [];
+const volumesMap = new Map();
 if (chapters.length > 0) {
-  for (let i = 0; i < chapters.length; i += CHUNK_SIZE) {
-    const chunk = chapters.slice(i, i + CHUNK_SIZE);
-    volumes.push({
-      title: `Volume ${String(Math.floor(i / CHUNK_SIZE) + 1).padStart(2, '0')}`,
-      chapters: chunk
-    });
-  }
+  chapters.forEach(ch => {
+    const volName = ch.volume || 'Volume 01'; // Default to Volume 01 if not set
+    if (!volumesMap.has(volName)) {
+      volumesMap.set(volName, []);
+    }
+    volumesMap.get(volName).push(ch);
+  });
 }
+const volumes = Array.from(volumesMap.entries()).map(([title, chs]) => ({ title, chapters: chs }));
 // --------------------
 
 const lastReadChapterId = historyResult.data?.last_chapter_id;
