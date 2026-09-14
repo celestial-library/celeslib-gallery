@@ -119,7 +119,7 @@ const popularNovels = [...novels].sort((a, b) => {
       <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-4 bg-white dark:bg-[#14141a] rounded-sm p-3.5 md:p-4 border border-black/5 dark:border-white/4 shadow-sm dark:shadow-none transition-colors h-full">
 
         {/* ── KIRI: 3 Card Cover Besar ── */}
-        <div class="grid grid-cols-3 gap-1.5 md:gap-2">
+        <div class="grid grid-cols-3 gap-x-2 gap-y-4 md:gap-x-3 md:gap-y-6">
           {recommendedNovels.slice(0, 3).map((novel) => (
             <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
               <div class="relative aspect-3/4.5 rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
@@ -173,7 +173,7 @@ const popularNovels = [...novels].sort((a, b) => {
     <section class="mb-10" id="update">
       <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Update</h2>
       {error && <p class="text-red-500 text-sm mb-4">Gagal memuat data: {error.message}</p>}
-      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 md:gap-2">
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-x-2 gap-y-4 md:gap-x-3 md:gap-y-6">
         {updateNovels.map((novel) => (
           <NovelCard novel={novel} variant="detailed" />
         ))}
@@ -193,7 +193,7 @@ const popularNovels = [...novels].sort((a, b) => {
         <button class="text-xs text-zinc-600 dark:text-zinc-400 font-medium px-3.5 py-1.5 rounded-sm bg-transparent border border-black/10 dark:border-white/8 cursor-pointer transition-all hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5" data-period="monthly">Monthly</button>
       </div>
 
-      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 md:gap-2">
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-x-2 gap-y-4 md:gap-x-3 md:gap-y-6">
         {popularNovels.map((novel) => (
           <NovelCard novel={novel} variant="detailed" />
         ))}
