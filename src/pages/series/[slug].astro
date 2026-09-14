@@ -92,6 +92,20 @@ const [savesResult, bookmarkResult, recsResult, historyResult, commentsResult] =
 const totalBookmarks = savesResult.count || 0;
 const isBookmarked = !!bookmarkResult.data;
 const recommendations = recsResult.data || [];
+// --- Volume Logic ---
+const CHUNK_SIZE = 100;
+const volumes = [];
+if (chapters.length > 0) {
+  for (let i = 0; i < chapters.length; i += CHUNK_SIZE) {
+    const chunk = chapters.slice(i, i + CHUNK_SIZE);
+    volumes.push({
+      title: `Volume ${String(Math.floor(i / CHUNK_SIZE) + 1).padStart(2, '0')}`,
+      chapters: chunk
+    });
+  }
+}
+// --------------------
+
 const lastReadChapterId = historyResult.data?.last_chapter_id;
 const lastReadChapter = chapters.find(c => c.id === lastReadChapterId);
 const lastReadChapterNumber = lastReadChapter ? lastReadChapter.chapter_number : -1;
@@ -198,7 +212,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
   </div>
 
   <script>
-    import { Bookmark, Check, Search, X, ArrowDownWideNarrow, ArrowDownNarrowWide } from "lucide";
+    import { Bookmark, Check, Search, X, ArrowDownWideNarrow, ArrowDownNarrowWide, ChevronRight, ChevronDown } from "lucide";
     import type { MorphIconElement } from "morphicons/element";
 
     function initDesc() {
@@ -235,45 +249,105 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
       let isAscending = true;
       let searchQuery = "";
       
-      // Get all items in original order
-      let allItems = Array.from(container.querySelectorAll('.chapter-item')) as HTMLElement[];
-      const totalItems = allItems.length;
+      // Get all volumes and their items
+      const volumeWrappers = Array.from(container.querySelectorAll('.volume-wrapper')) as HTMLElement[];
+      const volumeData = volumeWrappers.map(vol => {
+        const header = vol.querySelector('.volume-header') as HTMLElement;
+        const content = vol.querySelector('.volume-content') as HTMLElement;
+        const icon = vol.querySelector('.volume-morph-icon') as MorphIconElement | null;
+        const chapters = Array.from(content.querySelectorAll('.chapter-item')) as HTMLElement[];
+        return { vol, header, content, icon, chapters };
+      });
+
+      // Volume Accordion Logic
+      volumeData.forEach(({ header, content, icon, vol }) => {
+        header.addEventListener('click', () => {
+          const isHidden = content.classList.contains('hidden');
+          if (isHidden) {
+            content.classList.remove('hidden');
+            content.classList.add('flex');
+            header.setAttribute('aria-expanded', 'true');
+            icon?.morphTo(ChevronDown, 'bouncy');
+          } else {
+            content.classList.add('hidden');
+            content.classList.remove('flex');
+            header.setAttribute('aria-expanded', 'false');
+            icon?.morphTo(ChevronRight, 'bouncy');
+          }
+        });
+      });
+
+      // Open the first volume by default
+      if (volumeData.length > 0) {
+        const firstVol = volumeData[0];
+        firstVol.content.classList.remove('hidden');
+        firstVol.content.classList.add('flex');
+        firstVol.header.setAttribute('aria-expanded', 'true');
+        firstVol.icon?.morphTo(ChevronDown, 'none'); // fast initial open
+      }
       
-      // Calculate initial scroll position based on last read chapter
+      const totalItems = volumeData.reduce((acc, curr) => acc + curr.chapters.length, 0);
       const lastReadAttr = container.getAttribute('data-last-read');
       const lastReadNumber = lastReadAttr ? parseInt(lastReadAttr, 10) : -1;
       
       let firstUnreadItem: HTMLElement | null = null;
+      let firstUnreadVolume: typeof volumeData[0] | null = null;
+
       if (lastReadNumber > -1 && totalItems > 0) {
-        // Find the first unread chapter element
-        firstUnreadItem = allItems.find(item => {
-          const title = item.querySelector('h3')?.textContent || '';
-          const match = title.match(/Chapter (\d+)/);
-          if (match) {
-            return parseInt(match[1], 10) > lastReadNumber;
+        // Find first unread chapter across all volumes
+        for (const data of volumeData) {
+          const found = data.chapters.find(item => {
+            const title = item.querySelector('h3')?.textContent || '';
+            const match = title.match(/Chapter (\d+)/);
+            if (match) return parseInt(match[1], 10) > lastReadNumber;
+            return false;
+          });
+          if (found) {
+            firstUnreadItem = found;
+            firstUnreadVolume = data;
+            break;
           }
-          return false;
-        }) || null;
+        }
       }
 
       function renderVisibility() {
-        // Apply search filter
-        const filteredItems = allItems.filter(item => {
-          const title = item.querySelector('h3')?.textContent?.toLowerCase() || '';
-          return searchQuery === "" || title.includes(searchQuery);
+        const sortedVolumes = isAscending ? volumeData : [...volumeData].reverse();
+
+        sortedVolumes.forEach(({ vol, content, chapters, header, icon }) => {
+          // 1. Re-append volume to container
+          container!.appendChild(vol);
+          
+          let visibleCount = 0;
+          const sortedChapters = isAscending ? chapters : [...chapters].reverse();
+          
+          // 2. Re-append chapters to content
+          sortedChapters.forEach(chapter => {
+            content.appendChild(chapter);
+            
+            // Search filter
+            const title = chapter.querySelector('h3')?.textContent?.toLowerCase() || '';
+            if (searchQuery === "" || title.includes(searchQuery)) {
+              chapter.style.display = 'flex';
+              visibleCount++;
+            } else {
+              chapter.style.display = 'none';
+            }
+          });
+
+          // 3. Hide volume if no matches, otherwise show
+          if (visibleCount === 0) {
+            vol.style.display = 'none';
+          } else {
+            vol.style.display = 'flex';
+            // Auto-open volume if searching
+            if (searchQuery !== "" && content.classList.contains('hidden')) {
+              content.classList.remove('hidden');
+              content.classList.add('flex');
+              header.setAttribute('aria-expanded', 'true');
+              icon?.morphTo(ChevronDown, 'bouncy');
+            }
+          }
         });
-
-        // Apply sort
-        if (!isAscending) {
-          filteredItems.reverse();
-        }
-        
-        // Re-append items in the correct order for DOM
-        filteredItems.forEach(item => container!.appendChild(item));
-
-        // Toggle visibility
-        allItems.forEach(item => item.style.display = 'none');
-        filteredItems.forEach(item => item.style.display = 'flex');
       }
 
       // === SORT LOGIC ===
@@ -296,6 +370,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
             searchContainer.classList.add('hidden');
             searchContainer.style.display = 'none';
           }
+          
           if (isOpening) {
             chapterSearchMorph?.morphTo(X, "snappy");
             searchInput.focus();
@@ -316,10 +391,15 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
       // Initial render
       renderVisibility();
       
-      // Auto scroll to first unread
-      if (firstUnreadItem) {
-        // Use a slight timeout to ensure DOM layout is complete before scrolling
+      if (firstUnreadItem && firstUnreadVolume) {
         setTimeout(() => {
+          // Ensure the volume is open
+          if (firstUnreadVolume.content.classList.contains('hidden')) {
+            firstUnreadVolume.content.classList.remove('hidden');
+            firstUnreadVolume.content.classList.add('flex');
+            firstUnreadVolume.header.setAttribute('aria-expanded', 'true');
+            firstUnreadVolume.icon?.morphTo(ChevronDown, 'none');
+          }
           firstUnreadItem!.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }, 100);
       }
@@ -461,12 +541,22 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
              </div>
           </div>
 
-          <div id="chaptersContainer" class="flex flex-col gap-2 overflow-y-auto max-h-117.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber} data-novel-id={novel.id} data-last-read-id={lastReadChapterId || ''}>
-            {chapters.map((chapter: any, index: number) => {
-              return (
-                <ChapterItem chapter={chapter as Chapter} index={index} />
-              );
-            })}
+          <div id="chaptersContainer" class="flex flex-col gap-3 overflow-y-auto max-h-117.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber} data-novel-id={novel.id} data-last-read-id={lastReadChapterId || ''}>
+            {volumes.map((vol, vIdx) => (
+              <div class="volume-wrapper flex flex-col border border-black/10 dark:border-white/5 rounded-lg overflow-hidden transition-colors bg-zinc-50 dark:bg-[#121214]">
+                <button type="button" class="volume-header w-full flex items-center justify-between px-3.5 py-3 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors cursor-pointer" aria-expanded="false">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-sm text-zinc-900 dark:text-zinc-200">{vol.title}</span>
+                  </div>
+                  <MorphIcon icon={ChevronRight} size={20} class="text-zinc-500 volume-morph-icon" />
+                </button>
+                <div class="volume-content hidden flex-col gap-1.5 p-2 bg-white dark:bg-[#0c0c0e] border-t border-black/5 dark:border-white/5">
+                  {vol.chapters.map((chapter: any, index: number) => (
+                    <ChapterItem chapter={chapter as Chapter} index={index + (vIdx * 100)} />
+                  ))}
+                </div>
+              </div>
+            ))}
             {chapters.length === 0 && (
               <div class="text-center py-10 border border-dashed border-black/10 dark:border-white/5 rounded-sm transition-colors">
                 <p class="text-zinc-600 dark:text-zinc-500 text-sm font-medium transition-colors">No chapters published yet.</p>
