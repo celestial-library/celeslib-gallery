@@ -175,7 +175,7 @@ const popularNovels = [...novels].sort((a, b) => {
       {error && <p class="text-red-500 text-sm mb-4">Gagal memuat data: {error.message}</p>}
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 md:gap-2">
         {updateNovels.map((novel) => (
-          <NovelCard novel={novel} />
+          <NovelCard novel={novel} variant="detailed" />
         ))}
       </div>
     </section>
@@ -195,7 +195,7 @@ const popularNovels = [...novels].sort((a, b) => {
 
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-1.5 md:gap-2">
         {popularNovels.map((novel) => (
-          <NovelCard novel={novel} />
+          <NovelCard novel={novel} variant="detailed" />
         ))}
       </div>
     </section>

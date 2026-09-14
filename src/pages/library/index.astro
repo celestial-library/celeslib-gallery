@@ -71,8 +71,8 @@ function normalizeRows(rows: (LibraryRow | HistoryRow)[], isHistory: boolean): L
       return {
         id: item.id,
         created_at: 'created_at' in item ? item.created_at : '',
-        updated_at: 'updated_at' in item ? item.updated_at : undefined,
-        last_chapter_id: 'last_chapter_id' in item ? item.last_chapter_id : undefined,
+        updated_at: 'updated_at' in item ? item.updated_at : null,
+        last_chapter_id: 'last_chapter_id' in item ? item.last_chapter_id : null,
         isHistory,
         novel,
       } satisfies LibraryDisplayItem;

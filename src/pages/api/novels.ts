@@ -63,8 +63,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
       redirect: '/author' 
     }), { status: 200 });
 
-  } catch (err: any) {
-    console.error('API /api/novels Error:', err.message);
-    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Internal Server Error';
+    console.error('API /api/novels Error:', message);
+    return new Response(JSON.stringify({ error: message }), { status: 500 });
   }
 };

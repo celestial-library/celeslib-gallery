@@ -3,14 +3,14 @@ import { env } from 'cloudflare:workers';
 
 function getEnvVar(key: string): string {
   try {
-    if (typeof env !== 'undefined' && (env as any)?.[key]) {
-      return (env as any)[key];
+    if (typeof env !== 'undefined' && (env as Record<string, string>)?.[key]) {
+      return (env as Record<string, string>)[key];
     }
   } catch {}
   if (typeof process !== 'undefined' && process.env?.[key]) {
-    return process.env[key]!;
+    return process.env[key] || '';
   }
-  return (import.meta.env as any)?.[key] || '';
+  return (import.meta.env as Record<string, string>)?.[key] || '';
 }
 
 const supabaseUrl = 

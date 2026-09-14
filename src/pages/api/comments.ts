@@ -32,11 +32,18 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    const body = (await request.json()) as { action: string; content?: string; novel_id?: string; chapter_id?: string; parent_id?: string; comment_id?: string; };
-    const { action } = body;
+    const rawBody = await request.json();
+    if (!rawBody || typeof rawBody !== 'object') {
+      throw new Error("Invalid request body");
+    }
+    const body = rawBody as Record<string, unknown>;
+    const action = body.action as string | undefined;
 
     if (action === 'add_comment') {
-      const { content, novel_id, chapter_id, parent_id } = body;
+      const content = body.content as string | undefined;
+      const novel_id = body.novel_id as string | undefined;
+      const chapter_id = body.chapter_id as string | undefined;
+      const parent_id = body.parent_id as string | undefined;
       const trimmed = typeof content === 'string' ? content.trim() : '';
 
       if (!trimmed) {
@@ -88,7 +95,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     if (action === 'delete_comment') {
-      const { comment_id } = body;
+      const comment_id = body.comment_id as string | undefined;
       if (!comment_id) {
         return new Response(JSON.stringify({ error: 'comment_id is required' }), {
           status: 400,
@@ -118,7 +125,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     if (action === 'toggle_like') {
-      const { comment_id } = body;
+      const comment_id = body.comment_id as string | undefined;
       if (!comment_id) {
         return new Response(JSON.stringify({ error: 'comment_id is required' }), {
           status: 400,

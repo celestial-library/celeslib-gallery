@@ -21,8 +21,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    const body = (await request.json()) as { action: string; novel_id: string };
-    const { action, novel_id } = body;
+    const rawBody = await request.json();
+    if (!rawBody || typeof rawBody !== 'object') {
+      throw new Error("Invalid request body");
+    }
+    const body = rawBody as Record<string, unknown>;
+    const action = body.action as string | undefined;
+    const novel_id = body.novel_id as string | undefined;
 
     if (!novel_id) {
       return new Response(JSON.stringify({ error: 'novel_id is required' }), {

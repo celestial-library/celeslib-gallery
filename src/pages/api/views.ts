@@ -3,7 +3,12 @@ import { supabase, supabaseAdmin } from '../../lib/supabase';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
-    const { novel_id } = (await request.json()) as { novel_id: string };
+    const rawBody = await request.json();
+    if (!rawBody || typeof rawBody !== 'object') {
+      throw new Error("Invalid request body");
+    }
+    const body = rawBody as Record<string, unknown>;
+    const novel_id = body.novel_id as string | undefined;
 
     if (!novel_id) {
       return new Response(JSON.stringify({ error: 'novel_id required' }), { status: 400 });
@@ -18,7 +23,8 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     return new Response(JSON.stringify({ success: true }), { status: 200 });
-  } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Internal Server Error';
+    return new Response(JSON.stringify({ error: message }), { status: 500 });
   }
 };

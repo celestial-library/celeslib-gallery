@@ -91,9 +91,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
       redirect: redirect_url || `/author/novel/${novel_id}`
     }), { status: 200 });
 
-  } catch (err: any) {
-    console.error('API /api/chapters POST Error:', err.message);
-    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Internal Server Error';
+    console.error('API /api/chapters POST Error:', message);
+    return new Response(JSON.stringify({ error: message }), { status: 500 });
   }
 };
 
@@ -152,9 +153,10 @@ export const PUT: APIRoute = async ({ request, locals }) => {
       redirect: redirect_url || `/author/novel/${existingChapter.novel_id}`
     }), { status: 200 });
 
-  } catch (err: any) {
-    console.error('API /api/chapters PUT Error:', err.message);
-    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Internal Server Error';
+    console.error('API /api/chapters PUT Error:', message);
+    return new Response(JSON.stringify({ error: message }), { status: 500 });
   }
 };
 
@@ -202,8 +204,9 @@ export const DELETE: APIRoute = async ({ request, locals }) => {
       message: 'Bab berhasil dihapus.' 
     }), { status: 200 });
 
-  } catch (err: any) {
-    console.error('API /api/chapters DELETE Error:', err.message);
-    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Internal Server Error';
+    console.error('API /api/chapters DELETE Error:', message);
+    return new Response(JSON.stringify({ error: message }), { status: 500 });
   }
 };

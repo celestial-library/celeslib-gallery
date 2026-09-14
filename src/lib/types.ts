@@ -10,8 +10,8 @@ export interface Profile {
   id: string;
   username: string;
   avatar_url: string | null;
-  role?: string;
-  created_at?: string;
+  role: string | null;
+  created_at: string | null;
 }
 
 // ─── Novels ──────────────────────────────────────────────────
@@ -30,13 +30,13 @@ export interface Novel {
   chapter_count: number;
   latest_chapter_number: number;
   updated_at: string;
-  rating?: number;
-  type?: string;
+  rating: number | null;
+  type: string | null;
 
   // Relasi (opsional, tergantung query select)
-  profiles?: Profile;
-  chapters?: Chapter[];
-  user_library?: { count: number }[];
+  profiles: Profile | null;
+  chapters: Chapter[] | null;
+  user_library: { count: number }[] | null;
 }
 
 // ─── Chapters ────────────────────────────────────────────────
@@ -52,7 +52,7 @@ export interface Chapter {
 
 // ─── Comments ────────────────────────────────────────────────
 export interface CommentLike {
-  id?: string;
+  id: string | null;
   user_id: string;
 }
 
@@ -120,8 +120,8 @@ export interface HistoryRow {
 export interface LibraryDisplayItem {
   id: string;
   created_at: string;
-  updated_at?: string;
-  last_chapter_id?: string | null;
+  updated_at: string | null;
+  last_chapter_id: string | null;
   isHistory: boolean;
   novel: LibraryNovel;
 }
