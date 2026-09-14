@@ -541,16 +541,14 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
              </div>
           </div>
 
-          <div id="chaptersContainer" class="flex flex-col gap-3 overflow-y-auto max-h-117.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber} data-novel-id={novel.id} data-last-read-id={lastReadChapterId || ''}>
+          <div id="chaptersContainer" class="flex flex-col gap-2 overflow-y-auto max-h-117.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber} data-novel-id={novel.id} data-last-read-id={lastReadChapterId || ''}>
             {volumes.map((vol, vIdx) => (
-              <div class="volume-wrapper flex flex-col border border-black/10 dark:border-white/5 rounded-lg overflow-hidden transition-colors bg-zinc-50 dark:bg-[#121214]">
-                <button type="button" class="volume-header w-full flex items-center justify-between px-3.5 py-3 hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors cursor-pointer" aria-expanded="false">
-                  <div class="flex items-center gap-2">
-                    <span class="font-bold text-sm text-zinc-900 dark:text-zinc-200">{vol.title}</span>
-                  </div>
-                  <MorphIcon icon={ChevronRight} size={20} class="text-zinc-500 volume-morph-icon" />
+              <div class="volume-wrapper flex flex-col gap-2">
+                <button type="button" class="volume-header flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors cursor-pointer group" aria-expanded="false">
+                  <span class="font-bold text-lg text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400">{vol.title}</span>
+                  <MorphIcon icon={ChevronRight} size={20} class="text-zinc-400 dark:text-zinc-600 group-hover:text-black dark:group-hover:text-white transition-colors volume-morph-icon" />
                 </button>
-                <div class="volume-content hidden flex-col gap-1.5 p-2 bg-white dark:bg-[#0c0c0e] border-t border-black/5 dark:border-white/5">
+                <div class="volume-content hidden flex-col gap-2">
                   {vol.chapters.map((chapter: any, index: number) => (
                     <ChapterItem chapter={chapter as Chapter} index={index + (vIdx * 100)} />
                   ))}
