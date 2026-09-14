@@ -50,7 +50,7 @@ const latestCh = novel.latest_chapter_number || 0;
     
     {variant === 'detailed' && (
       <div class="mt-auto pt-1.5 pointer-events-auto">
-        <a href={`/series/${novel.slug}?latest=true`} class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 rounded-md px-2 py-1.5 transition-colors group/chapter w-full">
+        <a href={`/series/${novel.slug}?latest=true`} class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 rounded-sm px-2 py-1.5 transition-colors group/chapter w-full">
           {latestCh > 0 ? (
             <span class="text-[10px] font-bold text-zinc-800 dark:text-zinc-300 group-hover/chapter:text-indigo-600 dark:group-hover/chapter:text-indigo-400 transition-colors">Ch. {latestCh}</span>
           ) : (
