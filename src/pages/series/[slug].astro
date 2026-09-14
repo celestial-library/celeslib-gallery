@@ -557,11 +557,11 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
             {volumes.map((vol, vIdx) => (
               <div class="volume-wrapper flex flex-col gap-2">
                 <button type="button" class="volume-header flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors cursor-pointer group" aria-expanded="false">
-                  <div class="flex items-center gap-3">
-                    <span class="font-bold text-lg text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400">{vol.title}</span>
-                    <MorphIcon icon={Check} size={20} class="text-indigo-600 dark:text-indigo-400 hidden volume-check-icon opacity-80" />
+                  <span class="font-bold text-lg text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400">{vol.title}</span>
+                  <div class="flex items-center gap-4">
+                    <MorphIcon icon={Check} size={20} class="text-indigo-600 dark:text-indigo-400 hidden volume-check-icon" />
+                    <MorphIcon icon={ChevronRight} size={20} class="text-zinc-400 dark:text-zinc-600 group-hover:text-black dark:group-hover:text-white transition-colors volume-morph-icon" />
                   </div>
-                  <MorphIcon icon={ChevronRight} size={20} class="text-zinc-400 dark:text-zinc-600 group-hover:text-black dark:group-hover:text-white transition-colors volume-morph-icon" />
                 </button>
                 <div class="volume-content hidden flex-col gap-2">
                   {vol.chapters.map((chapter: any, index: number) => (
