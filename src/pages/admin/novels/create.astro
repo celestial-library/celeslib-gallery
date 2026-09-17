@@ -5,6 +5,7 @@ import { supabaseAdmin } from '../../../lib/supabase';
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect('/');
 
+// Hanya admin yang bisa membuat novel
 const { data: profile } = await supabaseAdmin
   .from('profiles')
   .select('role')
@@ -14,178 +15,320 @@ const { data: profile } = await supabaseAdmin
 if (profile?.role !== 'admin') {
   return Astro.redirect('/');
 }
-
-if (Astro.request.method === 'POST') {
-  const fd = await Astro.request.formData();
-  
-  const { error } = await supabaseAdmin.from('novels').insert({
-    title: fd.get('title'),
-    slug: fd.get('slug'),
-    description: fd.get('description'),
-    cover_url: fd.get('cover_url'), // Menangkap input cover
-    banner_url: fd.get('banner_url') || null,
-    author_name_override: fd.get('author_name_override') || null,
-    author_id: auth.userId,
-    status: 'pending'
-  });
-
-  if (!error) return Astro.redirect('/admin/novels');
-}
 ---
 
-<AdminLayout title="Tambah Novel Baru" activePage="novels">
-  <div class="max-w-4xl">
-    <header class="mb-8">
-      <div class="flex items-center gap-2 mb-2">
-        <a href="/admin/novels" class="text-zinc-400 hover:text-white text-xs font-mono uppercase tracking-widest flex items-center gap-1.5 transition">
-          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-          Kembali ke Manajemen Novel
-        </a>
+<AdminLayout title="Add New Novel | Admin" activePage="novels">
+  <div class="pb-24">
+    <!-- Header -->
+    <div class="bg-white dark:bg-zinc-900 border-b border-gray-200 dark:border-zinc-800 px-6 sm:px-10 py-6">
+      <div class="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-zinc-400 font-medium mb-1">
+            <a href="/admin/novels" class="hover:text-gray-900 dark:text-white transition">Novels</a>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            <span class="text-gray-900 dark:text-white">Add New</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">Create a novel</h1>
+          <p class="text-sm text-gray-500 dark:text-zinc-400 mt-1">Fill out the information below to add a new novel to the platform.</p>
+        </div>
       </div>
-      <h1 class="text-3xl font-black text-white tracking-tight">Buat Karya Baru</h1>
-      <p class="text-zinc-400 text-xs mt-1">Tambahkan novel baru langsung ke katalog dengan penyimpanan cover di Cloudflare R2.</p>
-    </header>
+    </div>
 
-    <form method="POST" id="create-novel-form" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- Kolom Kiri: Upload Cover & Preview -->
-      <div class="space-y-3">
-        <label class="block text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400">Cover Novel (R2 CDN)</label>
+    <!-- Form Layout -->
+    <div class="max-w-5xl mx-auto px-6 sm:px-10 py-8">
+      
+      <div id="formError" style="display: none;" class="mb-6 p-4 rounded-lg bg-red-50 border border-red-200 flex items-start gap-3 text-sm text-red-700">
+        <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 text-red-600 mt-0.5"></i>
+        <div id="formErrorText" class="font-medium"></div>
+      </div>
+
+      <form id="novelForm" class="space-y-8">
         
-        <label for="cover-file-input" class="cursor-pointer aspect-3/4 bg-[#121214] border-2 border-dashed border-white/10 hover:border-indigo-500/50 rounded-xl flex flex-col items-center justify-center overflow-hidden relative group transition">
-          <input type="file" id="cover-file-input" accept="image/jpeg,image/png,image/webp" class="hidden" />
-          <img id="cover-preview-img" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Cover" />
+        <!-- SECTION 1: Basic Information -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="md:col-span-1">
+            <h2 class="text-base font-semibold text-gray-900 dark:text-white">Basic Information</h2>
+            <p class="mt-1 text-sm text-gray-500 dark:text-zinc-400 leading-relaxed">Ensure the title is unique. Tags should be comma separated (e.g. Action, Fantasy).</p>
+          </div>
           
-          <div id="upload-placeholder" class="flex flex-col items-center text-center p-4">
-            <i data-lucide="upload-cloud" class="w-8 h-8 text-zinc-600 group-hover:text-indigo-400 mb-2 transition"></i>
-            <span class="text-xs font-bold text-zinc-300 group-hover:text-white">Pilih atau Seret Cover</span>
-            <span class="text-[10px] font-mono text-zinc-500 mt-1">JPG, PNG, WebP (Maks 5MB)</span>
-            <span class="mt-3 text-[9px] font-mono font-bold bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded-sm border border-indigo-500/20 uppercase tracking-wider">Cloudflare R2</span>
+          <div class="md:col-span-2 bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-gray-200 dark:border-zinc-800 overflow-hidden">
+            <div class="p-6 sm:p-8 space-y-6">
+              <!-- Title -->
+              <div>
+                <label for="title" class="block text-sm font-medium leading-6 text-gray-900 dark:text-white">Novel Title <span class="text-red-500">*</span></label>
+                <div class="mt-2">
+                  <input type="text" name="title" id="title" required placeholder="e.g. The Beginning After The End" class="block w-full rounded-lg border-0 py-2.5 px-3.5 text-gray-900 dark:text-white shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 dark:text-zinc-500 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 transition">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Tags -->
+                <div>
+                  <label for="tags" class="block text-sm font-medium leading-6 text-gray-900 dark:text-white">Tags</label>
+                  <div class="mt-2">
+                    <input type="text" name="tags" id="tags" placeholder="Action, Adventure, Magic" class="block w-full rounded-lg border-0 py-2.5 px-3.5 text-gray-900 dark:text-white shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 dark:text-zinc-500 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 transition">
+                  </div>
+                </div>
+
+                <!-- Author Override -->
+                <div>
+                  <label for="author_name_override" class="block text-sm font-medium leading-6 text-gray-900 dark:text-white">Author Override</label>
+                  <div class="mt-2">
+                    <input type="text" name="author_name_override" id="author_name_override" placeholder="Leave blank to use your name" class="block w-full rounded-lg border-0 py-2.5 px-3.5 text-gray-900 dark:text-white shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 dark:text-zinc-500 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 transition">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Synopsis -->
+              <div>
+                <label for="description" class="block text-sm font-medium leading-6 text-gray-900 dark:text-white">Synopsis <span class="text-red-500">*</span></label>
+                <div class="mt-2">
+                  <textarea id="description" name="description" rows="5" required placeholder="Write a captivating synopsis..." class="block w-full rounded-lg border-0 py-2.5 px-3.5 text-gray-900 dark:text-white shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 dark:text-zinc-500 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 transition resize-y"></textarea>
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
 
-          <div id="upload-loading" class="absolute inset-0 bg-black/85 flex flex-col items-center justify-center p-4 text-center" style="display: none;">
-            <div class="w-7 h-7 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mb-2"></div>
-            <span class="text-xs font-bold text-white">Mengunggah ke R2 CDN...</span>
+        <hr class="border-gray-200 dark:border-zinc-800">
+
+        <!-- SECTION 2: Media Assets -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="md:col-span-1">
+            <h2 class="text-base font-semibold text-gray-900 dark:text-white">Media Assets</h2>
+            <p class="mt-1 text-sm text-gray-500 dark:text-zinc-400 leading-relaxed">Upload a cover image and optional cinematic banner. High quality images are recommended.</p>
           </div>
-        </label>
+          
+          <div class="md:col-span-2 bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-gray-200 dark:border-zinc-800 overflow-hidden">
+            <div class="p-6 sm:p-8 space-y-8">
+              
+              <!-- Cover Image -->
+              <div>
+                <label class="block text-sm font-medium leading-6 text-gray-900 dark:text-white mb-4">Cover Image (3:4 Ratio)</label>
+                <div class="flex flex-col sm:flex-row gap-6">
+                  
+                  <!-- Preview Box -->
+                  <div class="flex flex-col items-center justify-center border border-gray-200 dark:border-zinc-800 rounded-xl w-32 sm:w-40 aspect-[3/4] bg-transparent dark:bg-zinc-800/50 relative overflow-hidden shrink-0 shadow-inner">
+                    <img id="coverPreview" src="" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Cover" />
+                    <div id="uploadPlaceholder" class="flex flex-col items-center text-center p-4">
+                      <i data-lucide="image" class="w-8 h-8 text-gray-400 dark:text-zinc-500 mb-2"></i>
+                      <span class="text-xs font-medium text-gray-500 dark:text-zinc-400">No Image</span>
+                    </div>
+                  </div>
 
-        <div id="upload-status" class="text-xs font-medium text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-lg" style="display: none;">
-          <i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i>
-          <span>Cover berhasil diunggah ke R2</span>
+                  <!-- Dropzone & URL Input -->
+                  <div class="flex-1 flex flex-col justify-center">
+                    <!-- Dropzone -->
+                    <div class="flex justify-center rounded-xl border border-dashed border-gray-300 dark:border-zinc-700 px-6 py-6 hover:bg-transparent dark:bg-zinc-800/50 transition cursor-pointer relative group" onclick="document.getElementById('coverFileInput').click()">
+                      <div class="text-center">
+                        <i data-lucide="upload-cloud" class="mx-auto h-8 w-8 text-gray-400 dark:text-zinc-500 group-hover:text-indigo-600 transition"></i>
+                        <div class="mt-3 flex text-sm leading-6 text-gray-600 dark:text-zinc-300 justify-center">
+                          <label for="coverFileInput" class="relative cursor-pointer rounded-md bg-transparent font-semibold text-indigo-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 hover:text-indigo-500">
+                            <span>Click to upload</span>
+                            <input id="coverFileInput" type="file" class="sr-only" accept="image/jpeg,image/png,image/webp">
+                          </label>
+                          <p class="pl-1">or drag and drop</p>
+                        </div>
+                        <p class="text-xs leading-5 text-gray-500 dark:text-zinc-400 mt-1">PNG, JPG, WEBP up to 5MB</p>
+                      </div>
+                    </div>
+                    
+                    <p id="coverUploadStatus" class="text-xs font-medium text-green-600 mt-3 hidden flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Upload successful</p>
+
+                    <div class="mt-4 flex items-center gap-3">
+                      <div class="h-px bg-gray-200 flex-1"></div>
+                      <span class="text-xs text-gray-400 dark:text-zinc-500 font-medium uppercase tracking-wider">OR</span>
+                      <div class="h-px bg-gray-200 flex-1"></div>
+                    </div>
+
+                    <div class="mt-4">
+                      <label for="coverUrlInput" class="sr-only">Cover URL</label>
+                      <input type="url" id="coverUrlInput" name="cover_url" placeholder="https://example.com/image.jpg" class="block w-full rounded-lg border-0 py-2 px-3 text-gray-900 dark:text-white shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 dark:text-zinc-500 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 transition">
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <hr class="border-gray-100">
+
+              <!-- Banner URL -->
+              <div>
+                <label for="banner_url" class="block text-sm font-medium leading-6 text-gray-900 dark:text-white">Cinematic Banner URL <span class="text-gray-400 dark:text-zinc-500 font-normal">(Optional)</span></label>
+                <div class="mt-2 relative rounded-md shadow-sm">
+                  <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                    <i data-lucide="link" class="h-4 w-4 text-gray-400 dark:text-zinc-500"></i>
+                  </div>
+                  <input type="url" name="banner_url" id="banner_url" placeholder="https://..." class="block w-full rounded-lg border-0 py-2.5 pl-10 pr-3.5 text-gray-900 dark:text-white shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 dark:text-zinc-500 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6 transition">
+                </div>
+              </div>
+
+            </div>
+          </div>
         </div>
 
-        <div id="upload-error" class="text-xs font-medium text-red-400 bg-red-500/10 border border-red-500/20 p-2.5 rounded-lg" style="display: none;"></div>
+      </form>
+    </div>
 
-        <p class="text-[10px] text-zinc-500 leading-relaxed font-mono">*Pilih file untuk upload otomatis ke CDN Cloudflare R2, atau masukkan URL eksternal di sebelah kanan.</p>
-      </div>
+    <!-- STICKY FOOTER BAR -->
+    <div class="fixed bottom-0 left-0 md:left-[70px] right-0 bg-white dark:bg-zinc-900 border-t border-gray-200 dark:border-zinc-800 p-4 px-6 md:px-10 z-20 flex justify-end gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.02)] transition-all duration-300">
+      <a href="/admin/novels" class="px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-700 bg-white dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 hover:bg-transparent dark:bg-zinc-800/50 transition shadow-sm">Cancel</a>
+      <button 
+        type="submit" 
+        form="novelForm"
+        id="submitBtn" 
+        class="bg-indigo-600 text-white hover:bg-indigo-700 px-6 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 border border-transparent focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed"
+      >
+        <span>Save Novel</span>
+      </button>
+    </div>
 
-      <!-- Kolom Kanan: Detail Novel -->
-      <div class="md:col-span-2 space-y-4 bg-[#121214] p-6 md:p-7 rounded-xl border border-white/5">
-        <div>
-          <label class="block text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Judul Novel <span class="text-red-400">*</span></label>
-          <input type="text" name="title" required placeholder="Contoh: The Beginning After The End" class="w-full bg-black/60 border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 outline-none transition" />
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Nama Author Asli <span class="lowercase text-zinc-500">(Opsional)</span></label>
-          <input type="text" name="author_name_override" placeholder="Kosongkan jika admin adalah penulisnya" class="w-full bg-black/60 border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 outline-none transition" />
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Slug URL <span class="text-red-400">*</span></label>
-          <input type="text" name="slug" required placeholder="contoh-judul-novel" class="w-full bg-black/60 border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 outline-none transition" />
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 mb-1.5">URL Cover Novel</label>
-          <input type="url" name="cover_url" id="cover-input" placeholder="https://cdn.celeslib.cloud/covers/... atau direct link gambar" class="w-full bg-black/60 border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 outline-none transition" />
-          <p class="text-[10px] font-mono text-zinc-500 mt-1">Otomatis terisi jika mengunggah file di sebelah kiri.</p>
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 mb-1.5">URL Banner Sinematik <span class="lowercase text-zinc-500">(Opsional)</span></label>
-          <input type="url" name="banner_url" placeholder="URL banner format landscape..." class="w-full bg-black/60 border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 outline-none transition" />
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Sinopsis / Deskripsi</label>
-          <textarea name="description" rows="5" placeholder="Tuliskan sinopsis lengkap novel ini..." class="w-full bg-black/60 border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 outline-none transition"></textarea>
-        </div>
-
-        <button type="submit" id="submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-4 rounded-lg transition text-xs tracking-wider uppercase flex items-center justify-center gap-2 cursor-pointer shadow-sm">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>Simpan & Terbitkan</span>
-        </button>
-      </div>
-    </form>
   </div>
 </AdminLayout>
 
-<script is:inline>
-  const fileInput = document.getElementById('cover-file-input');
-  const previewImg = document.getElementById('cover-preview-img');
-  const placeholder = document.getElementById('upload-placeholder');
-  const loading = document.getElementById('upload-loading');
-  const statusEl = document.getElementById('upload-status');
-  const errorEl = document.getElementById('upload-error');
-  const urlInput = document.getElementById('cover-input');
-  const submitBtn = document.getElementById('submit-btn');
+<script>
+  // Simple Client-Side Upload Logic for Cover
+  const coverFileInput = document.getElementById('coverFileInput') as HTMLInputElement;
+  const coverUrlInput = document.getElementById('coverUrlInput') as HTMLInputElement;
+  const coverPreview = document.getElementById('coverPreview') as HTMLImageElement;
+  const placeholder = document.getElementById('uploadPlaceholder') as HTMLDivElement;
+  const statusEl = document.getElementById('coverUploadStatus') as HTMLParagraphElement;
 
-  // 1. Upload File ke Cloudflare R2 via /api/upload
-  fileInput?.addEventListener('change', async (e) => {
-    const file = e.target.files?.[0];
+  coverFileInput?.addEventListener('change', async (e) => {
+    e.stopPropagation(); // prevent bubbling to the dropzone
+    const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
 
-    // Live preview lokal instan
+    // Show instant preview
     const objectUrl = URL.createObjectURL(file);
-    previewImg.src = objectUrl;
-    previewImg.classList.remove('hidden');
-    placeholder.classList.add('hidden');
-    loading.style.display = 'flex';
-    statusEl.style.display = 'none';
-    errorEl.style.display = 'none';
-    if (submitBtn) submitBtn.disabled = true;
+    coverPreview.src = objectUrl;
+    coverPreview.classList.remove('hidden');
+    placeholder?.classList.add('hidden');
+    statusEl?.classList.add('hidden');
 
+    // Prepare upload
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    // Attempt upload
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-
+      coverFileInput.disabled = true;
       const res = await fetch('/api/upload', {
         method: 'POST',
         body: formData
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Gagal mengupload cover ke Cloudflare R2');
-      }
-
-      // Pasang URL R2 yang berhasil ke input form
+      if (!res.ok) throw new Error('Upload failed');
+      const data = (await res.json()) as any;
       if (data.url) {
-        urlInput.value = data.url;
-        previewImg.src = data.url;
-        statusEl.style.display = 'flex';
-        if (window.lucide) window.lucide.createIcons();
+        coverUrlInput.value = data.url;
+        if(statusEl) {
+          statusEl.classList.remove('hidden', 'text-red-600');
+          statusEl.classList.add('flex', 'text-green-600');
+          statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> Upload successful`;
+          
+          // Re-init lucide icons for dynamically added HTML
+          if ((window as any).lucide) {
+             (window as any).lucide.createIcons();
+          }
+        }
       }
     } catch (err) {
-      errorEl.textContent = err.message || 'Terjadi kesalahan saat upload';
-      errorEl.style.display = 'flex';
+      console.error(err);
+      if(statusEl) {
+        statusEl.classList.remove('hidden', 'text-green-600');
+        statusEl.classList.add('flex', 'text-red-600');
+        statusEl.innerHTML = `<i data-lucide="x-circle" class="w-4 h-4"></i> Upload failed`;
+        if ((window as any).lucide) (window as any).lucide.createIcons();
+      }
     } finally {
-      loading.style.display = 'none';
-      if (submitBtn) submitBtn.disabled = false;
+      coverFileInput.disabled = false;
     }
   });
 
-  // 2. Input Manual URL (jika admin mengetik atau paste URL gambar)
-  urlInput?.addEventListener('input', (e) => {
-    const url = e.target.value.trim();
-    if (url) {
-      previewImg.src = url;
-      previewImg.classList.remove('hidden');
-      placeholder.classList.add('hidden');
+  coverUrlInput?.addEventListener('input', (e) => {
+    const target = e.target as HTMLInputElement;
+    if (target.value) {
+      coverPreview.src = target.value;
+      coverPreview.classList.remove('hidden');
+      placeholder?.classList.add('hidden');
     } else {
-      previewImg.classList.add('hidden');
-      previewImg.src = '';
-      placeholder.classList.remove('hidden');
+      coverPreview.classList.add('hidden');
+      placeholder?.classList.remove('hidden');
+    }
+  });
+
+  // Handle Dropzone Drag and Drop
+  const dropzone = coverFileInput?.closest('.group');
+  if (dropzone) {
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-indigo-500', 'bg-indigo-50/50');
+    });
+    dropzone.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-indigo-500', 'bg-indigo-50/50');
+      
+      const file = (e as DragEvent).dataTransfer?.files?.[0];
+      if (file && coverFileInput) {
+         // Create a new FileList containing the dropped file
+         const dataTransfer = new DataTransfer();
+         dataTransfer.items.add(file);
+         coverFileInput.files = dataTransfer.files;
+         
+         // Manually trigger change event
+         const event = new Event('change', { bubbles: true });
+         coverFileInput.dispatchEvent(event);
+      }
+    });
+  }
+
+  // Handle Form Submission
+  const form = document.getElementById('novelForm') as HTMLFormElement;
+  const errorBox = document.getElementById('formError');
+  const errorText = document.getElementById('formErrorText');
+  const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if(errorBox) errorBox.style.display = 'none';
+    
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Saving...</span>`;
+    if ((window as any).lucide) (window as any).lucide.createIcons();
+
+    try {
+      const formData = new FormData(form);
+      const res = await fetch('/api/novels', {
+        method: 'POST',
+        body: formData
+      });
+      
+      const data = (await res.json()) as any;
+      
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to save novel');
+      }
+
+      // Success
+      if (data.redirect) {
+        window.location.href = data.redirect;
+      }
+    } catch (err: any) {
+      if(errorText && errorBox) {
+        errorText.textContent = err.message;
+        errorBox.style.display = 'flex';
+        // Scroll to error
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalText;
+      if ((window as any).lucide) (window as any).lucide.createIcons();
     }
   });
 </script>

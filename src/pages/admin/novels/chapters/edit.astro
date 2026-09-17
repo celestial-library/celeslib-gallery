@@ -29,7 +29,7 @@ if (!ch) return Astro.redirect('/admin/novels');
 ---
 
 <AdminLayout title={`Edit: ${ch.title}`} activePage="novels">
-  <div class="max-w-6xl">
+  <div class="h-full -mx-6 md:-mx-8 lg:-mx-10 -my-6 md:-my-8 lg:-my-10">
     <WritingStudio 
       novel={ch.novels}
       initialData={{
@@ -40,7 +40,7 @@ if (!ch) return Astro.redirect('/admin/novels');
         status: ch.status as 'draft' | 'published'
       }}
       isEdit={true}
-      backUrl={`/admin/novels/chapters?novel_id=${ch.novel_id}`}
+      backUrl={`/admin/novels/chapters?novel_id=${ch.novels.id}`}
     />
   </div>
 </AdminLayout>

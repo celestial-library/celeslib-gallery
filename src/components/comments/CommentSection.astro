@@ -248,7 +248,7 @@ const getReplies = (parentId: string) =>
           if (!content) return;
           payload.content = content;
 
-          // novel_id or chapter_id is embedded as data attrs on the #comments container
+          // novel_id or chapter_id is embedded attrs on the #comments container
           const commentsContainer = document.getElementById("comments");
           const novelId = commentsContainer?.dataset.novelId;
           const chapterId = commentsContainer?.dataset.chapterId;
@@ -264,10 +264,57 @@ const getReplies = (parentId: string) =>
           if (commentId) payload.comment_id = commentId;
         }
 
+        // --- Optimistic Update untuk Toggle Like ---
+        if (action === "toggle_like") {
+          const submitBtn = form.querySelector("button[type='submit']");
+          if (!submitBtn) return;
+          
+          const isCurrentlyLiked = submitBtn.classList.contains("text-indigo-600");
+          let currentText = submitBtn.textContent?.trim() || "Like";
+          let currentCount = 0;
+          const match = currentText.match(/\((\d+)\)/);
+          if (match) currentCount = parseInt(match[1]);
+          
+          const newCount = isCurrentlyLiked ? currentCount - 1 : currentCount + 1;
+          
+          // Apply optimistic UI changes
+          if (isCurrentlyLiked) {
+            submitBtn.classList.remove("text-indigo-600", "dark:text-indigo-400");
+            submitBtn.classList.add("text-zinc-500", "hover:text-black", "dark:hover:text-white");
+          } else {
+            submitBtn.classList.remove("text-zinc-500", "hover:text-black", "dark:hover:text-white");
+            submitBtn.classList.add("text-indigo-600", "dark:text-indigo-400");
+          }
+          submitBtn.textContent = newCount > 0 ? `Like (${newCount})` : "Like";
+
+          try {
+            const response = await fetch("/api/comments", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+
+            if (!response.ok) throw new Error("Failed to toggle like");
+          } catch (err) {
+            // Revert on failure
+            if (!isCurrentlyLiked) {
+              submitBtn.classList.remove("text-indigo-600", "dark:text-indigo-400");
+              submitBtn.classList.add("text-zinc-500", "hover:text-black", "dark:hover:text-white");
+            } else {
+              submitBtn.classList.remove("text-zinc-500", "hover:text-black", "dark:hover:text-white");
+              submitBtn.classList.add("text-indigo-600", "dark:text-indigo-400");
+            }
+            submitBtn.textContent = currentCount > 0 ? `Like (${currentCount})` : "Like";
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: "Gagal menyukai komentar.", type: 'error' } }));
+          }
+          return; // Stop here for toggle_like
+        }
+
+        // --- Logika untuk Add dan Delete (Reload HTML) ---
         // Visual feedback
         const inputs = form.querySelectorAll("input, textarea, button");
-        inputs.forEach((el) => (el.style.opacity = "0.5"));
-        inputs.forEach((el) => (el.style.pointerEvents = "none"));
+        inputs.forEach((el) => ((el).style.opacity = "0.5"));
+        inputs.forEach((el) => ((el).style.pointerEvents = "none"));
 
         try {
           const response = await fetch("/api/comments", {
@@ -294,18 +341,18 @@ const getReplies = (parentId: string) =>
           } else if (response.status === 429) {
             const data = await response.json().catch(() => null);
             window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data?.error || "Tunggu sebentar sebelum berkomentar lagi.", type: 'error' } }));
-            inputs.forEach((el) => (el.style.opacity = "1"));
-            inputs.forEach((el) => (el.style.pointerEvents = "auto"));
+            inputs.forEach((el) => ((el).style.opacity = "1"));
+            inputs.forEach((el) => ((el).style.pointerEvents = "auto"));
           } else {
             const data = await response.json().catch(() => null);
             window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data?.error || "Gagal memproses komentar.", type: 'error' } }));
-            inputs.forEach((el) => (el.style.opacity = "1"));
-            inputs.forEach((el) => (el.style.pointerEvents = "auto"));
+            inputs.forEach((el) => ((el).style.opacity = "1"));
+            inputs.forEach((el) => ((el).style.pointerEvents = "auto"));
           }
         } catch (err) {
           console.error("Failed to submit comment action", err);
-          inputs.forEach((el) => (el.style.opacity = "1"));
-          inputs.forEach((el) => (el.style.pointerEvents = "auto"));
+          inputs.forEach((el) => ((el).style.opacity = "1"));
+          inputs.forEach((el) => ((el).style.pointerEvents = "auto"));
         }
       }
     });

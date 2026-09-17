@@ -1,7 +1,7 @@
 ---
 import AdminLayout from '../../../../layouts/AdminLayout.astro';
-import WritingStudio from '../../../../components/editor/WritingStudio.astro';
 import { supabaseAdmin } from '../../../../lib/supabase';
+import WritingStudio from '../../../../components/editor/WritingStudio.astro';
 
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect('/');
@@ -22,7 +22,7 @@ if (!novelId) return Astro.redirect('/admin/novels');
 
 const { data: novel, error: novelError } = await supabaseAdmin
   .from('novels')
-  .select('id, title, slug')
+  .select('id, title, slug, author:profiles(username)')
   .eq('id', novelId)
   .single();
 
@@ -37,20 +37,20 @@ const { data: latestCh } = await supabaseAdmin
   .maybeSingle();
 
 const nextChapterNumber = latestCh ? Math.floor(Number(latestCh.chapter_number) + 1) : 1;
+
+// Setup initial data for WritingStudio
+const initialData = {
+  title: '',
+  chapter_number: nextChapterNumber,
+  content: '',
+  status: 'draft' as const
+};
 ---
 
-<AdminLayout title={`Tambah Bab: ${novel.title}`} activePage="novels">
-  <div class="max-w-6xl">
-    <WritingStudio 
-      novel={novel}
-      initialData={{
-        title: '',
-        chapter_number: nextChapterNumber,
-        content: '',
-        status: 'published'
-      }}
-      isEdit={false}
-      backUrl={`/admin/novels/chapters?novel_id=${novelId}`}
-    />
-  </div>
+<AdminLayout title={`New Chapter - ${novel.title}`} activePage="novels">
+  <WritingStudio 
+    novel={novel} 
+    initialData={initialData} 
+    isEdit={false} 
+  />
 </AdminLayout>

@@ -1,53 +1,102 @@
 ---
-const { activePage = 'dashboard' } = Astro.props;
+const { activePage = 'admin' } = Astro.props;
 
-const menuItems = [
-  { id: 'admin', label: 'Dashboard Admin', icon: 'layout-dashboard', href: '/admin' },
-  { id: 'novels', label: 'Manajemen Novel', icon: 'book-open', href: '/admin/novels' },
-  { id: 'users', label: 'Daftar Pengguna', icon: 'users', href: '/admin/users' },
-  { id: 'authors', label: 'Daftar Author', icon: 'pen-tool', href: '/admin/authors' },
+const menus = [
+  { id: 'admin', label: 'Dashboard', icon: 'home', href: '/admin' },
+  { id: 'novels', label: 'Novels', icon: 'book', href: '/admin/novels' },
+  { id: 'users', label: 'Users', icon: 'users', href: '/admin/users' },
 ];
 ---
 
-<div class="flex-1 flex flex-col justify-between overflow-y-auto hide-scrollbar">
-  <div class="p-4">
-    <p class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest px-3 py-2">Menu Utama</p>
-    
-    <nav class="space-y-1">
-      {menuItems.map((item) => (
-        <a 
+<!-- Inner content is wider than collapsed sidebar; overflow-hidden on <aside> clips it -->
+<div class="flex-1 flex flex-col justify-between overflow-y-auto hide-scrollbar w-[220px]">
+
+  <div class="py-4 space-y-1">
+
+    <!-- Search Trigger -->
+    <button
+      type="button"
+      onclick="window.dispatchEvent(new Event('openCommandPalette'))"
+      class="w-full flex items-center mb-4 group/search"
+    >
+      <!-- Icon: only visible when collapsed, hidden when sidebar is hovered open -->
+      <div class="flex items-center justify-center shrink-0 w-[56px] h-[36px] group-hover:hidden">
+        <i data-lucide="search" class="w-5 h-5 text-gray-400 dark:text-zinc-500"></i>
+      </div>
+      <!-- Search box: only appears when sidebar is expanded -->
+      <div class="w-0 opacity-0 group-hover:w-full group-hover:opacity-100 overflow-hidden transition-all duration-300 ease-in-out flex items-center justify-between mx-3 px-3 py-2 border border-gray-200 dark:border-zinc-700 rounded-lg bg-gray-50 dark:bg-zinc-800/50 whitespace-nowrap text-gray-500 dark:text-zinc-400 text-sm">
+        <span>Quick search...</span>
+        <span class="text-[10px] font-semibold bg-white dark:bg-zinc-700 text-gray-500 dark:text-zinc-300 px-1.5 py-0.5 rounded border border-gray-200 dark:border-zinc-600 shadow-sm ml-2">Ctrl K</span>
+      </div>
+    </button>
+
+    <!-- Navigation -->
+    <nav class="space-y-0.5 px-2">
+      {menus.map((item) => (
+        <a
           href={item.href}
-          class={`flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium text-xs transition-all group ${
-            activePage === item.id 
-            ? 'bg-indigo-600 text-white font-bold shadow-sm' 
-            : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+          class={`flex items-center rounded-md text-sm font-medium transition-colors group/item ${
+            activePage === item.id
+              ? 'bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white'
+              : 'text-gray-600 dark:text-zinc-400 group-hover:hover:bg-gray-100 dark:group-hover:hover:bg-zinc-800 group-hover:hover:text-gray-900 dark:group-hover:hover:text-white'
           }`}
         >
-          <i data-lucide={item.icon} class={`w-4 h-4 ${activePage === item.id ? 'text-white' : 'text-zinc-500 group-hover:text-indigo-400'} transition-colors`}></i>
-          {item.label}
+          <!-- Icon: centered within 56px = collapsed sidebar width minus 2x px-2 padding = (56-16)/2 auto -->
+          <div class="flex items-center justify-center shrink-0 w-[40px] h-[36px]">
+            <i
+              data-lucide={item.icon}
+              class={`w-[18px] h-[18px] transition-colors ${
+                activePage === item.id
+                  ? 'text-gray-700 dark:text-zinc-200'
+                  : 'text-gray-400 dark:text-zinc-500 group-hover/item:text-gray-700 dark:group-hover/item:text-zinc-200'
+              }`}
+            ></i>
+          </div>
+          <!-- Label -->
+          <span class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden whitespace-nowrap transition-all duration-300 pr-3">
+            {item.label}
+          </span>
         </a>
       ))}
     </nav>
   </div>
 
-  <div class="p-4 border-t border-white/5">
-    <div class="bg-white/2 p-3.5 rounded-lg border border-white/5">
-      <p class="text-[9px] font-mono font-bold text-zinc-500 uppercase tracking-wider mb-2">Sistem</p>
-      <a href="/" class="flex items-center gap-2.5 text-xs font-semibold text-zinc-400 hover:text-white transition">
-        <i data-lucide="external-link" class="w-3.5 h-3.5 text-zinc-500"></i>
-        Lihat Situs Publik
+  <!-- Bottom: Support, Settings, Profile -->
+  <div class="py-3 mt-auto">
+    <nav class="space-y-0.5 px-2 mb-2">
+      <a href="/" class="flex items-center rounded-md text-sm font-medium transition-colors group/item text-gray-600 dark:text-zinc-400 group-hover:hover:bg-gray-100 dark:group-hover:hover:bg-zinc-800 group-hover:hover:text-gray-900 dark:group-hover:hover:text-white">
+        <div class="flex items-center justify-center shrink-0 w-[40px] h-[36px]">
+          <i data-lucide="life-buoy" class="w-[18px] h-[18px] text-gray-400 dark:text-zinc-500 group-hover/item:text-gray-700 dark:group-hover/item:text-zinc-200 transition-colors"></i>
+        </div>
+        <span class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden whitespace-nowrap transition-all duration-300 pr-3">Support</span>
       </a>
+      <a href="/admin/settings" class="flex items-center rounded-md text-sm font-medium transition-colors group/item text-gray-600 dark:text-zinc-400 group-hover:hover:bg-gray-100 dark:group-hover:hover:bg-zinc-800 group-hover:hover:text-gray-900 dark:group-hover:hover:text-white">
+        <div class="flex items-center justify-center shrink-0 w-[40px] h-[36px]">
+          <i data-lucide="settings" class="w-[18px] h-[18px] text-gray-400 dark:text-zinc-500 group-hover/item:text-gray-700 dark:group-hover/item:text-zinc-200 transition-colors"></i>
+        </div>
+        <span class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden whitespace-nowrap transition-all duration-300 pr-3">Settings</span>
+      </a>
+    </nav>
+
+    <!-- User Profile -->
+    <div class="flex items-center border-t border-gray-200 dark:border-zinc-800 pt-3 mx-2 group/item">
+      <div class="flex items-center justify-center shrink-0 w-[40px]">
+        <div class="w-7 h-7 rounded-full bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 flex items-center justify-center cursor-pointer shadow-sm">
+          <span class="text-[11px] font-bold text-gray-600 dark:text-zinc-300">AU</span>
+        </div>
+      </div>
+      <div class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden transition-all duration-300 flex flex-col justify-center min-w-0 flex-1">
+        <p class="text-sm font-semibold text-gray-900 dark:text-zinc-100 truncate whitespace-nowrap">Admin Console</p>
+        <p class="text-xs text-gray-500 dark:text-zinc-400 truncate whitespace-nowrap">admin@celeslib.com</p>
+      </div>
+      <button class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden text-gray-400 dark:text-zinc-500 hover:text-gray-600 dark:hover:text-zinc-300 transition shrink-0 p-1 rounded-md hover:bg-gray-100 dark:hover:bg-zinc-800 mr-1" title="Log out">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+      </button>
     </div>
   </div>
 </div>
 
 <style>
-  /* Utility untuk menyembunyikan scrollbar di berbagai browser */
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Opera */
-  }
-  .hide-scrollbar {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
-  }
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 </style>

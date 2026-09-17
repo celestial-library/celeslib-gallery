@@ -22,19 +22,7 @@ if (Astro.request.method === "POST") {
   const formData = await Astro.request.formData();
   const action = formData.get("action");
 
-  if (action === "approve_novel") {
-    const novelId = formData.get("novel_id");
-    await supabaseAdmin
-      .from("novels")
-      .update({ status: "ongoing" })
-      .eq("id", novelId);
-  } else if (action === "reject_novel") {
-    const novelId = formData.get("novel_id");
-    await supabaseAdmin
-      .from("novels")
-      .update({ status: "rejected" })
-      .eq("id", novelId);
-  } else if (action === "change_role") {
+  if (action === "change_role") {
     const targetUserId = formData.get("user_id");
     const newRole = formData.get("new_role");
     if (targetUserId && newRole) {
@@ -50,338 +38,67 @@ if (Astro.request.method === "POST") {
 const [
   { count: totalNovels },
   { count: totalUsers },
-  { count: totalAuthors },
   { count: totalChapters },
-  { data: latestNovels },
-  { data: latestChapters },
-  { data: newUsers },
 ] = await Promise.all([
   supabaseAdmin.from("novels").select("*", { count: "exact", head: true }),
   supabaseAdmin.from("profiles").select("*", { count: "exact", head: true }),
-  supabaseAdmin
-    .from("profiles")
-    .select("*", { count: "exact", head: true })
-    .eq("role", "author"),
   supabaseAdmin.from("chapters").select("*", { count: "exact", head: true }),
-  // Ambil aktivitas terbaru
-  supabaseAdmin
-    .from("novels")
-    .select("title, created_at")
-    .order("created_at", { ascending: false })
-    .limit(3),
-  supabaseAdmin
-    .from("chapters")
-    .select("title, created_at, novels(title)")
-    .order("created_at", { ascending: false })
-    .limit(3),
-  supabaseAdmin
-    .from("profiles")
-    .select("username, created_at")
-    .order("created_at", { ascending: false })
-    .limit(3),
 ]);
 
-const { data: pendingNovels } = await supabaseAdmin
-  .from("novels")
-  .select("*, profiles(username)")
-  .eq("status", "pending")
-  .order("created_at", { ascending: false });
-
-const { data: allUsersData } = await supabaseAdmin
-  .from("profiles")
-  .select("*")
-  .order("created_at", { ascending: false })
-  .limit(20);
-
-const pendingNovelsList = (pendingNovels || []) as unknown as (Novel & { profiles: Profile })[];
-const allUsersList = (allUsersData || []) as unknown as Profile[];
-
-// Gabungkan aktivitas untuk timeline (opsional, atau tampilkan per kategori)
 ---
 
-<AdminLayout title="Dashboard Overview" activePage="admin">
-  <header class="mb-8">
-    <div class="flex items-center gap-2 mb-1">
-      <span class="w-2 h-2 rounded-sm bg-indigo-500"></span>
-      <span class="text-xs font-mono text-zinc-400 uppercase tracking-widest">Dashboard Control Panel</span>
+<AdminLayout title="Overview" activePage="admin">
+  
+  <!-- Page Header -->
+  <header class="sm:flex sm:items-center sm:justify-between mb-8">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900 dark:text-white transition-colors duration-300">Overview</h1>
+      <p class="mt-2 text-sm text-gray-500 dark:text-zinc-400 transition-colors duration-300">Welcome back, {profile?.username || "Admin"}. Here's what's happening today.</p>
     </div>
-    <h1 class="text-3xl font-black text-white tracking-tight">
-      Admin Console
-    </h1>
-    <p class="text-zinc-500 text-xs mt-1">
-      Selamat datang kembali, <span class="text-zinc-300 font-bold">{profile?.username || "Admin"}</span>.
-    </p>
+    <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex sm:gap-3">
+      <a href="/admin/novels" class="inline-flex items-center justify-center px-4 py-2.5 border border-gray-300 dark:border-zinc-700 shadow-sm text-sm font-medium rounded-lg text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-zinc-900 transition-all">
+        <i data-lucide="book-open" class="w-4 h-4 mr-2 text-gray-500 dark:text-zinc-400"></i> Manage Novels
+      </a>
+      <a href="/admin/users" class="inline-flex items-center justify-center px-4 py-2.5 border border-transparent shadow-sm text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all">
+        <i data-lucide="users" class="w-4 h-4 mr-2"></i> Manage Users
+      </a>
+    </div>
   </header>
 
   <!-- Stat Cards -->
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-    <div class="bg-[#121214] border border-white/5 p-5 rounded-xl hover:border-white/10 transition">
-      <div class="flex items-center justify-between mb-3">
-        <span class="text-zinc-500 text-[10px] font-mono uppercase tracking-widest">Total Novel</span>
-        <i data-lucide="book-open" class="w-4 h-4 text-zinc-600"></i>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <!-- Card 1 -->
+    <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-6 rounded-xl flex flex-col gap-4 shadow-sm transition-colors duration-300">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-gray-500 dark:text-zinc-400">Total Novels</p>
+        <i data-lucide="book-open" class="w-5 h-5 text-gray-400 dark:text-zinc-500"></i>
       </div>
-      <h3 class="text-3xl font-black text-white tracking-tight">{totalNovels || 0}</h3>
+      <div class="flex items-baseline gap-2">
+        <h3 class="text-3xl font-semibold text-gray-900 dark:text-white tracking-tight transition-colors duration-300">{totalNovels || 0}</h3>
+      </div>
     </div>
-    <div class="bg-[#121214] border border-white/5 p-5 rounded-xl hover:border-white/10 transition">
-      <div class="flex items-center justify-between mb-3">
-        <span class="text-zinc-500 text-[10px] font-mono uppercase tracking-widest">Total Author</span>
-        <i data-lucide="pen-tool" class="w-4 h-4 text-indigo-400"></i>
+    <!-- Card 2 -->
+    <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-6 rounded-xl flex flex-col gap-4 shadow-sm transition-colors duration-300">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-gray-500 dark:text-zinc-400">Total Chapters</p>
+        <i data-lucide="layers" class="w-5 h-5 text-gray-400 dark:text-zinc-500"></i>
       </div>
-      <h3 class="text-3xl font-black text-indigo-400 tracking-tight">{totalAuthors || 0}</h3>
+      <div class="flex items-baseline gap-2">
+        <h3 class="text-3xl font-semibold text-gray-900 dark:text-white tracking-tight transition-colors duration-300">{totalChapters || 0}</h3>
+      </div>
     </div>
-    <div class="bg-[#121214] border border-white/5 p-5 rounded-xl hover:border-white/10 transition">
-      <div class="flex items-center justify-between mb-3">
-        <span class="text-zinc-500 text-[10px] font-mono uppercase tracking-widest">Total Chapter</span>
-        <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+    <!-- Card 3 -->
+    <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-6 rounded-xl flex flex-col gap-4 shadow-sm transition-colors duration-300">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-gray-500 dark:text-zinc-400">Total Users</p>
+        <i data-lucide="users" class="w-5 h-5 text-gray-400 dark:text-zinc-500"></i>
       </div>
-      <h3 class="text-3xl font-black text-white tracking-tight">{totalChapters || 0}</h3>
-    </div>
-    <div class="bg-[#121214] border border-white/5 p-5 rounded-xl hover:border-white/10 transition">
-      <div class="flex items-center justify-between mb-3">
-        <span class="text-zinc-500 text-[10px] font-mono uppercase tracking-widest">Total User</span>
-        <i data-lucide="users" class="w-4 h-4 text-zinc-600"></i>
+      <div class="flex items-baseline gap-2">
+        <h3 class="text-3xl font-semibold text-gray-900 dark:text-white tracking-tight transition-colors duration-300">{totalUsers || 0}</h3>
       </div>
-      <h3 class="text-3xl font-black text-white tracking-tight">{totalUsers || 0}</h3>
     </div>
   </div>
 
-  <!-- Review Queue & Recent Activity -->
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start mb-10">
-    <div class="lg:col-span-2 space-y-6">
-      <section>
-        <h2 class="text-sm font-bold text-white mb-4 pb-3 border-b border-white/5 flex items-center gap-2">
-          <span class="w-1.5 h-4 bg-amber-500 rounded-sm"></span>
-          Antrean Review Novel
-        </h2>
 
-        {
-          pendingNovelsList.length > 0 ? (
-            pendingNovelsList.map((novel) => (
-              <div class="bg-[#121214] border border-white/5 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-white/10 transition mb-3">
-                <div class="flex items-center gap-3.5 min-w-0">
-                  <div class="w-11 h-15 bg-zinc-900 rounded-md overflow-hidden shrink-0 border border-white/5">
-                    {novel.cover_url ? (
-                      <img
-                        src={novel.cover_url}
-                        class="w-full h-full object-cover"
-                        alt={novel.title}
-                      />
-                    ) : (
-                      <div class="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-700">
-                        <i data-lucide="image" class="w-4 h-4"></i>
-                      </div>
-                    )}
-                  </div>
-                  <div class="min-w-0">
-                    <h3 class="font-bold text-white group-hover:text-indigo-400 transition-colors text-sm line-clamp-1">
-                      {novel.title}
-                    </h3>
-                    <p class="text-xs text-zinc-500 mt-0.5 flex items-center gap-1.5">
-                      <span>Oleh:</span>
-                      <span class="text-zinc-300 font-medium">
-                        {novel.author_name_override || novel.profiles?.username || "Anonim"}
-                      </span>
-                    </p>
-                  </div>
-                </div>
-                <div class="flex gap-2 shrink-0">
-                  <form method="POST">
-                    <input type="hidden" name="action" value="approve_novel" />
-                    <input type="hidden" name="novel_id" value={novel.id} />
-                    <button
-                      type="submit"
-                      class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs transition cursor-pointer shadow-sm"
-                    >
-                      Setujui
-                    </button>
-                  </form>
-                  <form method="POST">
-                    <input type="hidden" name="action" value="reject_novel" />
-                    <input type="hidden" name="novel_id" value={novel.id} />
-                    <button
-                      type="submit"
-                      class="px-3.5 py-1.5 bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 font-bold rounded-lg text-xs transition cursor-pointer border border-white/5"
-                    >
-                      Tolak
-                    </button>
-                  </form>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div class="p-8 text-center border border-dashed border-white/10 rounded-xl bg-white/1">
-              <p class="text-zinc-500 text-xs font-mono">
-                Semua novel sudah direview. Antrean kosong.
-              </p>
-            </div>
-          )
-        }
-      </section>
-    </div>
 
-    <div class="space-y-6">
-      <section>
-        <h2 class="text-sm font-bold text-white mb-4 pb-3 border-b border-white/5 flex items-center gap-2">
-          <span class="w-1.5 h-4 bg-indigo-500 rounded-sm"></span>
-          Aktivitas Terkini
-        </h2>
-
-        <div class="space-y-3">
-          {
-            (latestChapters as unknown as AdminChapterActivity[])?.map((chap) => (
-              <div class="p-3.5 bg-[#121214] border border-white/5 rounded-xl relative overflow-hidden group hover:border-white/10 transition">
-                <div class="absolute top-0 right-0 p-2.5 opacity-10 group-hover:opacity-20 transition">
-                  <i data-lucide="book-open" class="w-5 h-5" />
-                </div>
-                <p class="text-[9px] font-mono font-bold text-indigo-400 uppercase tracking-wider mb-1">
-                  Update Chapter
-                </p>
-                <h4 class="text-xs font-bold text-white line-clamp-1">
-                  {chap.novels?.title}
-                </h4>
-                <p class="text-[11px] text-zinc-400 mt-0.5 line-clamp-1">
-                  {chap.title}
-                </p>
-                <p class="text-[9px] font-mono text-zinc-500 mt-2">
-                  {new Date(chap.created_at || "").toLocaleTimeString("id-ID")}
-                </p>
-              </div>
-            ))
-          }
-
-          {
-            newUsers?.map((u: AdminUserActivity) => (
-              <div class="p-3.5 bg-[#121214] border border-white/5 rounded-xl relative overflow-hidden group hover:border-white/10 transition">
-                <div class="absolute top-0 right-0 p-2.5 opacity-10 group-hover:opacity-20 transition">
-                  <i data-lucide="user-plus" class="w-5 h-5" />
-                </div>
-                <p class="text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-wider mb-1">
-                  User Baru
-                </p>
-                <h4 class="text-xs font-bold text-white tracking-tight">
-                  {u.username || "Anonim"}
-                </h4>
-                <p class="text-[9px] font-mono text-zinc-500 mt-2">
-                  {new Date(u.created_at || "").toLocaleTimeString("id-ID")}
-                </p>
-              </div>
-            ))
-          }
-
-          {
-            latestNovels?.map((nov: AdminNovelActivity) => (
-              <div class="p-3.5 bg-[#121214] border border-white/5 rounded-xl relative overflow-hidden group border-l-2 border-l-indigo-500 hover:border-white/10 transition">
-                <p class="text-[9px] font-mono font-bold text-zinc-400 uppercase tracking-wider mb-1">
-                  Novel Masuk
-                </p>
-                <h4 class="text-xs font-bold text-white line-clamp-1 italic">
-                  "{nov.title}"
-                </h4>
-                <p class="text-[9px] font-mono text-zinc-500 mt-2">
-                  {new Date(nov.created_at || "").toLocaleTimeString("id-ID")}
-                </p>
-              </div>
-            ))
-          }
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <!-- User Management Table -->
-  <section class="mb-10">
-    <h2 class="text-sm font-bold text-white mb-4 pb-3 border-b border-white/5 flex items-center gap-2">
-      <span class="w-1.5 h-4 bg-zinc-400 rounded-sm"></span>
-      Manajemen Pengguna
-    </h2>
-    <div class="bg-[#121214] border border-white/5 rounded-xl overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm text-zinc-300">
-          <thead class="bg-black/40 text-zinc-500 font-mono text-[10px] tracking-widest uppercase border-b border-white/5">
-            <tr>
-              <th class="px-5 py-3.5">User</th>
-              <th class="px-5 py-3.5 text-center">Role</th>
-              <th class="px-5 py-3.5 text-right">Ubah Jabatan</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-white/5">
-            {
-              allUsersList.map((u) => (
-                <tr class="hover:bg-white/2 transition group">
-                  <td class="px-5 py-3.5">
-                    <div class="flex items-center gap-3">
-                      <div class="w-8 h-8 rounded-md bg-zinc-800 overflow-hidden border border-white/5 shrink-0">
-                        {u.avatar_url ? (
-                          <img
-                            src={u.avatar_url}
-                            class="w-full h-full object-cover"
-                            alt={u.username}
-                          />
-                        ) : (
-                          <div class="w-full h-full flex items-center justify-center text-zinc-600">
-                            <i data-lucide="user" class="w-4 h-4"></i>
-                          </div>
-                        )}
-                      </div>
-                      <div>
-                        <p class="font-bold text-white group-hover:text-indigo-400 transition-colors text-xs">
-                          {u.username || "Anonim"}
-                        </p>
-                        <p class="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
-                          Bergabung{" "}
-                          {new Date(u.created_at || "").toLocaleDateString("id-ID")}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="px-5 py-3.5 text-center">
-                    <span
-                      class={`px-2 py-0.5 rounded-sm text-[9px] font-mono font-bold uppercase tracking-wider border ${
-                        u.role === "admin"
-                          ? "bg-red-500/10 text-red-400 border-red-500/20"
-                          : u.role === "author"
-                            ? "bg-indigo-500/10 text-indigo-400 border-indigo-500/20"
-                            : "bg-zinc-800/80 text-zinc-400 border-zinc-700/30"
-                      }`}
-                    >
-                      {u.role}
-                    </span>
-                  </td>
-                  <td class="px-5 py-3.5">
-                    <form
-                      method="POST"
-                      class="flex items-center justify-end gap-2"
-                    >
-                      <input type="hidden" name="action" value="change_role" />
-                      <input type="hidden" name="user_id" value={u.id} />
-                      <select
-                        name="new_role"
-                        class="bg-black/60 border border-white/10 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 transition cursor-pointer"
-                      >
-                        <option value="reader" selected={u.role === "reader"}>
-                          Reader
-                        </option>
-                        <option value="author" selected={u.role === "author"}>
-                          Author
-                        </option>
-                        <option value="admin" selected={u.role === "admin"}>
-                          Admin
-                        </option>
-                      </select>
-                      <button
-                        type="submit"
-                        class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition cursor-pointer shadow-sm"
-                      >
-                        Update
-                      </button>
-                    </form>
-                  </td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
 </AdminLayout>

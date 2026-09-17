@@ -39,96 +39,106 @@ const { data: chapters, error: chaptersError } = await supabaseAdmin
 if (novelError || !novel) {
   return Astro.redirect('/admin/novels');
 }
+
+const allChapters = chapters || [];
 ---
 
-<AdminLayout title={`Chapters: ${novel.title}`} activePage="novels">
-  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-    <div>
-      <a href="/admin/novels" class="text-zinc-400 hover:text-white text-xs font-mono uppercase tracking-widest flex items-center gap-1.5 mb-2 transition">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali ke Daftar Novel
-      </a>
-      <h1 class="text-3xl font-black text-white tracking-tight">
-        {novel.title}
-      </h1>
-      <p class="text-zinc-500 text-xs mt-1 font-mono uppercase tracking-wider">Panel Manajemen Konten & Bab</p>
+<AdminLayout title={`Manage Chapters - ${novel.title}`} activePage="novels">
+  
+  <!-- Page Header -->
+  <header class="mb-8">
+    <nav class="flex items-center gap-2 text-sm font-medium text-[#98A2B3] mb-4">
+      <a href="/admin" class="hover:text-white transition">Admin</a>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-[#344054]"></i>
+      <a href="/admin/novels" class="hover:text-white transition">Novels</a>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-[#344054]"></i>
+      <span class="text-white">Chapters</span>
+    </nav>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-semibold text-white tracking-tight">{novel.title}</h1>
+        <p class="text-sm text-[#98A2B3] mt-1">Manage all chapters for this novel.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href={`/admin/novels/chapters/create?novel_id=${novelId}`} class="bg-white text-gray-900 hover:bg-gray-100 px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i> New Chapter
+        </a>
+      </div>
     </div>
+  </header>
 
-    <a 
-      href={`/admin/novels/chapters/create?novel_id=${novelId}`} 
-      class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg font-bold transition flex items-center gap-2 text-xs shadow-sm"
-    >
-      <i data-lucide="plus" class="w-4 h-4"></i> Tambah Bab Baru
-    </a>
+  <!-- Table Toolbar -->
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+    <div class="relative w-full sm:w-80">
+      <i data-lucide="search" class="w-4 h-4 text-[#98A2B3] absolute left-3 top-1/2 -translate-y-1/2"></i>
+      <input type="text" placeholder="Search chapters..." class="w-full bg-[#101828] border border-[#344054] rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition placeholder:text-[#98A2B3]" />
+    </div>
   </div>
 
-  <div class="bg-[#121214] border border-white/5 rounded-xl overflow-hidden relative">
-    
-    <!-- Bulk Delete Toolbar -->
-    <div id="bulkDeleteContainer" class="hidden absolute top-0 left-0 right-0 h-11.25 bg-indigo-900/90 backdrop-blur-sm z-10 items-center justify-between px-6 border-b border-white/10">
-      <div class="flex items-center gap-3">
-        <span id="selectedCount" class="text-xs font-bold text-white font-mono tracking-widest uppercase">0 terpilih</span>
-      </div>
-      <form id="bulkDeleteForm" action="/admin/novels/chapters/delete" method="POST" class="flex items-center">
-        <input type="hidden" name="novel_id" value={novelId} />
-        <button type="button" id="bulkDeleteBtn" class="bg-red-500/20 hover:bg-red-500/40 text-red-300 hover:text-red-100 border border-red-500/30 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer">
-          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Terpilih
-        </button>
-      </form>
-    </div>
-
+  <!-- Table Container -->
+  <div class="bg-[#1D2939] border border-[#344054] rounded-xl shadow-sm overflow-hidden flex flex-col">
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm">
-        <thead class="bg-black/40 text-zinc-500 font-mono text-[10px] tracking-widest uppercase border-b border-white/5">
-          <tr>
-            <th class="px-6 py-3.5 w-12 text-center">
-              <input type="checkbox" id="selectAll" class="rounded-sm border-white/10 bg-black/20 text-indigo-500 focus:ring-indigo-500/30 cursor-pointer" />
-            </th>
-            <th class="px-6 py-3.5 w-24">Urutan</th>
-            <th class="px-6 py-3.5">Judul Chapter</th>
-            <th class="px-6 py-3.5 text-center">Tanggal Rilis</th>
-            <th class="px-6 py-3.5 text-right">Manajemen</th>
+      <table class="w-full text-left border-collapse min-w-[800px]">
+        <thead>
+          <tr class="bg-[#101828] border-b border-[#344054]">
+            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Ch.</th>
+            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Title</th>
+            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Word Count</th>
+            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Published</th>
+            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider text-right">Actions</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-white/5 text-zinc-300">
-          {chapters && chapters.length > 0 ? (
-            chapters.map((ch) => (
-              <tr class="hover:bg-white/2 transition group">
-                <td class="px-6 py-3.5 text-center">
-                  <input type="checkbox" value={ch.id} class="rowCheckbox rounded-sm border-white/10 bg-black/20 text-indigo-500 focus:ring-indigo-500/30 cursor-pointer" />
-                </td>
-                <td class="px-6 py-3.5">
-                  <span class="bg-white/5 text-zinc-300 font-mono text-[11px] px-2 py-0.5 rounded-sm border border-white/5">#{ch.chapter_number}</span>
-                </td>
-                <td class="px-6 py-3.5">
-                  <p class="font-bold text-white group-hover:text-indigo-400 transition-colors tracking-tight text-sm">
-                    {ch.title}
-                  </p>
-                </td>
-                <td class="px-6 py-3.5 text-center text-zinc-500 text-xs font-mono">
-                  {new Date(ch.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
-                </td>
-                <td class="px-6 py-3.5">
-                  <div class="flex justify-end gap-1.5">
-                    <a href={`/admin/novels/chapters/edit?id=${ch.id}`} class="p-2 bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white rounded-lg transition border border-white/5" title="Edit Bab">
-                      <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+        <tbody class="divide-y divide-[#344054]">
+          {allChapters.map(ch => (
+            <tr class="hover:bg-white/[0.02] transition">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-[#98A2B3] font-mono">
+                {ch.chapter_number}
+              </td>
+              <td class="px-6 py-4">
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-white truncate max-w-sm">{ch.title}</p>
+                  <p class="text-xs text-[#98A2B3] mt-0.5 max-w-sm truncate">{ch.content.replace(/<[^>]+>/g, '').substring(0, 50)}...</p>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border ${
+                  ch.status === 'published' 
+                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                  : 'bg-[#101828] text-[#EAECF0] border-[#344054]' 
+                }`}>
+                  <span class={`w-1.5 h-1.5 rounded-full ${ch.status === 'published' ? 'bg-emerald-400' : 'bg-[#98A2B3]'}`}></span>
+                  {ch.status.charAt(0).toUpperCase() + ch.status.slice(1)}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-[#98A2B3]">
+                {ch.word_count || 0}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-[#98A2B3]">
+                {ch.published_at ? new Date(ch.published_at).toLocaleDateString("en-US", { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <div class="flex items-center justify-end gap-2">
+                  {ch.status === 'published' && (
+                    <a href={`/read/${ch.id}`} target="_blank" class="p-2 rounded-lg bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Read on Website">
+                      <i data-lucide="external-link" class="w-4 h-4"></i>
                     </a>
-                    <form action="/admin/novels/chapters/delete" method="POST" onsubmit="return confirm('Hapus bab ini secara permanen?')">
-                      <input type="hidden" name="id" value={ch.id} />
-                      <input type="hidden" name="novel_id" value={novelId} />
-                      <button type="submit" class="p-2 bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 rounded-lg transition border border-white/5 cursor-pointer" title="Hapus Bab">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-            ))
-          ) : (
+                  )}
+                  <a href={`/admin/novels/chapters/edit?id=${ch.id}`} class="p-2 rounded-lg bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Edit Chapter">
+                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          ))}
+          {allChapters.length === 0 && (
             <tr>
-              <td colspan="5" class="px-6 py-16 text-center">
-                <div class="flex flex-col items-center gap-2 opacity-30 text-zinc-400">
-                    <i data-lucide="layers" class="w-8 h-8"></i>
-                    <p class="text-xs font-mono uppercase tracking-widest">Belum ada bab yang diunggah</p>
+              <td colspan="6" class="px-6 py-12 text-center text-sm text-[#98A2B3]">
+                <div class="flex flex-col items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-[#101828] border border-[#344054] flex items-center justify-center">
+                    <i data-lucide="search" class="w-5 h-5 text-[#344054]"></i>
+                  </div>
+                  <p>No chapters found for this novel.</p>
                 </div>
               </td>
             </tr>
@@ -136,57 +146,11 @@ if (novelError || !novel) {
         </tbody>
       </table>
     </div>
+    {allChapters.length > 0 && (
+      <div class="px-6 py-4 border-t border-[#344054] flex items-center justify-between bg-[#101828]">
+        <span class="text-sm text-[#98A2B3]">Showing {allChapters.length} chapters</span>
+      </div>
+    )}
   </div>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const selectAll = document.getElementById('selectAll') as HTMLInputElement;
-      const rowCheckboxes = document.querySelectorAll('.rowCheckbox') as NodeListOf<HTMLInputElement>;
-      const bulkDeleteContainer = document.getElementById('bulkDeleteContainer');
-      const selectedCount = document.getElementById('selectedCount');
-      const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
-      const bulkDeleteForm = document.getElementById('bulkDeleteForm') as HTMLFormElement;
-
-      function updateUI() {
-        const checked = document.querySelectorAll('.rowCheckbox:checked').length;
-        if (checked > 0) {
-          bulkDeleteContainer?.classList.remove('hidden');
-          bulkDeleteContainer?.classList.add('flex');
-          if (selectedCount) selectedCount.textContent = `${checked} terpilih`;
-        } else {
-          bulkDeleteContainer?.classList.add('hidden');
-          bulkDeleteContainer?.classList.remove('flex');
-        }
-        if (selectAll) selectAll.checked = checked === rowCheckboxes.length && checked > 0;
-      }
-
-      selectAll?.addEventListener('change', (e) => {
-        rowCheckboxes.forEach(cb => cb.checked = (e.target as HTMLInputElement).checked);
-        updateUI();
-      });
-
-      rowCheckboxes.forEach(cb => cb.addEventListener('change', updateUI));
-
-      bulkDeleteBtn?.addEventListener('click', () => {
-        const checkedBoxes = document.querySelectorAll('.rowCheckbox:checked') as NodeListOf<HTMLInputElement>;
-        if (checkedBoxes.length === 0) return;
-        
-        if (!confirm(`Hapus ${checkedBoxes.length} bab terpilih secara permanen?`)) return;
-        
-        // Remove old inputs
-        bulkDeleteForm.querySelectorAll('input[name="ids"]').forEach(el => el.remove());
-        
-        // Add checked inputs
-        checkedBoxes.forEach(cb => {
-          const input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = 'ids';
-          input.value = cb.value;
-          bulkDeleteForm.appendChild(input);
-        });
-        
-        bulkDeleteForm.submit();
-      });
-    });
-  </script>
 </AdminLayout>

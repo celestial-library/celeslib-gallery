@@ -44,6 +44,34 @@ async function syncNovelStats(novelId: string) {
   }
 }
 
+// GET: Ambil Daftar Bab (TOC)
+export const GET: APIRoute = async ({ request }) => {
+  const url = new URL(request.url);
+  const novelId = url.searchParams.get('novelId');
+
+  if (!novelId) {
+    return new Response(JSON.stringify({ error: 'Parameter novelId diperlukan' }), { status: 400 });
+  }
+
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('chapters')
+      .select('id, chapter_number, title, volume')
+      .eq('novel_id', novelId)
+      .eq('status', 'published')
+      .order('chapter_number', { ascending: true });
+
+    if (error) throw new Error(error.message);
+
+    return new Response(JSON.stringify(data), { status: 200, headers: {
+      'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800'
+    }});
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Internal Server Error';
+    return new Response(JSON.stringify({ error: message }), { status: 500 });
+  }
+};
+
 // POST: Tambah Bab Baru
 export const POST: APIRoute = async ({ request, locals }) => {
   const auth = locals.auth();
@@ -58,7 +86,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const content = formData.get('content')?.toString()?.trim();
     const chapter_number = parseFloat(formData.get('chapter_number')?.toString() || '0');
     const volume = formData.get('volume')?.toString() || null;
-    const status = formData.get('status')?.toString() || 'draft';
+    let status = formData.get('status')?.toString() || 'draft';
+    if (status === 'pending') status = 'published';
     const redirect_url = formData.get('redirect_url')?.toString();
 
     if (!novel_id || !title || !content) {
@@ -114,7 +143,8 @@ export const PUT: APIRoute = async ({ request, locals }) => {
     const content = formData.get('content')?.toString()?.trim();
     const chapter_number = parseFloat(formData.get('chapter_number')?.toString() || '0');
     const volume = formData.get('volume')?.toString() || null;
-    const status = formData.get('status')?.toString() || 'draft';
+    let status = formData.get('status')?.toString() || 'draft';
+    if (status === 'pending') status = 'published';
     const redirect_url = formData.get('redirect_url')?.toString();
 
     if (!chapter_id || !title || !content) {

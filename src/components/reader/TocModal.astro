@@ -5,10 +5,10 @@ import { X } from "lucide";
 interface Props {
   currentChapterId: string;
   novelTitle: string;
-  allChapters: { id: string; chapter_number: number; title: string; }[] | null | undefined;
+  novelId: string;
 }
 
-const { currentChapterId, novelTitle, allChapters } = Astro.props;
+const { currentChapterId, novelTitle, novelId } = Astro.props;
 ---
 
 <div
@@ -56,32 +56,14 @@ const { currentChapterId, novelTitle, allChapters } = Astro.props;
       class="p-4 overflow-y-auto flex-1 custom-scrollbar scroll-smooth"
       id="tocListContainer"
     >
-      <div class="flex flex-col gap-2">
-        {
-          allChapters?.map((c) => (
-            <a
-              href={`/read/${c.id}`}
-              id={`toc-chapter-${c.id}`}
-              class={`toc-item p-4 rounded-lg flex items-center gap-4 transition ${c.id === currentChapterId ? "bg-indigo-600/10 border border-indigo-500/30" : "bg-zinc-50 dark:bg-black/40 hover:bg-zinc-200 dark:hover:bg-zinc-900 border border-black/5 dark:border-transparent hover:border-black/10 dark:hover:border-white/5"}`}
-            >
-              <span
-                class={`toc-number font-black text-xl w-10 text-center ${c.id === currentChapterId ? "text-indigo-500" : "text-zinc-400 dark:text-zinc-600"}`}
-              >
-                {c.chapter_number}
-              </span>
-              <span
-                class={`toc-title font-medium line-clamp-2 leading-snug ${c.id === currentChapterId ? "text-black dark:text-white" : "text-zinc-600 dark:text-zinc-400"}`}
-              >
-                {c.title}
-              </span>
-              {c.id === currentChapterId && (
-                <div class="ml-auto flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-                </div>
-              )}
-            </a>
-          ))
-        }
+      <div class="flex flex-col gap-2" id="tocChaptersList" data-novel-id={novelId} data-current-chapter-id={currentChapterId}>
+        <div id="tocLoadingSkeleton" class="flex flex-col gap-4 p-4 items-center justify-center text-zinc-500 py-10">
+          <svg class="animate-spin h-8 w-8 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="text-sm font-medium">Memuat Daftar Isi...</span>
+        </div>
       </div>
     </div>
   </div>
@@ -101,12 +83,72 @@ const { currentChapterId, novelTitle, allChapters } = Astro.props;
     const searchInput = document.getElementById("tocSearchInput") as HTMLInputElement | null;
     const listContainer = document.getElementById("tocListContainer");
 
+    let hasFetched = false;
+
+    async function fetchChapters() {
+      const listElement = document.getElementById("tocChaptersList");
+      if (!listElement || hasFetched) return;
+      
+      const novelId = listElement.dataset.novelId;
+      const currentChapterId = listElement.dataset.currentChapterId;
+      if (!novelId) return;
+
+      try {
+        const res = await fetch(`/api/chapters?novelId=${novelId}`);
+        if (!res.ok) throw new Error("Gagal mengambil data");
+        const chapters = await res.json();
+        
+        // Buat HTML string
+        let html = "";
+        if (Array.isArray(chapters)) {
+          chapters.forEach((c) => {
+            const isActive = c.id === currentChapterId;
+          const bgClass = isActive 
+            ? "bg-indigo-600/10 border border-indigo-500/30" 
+            : "bg-zinc-50 dark:bg-black/40 hover:bg-zinc-200 dark:hover:bg-zinc-900 border border-black/5 dark:border-transparent hover:border-black/10 dark:hover:border-white/5";
+          const numberColor = isActive ? "text-indigo-500" : "text-zinc-400 dark:text-zinc-600";
+          const titleColor = isActive ? "text-black dark:text-white" : "text-zinc-600 dark:text-zinc-400";
+          const indicator = isActive 
+            ? `<div class="ml-auto flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span></div>`
+            : "";
+
+          html += `
+            <a
+              href="/read/${c.id}"
+              id="toc-chapter-${c.id}"
+              class="toc-item p-4 rounded-lg flex items-center gap-4 transition ${bgClass}"
+            >
+              <span class="toc-number font-black text-xl w-10 text-center ${numberColor}">${c.chapter_number}</span>
+              <span class="toc-title font-medium line-clamp-2 leading-snug ${titleColor}">${c.title}</span>
+              ${indicator}
+            </a>
+          `;
+          });
+        }
+        
+        listElement.innerHTML = html;
+        hasFetched = true;
+        
+        // Auto-scroll TOC
+        const currentItem = document.getElementById(`toc-chapter-${currentChapterId}`);
+        if (currentItem) {
+          currentItem.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      } catch (err) {
+        console.error(err);
+        listElement.innerHTML = `<div class="p-4 text-center text-red-500 text-sm">Gagal memuat daftar isi. Silakan coba lagi.</div>`;
+      }
+    }
+
     function openModal(modal: HTMLElement | null, content: HTMLElement | null) {
       if (!modal || !content) return;
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       document.body.style.overflow = "hidden";
       tocMorph?.morphTo(X, "bouncy");
+      
+      // Fetch data asinkron
+      fetchChapters();
       
       // Reset search on open
       if (searchInput) {
@@ -119,13 +161,6 @@ const { currentChapterId, novelTitle, allChapters } = Astro.props;
         modal.classList.remove("opacity-0");
         content.classList.remove("scale-95");
         content.classList.add("scale-100");
-
-        // Auto-scroll TOC
-        if (modal === tocModal) {
-          const currentItem = document.getElementById(`toc-chapter-${currentChapterId}`);
-          if (currentItem)
-            currentItem.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
         
         if (searchInput) searchInput.focus();
       }, 10);

@@ -19,180 +19,146 @@ const { data: novels } = await supabaseAdmin
   .from('novels')
   .select('*, profiles(username)')
   .order('created_at', { ascending: false });
+
+const allNovels = novels || [];
 ---
 
-<AdminLayout title="Manajemen Novel" activePage="novels">
-  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-    <div>
-      <div class="flex items-center gap-2 mb-1">
-        <span class="w-2 h-2 rounded-sm bg-indigo-500"></span>
-        <span class="text-xs font-mono text-zinc-400 uppercase tracking-widest">Katalog Admin</span>
+<AdminLayout title="Novels" activePage="novels">
+  
+  <!-- Page Header -->
+  <header class="mb-8">
+    <nav class="flex items-center gap-2 text-sm font-medium text-[#98A2B3] mb-4">
+      <a href="/admin" class="hover:text-white transition">Admin</a>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-[#344054]"></i>
+      <span class="text-white">Novels</span>
+    </nav>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-semibold text-white tracking-tight">Novels Management</h1>
+        <p class="text-sm text-[#98A2B3] mt-1">Manage all novels, view chapters, and edit metadata.</p>
       </div>
-      <h1 class="text-3xl font-black text-white tracking-tight">Manajemen Novel</h1>
+      <div class="flex items-center gap-3">
+        <a href="/admin/novels/create" class="bg-white text-gray-900 hover:bg-gray-100 px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add Novel
+        </a>
+      </div>
     </div>
-    <a href="/admin/novels/create" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 shadow-sm">
-      <i data-lucide="plus" class="w-4 h-4"></i> Tambah Novel
-    </a>
+  </header>
+
+  <!-- Table Toolbar -->
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+    <div class="relative w-full sm:w-80">
+      <i data-lucide="search" class="w-4 h-4 text-[#98A2B3] absolute left-3 top-1/2 -translate-y-1/2"></i>
+      <input type="text" id="localSearch" placeholder="Search novels..." class="w-full bg-[#101828] border border-[#344054] rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition placeholder:text-[#98A2B3]" />
+    </div>
+    <button class="bg-[#101828] border border-[#344054] text-[#EAECF0] hover:bg-[#1D2939] px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+      <i data-lucide="filter" class="w-4 h-4"></i> Filters
+    </button>
   </div>
 
-  <div class="bg-[#121214] border border-white/5 rounded-xl overflow-hidden relative">
-    
-    <!-- Bulk Delete Toolbar -->
-    <div id="bulkDeleteContainer" class="hidden absolute top-0 left-0 right-0 h-11.25 bg-indigo-900/90 backdrop-blur-sm z-10 items-center justify-between px-5 border-b border-white/10">
-      <div class="flex items-center gap-3">
-        <span id="selectedCount" class="text-xs font-bold text-white font-mono tracking-widest uppercase">0 terpilih</span>
-      </div>
-      <form id="bulkDeleteForm" action="/admin/novels/delete" method="POST" class="flex items-center">
-        <button type="button" id="bulkDeleteBtn" class="bg-red-500/20 hover:bg-red-500/40 text-red-300 hover:text-red-100 border border-red-500/30 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer">
-          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Terpilih
-        </button>
-      </form>
-    </div>
-
+  <!-- Table Container -->
+  <div class="bg-[#1D2939] border border-[#344054] rounded-xl shadow-sm overflow-hidden flex flex-col">
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-sm text-zinc-300">
-        <thead class="bg-black/40 text-zinc-500 font-mono text-[10px] tracking-widest uppercase border-b border-white/5">
-          <tr>
-            <th class="px-5 py-3.5 w-12 text-center">
-              <input type="checkbox" id="selectAll" class="rounded-sm border-white/10 bg-black/20 text-indigo-500 focus:ring-indigo-500/30 cursor-pointer" />
-            </th>
-            <th class="px-5 py-3.5 w-20">Cover</th>
-            <th class="px-5 py-3.5">Info Novel</th>
-            <th class="px-5 py-3.5 text-center">Status</th>
-            <th class="px-5 py-3.5 text-center">Author</th>
-            <th class="px-5 py-3.5 text-right">Aksi</th>
+      <table class="w-full text-left border-collapse min-w-[800px]">
+        <thead>
+          <tr class="bg-[#101828] border-b border-[#344054]">
+            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Novel Name</th>
+            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Author</th>
+            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Date Added</th>
+            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider text-right">Actions</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-white/5">
-            {novels?.map((n) => (
-                <tr class="hover:bg-white/2 transition group">
-                <td class="px-5 py-3 text-center">
-                  <input type="checkbox" value={n.id} class="rowCheckbox rounded-sm border-white/10 bg-black/20 text-indigo-500 focus:ring-indigo-500/30 cursor-pointer" />
-                </td>
-                <td class="px-5 py-3 w-16">
-                    <div class="w-10 h-14 bg-zinc-900 rounded-sm overflow-hidden border border-white/10 flex items-center justify-center">
+        <tbody class="divide-y divide-[#344054]">
+          {allNovels.map(n => (
+            <tr class="searchable-row hover:bg-white/[0.02] transition">
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-14 rounded-md bg-[#101828] border border-[#344054] overflow-hidden shrink-0 flex items-center justify-center">
                     {n.cover_url ? (
-                        <img 
-                        src={n.cover_url} 
-                        alt="" 
-                        class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                        />
+                      <img src={n.cover_url} class="w-full h-full object-cover" alt={n.title} />
                     ) : (
-                        <div class="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-700">
-                          <i data-lucide="image" class="w-4 h-4"></i>
-                        </div>
+                      <i data-lucide="image" class="w-5 h-5 text-[#98A2B3]"></i>
                     )}
-                    </div>
-                </td>
-
-                <td class="px-5 py-3">
-                    <div class="flex flex-col">
-                    <p class="font-bold text-zinc-100 group-hover:text-indigo-400 transition-colors leading-snug text-sm tracking-tight line-clamp-1">
-                        {n.title}
-                    </p>
-                    <span class="text-[9px] text-zinc-500 font-mono mt-0.5 uppercase tracking-wider">
-                        ID-{n.id.slice(0,8)}
-                    </span>
-                    </div>
-                </td>
-
-                <td class="px-5 py-3">
-                    <div class="flex justify-center">
-                    <span class={`text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm border ${
-                        n.status === 'ongoing' ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' : 
-                        n.status === 'completed' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 
-                        n.status === 'rejected' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
-                        'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                    }`}>
-                        {n.status}
-                    </span>
-                    </div>
-                </td>
-
-                <td class="px-5 py-3 text-center">
-                    <span class="text-xs font-medium text-zinc-400 group-hover:text-zinc-200 transition-colors">
-                    {n.author_name_override || `@${n.profiles?.username || 'anon'}`}
-                    </span>
-                </td>
-
-                <td class="px-5 py-3">
-                    <div class="flex justify-end items-center gap-1.5">
-                    <a href={`/admin/novels/chapters?novel_id=${n.id}`} 
-                        class="p-2 bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white rounded-lg transition border border-white/5"
-                        title="Manajemen Chapters">
-                        <i data-lucide="list" class="w-3.5 h-3.5"></i>
-                    </a>
-
-                    <a href={`/admin/novels/edit?id=${n.id}`} 
-                        class="p-2 bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white rounded-lg transition border border-white/5"
-                        title="Edit Novel">
-                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-                    </a>
-
-                    <form action="/admin/novels/delete" method="POST" onsubmit="return confirm('Hapus novel ini secara permanen?')">
-                        <input type="hidden" name="id" value={n.id} />
-                        <button type="submit" class="p-2 bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 rounded-lg transition border border-white/5 cursor-pointer" title="Hapus Novel">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </form>
-                    </div>
-                </td>
-                </tr>
-            ))}
-            </tbody>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-white truncate max-w-xs">{n.title}</p>
+                    <p class="text-xs text-[#98A2B3] font-mono mt-0.5">ID: {n.id.slice(0,8)}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-[#EAECF0]">
+                {n.author_name_override || `@${n.profiles?.username || 'anon'}`}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border ${
+                  n.status === 'completed' 
+                  ? 'bg-[#101828] text-[#EAECF0] border-[#344054]' 
+                  : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                }`}>
+                  <span class={`w-1.5 h-1.5 rounded-full ${n.status === 'completed' ? 'bg-[#98A2B3]' : 'bg-emerald-400'}`}></span>
+                  {n.status.charAt(0).toUpperCase() + n.status.slice(1)}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-[#98A2B3]">
+                {new Date(n.created_at || "").toLocaleDateString("en-US", { month: 'short', day: 'numeric', year: 'numeric' })}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <div class="flex items-center justify-end gap-2">
+                  <a href={`/admin/novels/chapters?novel_id=${n.id}`} class="p-2 rounded-lg bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Manage Chapters">
+                    <i data-lucide="list" class="w-4 h-4"></i>
+                  </a>
+                  <a href={`/admin/novels/edit?id=${n.id}`} class="p-2 rounded-lg bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Edit Novel">
+                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          ))}
+          {allNovels.length === 0 && (
+            <tr>
+              <td colspan="5" class="px-6 py-12 text-center text-sm text-[#98A2B3]">
+                <div class="flex flex-col items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-[#101828] border border-[#344054] flex items-center justify-center">
+                    <i data-lucide="search" class="w-5 h-5 text-[#344054]"></i>
+                  </div>
+                  <p>No novels found in the system.</p>
+                </div>
+              </td>
+            </tr>
+          )}
+        </tbody>
       </table>
     </div>
+    {allNovels.length > 0 && (
+      <div class="px-6 py-4 border-t border-[#344054] flex items-center justify-between bg-[#101828]">
+        <span class="text-sm text-[#98A2B3]">Showing {allNovels.length} results</span>
+        <div class="flex items-center gap-2">
+          <button class="px-3 py-1.5 text-sm font-medium text-[#EAECF0] bg-[#1D2939] border border-[#344054] rounded-lg opacity-50 cursor-not-allowed">Previous</button>
+          <button class="px-3 py-1.5 text-sm font-medium text-[#EAECF0] bg-[#1D2939] border border-[#344054] rounded-lg opacity-50 cursor-not-allowed">Next</button>
+        </div>
+      </div>
+    )}
   </div>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const selectAll = document.getElementById('selectAll') as HTMLInputElement;
-      const rowCheckboxes = document.querySelectorAll('.rowCheckbox') as NodeListOf<HTMLInputElement>;
-      const bulkDeleteContainer = document.getElementById('bulkDeleteContainer');
-      const selectedCount = document.getElementById('selectedCount');
-      const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
-      const bulkDeleteForm = document.getElementById('bulkDeleteForm') as HTMLFormElement;
+  <script is:inline>
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('localSearch');
+      const rows = document.querySelectorAll('.searchable-row');
 
-      function updateUI() {
-        const checked = document.querySelectorAll('.rowCheckbox:checked').length;
-        if (checked > 0) {
-          bulkDeleteContainer?.classList.remove('hidden');
-          bulkDeleteContainer?.classList.add('flex');
-          if (selectedCount) selectedCount.textContent = `${checked} terpilih`;
-        } else {
-          bulkDeleteContainer?.classList.add('hidden');
-          bulkDeleteContainer?.classList.remove('flex');
-        }
-        if (selectAll) selectAll.checked = checked === rowCheckboxes.length && checked > 0;
-      }
-
-      selectAll?.addEventListener('change', (e) => {
-        rowCheckboxes.forEach(cb => cb.checked = (e.target as HTMLInputElement).checked);
-        updateUI();
-      });
-
-      rowCheckboxes.forEach(cb => cb.addEventListener('change', updateUI));
-
-      bulkDeleteBtn?.addEventListener('click', () => {
-        const checkedBoxes = document.querySelectorAll('.rowCheckbox:checked') as NodeListOf<HTMLInputElement>;
-        if (checkedBoxes.length === 0) return;
-        
-        if (!confirm(`Hapus ${checkedBoxes.length} novel terpilih secara permanen?`)) return;
-        
-        // Remove old inputs
-        bulkDeleteForm.querySelectorAll('input[name="ids"]').forEach(el => el.remove());
-        
-        // Add checked inputs
-        checkedBoxes.forEach(cb => {
-          const input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = 'ids';
-          input.value = cb.value;
-          bulkDeleteForm.appendChild(input);
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          const query = e.target.value.toLowerCase();
+          rows.forEach(row => {
+            const textContent = row.textContent.toLowerCase();
+            if (textContent.includes(query)) {
+              row.style.display = '';
+            } else {
+              row.style.display = 'none';
+            }
+          });
         });
-        
-        bulkDeleteForm.submit();
-      });
+      }
     });
   </script>
 </AdminLayout>

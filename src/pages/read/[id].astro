@@ -38,8 +38,8 @@ const { data: chapter, error } = await supabase
 
 if (error || !chapter) return Astro.redirect("/404");
 
-// 3. PARALLEL FETCH: Prev/Next Chapters (LIMIT 1) + TOC + Comments
-const [prevResult, nextResult, tocResult, commentsResult, notesResult] = await Promise.all([
+// 3. PARALLEL FETCH: Prev/Next Chapters (LIMIT 1) + Comments
+const [prevResult, nextResult, commentsResult, notesResult] = await Promise.all([
   // Previous chapter (1 row only)
   supabase
     .from("chapters")
@@ -60,13 +60,6 @@ const [prevResult, nextResult, tocResult, commentsResult, notesResult] = await P
     .order("chapter_number", { ascending: true })
     .limit(1)
     .single(),
-  // TOC: lightweight list for modal (still needed)
-  supabase
-    .from("chapters")
-    .select("id, chapter_number, title, volume")
-    .eq("novel_id", chapter.novels.id)
-    .eq("status", "published")
-    .order("chapter_number", { ascending: true }),
   // Comments
   supabase
     .from("comments")
@@ -81,7 +74,6 @@ const [prevResult, nextResult, tocResult, commentsResult, notesResult] = await P
     .eq("chapter_id", id)
 ]);
 
-const allChapters = tocResult.data || [];
 const chapterComments = (commentsResult.data || []) as Comment[];
 const translatorNotes = notesResult.data || [];
 
@@ -266,7 +258,7 @@ const nextChapter = nextResult.data || null;
     }
   </Fragment>
 
-  <TocModal currentChapterId={id || ""} novelTitle={chapter.novels.title} allChapters={allChapters} />
+  <TocModal currentChapterId={id || ""} novelTitle={chapter.novels.title} novelId={chapter.novels.id} />
 
   <div
     class="max-w-3xl mx-auto mt-6 mb-8 text-center reader-border border-b border-black/5 dark:border-white/5 pb-8 px-4 md:px-0 reader-header transition-colors flex flex-col items-center justify-center gap-2"
@@ -371,62 +363,76 @@ const nextChapter = nextResult.data || null;
   <div id="translator-notes-data" data-notes={JSON.stringify(translatorNotes)} style="display: none;"></div>
 
   <script>
-    import tippy from 'tippy.js';
-    import 'tippy.js/dist/tippy.css';
-    import 'tippy.js/animations/scale.css';
-    import 'tippy.js/themes/light.css';
-
-    function initTippy() {
+    async function initTippy() {
       const article = document.getElementById("reader-article");
       if (!article) return;
       
       const notesDataElement = document.getElementById("translator-notes-data");
       if (!notesDataElement) return;
       
-      let translatorNotes = [];
-      try {
-        translatorNotes = JSON.parse(notesDataElement.dataset.notes || "[]");
-      } catch(e) {
-        console.error("Failed to parse translator notes", e);
-      }
-
       const links = article.querySelectorAll("a[href^='#']");
-      links.forEach((link) => {
-        // Prevent duplicate initialization if astro:page-load fires
-        // @ts-ignore
-        if (link._tippy) return;
+      if (links.length === 0) return; // Tidak ada footnote, jangan load tippy
 
-        // Extract everything after the '#' symbol
-        const hrefVal = link.getAttribute("href");
-        if (!hrefVal) return;
-        const refId = hrefVal.substring(1);
-        
-        // Find matching note
-        // @ts-ignore
-        const note = translatorNotes.find((n) => n.ref_id === refId);
-        if (note) {
-          // Add Tailwind classes for styling (fallback if global CSS is overriden)
-          link.classList.add("footnote-link");
-          
-          tippy(link, {
-            content: note.note_text,
-            animation: 'scale',
-            placement: 'top',
-            theme: 'light',
-            arrow: true,
-            interactive: true,
-            allowHTML: true,
-            maxWidth: 350,
-            offset: [0, 8], // Jauhkan bubble 8px dari teks cite
-            trigger: 'mouseenter click focus', // trigger on hover or click (mobile)
-            hideOnClick: 'toggle' // allows tapping on mobile to hide it
-          });
-          link.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          });
+      try {
+        // Dynamic imports HANYA jika ada elemen footnote
+        const tippyModule = await import('tippy.js');
+        const tippy = tippyModule.default || tippyModule;
+        await import('tippy.js/dist/tippy.css');
+        await import('tippy.js/animations/scale.css');
+        await import('tippy.js/themes/light.css');
+
+        let translatorNotes = [];
+        try {
+          translatorNotes = JSON.parse(notesDataElement.dataset.notes || "[]");
+        } catch(e) {
+          console.error("Failed to parse translator notes", e);
         }
-      });
+
+        links.forEach((link) => {
+          // Prevent duplicate initialization if astro:page-load fires
+          // @ts-ignore
+          if (link._tippy) return;
+
+          // Extract everything after the '#' symbol
+          const hrefVal = link.getAttribute("href");
+          if (!hrefVal) return;
+          const refId = hrefVal.substring(1);
+          
+          // Find matching note
+          // @ts-ignore
+          const note = translatorNotes.find((n) => n.ref_id === refId);
+          if (note) {
+            // Add Tailwind classes for styling (fallback if global CSS is overriden)
+            link.classList.add("footnote-link");
+            
+            tippy(link, {
+              content: note.note_text,
+              animation: 'scale',
+              placement: 'top',
+              theme: 'light',
+              arrow: true,
+              interactive: true,
+              allowHTML: true,
+              maxWidth: 350,
+              offset: [0, 8], // Jauhkan bubble 8px dari teks cite
+              trigger: 'mouseenter click focus', // trigger on hover or click (mobile)
+              hideOnClick: 'toggle', // allows tapping on mobile to hide it
+              onShow(instance) {
+                document.body.setAttribute('data-tippy-active', 'true');
+              },
+              onHidden(instance) {
+                setTimeout(() => document.body.removeAttribute('data-tippy-active'), 50);
+              }
+            });
+            link.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            });
+          }
+        });
+      } catch (err) {
+        console.error("Failed to load Tippy.js dynamically", err);
+      }
     }
 
     // Execute immediately on page load
@@ -594,7 +600,9 @@ const nextChapter = nextResult.data || null;
         target.closest("#readingNavbar") ||
         target.closest("#floatingNavContainer") ||
         target.closest("#tocModal") ||
-        target.closest("#globalSettingsModal")
+        target.closest("#globalSettingsModal") ||
+        target.closest("[data-tippy-root]") ||
+        document.body.getAttribute('data-tippy-active') === 'true'
       ) {
         return;
       }
@@ -629,6 +637,46 @@ const nextChapter = nextResult.data || null;
         }
       }
     });
+
+    // LOGIKA BOOKMARK SCROLL POSITION
+    // ==========================================
+    const match = window.location.pathname.match(/\/read\/([^/?#]+)/);
+    if (match) {
+      const chapterId = match[1];
+      const scrollKey = `celeslib_scroll_${chapterId}`;
+
+      // 1. Restore scroll position
+      const savedScroll = localStorage.getItem(scrollKey);
+      if (savedScroll) {
+        const pos = parseInt(savedScroll, 10);
+        if (!isNaN(pos) && pos > 0) {
+          // Delay sedikit agar DOM dan styling selesai dimuat
+          setTimeout(() => {
+            window.scrollTo({ top: pos, behavior: "smooth" });
+          }, 150);
+        }
+      }
+
+      // 2. Simpan posisi scroll dengan debounce (500ms)
+      // @ts-ignore
+      if (window._celeslibScrollHandler) {
+        // @ts-ignore
+        window.removeEventListener("scroll", window._celeslibScrollHandler);
+      }
+
+      let timeoutId: any;
+      const handleScroll = () => {
+        if (timeoutId) clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+          const scrollPos = window.scrollY || document.documentElement.scrollTop;
+          localStorage.setItem(scrollKey, scrollPos.toString());
+        }, 500);
+      };
+
+      // @ts-ignore
+      window._celeslibScrollHandler = handleScroll;
+      window.addEventListener("scroll", handleScroll, { passive: true });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", initReaderControls);

@@ -45,7 +45,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         banner_url,
         author_name_override,
         tags,
-        status: 'pending' // WAJIB 'pending' agar melewati meja admin dulu
+        status: 'ongoing' // Bypass admin approval
       })
       .select()
       .single();
@@ -60,7 +60,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return new Response(JSON.stringify({ 
       success: true, 
       message: 'Novel berhasil diajukan untuk review!',
-      redirect: '/author' 
+      redirect: '/admin/novels' 
     }), { status: 200 });
 
   } catch (err: unknown) {

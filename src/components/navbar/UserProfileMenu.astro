@@ -13,7 +13,6 @@ const avatarUrl = user?.imageUrl;
 const initial = username.charAt(0).toUpperCase();
 
 const isAdmin = role === 'admin';
-const isAuthor = role === 'author' || role === 'admin';
 ---
 
 <div class="relative inline-flex items-center shrink-0" id="user-profile-menu-container">
@@ -78,15 +77,7 @@ const isAuthor = role === 'author' || role === 'admin';
         My Library
       </a>
 
-      {isAuthor && (
-        <a 
-          href="/author" 
-          class="block px-4 py-2 text-xs md:text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition"
-          role="menuitem"
-        >
-          Studio Author
-        </a>
-      )}
+
 
       {isAdmin && (
         <a 

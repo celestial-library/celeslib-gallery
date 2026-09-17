@@ -39,39 +39,8 @@ let userRole = 'reader';
 
 if (auth?.userId && user) {
   const userEmail = user.emailAddresses[0]?.emailAddress;
-  
-  const adminEmails = [
-    "azzilmi089@gmail.com", 
-    "whisemart@gmail.com", 
-    "jusufherlamb@gmail.com"
-  ];
-
-  // 1. CEK DATA LAMA: Ambil role user saat ini dari database
-  const { data: existingProfile } = await supabaseAdmin
-    .from('profiles')
-    .select('role')
-    .eq('id', auth.userId)
-    .maybeSingle(); // Pakai maybeSingle agar tidak error jika user baru
-
-  // 2. PERTAHANKAN ROLE: 
-  // Jika role sudah ada (misal diubah manual jadi 'author'), gunakan itu.
-  // Jika kosong (user baru), berikan role otomatis (admin/reader).
-  const roleToSet = existingProfile?.role 
-    ? existingProfile.role 
-    : (adminEmails.includes(userEmail) ? 'admin' : 'reader');
-  userRole = roleToSet;
-
-  // 3. SINKRONISASI AMAN (menggunakan admin client agar bypass RLS)
-  const { error } = await supabaseAdmin
-    .from('profiles')
-    .upsert({
-      id: auth.userId,
-      username: user.username || user.firstName || 'Reader',
-      avatar_url: user.imageUrl,
-      role: roleToSet 
-    }, { onConflict: 'id' });
-    
-  if (error) console.error("Database Sync Error:", error.message);
+  const adminEmails = ["azzilmi089@gmail.com", "whisemart@gmail.com", "jusufherlamb@gmail.com"];
+  userRole = adminEmails.includes(userEmail) ? 'admin' : 'reader';
 }
 
 ---
@@ -80,6 +49,223 @@ if (auth?.userId && user) {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
+    
+    <script is:inline>
+      // ==========================================
+      // THEME
+      // ==========================================
+      function getSystemTheme() {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'theme-dark' : 'theme-light';
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.classList.remove('dark', 'theme-sepia');
+        if (document.body) {
+          document.body.style.backgroundColor = '';
+          document.body.style.color = '';
+        }
+        
+        let activeTheme = theme;
+        if (theme === 'theme-system') {
+          activeTheme = getSystemTheme();
+        }
+
+        if (activeTheme === 'theme-dark') {
+          document.documentElement.classList.add('dark');
+        } else if (activeTheme === 'theme-sepia') {
+          document.documentElement.classList.add('theme-sepia');
+          if (document.body) {
+            document.body.style.backgroundColor = '#f4ecd8';
+            document.body.style.color = '#5b4636';
+          }
+        }
+      }
+
+      // Initialize themes immediately to prevent FOUC
+      let currentGlobalTheme = localStorage.getItem('global_theme');
+      if (!currentGlobalTheme) {
+        currentGlobalTheme = localStorage.getItem('reader_theme') || 'theme-dark';
+        localStorage.setItem('global_theme', currentGlobalTheme);
+      }
+      applyTheme(currentGlobalTheme);
+
+      window.setGlobalTheme = function(themeClass) {
+        localStorage.setItem('global_theme', themeClass);
+        if(themeClass !== 'theme-system') localStorage.setItem('reader_theme', themeClass);
+        applyTheme(themeClass);
+        highlightActiveButtons();
+      };
+
+      // ==========================================
+      // FONT FAMILY
+      // ==========================================
+      window.setGlobalFont = function(fontClass) {
+        localStorage.setItem('reader_font_family', fontClass);
+        applyFontSettings();
+        highlightActiveButtons();
+      };
+
+      // ==========================================
+      // FONT SIZE (step-based A-/A+)
+      // ==========================================
+      const FONT_SIZES = ['font-size-sm', 'font-size-md', 'font-size-lg'];
+      const FONT_SIZE_LABELS = { 'font-size-sm': 'Kecil', 'font-size-md': 'Sedang', 'font-size-lg': 'Besar' };
+
+      window.stepFontSize = function(direction) {
+        const current = localStorage.getItem('reader_font_size') || 'font-size-md';
+        let idx = FONT_SIZES.indexOf(current);
+        idx = Math.max(0, Math.min(FONT_SIZES.length - 1, idx + direction));
+        localStorage.setItem('reader_font_size', FONT_SIZES[idx]);
+        applyFontSettings();
+        updateFontSizeLabel();
+      };
+
+      function updateFontSizeLabel() {
+        const label = document.getElementById('fontSizeLabel');
+        if (!label) return;
+        const current = localStorage.getItem('reader_font_size') || 'font-size-md';
+        label.textContent = FONT_SIZE_LABELS[current] || 'Sedang';
+      }
+
+      // ==========================================
+      // APPLY FONT SETTINGS TO READER ARTICLE
+      // ==========================================
+      function applyFontSettings() {
+        const article = document.getElementById('reader-article');
+        if (!article) return;
+
+        const fontFamily = localStorage.getItem('reader_font_family') || 'font-family-serif';
+        const fontSize = localStorage.getItem('reader_font_size') || 'font-size-md';
+
+        article.classList.remove('font-family-serif', 'font-family-sans');
+        article.classList.add(fontFamily);
+
+        article.classList.remove('font-size-sm', 'font-size-md', 'font-size-lg');
+        article.classList.add(fontSize);
+      }
+
+      // ==========================================
+      // ACTIVE STATE HIGHLIGHTING
+      // ==========================================
+      function highlightActiveButtons() {
+        const currentTheme = localStorage.getItem('global_theme') || 'theme-dark';
+        const currentFont = localStorage.getItem('reader_font_family') || 'font-family-serif';
+
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          const isActive = btn.dataset.theme === currentTheme;
+          btn.classList.toggle('bg-indigo-600', isActive);
+          btn.classList.toggle('!text-white', isActive);
+          btn.classList.toggle('border-indigo-600', isActive);
+          btn.classList.toggle('shadow-sm', isActive);
+          btn.classList.toggle('bg-zinc-100', !isActive);
+          btn.classList.toggle('dark:bg-zinc-800', !isActive);
+        });
+        document.querySelectorAll('.font-btn').forEach(btn => {
+          const isActive = btn.dataset.font === currentFont;
+          btn.classList.toggle('bg-indigo-600', isActive);
+          btn.classList.toggle('!text-white', isActive);
+          btn.classList.toggle('border-indigo-600', isActive);
+          btn.classList.toggle('shadow-sm', isActive);
+          btn.classList.toggle('bg-zinc-100', !isActive);
+          btn.classList.toggle('dark:bg-zinc-800', !isActive);
+        });
+        updateFontSizeLabel();
+      }
+
+      // ==========================================
+      // SHOW FONT SECTIONS ON READ PAGES
+      // ==========================================
+      function showReaderSections() {
+        const isReadPage = document.body && document.body.dataset.readPage === 'true';
+        const fontSection = document.getElementById('readerFontSection');
+        const sizeSection = document.getElementById('readerSizeSection');
+        
+        if (isReadPage) {
+          if (fontSection) fontSection.classList.remove('hidden');
+          if (sizeSection) sizeSection.classList.remove('hidden');
+        }
+      }
+
+      // ==========================================
+      // SETTINGS MODAL LOGIC
+      // ==========================================
+      document.addEventListener('DOMContentLoaded', () => {
+        // Safe to run body-dependent logic now
+        applyTheme(localStorage.getItem('global_theme') || 'theme-dark');
+        applyFontSettings();
+        showReaderSections();
+        
+        const settingsBtn = document.getElementById('globalSettingsToggleBtn');
+        const settingsModal = document.getElementById('globalSettingsModal');
+        const settingsCloseBtn = document.getElementById('globalSettingsCloseBtn');
+        const settingsModalContent = document.getElementById('globalSettingsModalContent');
+        const gearSvg = document.getElementById('globalSettingsGearSvg');
+
+        function openModal() {
+          if(!settingsModal) return;
+          highlightActiveButtons();
+          settingsModal.classList.remove('hidden');
+          settingsModal.classList.add('flex');
+          if (window.innerWidth < 768) {
+            document.body.style.overflow = 'hidden';
+          }
+          if (gearSvg) {
+            gearSvg.classList.add('rotate-45', 'text-indigo-600', 'dark:text-indigo-400');
+          }
+          setTimeout(() => {
+            settingsModal.classList.remove('opacity-0');
+            if (settingsModalContent) {
+              settingsModalContent.classList.remove('scale-95');
+              settingsModalContent.classList.add('scale-100');
+            }
+          }, 10);
+        }
+
+        function closeModal() {
+          if(!settingsModal) return;
+          settingsModal.classList.add('opacity-0');
+          if (settingsModalContent) {
+            settingsModalContent.classList.remove('scale-100');
+            settingsModalContent.classList.add('scale-95');
+          }
+          if (gearSvg) {
+            gearSvg.classList.remove('rotate-45', 'text-indigo-600', 'dark:text-indigo-400');
+          }
+          document.body.style.overflow = '';
+          setTimeout(() => { 
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex'); 
+          }, 200);
+        }
+
+        function toggleModal(e) {
+          if (e) e.stopPropagation();
+          if(!settingsModal) return;
+          if (settingsModal.classList.contains('hidden')) {
+            openModal();
+          } else {
+            closeModal();
+          }
+        }
+
+        if (settingsBtn) settingsBtn.addEventListener('click', toggleModal);
+        if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeModal);
+        if (settingsModal) settingsModal.addEventListener('click', (e) => { 
+          if (e.target === settingsModal) closeModal(); 
+        });
+        document.addEventListener('keydown', (e) => { 
+          if (e.key === 'Escape' && settingsModal && !settingsModal.classList.contains('hidden')) {
+            closeModal();
+          }
+        });
+
+        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+          if (localStorage.getItem('global_theme') === 'theme-system') {
+            applyTheme('theme-system');
+          }
+        });
+      });
+    </script>
   </head>
   <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen transition-colors duration-300" data-read-page={hideGlobalNav ? "true" : "false"}>
     {!hideGlobalNav && (
@@ -208,220 +394,7 @@ if (auth?.userId && user) {
       </div>
     </div>
 
-    <script is:inline>
-      // ==========================================
-      // THEME
-      // ==========================================
-      function getSystemTheme() {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'theme-dark' : 'theme-light';
-      }
 
-      function applyTheme(theme) {
-        document.documentElement.classList.remove('dark', 'theme-sepia');
-        document.body.style.backgroundColor = '';
-        document.body.style.color = '';
-        
-        let activeTheme = theme;
-        if (theme === 'theme-system') {
-          activeTheme = getSystemTheme();
-        }
-
-        if (activeTheme === 'theme-dark') {
-          document.documentElement.classList.add('dark');
-        } else if (activeTheme === 'theme-sepia') {
-          document.documentElement.classList.add('theme-sepia');
-          document.body.style.backgroundColor = '#f4ecd8';
-          document.body.style.color = '#5b4636';
-        }
-      }
-
-      // Initialize themes
-      let currentGlobalTheme = localStorage.getItem('global_theme');
-      if (!currentGlobalTheme) {
-        currentGlobalTheme = localStorage.getItem('reader_theme') || 'theme-dark';
-        localStorage.setItem('global_theme', currentGlobalTheme);
-      }
-      applyTheme(currentGlobalTheme);
-
-      window.setGlobalTheme = function(themeClass) {
-        localStorage.setItem('global_theme', themeClass);
-        if(themeClass !== 'theme-system') localStorage.setItem('reader_theme', themeClass);
-        applyTheme(themeClass);
-        highlightActiveButtons();
-      };
-
-      // ==========================================
-      // FONT FAMILY
-      // ==========================================
-      window.setGlobalFont = function(fontClass) {
-        localStorage.setItem('reader_font_family', fontClass);
-        applyFontSettings();
-        highlightActiveButtons();
-      };
-
-      // ==========================================
-      // FONT SIZE (step-based A-/A+)
-      // ==========================================
-      const FONT_SIZES = ['font-size-sm', 'font-size-md', 'font-size-lg'];
-      const FONT_SIZE_LABELS = { 'font-size-sm': 'Kecil', 'font-size-md': 'Sedang', 'font-size-lg': 'Besar' };
-
-      window.stepFontSize = function(direction) {
-        const current = localStorage.getItem('reader_font_size') || 'font-size-md';
-        let idx = FONT_SIZES.indexOf(current);
-        idx = Math.max(0, Math.min(FONT_SIZES.length - 1, idx + direction));
-        localStorage.setItem('reader_font_size', FONT_SIZES[idx]);
-        applyFontSettings();
-        updateFontSizeLabel();
-      };
-
-      function updateFontSizeLabel() {
-        const label = document.getElementById('fontSizeLabel');
-        if (!label) return;
-        const current = localStorage.getItem('reader_font_size') || 'font-size-md';
-        label.textContent = FONT_SIZE_LABELS[current] || 'Sedang';
-      }
-
-      // ==========================================
-      // APPLY FONT SETTINGS TO READER ARTICLE
-      // ==========================================
-      function applyFontSettings() {
-        const article = document.getElementById('reader-article');
-        if (!article) return;
-
-        const fontFamily = localStorage.getItem('reader_font_family') || 'font-family-serif';
-        const fontSize = localStorage.getItem('reader_font_size') || 'font-size-md';
-
-        article.classList.remove('font-family-serif', 'font-family-sans');
-        article.classList.add(fontFamily);
-
-        article.classList.remove('font-size-sm', 'font-size-md', 'font-size-lg');
-        article.classList.add(fontSize);
-      }
-
-      // Apply on page load
-      applyFontSettings();
-
-      // ==========================================
-      // ACTIVE STATE HIGHLIGHTING
-      // ==========================================
-      function highlightActiveButtons() {
-        const currentTheme = localStorage.getItem('global_theme') || 'theme-dark';
-        const currentFont = localStorage.getItem('reader_font_family') || 'font-family-serif';
-
-        document.querySelectorAll('.theme-btn').forEach(btn => {
-          const isActive = btn.dataset.theme === currentTheme;
-          btn.classList.toggle('bg-indigo-600', isActive);
-          btn.classList.toggle('!text-white', isActive);
-          btn.classList.toggle('border-indigo-600', isActive);
-          btn.classList.toggle('shadow-sm', isActive);
-          btn.classList.toggle('bg-zinc-100', !isActive);
-          btn.classList.toggle('dark:bg-zinc-800', !isActive);
-        });
-        document.querySelectorAll('.font-btn').forEach(btn => {
-          const isActive = btn.dataset.font === currentFont;
-          btn.classList.toggle('bg-indigo-600', isActive);
-          btn.classList.toggle('!text-white', isActive);
-          btn.classList.toggle('border-indigo-600', isActive);
-          btn.classList.toggle('shadow-sm', isActive);
-          btn.classList.toggle('bg-zinc-100', !isActive);
-          btn.classList.toggle('dark:bg-zinc-800', !isActive);
-        });
-        updateFontSizeLabel();
-      }
-
-      // ==========================================
-      // SHOW FONT SECTIONS ON READ PAGES
-      // ==========================================
-      function showReaderSections() {
-        const isReadPage = document.body.dataset.readPage === 'true';
-        const fontSection = document.getElementById('readerFontSection');
-        const sizeSection = document.getElementById('readerSizeSection');
-        
-        if (isReadPage) {
-          if (fontSection) fontSection.classList.remove('hidden');
-          if (sizeSection) sizeSection.classList.remove('hidden');
-        }
-      }
-      showReaderSections();
-
-      // ==========================================
-      // SETTINGS MODAL LOGIC
-      // ==========================================
-      document.addEventListener('DOMContentLoaded', () => {
-        const settingsBtn = document.getElementById('globalSettingsToggleBtn');
-        const settingsModal = document.getElementById('globalSettingsModal');
-        const settingsCloseBtn = document.getElementById('globalSettingsCloseBtn');
-        const settingsModalContent = document.getElementById('globalSettingsModalContent');
-        const gearSvg = document.getElementById('globalSettingsGearSvg');
-
-        function openModal() {
-          if(!settingsModal) return;
-          highlightActiveButtons();
-          settingsModal.classList.remove('hidden');
-          settingsModal.classList.add('flex');
-          if (window.innerWidth < 768) {
-            document.body.style.overflow = 'hidden';
-          }
-          if (gearSvg) {
-            gearSvg.classList.add('rotate-45', 'text-indigo-600', 'dark:text-indigo-400');
-          }
-          setTimeout(() => {
-            settingsModal.classList.remove('opacity-0');
-            if (settingsModalContent) {
-              settingsModalContent.classList.remove('scale-95');
-              settingsModalContent.classList.add('scale-100');
-            }
-          }, 10);
-        }
-
-        function closeModal() {
-          if(!settingsModal) return;
-          settingsModal.classList.add('opacity-0');
-          if (settingsModalContent) {
-            settingsModalContent.classList.remove('scale-100');
-            settingsModalContent.classList.add('scale-95');
-          }
-          if (gearSvg) {
-            gearSvg.classList.remove('rotate-45', 'text-indigo-600', 'dark:text-indigo-400');
-          }
-          document.body.style.overflow = '';
-          setTimeout(() => { 
-            settingsModal.classList.add('hidden');
-            settingsModal.classList.remove('flex'); 
-          }, 200);
-        }
-
-        function toggleModal(e) {
-          if (e) e.stopPropagation();
-          if(!settingsModal) return;
-          if (settingsModal.classList.contains('hidden')) {
-            openModal();
-          } else {
-            closeModal();
-          }
-        }
-
-        if (settingsBtn) settingsBtn.addEventListener('click', toggleModal);
-        if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeModal);
-        if (settingsModal) settingsModal.addEventListener('click', (e) => { 
-          if (e.target === settingsModal) closeModal(); 
-        });
-        document.addEventListener('keydown', (e) => { 
-          if (e.key === 'Escape' && settingsModal && !settingsModal.classList.contains('hidden')) {
-            closeModal();
-          }
-        });
-
-        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
-          if (localStorage.getItem('global_theme') === 'theme-system') {
-            applyTheme('theme-system');
-          }
-        });
-
-        // Apply font settings again after DOM is ready (for reader pages)
-        applyFontSettings();
-      });
-    </script>
 
     <script>
       import { Search, X } from "lucide";
