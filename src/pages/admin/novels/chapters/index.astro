@@ -60,7 +60,7 @@ const allChapters = chapters || [];
         <p class="text-sm text-[#98A2B3] mt-1">Manage all chapters for this novel.</p>
       </div>
       <div class="flex items-center gap-3">
-        <a href={`/admin/novels/chapters/create?novel_id=${novelId}`} class="bg-white text-gray-900 hover:bg-gray-100 px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm transition flex items-center gap-2">
+        <a href={`/admin/novels/chapters/create?novel_id=${novelId}`} class="bg-white text-gray-900 hover:bg-gray-100 px-4 py-2.5 rounded-md text-sm font-semibold shadow-sm transition flex items-center gap-2">
           <i data-lucide="plus" class="w-4 h-4"></i> New Chapter
         </a>
       </div>
@@ -71,12 +71,12 @@ const allChapters = chapters || [];
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
     <div class="relative w-full sm:w-80">
       <i data-lucide="search" class="w-4 h-4 text-[#98A2B3] absolute left-3 top-1/2 -translate-y-1/2"></i>
-      <input type="text" placeholder="Search chapters..." class="w-full bg-[#101828] border border-[#344054] rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition placeholder:text-[#98A2B3]" />
+      <input type="text" placeholder="Search chapters..." class="w-full bg-[#101828] border border-[#344054] rounded-md pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition placeholder:text-[#98A2B3]" />
     </div>
   </div>
 
   <!-- Table Container -->
-  <div class="bg-[#1D2939] border border-[#344054] rounded-xl shadow-sm overflow-hidden flex flex-col">
+  <div class="bg-[#1D2939] border border-[#344054] rounded-lg shadow-sm overflow-hidden flex flex-col">
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse min-w-[800px]">
         <thead>
@@ -102,7 +102,7 @@ const allChapters = chapters || [];
                 </div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border ${
+                <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border ${
                   ch.status === 'published' 
                   ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                   : 'bg-[#101828] text-[#EAECF0] border-[#344054]' 
@@ -120,11 +120,11 @@ const allChapters = chapters || [];
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <div class="flex items-center justify-end gap-2">
                   {ch.status === 'published' && (
-                    <a href={`/read/${ch.id}`} target="_blank" class="p-2 rounded-lg bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Read on Website">
+                    <a href={`/read/${ch.id}`} target="_blank" class="p-2 rounded-md bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Read on Website">
                       <i data-lucide="external-link" class="w-4 h-4"></i>
                     </a>
                   )}
-                  <a href={`/admin/novels/chapters/edit?id=${ch.id}`} class="p-2 rounded-lg bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Edit Chapter">
+                  <a href={`/admin/novels/chapters/edit?id=${ch.id}`} class="p-2 rounded-md bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Edit Chapter">
                     <i data-lucide="edit-2" class="w-4 h-4"></i>
                   </a>
                 </div>

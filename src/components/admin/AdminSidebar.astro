@@ -24,7 +24,7 @@ const menus = [
         <i data-lucide="search" class="w-5 h-5 text-gray-400 dark:text-zinc-500"></i>
       </div>
       <!-- Search box: only appears when sidebar is expanded -->
-      <div class="w-0 opacity-0 group-hover:w-full group-hover:opacity-100 overflow-hidden transition-all duration-300 ease-in-out flex items-center justify-between mx-3 px-3 py-2 border border-gray-200 dark:border-zinc-700 rounded-lg bg-gray-50 dark:bg-zinc-800/50 whitespace-nowrap text-gray-500 dark:text-zinc-400 text-sm">
+      <div class="w-0 opacity-0 group-hover:w-full group-hover:opacity-100 overflow-hidden transition-all duration-300 ease-in-out flex items-center justify-between mx-3 px-3 py-2 border border-gray-200 dark:border-zinc-700 rounded-md bg-gray-50 dark:bg-zinc-800/50 whitespace-nowrap text-gray-500 dark:text-zinc-400 text-sm">
         <span>Quick search...</span>
         <span class="text-[10px] font-semibold bg-white dark:bg-zinc-700 text-gray-500 dark:text-zinc-300 px-1.5 py-0.5 rounded border border-gray-200 dark:border-zinc-600 shadow-sm ml-2">Ctrl K</span>
       </div>
@@ -35,7 +35,7 @@ const menus = [
       {menus.map((item) => (
         <a
           href={item.href}
-          class={`flex items-center rounded-md text-sm font-medium transition-colors group/item ${
+          class={`flex items-center rounded text-sm font-medium transition-colors group/item ${
             activePage === item.id
               ? 'bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white'
               : 'text-gray-600 dark:text-zinc-400 group-hover:hover:bg-gray-100 dark:group-hover:hover:bg-zinc-800 group-hover:hover:text-gray-900 dark:group-hover:hover:text-white'
@@ -64,13 +64,13 @@ const menus = [
   <!-- Bottom: Support, Settings, Profile -->
   <div class="py-3 mt-auto">
     <nav class="space-y-0.5 px-2 mb-2">
-      <a href="/" class="flex items-center rounded-md text-sm font-medium transition-colors group/item text-gray-600 dark:text-zinc-400 group-hover:hover:bg-gray-100 dark:group-hover:hover:bg-zinc-800 group-hover:hover:text-gray-900 dark:group-hover:hover:text-white">
+      <a href="/" class="flex items-center rounded text-sm font-medium transition-colors group/item text-gray-600 dark:text-zinc-400 group-hover:hover:bg-gray-100 dark:group-hover:hover:bg-zinc-800 group-hover:hover:text-gray-900 dark:group-hover:hover:text-white">
         <div class="flex items-center justify-center shrink-0 w-[40px] h-[36px]">
           <i data-lucide="life-buoy" class="w-[18px] h-[18px] text-gray-400 dark:text-zinc-500 group-hover/item:text-gray-700 dark:group-hover/item:text-zinc-200 transition-colors"></i>
         </div>
         <span class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden whitespace-nowrap transition-all duration-300 pr-3">Support</span>
       </a>
-      <a href="/admin/settings" class="flex items-center rounded-md text-sm font-medium transition-colors group/item text-gray-600 dark:text-zinc-400 group-hover:hover:bg-gray-100 dark:group-hover:hover:bg-zinc-800 group-hover:hover:text-gray-900 dark:group-hover:hover:text-white">
+      <a href="/admin/settings" class="flex items-center rounded text-sm font-medium transition-colors group/item text-gray-600 dark:text-zinc-400 group-hover:hover:bg-gray-100 dark:group-hover:hover:bg-zinc-800 group-hover:hover:text-gray-900 dark:group-hover:hover:text-white">
         <div class="flex items-center justify-center shrink-0 w-[40px] h-[36px]">
           <i data-lucide="settings" class="w-[18px] h-[18px] text-gray-400 dark:text-zinc-500 group-hover/item:text-gray-700 dark:group-hover/item:text-zinc-200 transition-colors"></i>
         </div>
@@ -89,7 +89,7 @@ const menus = [
         <p class="text-sm font-semibold text-gray-900 dark:text-zinc-100 truncate whitespace-nowrap">Admin Console</p>
         <p class="text-xs text-gray-500 dark:text-zinc-400 truncate whitespace-nowrap">admin@celeslib.com</p>
       </div>
-      <button class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden text-gray-400 dark:text-zinc-500 hover:text-gray-600 dark:hover:text-zinc-300 transition shrink-0 p-1 rounded-md hover:bg-gray-100 dark:hover:bg-zinc-800 mr-1" title="Log out">
+      <button class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden text-gray-400 dark:text-zinc-500 hover:text-gray-600 dark:hover:text-zinc-300 transition shrink-0 p-1 rounded hover:bg-gray-100 dark:hover:bg-zinc-800 mr-1" title="Log out">
         <i data-lucide="log-out" class="w-4 h-4"></i>
       </button>
     </div>

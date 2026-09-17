@@ -6,9 +6,10 @@ import CommandPalette from '../components/admin/CommandPalette';
 interface Props {
   title: string;
   activePage: string;
+  stickyFooter?: boolean;
 }
 
-const { title, activePage } = Astro.props;
+const { title, activePage, stickyFooter = false } = Astro.props;
 ---
 
 <html lang="id">
@@ -88,7 +89,7 @@ const { title, activePage } = Astro.props;
         <div class="h-14 border-b border-gray-200 dark:border-zinc-800 flex items-center shrink-0 transition-colors duration-300">
           <a href="/" class="text-xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center overflow-hidden w-full">
             <div class="flex items-center justify-center shrink-0 w-[56px] h-[56px]">
-               <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center shadow-sm">
+               <div class="w-7 h-7 rounded-md bg-indigo-600 flex items-center justify-center shadow-sm">
                  <i data-lucide="book" class="w-4 h-4 text-white"></i>
                </div>
             </div>
@@ -108,19 +109,19 @@ const { title, activePage } = Astro.props;
       </main>
 
       <!-- Floating Theme Button -->
-      <div class="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-50">
+      <div class={`fixed right-6 md:right-10 z-50 ${stickyFooter ? 'bottom-24 md:bottom-28' : 'bottom-6 md:bottom-10'}`}>
         <button onclick="openAdminThemeModal()" class="text-gray-600 dark:text-zinc-300 hover:text-gray-900 dark:hover:text-white transition-all duration-200 flex items-center justify-center group relative rounded-full bg-white dark:bg-zinc-800 p-3 md:p-3.5 shadow-xl hover:scale-105 border border-gray-200 dark:border-zinc-700" title="Personalisasi" aria-label="Personalisasi">
           <i data-lucide="settings" id="adminThemeGear" class="w-6 h-6 transition-transform duration-300"></i>
-          <span class="absolute right-full mr-3 bg-white dark:bg-zinc-800 text-gray-900 dark:text-white border border-gray-200 dark:border-zinc-700 shadow-md text-xs font-semibold px-2.5 py-1 rounded-md opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap">Personalisasi</span>
+          <span class="absolute right-full mr-3 bg-white dark:bg-zinc-800 text-gray-900 dark:text-white border border-gray-200 dark:border-zinc-700 shadow-md text-xs font-semibold px-2.5 py-1 rounded opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap">Personalisasi</span>
         </button>
       </div>
 
       <!-- Theme Modal -->
       <div id="adminThemeModal" class="fixed inset-0 z-50 bg-black/40 dark:bg-black/60 md:bg-transparent md:backdrop-blur-none backdrop-blur-sm hidden items-center justify-center md:items-end md:justify-end p-4 md:p-10 opacity-0 transition-opacity duration-200">
-        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-lg w-full max-w-sm flex flex-col shadow-2xl transform transition-all duration-200 origin-bottom-right" id="adminThemeModalContent">
+        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-md w-full max-w-sm flex flex-col shadow-2xl transform transition-all duration-200 origin-bottom-right" id="adminThemeModalContent">
           <div class="p-5 border-b border-gray-200 dark:border-zinc-700 flex justify-between items-center bg-gray-50 dark:bg-zinc-800/50 rounded-t-lg">
             <h2 class="text-lg font-black text-gray-900 dark:text-white">Personalisasi</h2>
-            <button onclick="closeAdminThemeModal()" class="text-gray-500 hover:text-gray-900 dark:hover:text-white transition flex items-center justify-center p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/5" aria-label="Tutup Pengaturan">
+            <button onclick="closeAdminThemeModal()" class="text-gray-500 hover:text-gray-900 dark:hover:text-white transition flex items-center justify-center p-1 rounded hover:bg-black/5 dark:hover:bg-white/5" aria-label="Tutup Pengaturan">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
@@ -129,10 +130,10 @@ const { title, activePage } = Astro.props;
             <div>
               <label class="block text-xs font-bold text-gray-500 dark:text-zinc-400 uppercase tracking-widest mb-3">Tema</label>
               <div class="grid grid-cols-4 gap-2">
-                <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="admin-theme-btn py-2 rounded-md bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Gelap</button>
-                <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="admin-theme-btn py-2 rounded-md bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Terang</button>
-                <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="admin-theme-btn py-2 rounded-md bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sepia</button>
-                <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="admin-theme-btn py-2 rounded-md bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sistem</button>
+                <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="admin-theme-btn py-2 rounded bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Gelap</button>
+                <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="admin-theme-btn py-2 rounded bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Terang</button>
+                <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="admin-theme-btn py-2 rounded bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sepia</button>
+                <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="admin-theme-btn py-2 rounded bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sistem</button>
               </div>
             </div>
           </div>

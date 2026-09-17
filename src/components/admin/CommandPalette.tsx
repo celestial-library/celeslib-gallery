@@ -106,7 +106,7 @@ export default function CommandPalette() {
       />
       
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-xl mx-4 bg-white dark:bg-zinc-900 rounded-xl shadow-2xl border border-gray-200 dark:border-zinc-800 overflow-hidden flex flex-col max-h-[80vh] transition-all transform animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-xl mx-4 bg-white dark:bg-zinc-900 rounded-lg shadow-2xl border border-gray-200 dark:border-zinc-800 overflow-hidden flex flex-col max-h-[80vh] transition-all transform animate-in fade-in zoom-in-95 duration-200">
         
         {/* Search Input Area */}
         <div className="flex items-center px-4 py-4 border-b border-gray-100 dark:border-zinc-800 relative">
@@ -150,7 +150,7 @@ export default function CommandPalette() {
                       <li key={novel.id}>
                         <a 
                           href={`/admin/novels/edit?id=${novel.id}`}
-                          className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800/80 transition-colors group"
+                          className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-zinc-800/80 transition-colors group"
                         >
                           <div className="w-8 h-8 rounded bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                             {novel.cover_url ? (
@@ -181,7 +181,7 @@ export default function CommandPalette() {
                       <li key={user.id}>
                         <a 
                           href={`/admin/users`}
-                          className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800/80 transition-colors group"
+                          className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-zinc-800/80 transition-colors group"
                         >
                           <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-zinc-800 overflow-hidden shrink-0">
                             {user.avatar_url ? (

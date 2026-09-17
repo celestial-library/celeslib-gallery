@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* ============================================
+   GLOBAL: Sembunyikan scrollbar di semua elemen
+   Fungsi scroll TETAP berjalan normal
+   ============================================ */
+*,
+*::-webkit-scrollbar {
+  scrollbar-width: none;       /* Firefox */
+  -ms-overflow-style: none;    /* IE / Edge */
+}
+*::-webkit-scrollbar {
+  display: none;               /* Chrome, Safari, Opera */
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant theme-sepia (&:where(.theme-sepia, .theme-sepia *));
 @layer utilities {
@@ -30,6 +43,11 @@
     border-color: #d6c6a7 !important;
   }
   
+  /* ============================================
+     GLOBAL: Sembunyikan semua scrollbar di seluruh halaman
+     Scroll tetap berfungsi, hanya tampilannya disembunyikan
+     ============================================ */
+
   /* Menyembunyikan scrollbar untuk Chrome, Safari, dan Opera */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
