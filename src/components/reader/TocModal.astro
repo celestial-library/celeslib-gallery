@@ -35,8 +35,10 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
         </div>
       </div>
-      <button class="bg-white dark:bg-[#151518] border border-black/10 dark:border-white/10 rounded-xl px-4 flex items-center justify-center text-zinc-500 hover:text-black dark:hover:text-white transition-colors" aria-label="Urutkan" title="Urutkan Chapter">
-        <MorphIcon icon={ArrowDownUp} size={20} id="tocSortMorphIcon" />
+      <button id="tocSortBtn" class="bg-white dark:bg-[#151518] border border-black/10 dark:border-white/10 rounded-xl px-4 flex items-center justify-center text-zinc-500 hover:text-black dark:hover:text-white transition-colors" aria-label="Urutkan" title="Urutkan Chapter">
+        <div id="tocSortIconWrapper" class="transition-transform duration-300">
+          <MorphIcon icon={ArrowDownUp} size={20} />
+        </div>
       </button>
     </div>
 
@@ -183,6 +185,28 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
       tocModal.dataset.bound = "true";
       tocModal.addEventListener("click", (e) => {
         if (e.target === tocModal) closeModal(tocModal, tocModalContent);
+      });
+    }
+
+    const sortBtn = document.getElementById("tocSortBtn");
+    const sortIconWrapper = document.getElementById("tocSortIconWrapper");
+
+    if (sortBtn && sortBtn.dataset.bound !== "true") {
+      sortBtn.dataset.bound = "true";
+      sortBtn.addEventListener("click", () => {
+        if (sortIconWrapper) {
+          sortIconWrapper.classList.toggle("rotate-180");
+        }
+        
+        const listElement = document.getElementById("tocChaptersList");
+        if (listElement) {
+          const items = Array.from(listElement.children);
+          items.reverse().forEach(item => listElement.appendChild(item));
+          
+          if (listContainer) {
+            listContainer.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
       });
     }
     
