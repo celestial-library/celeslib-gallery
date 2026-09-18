@@ -95,7 +95,9 @@ const { title, activePage, stickyFooter = false } = Astro.props;
         <div class="h-14 border-b border-gray-200 dark:border-zinc-800 flex items-center shrink-0 transition-colors duration-300">
           <a href="/" class="text-xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center overflow-hidden w-full">
             <div class="flex items-center justify-center shrink-0 w-[56px] h-[56px]">
-               <img src="/logo.png" alt="Celeslib Logo" class="w-8 h-8 object-contain" />
+               <div class="w-7 h-7 rounded-md bg-indigo-600 flex items-center justify-center shadow-sm">
+                 <i data-lucide="book" class="w-4 h-4 text-white"></i>
+               </div>
             </div>
             <span class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden whitespace-nowrap transition-all duration-300 font-bold text-base pr-4">Celeslib</span>
           </a>

@@ -276,10 +276,7 @@ if (auth?.userId && user) {
   <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen transition-colors duration-300" data-read-page={hideGlobalNav ? "true" : "false"}>
     {!hideGlobalNav && (
       <nav class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-colors duration-300">
-        <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-zinc-900 dark:text-white col-span-1 flex items-center gap-2 md:gap-3">
-          <img src="/logo.png" alt="Celeslib Logo" class="h-8 md:h-9 w-auto object-contain" />
-          <span>CELESLIB</span>
-        </a>
+        <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-zinc-900 dark:text-white col-span-1">CELESLIB</a>
         
         <div class="flex items-center justify-end gap-3 md:gap-6 col-span-1 md:order-last">
           <button type="button" id="mobileSearchToggle" class={`md:hidden text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer ${isSearchPage ? 'hidden' : ''}`} aria-label="Open search">
