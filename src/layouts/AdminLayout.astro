@@ -17,6 +17,12 @@ const { title, activePage, stickyFooter = false } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | Admin Celeslib</title>
+    <link rel="apple-touch-icon" sizes="192x192" href="/web-app-manifest-192x192.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="/web-app-manifest-512x512.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="manifest" href="/site.webmanifest">
     <script is:inline src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script is:inline>
@@ -89,9 +95,7 @@ const { title, activePage, stickyFooter = false } = Astro.props;
         <div class="h-14 border-b border-gray-200 dark:border-zinc-800 flex items-center shrink-0 transition-colors duration-300">
           <a href="/" class="text-xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center overflow-hidden w-full">
             <div class="flex items-center justify-center shrink-0 w-[56px] h-[56px]">
-               <div class="w-7 h-7 rounded-md bg-indigo-600 flex items-center justify-center shadow-sm">
-                 <i data-lucide="book" class="w-4 h-4 text-white"></i>
-               </div>
+               <img src="/logo.png" alt="Celeslib Logo" class="w-8 h-8 object-contain" />
             </div>
             <span class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden whitespace-nowrap transition-all duration-300 font-bold text-base pr-4">Celeslib</span>
           </a>
