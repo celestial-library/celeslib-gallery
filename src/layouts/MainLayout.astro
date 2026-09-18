@@ -273,9 +273,9 @@ if (auth?.userId && user) {
       });
     </script>
   </head>
-  <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen transition-colors duration-300" data-read-page={hideGlobalNav ? "true" : "false"}>
+  <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen" data-read-page={hideGlobalNav ? "true" : "false"}>
     {!hideGlobalNav && (
-      <nav class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-colors duration-300">
+      <nav id="mainNavbar" class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-colors transition-transform duration-300 ease-in-out">
         <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-zinc-900 dark:text-white col-span-1">CELESLIB</a>
         
         <div class="flex items-center justify-end gap-3 md:gap-6 col-span-1 md:order-last">
@@ -304,12 +304,12 @@ if (auth?.userId && user) {
           </Show>
         </div>
 
-        <div id="searchContainer" class={`hidden md:flex absolute inset-0 md:static bg-white/95 dark:bg-zinc-950/95 md:bg-transparent z-50 px-4 items-center justify-center md:px-0 md:w-auto w-full md:ml-auto md:mr-6 ${isSearchPage ? 'md:hidden lg:flex' : ''}`}>
+        <div id="searchContainer" class={`hidden md:flex absolute inset-0 md:static bg-white/95 dark:bg-zinc-950/95 md:bg-transparent md:dark:bg-transparent z-50 px-4 items-center justify-center md:px-0 md:w-auto w-full md:ml-auto md:mr-6 ${isSearchPage ? 'md:hidden lg:flex' : ''}`}>
           <form id="navbarSearchForm" action="/search" method="GET" class="relative flex w-full md:w-auto items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-indigo-500 transition" novalidate>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <input type="search" id="mobileSearchInput" name="q" placeholder="Cari novel..." class="peer bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 grow md:w-48" autocomplete="off" />
+            <input type="search" id="mobileSearchInput" name="q" placeholder="Cari novel..." class="peer appearance-none bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 grow md:w-48" autocomplete="off" />
             
             <button type="reset" class="hidden peer-[:not(:placeholder-shown)]:flex items-center justify-center p-1 text-zinc-500 hover:text-black dark:hover:text-white mr-1 transition rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800" aria-label="Clear search">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -355,7 +355,7 @@ if (auth?.userId && user) {
       </div>
     )}
 
-    <div id="globalSettingsModal" class={`fixed inset-0 z-100 bg-black/40 dark:bg-black/60 md:bg-transparent md:backdrop-blur-none backdrop-blur-xs hidden ${isReadPage ? 'items-center md:items-end justify-center p-4 md:p-0 md:pb-36' : 'items-center md:items-end justify-center md:justify-end p-4 md:p-0 md:pr-10 md:pb-32'} opacity-0 transition-opacity duration-200`}>
+    <div id="globalSettingsModal" class={`fixed inset-0 z-100 bg-black/40 dark:bg-black/60 md:bg-transparent md:dark:bg-transparent md:backdrop-blur-none backdrop-blur-xs hidden ${isReadPage ? 'items-center md:items-end justify-center p-4 md:p-0 md:pb-36' : 'items-center md:items-end justify-center md:justify-end p-4 md:p-0 md:pr-10 md:pb-32'} opacity-0 transition-opacity duration-200`}>
       <div class={`bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 rounded-lg w-full max-w-sm flex flex-col shadow-2xl transform scale-95 transition-all duration-200 ${isReadPage ? 'origin-bottom' : 'origin-bottom md:origin-bottom-right'}`} id="globalSettingsModalContent">
         <div class="p-5 border-b border-zinc-200 dark:border-white/5 flex justify-between items-center bg-zinc-50 dark:bg-[#121214] rounded-t-lg">
           <h2 class="text-lg font-black text-zinc-900 dark:text-white">Personalisasi</h2>
@@ -466,6 +466,34 @@ if (auth?.userId && user) {
 
       document.addEventListener('DOMContentLoaded', initMobileSearchMorph);
       document.addEventListener('astro:page-load', initMobileSearchMorph);
+    </script>
+
+    <script>
+      function initScrollHideHeader() {
+        const navbar = document.getElementById('mainNavbar');
+        if (!navbar) return;
+        
+        let lastScrollY = window.scrollY;
+        
+        const scrollHandler = () => {
+          const currentScrollY = window.scrollY;
+          // Sembunyikan navbar jika scroll ke bawah lebih dari 100px
+          if (currentScrollY > lastScrollY && currentScrollY > 100) {
+            navbar.classList.add('-translate-y-full');
+          } else {
+            // Tampilkan kembali jika scroll ke atas
+            navbar.classList.remove('-translate-y-full');
+          }
+          lastScrollY = currentScrollY;
+        };
+
+        window.removeEventListener('scroll', window._scrollHideHandler);
+        window._scrollHideHandler = scrollHandler;
+        window.addEventListener('scroll', scrollHandler, { passive: true });
+      }
+
+      document.addEventListener('DOMContentLoaded', initScrollHideHeader);
+      document.addEventListener('astro:page-load', initScrollHideHeader);
     </script>
   </body>
 </html>
