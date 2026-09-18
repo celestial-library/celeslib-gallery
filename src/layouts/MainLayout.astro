@@ -348,8 +348,8 @@ if (auth?.userId && user) {
       </div>
     )}
 
-    <div id="globalSettingsModal" class={`fixed inset-0 z-100 hidden ${useBottomSheet ? 'bg-black/40 dark:bg-black/60 backdrop-blur-xs md:bg-transparent md:dark:bg-transparent md:backdrop-blur-none items-end justify-center p-0 md:pb-36 [&.opacity-0>div]:translate-y-full md:[&.opacity-0>div]:translate-y-0' : 'bg-transparent items-end justify-end pb-6 pr-[84px] md:p-10 [&.opacity-0>div]:translate-x-8 [&.opacity-0>div]:scale-95 md:[&.opacity-0>div]:translate-x-0 md:[&.opacity-0>div]:scale-100'} opacity-0 transition-opacity duration-300`}>
-      <div class={`bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 flex flex-col shadow-2xl transform transition-all duration-300 ${useBottomSheet ? 'w-full rounded-t-3xl pb-8 md:max-w-sm md:rounded-lg md:pb-0' : 'w-[280px] sm:w-max max-w-[calc(100vw-96px)] rounded-2xl md:max-w-sm md:rounded-lg md:w-full'} `} id="globalSettingsModalContent">
+    <div id="globalSettingsModal" class={`fixed inset-0 z-100 hidden bg-transparent opacity-0 transition-opacity duration-300 ${useBottomSheet ? 'items-end justify-center p-0 md:pb-36 [&.opacity-0>div]:translate-y-full md:[&.opacity-0>div]:translate-y-0' : 'items-end justify-end p-6 md:p-10 [&.opacity-0>div]:translate-x-8 [&.opacity-0>div]:scale-95 md:[&.opacity-0>div]:translate-x-0 md:[&.opacity-0>div]:scale-100'}`}>
+      <div class={`bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 flex flex-col shadow-2xl transform transition-all duration-300 ${useBottomSheet ? 'w-full rounded-t-3xl pb-8 md:max-w-sm md:rounded-lg md:pb-0' : 'w-[280px] sm:w-max max-w-[calc(100vw-48px)] rounded-2xl md:max-w-sm md:rounded-lg md:w-full'} `} id="globalSettingsModalContent">
 
         
         <div class="p-6 flex flex-col gap-6">
