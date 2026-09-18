@@ -61,90 +61,136 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
   import { List, X, ArrowDown, ArrowUp } from "lucide";
   import type { MorphIconElement } from "morphicons/element";
 
+  interface Chapter {
+    id: string;
+    chapter_number: number;
+    title: string;
+    volume?: string;
+  }
+
   function initTocModal() {
     const tocBtn = document.getElementById("tocToggleBtn");
     const tocModal = document.getElementById("tocModal");
     const tocCloseBtn = document.getElementById("tocCloseBtn");
     const tocModalContent = document.getElementById("tocModalContent");
     const tocMorph = document.getElementById("tocToggleMorphIcon") as MorphIconElement | null;
-    const currentChapterId = window.location.pathname.split("/").pop();
     const searchInput = document.getElementById("tocSearchInput") as HTMLInputElement | null;
     const listContainer = document.getElementById("tocListContainer");
+    const listElement = document.getElementById("tocChaptersList");
+    const sortBtn = document.getElementById("tocSortBtn");
+    const sortMorph = document.getElementById("tocSortMorphIcon") as MorphIconElement | null;
 
+    const pageChapterId = window.location.pathname.split("/").pop() || "";
+
+    // === STATE ===
+    let cachedChapters: Chapter[] = [];
     let hasFetched = false;
+    let sortAscending = true;
+    let currentQuery = "";
+    let debounceTimer: number | undefined;
 
+    // === UTILITAS ===
+    function debounce(fn: () => void, delay: number) {
+      clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(fn, delay);
+    }
+
+    function renderChapters(chapters: Chapter[]) {
+      if (!listElement) return;
+      if (chapters.length === 0) {
+        listElement.innerHTML = `<div class="p-4 text-center text-zinc-500 text-sm">Tidak ada chapter ditemukan.</div>`;
+        return;
+      }
+
+      let html = "";
+      for (const c of chapters) {
+        const isActive = c.id === pageChapterId;
+        const bgClass = isActive
+          ? "bg-indigo-600/10 border border-indigo-500/30"
+          : "bg-zinc-50 dark:bg-black/40 hover:bg-zinc-200 dark:hover:bg-zinc-900 border border-black/5 dark:border-transparent hover:border-black/10 dark:hover:border-white/5";
+        const numberColor = isActive ? "text-indigo-500" : "text-zinc-400 dark:text-zinc-600";
+        const titleColor = isActive ? "text-black dark:text-white" : "text-zinc-600 dark:text-zinc-400";
+
+        html += `
+          <a href="/read/${c.id}" id="toc-chapter-${c.id}"
+            class="toc-item p-4 md:p-5 rounded-lg flex items-center gap-4 md:gap-6 transition ${bgClass}">
+            <span class="toc-number font-black text-xl md:text-2xl w-10 md:w-14 text-center ${numberColor}">${c.chapter_number}</span>
+            <span class="toc-title font-medium md:text-lg line-clamp-2 leading-snug ${titleColor}">${c.title}</span>
+          </a>`;
+      }
+      listElement.innerHTML = html;
+    }
+
+    function getFilteredAndSorted(): Chapter[] {
+      let result = cachedChapters;
+      if (currentQuery) {
+        const q = currentQuery.toLowerCase();
+        result = result.filter(c =>
+          String(c.chapter_number).includes(q) || c.title.toLowerCase().includes(q)
+        );
+      }
+      if (!sortAscending) {
+        result = [...result].reverse();
+      }
+      return result;
+    }
+
+    function applyFilterAndRender() {
+      const filtered = getFilteredAndSorted();
+      renderChapters(filtered);
+    }
+
+    // === FETCH DATA ===
     async function fetchChapters() {
-      const listElement = document.getElementById("tocChaptersList");
       if (!listElement || hasFetched) return;
-      
       const novelId = listElement.dataset.novelId;
-      const currentChapterId = listElement.dataset.currentChapterId;
       if (!novelId) return;
 
       try {
         const res = await fetch(`/api/chapters?novelId=${novelId}`);
         if (!res.ok) throw new Error("Gagal mengambil data");
-        const chapters = await res.json();
-        
-        // Buat HTML string
-        let html = "";
-        if (Array.isArray(chapters)) {
-          chapters.forEach((c) => {
-            const isActive = c.id === currentChapterId;
-          const bgClass = isActive 
-            ? "bg-indigo-600/10 border border-indigo-500/30" 
-            : "bg-zinc-50 dark:bg-black/40 hover:bg-zinc-200 dark:hover:bg-zinc-900 border border-black/5 dark:border-transparent hover:border-black/10 dark:hover:border-white/5";
-          const numberColor = isActive ? "text-indigo-500" : "text-zinc-400 dark:text-zinc-600";
-          const titleColor = isActive ? "text-black dark:text-white" : "text-zinc-600 dark:text-zinc-400";
-
-          html += `
-            <a
-              href="/read/${c.id}"
-              id="toc-chapter-${c.id}"
-              class="toc-item p-4 md:p-5 rounded-lg flex items-center gap-4 md:gap-6 transition ${bgClass}"
-            >
-              <span class="toc-number font-black text-xl md:text-2xl w-10 md:w-14 text-center ${numberColor}">${c.chapter_number}</span>
-              <span class="toc-title font-medium md:text-lg line-clamp-2 leading-snug ${titleColor}">${c.title}</span>
-            </a>
-          `;
-          });
-        }
-        
-        listElement.innerHTML = html;
+        const data: Chapter[] = await res.json();
+        cachedChapters = Array.isArray(data) ? data : [];
         hasFetched = true;
-        
-        // Auto-scroll TOC
-        const currentItem = document.getElementById(`toc-chapter-${currentChapterId}`);
-        if (currentItem) {
-          currentItem.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
+
+        applyFilterAndRender();
+
+        // Auto-scroll ke chapter aktif
+        requestAnimationFrame(() => {
+          const currentItem = document.getElementById(`toc-chapter-${pageChapterId}`);
+          if (currentItem) {
+            currentItem.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
       } catch (err) {
         console.error(err);
-        listElement.innerHTML = `<div class="p-4 text-center text-red-500 text-sm">Gagal memuat daftar isi. Silakan coba lagi.</div>`;
+        if (listElement) {
+          listElement.innerHTML = `<div class="p-4 text-center text-red-500 text-sm">Gagal memuat daftar isi. Silakan coba lagi.</div>`;
+        }
       }
     }
 
+    // === MODAL OPEN/CLOSE ===
     function openModal(modal: HTMLElement | null, content: HTMLElement | null) {
       if (!modal || !content) return;
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       document.body.style.overflow = "hidden";
       tocMorph?.morphTo(X, "bouncy");
-      
-      const nav = document.getElementById('floatingNavContainer');
-      if (nav) nav.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
-      
+
+      const nav = document.getElementById("floatingNavContainer");
+      if (nav) nav.classList.add("translate-y-24", "opacity-0", "pointer-events-none");
+
       fetchChapters();
-      
+
       if (searchInput) {
         searchInput.value = "";
-        const items = listContainer?.querySelectorAll(".toc-item") as NodeListOf<HTMLElement>;
-        items?.forEach(item => { item.style.display = 'flex'; });
+        currentQuery = "";
+        if (hasFetched) applyFilterAndRender();
       }
 
       setTimeout(() => {
         modal.classList.remove("opacity-0");
-        // if (searchInput) searchInput.focus();
       }, 10);
     }
 
@@ -153,9 +199,9 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
       modal.classList.add("opacity-0");
       document.body.style.overflow = "auto";
       tocMorph?.morphTo(List, "snappy");
-      
-      const nav = document.getElementById('floatingNavContainer');
-      if (nav) nav.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+
+      const nav = document.getElementById("floatingNavContainer");
+      if (nav) nav.classList.remove("translate-y-24", "opacity-0", "pointer-events-none");
 
       setTimeout(() => {
         modal.classList.add("hidden");
@@ -163,6 +209,7 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
       }, 300);
     }
 
+    // === EVENT BINDINGS ===
     if (tocBtn && tocBtn.dataset.bound !== "true") {
       tocBtn.dataset.bound = "true";
       tocBtn.addEventListener("click", () => {
@@ -186,10 +233,7 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
       });
     }
 
-    const sortBtn = document.getElementById("tocSortBtn");
-    const sortMorph = document.getElementById("tocSortMorphIcon") as MorphIconElement | null;
-    let sortAscending = true;
-
+    // === SORT ===
     if (sortBtn && sortBtn.dataset.bound !== "true") {
       sortBtn.dataset.bound = "true";
       sortBtn.addEventListener("click", () => {
@@ -197,40 +241,21 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
         if (sortMorph) {
           sortMorph.morphTo(sortAscending ? ArrowDown : ArrowUp, "bouncy");
         }
-        
-        const listElement = document.getElementById("tocChaptersList");
-        if (listElement) {
-          const items = Array.from(listElement.children);
-          items.reverse().forEach(item => listElement.appendChild(item));
-          
-          if (listContainer) {
-            listContainer.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        }
-      });
-    }
-    
-    // Live Search Logic
-    if (searchInput && listContainer && searchInput.dataset.bound !== "true") {
-      searchInput.dataset.bound = "true";
-      searchInput.addEventListener("input", (e) => {
-        const query = (e.target as HTMLInputElement).value.toLowerCase();
-        const items = listContainer.querySelectorAll(".toc-item") as NodeListOf<HTMLElement>;
-        
-        items.forEach((item) => {
-          const numberStr = item.querySelector(".toc-number")?.textContent || "";
-          const titleStr = item.querySelector(".toc-title")?.textContent || "";
-          const combined = (numberStr + " " + titleStr).toLowerCase();
-          
-          if (combined.includes(query)) {
-            item.style.display = "flex";
-          } else {
-            item.style.display = "none";
-          }
-        });
+        applyFilterAndRender();
+        if (listContainer) listContainer.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
 
+    // === SEARCH (DEBOUNCED) ===
+    if (searchInput && searchInput.dataset.bound !== "true") {
+      searchInput.dataset.bound = "true";
+      searchInput.addEventListener("input", (e) => {
+        currentQuery = (e.target as HTMLInputElement).value;
+        debounce(() => applyFilterAndRender(), 300);
+      });
+    }
+
+    // === KEYBOARD ===
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && tocModal && !tocModal.classList.contains("hidden")) {
         closeModal(tocModal, tocModalContent);
@@ -238,6 +263,6 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
     });
   }
 
-  document.addEventListener('DOMContentLoaded', initTocModal);
-  document.addEventListener('astro:after-swap', initTocModal);
+  document.addEventListener("DOMContentLoaded", initTocModal);
+  document.addEventListener("astro:after-swap", initTocModal);
 </script>
