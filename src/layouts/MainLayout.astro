@@ -335,7 +335,7 @@ if (auth?.userId && user) {
     <Toast />
 
     {!isStudioPage && (
-      <div id="floatingNavContainer" class={`fixed z-101 flex transition-all duration-300 ${isReadPage ? 'bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex-row items-center gap-1 md:gap-2 bg-white/90 dark:bg-[#1c1c1e]/90 backdrop-blur-xl p-1.5 px-3 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-zinc-200 dark:border-white/10 opacity-0 pointer-events-none translate-y-4' : 'bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3'}`}>
+      <div id="floatingNavContainer" class={`fixed z-90 flex transition-all duration-300 ${isReadPage ? 'bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex-row items-center gap-1 md:gap-2 bg-white/90 dark:bg-[#1c1c1e]/90 backdrop-blur-xl p-1.5 px-3 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-zinc-200 dark:border-white/10 opacity-0 pointer-events-none translate-y-4' : 'bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3'}`}>
         <slot name="floating-buttons" />
         <button id="globalSettingsToggleBtn" class={`text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-all duration-200 flex items-center justify-center group relative ${isReadPage ? 'p-3 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg' : 'rounded-full bg-white dark:bg-zinc-800 p-3 md:p-3.5 shadow-xl hover:scale-105 border border-zinc-200 dark:border-white/10'}`} title="Personalisasi" aria-label="Personalisasi">
           <svg id="globalSettingsGearSvg" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -347,7 +347,7 @@ if (auth?.userId && user) {
       </div>
     )}
 
-    <div id="globalSettingsModal" class={`fixed inset-0 z-100 bg-black/40 dark:bg-black/60 md:bg-transparent md:dark:bg-transparent md:backdrop-blur-none backdrop-blur-xs hidden ${isReadPage ? 'items-center md:items-end justify-center p-4 md:p-0 md:pb-36' : 'items-center md:items-end justify-center md:justify-end p-4 md:p-0 md:pr-10 md:pb-32'} opacity-0 transition-opacity duration-200`}>
+    <div id="globalSettingsModal" class={`fixed inset-0 z-100 bg-black/40 dark:bg-black/60 md:bg-transparent md:dark:bg-transparent md:backdrop-blur-none backdrop-blur-xs hidden ${isReadPage ? 'items-center md:items-end justify-center p-4 md:p-0 md:pb-36' : 'items-center md:items-end justify-center md:justify-end p-4 md:p-10'} opacity-0 transition-opacity duration-200`}>
       <div class={`bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 rounded-lg w-full max-w-sm flex flex-col shadow-2xl transform transition-all duration-200 ${isReadPage ? 'origin-bottom' : 'origin-bottom md:origin-bottom-right'}`} id="globalSettingsModalContent">
         <div class="p-5 border-b border-zinc-200 dark:border-white/5 flex justify-between items-center bg-zinc-50 dark:bg-[#121214] rounded-t-lg">
           <h2 class="text-lg font-black text-zinc-900 dark:text-white">Personalisasi</h2>
