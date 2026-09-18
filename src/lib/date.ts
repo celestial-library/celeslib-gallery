@@ -2,10 +2,10 @@
  * Format relative time ago helper.
  * Aturan format:
  * - < 1 jam: "Baru saja"
- * - 1~24 jam: "X jam lalu"
- * - 1~30 hari: "X hari lalu"
- * - 1~12 bulan: "X bulan lalu"
- * - > 12 bulan: "X tahun lalu"
+ * - 1~24 jam: "X jam"
+ * - 1~30 hari: "X hari"
+ * - 1~12 bulan: "X bulan"
+ * - > 12 bulan: "X tahun"
  * (Tidak menggunakan unit minggu)
  */
 export function timeAgo(dateStr?: string | null): string {
@@ -24,13 +24,13 @@ export function timeAgo(dateStr?: string | null): string {
     return 'Baru saja';
   }
   if (diffHours < 24) {
-    return `${diffHours} jam lalu`;
+    return `${diffHours} jam`;
   }
   if (diffDays <= 30) {
-    return `${diffDays} hari lalu`;
+    return `${diffDays} hari`;
   }
   if (diffMonths <= 12) {
-    return `${diffMonths} bulan lalu`;
+    return `${diffMonths} bulan`;
   }
-  return `${diffYears || 1} tahun lalu`;
+  return `${diffYears || 1} tahun`;
 }
