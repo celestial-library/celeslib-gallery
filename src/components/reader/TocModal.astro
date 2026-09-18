@@ -13,14 +13,14 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
 
 <div
   id="tocModal"
-  class="fixed inset-0 z-60 bg-white/80 dark:bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 md:p-0 opacity-0 transition-opacity duration-300"
+  class="fixed inset-0 z-60 bg-transparent md:bg-white/80 md:dark:bg-black/80 md:backdrop-blur-sm hidden items-end justify-center p-0 md:items-center md:p-0 opacity-0 transition-opacity duration-300 [&.opacity-0>div]:translate-y-full md:[&.opacity-0>div]:translate-y-0 md:[&.opacity-0>div]:scale-95"
 >
   <div
-    class="bg-white dark:bg-[#0e0e10] border border-black/10 dark:border-white/10 rounded-xl w-full max-w-lg h-[80vh] flex flex-col shadow-2xl transform scale-95 transition-transform duration-300"
+    class="bg-white dark:bg-[#0e0e10] border-t border-x md:border-b border-black/10 dark:border-white/10 rounded-t-3xl md:rounded-xl w-full max-w-lg h-[50vh] md:h-[80vh] flex flex-col shadow-2xl transform transition-all duration-300 md:scale-100"
     id="tocModalContent"
   >
     <div
-      class="p-6 pb-4 flex justify-between items-center bg-zinc-100 dark:bg-[#121214] rounded-t-xl transition-colors"
+      class="p-6 pb-4 flex justify-between items-center bg-zinc-100 dark:bg-[#121214] rounded-t-3xl md:rounded-t-xl transition-colors"
     >
       <div>
         <h2
@@ -147,10 +147,11 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
       document.body.style.overflow = "hidden";
       tocMorph?.morphTo(X, "bouncy");
       
-      // Fetch data asinkron
+      const nav = document.getElementById('floatingNavContainer');
+      if (nav) nav.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+      
       fetchChapters();
       
-      // Reset search on open
       if (searchInput) {
         searchInput.value = "";
         const items = listContainer?.querySelectorAll(".toc-item") as NodeListOf<HTMLElement>;
@@ -159,9 +160,6 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
 
       setTimeout(() => {
         modal.classList.remove("opacity-0");
-        content.classList.remove("scale-95");
-        content.classList.add("scale-100");
-        
         if (searchInput) searchInput.focus();
       }, 10);
     }
@@ -169,10 +167,12 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
     function closeModal(modal: HTMLElement | null, content: HTMLElement | null) {
       if (!modal || !content) return;
       modal.classList.add("opacity-0");
-      content.classList.remove("scale-100");
-      content.classList.add("scale-95");
       document.body.style.overflow = "auto";
       tocMorph?.morphTo(List, "snappy");
+      
+      const nav = document.getElementById('floatingNavContainer');
+      if (nav) nav.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+
       setTimeout(() => {
         modal.classList.add("hidden");
         modal.classList.remove("flex");
