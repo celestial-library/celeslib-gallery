@@ -349,12 +349,7 @@ if (auth?.userId && user) {
 
     <div id="globalSettingsModal" class={`fixed inset-0 z-100 bg-black/40 dark:bg-black/60 md:bg-transparent md:dark:bg-transparent md:backdrop-blur-none backdrop-blur-xs hidden ${isReadPage ? 'items-center md:items-end justify-center p-4 md:p-0 md:pb-36' : 'items-center md:items-end justify-center md:justify-end p-4 md:p-10'} opacity-0 transition-opacity duration-200`}>
       <div class={`bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 rounded-lg w-full max-w-sm flex flex-col shadow-2xl transform transition-all duration-200 ${isReadPage ? 'origin-bottom' : 'origin-bottom md:origin-bottom-right'}`} id="globalSettingsModalContent">
-        <div class="p-5 border-b border-zinc-200 dark:border-white/5 flex justify-between items-center bg-zinc-50 dark:bg-[#121214] rounded-t-lg">
-          <h2 class="text-lg font-black text-zinc-900 dark:text-white">Personalisasi</h2>
-          <button id="globalSettingsCloseBtn" class="text-zinc-500 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1 rounded hover:bg-black/5 dark:hover:bg-white/5" aria-label="Tutup Pengaturan">
-            <MorphIcon icon={X} size={20} id="settingsCloseMorphIcon" />
-          </button>
-        </div>
+
         
         <div class="p-6 flex flex-col gap-6">
           <!-- Theme -->
