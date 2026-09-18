@@ -1,6 +1,6 @@
 ---
 import MorphIcon from "morphicons/astro";
-import { X } from "lucide";
+import { X, ArrowDownUp } from "lucide";
 
 interface Props {
   currentChapterId: string;
@@ -13,7 +13,7 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
 
 <div
   id="tocModal"
-  class="fixed inset-0 z-60 bg-transparent hidden items-end justify-center p-0 md:items-start md:pt-[15vh] md:p-0 opacity-0 transition-opacity duration-300 [&.opacity-0>div]:translate-y-full md:[&.opacity-0>div]:translate-y-0 md:[&.opacity-0>div]:scale-95"
+  class="fixed inset-0 z-60 bg-transparent hidden items-end justify-center p-0 md:items-start md:pt-[20vh] md:p-0 opacity-0 transition-opacity duration-300 [&.opacity-0>div]:translate-y-full md:[&.opacity-0>div]:translate-y-0 md:[&.opacity-0>div]:scale-95"
 >
   <div
     class="bg-white dark:bg-[#0e0e10] border-t border-x md:border border-black/10 dark:border-white/10 rounded-t-3xl md:rounded-xl w-full md:max-w-2xl h-[50vh] md:h-[75vh] flex flex-col shadow-2xl transform transition-all duration-300 md:scale-100"
@@ -36,7 +36,7 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
         </div>
       </div>
       <button class="bg-white dark:bg-[#151518] border border-black/10 dark:border-white/10 rounded-xl px-4 flex items-center justify-center text-zinc-500 hover:text-black dark:hover:text-white transition-colors" aria-label="Urutkan" title="Urutkan Chapter">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m0 0l-4-4m4 4l4-4" /></svg>
+        <MorphIcon icon={ArrowDownUp} size={20} id="tocSortMorphIcon" />
       </button>
     </div>
 
