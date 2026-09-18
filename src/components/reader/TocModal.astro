@@ -96,9 +96,6 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
             : "bg-zinc-50 dark:bg-black/40 hover:bg-zinc-200 dark:hover:bg-zinc-900 border border-black/5 dark:border-transparent hover:border-black/10 dark:hover:border-white/5";
           const numberColor = isActive ? "text-indigo-500" : "text-zinc-400 dark:text-zinc-600";
           const titleColor = isActive ? "text-black dark:text-white" : "text-zinc-600 dark:text-zinc-400";
-          const indicator = isActive 
-            ? `<div class="ml-auto flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span></div>`
-            : "";
 
           html += `
             <a
@@ -108,7 +105,6 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
             >
               <span class="toc-number font-black text-xl md:text-2xl w-10 md:w-14 text-center ${numberColor}">${c.chapter_number}</span>
               <span class="toc-title font-medium md:text-lg line-clamp-2 leading-snug ${titleColor}">${c.title}</span>
-              ${indicator}
             </a>
           `;
           });
