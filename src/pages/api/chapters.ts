@@ -56,7 +56,7 @@ export const GET: APIRoute = async ({ request }) => {
   try {
     const { data, error } = await supabaseAdmin
       .from('chapters')
-      .select('id, chapter_number, title, volume')
+      .select('id, chapter_number, title, volume, created_at')
       .eq('novel_id', novelId)
       .eq('status', 'published')
       .order('chapter_number', { ascending: true });

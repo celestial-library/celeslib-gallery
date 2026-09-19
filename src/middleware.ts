@@ -1,9 +1,27 @@
 import { clerkMiddleware } from '@clerk/astro/server';
 
 export const onRequest = clerkMiddleware(async (auth, context, next) => {
+  const url = new URL(context.request.url);
+  const isApi = url.pathname.startsWith('/api');
+
+  // Proteksi Rate Limiting untuk mutasi API (Cloudflare Workers Rate Limit Binding)
+  if (isApi && context.request.method !== 'GET') {
+    // @ts-ignore
+    const rateLimiter = context.locals?.runtime?.env?.RATE_LIMITER;
+    if (rateLimiter) {
+      const ip = context.clientAddress || context.request.headers.get('cf-connecting-ip') || 'unknown';
+      const { success } = await rateLimiter.limit({ key: ip });
+      if (!success) {
+        return new Response(JSON.stringify({ error: 'Terlalu banyak request. Silakan coba lagi nanti.' }), {
+          status: 429,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    }
+  }
+
   const response = await next();
   const { userId } = auth();
-  const url = new URL(context.request.url);
 
   const isPrivatePath = url.pathname.startsWith('/admin') ||
                         url.pathname.startsWith('/author') ||

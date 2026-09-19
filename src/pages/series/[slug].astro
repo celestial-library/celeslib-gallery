@@ -27,7 +27,6 @@ const { data: novelData, error } = await supabase
   .select(`
     id, title, slug, cover_url, banner_url, status, tags, description, views, author_id, chapter_count, latest_chapter_number, author_name_override, updated_at,
     profiles ( username, avatar_url ),
-    chapters ( id, title, chapter_number, volume, created_at, status ),
     novel_genres ( genres ( id, name, slug ) )
   `)
   .eq('slug', slug)
@@ -42,15 +41,6 @@ const dbGenres = (novelData.novel_genres || []).map((ng: any) => ng.genres).filt
 const currentViews = (novel.views || 0) + 1;
 const formattedViews = Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(currentViews).toLowerCase();
 
-type PartialChapter = Pick<Chapter, 'id' | 'title' | 'chapter_number' | 'volume' | 'created_at' | 'status'>;
-const chapters = (novel.chapters as unknown as PartialChapter[])?.sort((a, b) => a.chapter_number - b.chapter_number) || [];
-const firstChapter = chapters[0];
-const lastChapter = chapters[chapters.length - 1];
-
-// Handle ?latest=true redirect from search page
-if (Astro.url.searchParams.get('latest') === 'true' && lastChapter) {
-  return Astro.redirect(`/read/${lastChapter.id}`);
-}
 
 const [savesResult, bookmarkResult, recsResult, historyResult, commentsResult] = await Promise.all([
   supabase
@@ -92,23 +82,8 @@ const [savesResult, bookmarkResult, recsResult, historyResult, commentsResult] =
 const totalBookmarks = savesResult.count || 0;
 const isBookmarked = !!bookmarkResult.data;
 const recommendations = recsResult.data || [];
-// --- Volume Logic ---
-const volumesMap = new Map();
-if (chapters.length > 0) {
-  chapters.forEach(ch => {
-    const volName = ch.volume || 'Volume 01'; // Default to Volume 01 if not set
-    if (!volumesMap.has(volName)) {
-      volumesMap.set(volName, []);
-    }
-    volumesMap.get(volName).push(ch);
-  });
-}
-const volumes = Array.from(volumesMap.entries()).map(([title, chs]) => ({ title, chapters: chs }));
-// --------------------
-
 const lastReadChapterId = historyResult.data?.last_chapter_id;
-const lastReadChapter = chapters.find(c => c.id === lastReadChapterId);
-const lastReadChapterNumber = lastReadChapter ? lastReadChapter.chapter_number : -1;
+const lastReadChapterNumber = -1; // Placeholder for UI
 const seriesComments = (commentsResult.data || []) as Comment[];
 const topLevelComments = seriesComments.filter((c) => !c.parent_id);
 const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_id === parentId).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
@@ -243,211 +218,159 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
     }
 
     function initChapterControls() {
-      const container = document.getElementById('chaptersContainer');
-      const sortBtn = document.getElementById('sortChaptersBtn');
-      const searchBtn = document.getElementById('searchChaptersBtn');
-      const searchContainer = document.getElementById('chapterSearchContainer');
-      const searchInput = document.getElementById('chapterSearchInput') as HTMLInputElement | null;
-      const chapterSearchMorph = document.getElementById('chapterSearchMorphIcon') as MorphIconElement | null;
-      const chapterSortMorph = document.getElementById('chapterSortMorphIcon') as MorphIconElement | null;
+      const container = document.getElementById("chaptersContainer");
+      const searchInput = document.getElementById("chapterSearchInput");
+      const searchBtn = document.getElementById("searchChaptersBtn");
+      const sortBtn = document.getElementById("sortChaptersBtn");
+      const searchContainer = document.getElementById("chapterSearchContainer");
       
       if (!container) return;
-
-      let isAscending = true;
-      let searchQuery = "";
-      
-      // Get all volumes and their items
-      const volumeWrappers = Array.from(container.querySelectorAll('.volume-wrapper')) as HTMLElement[];
-      const volumeData = volumeWrappers.map(vol => {
-        const header = vol.querySelector('.volume-header') as HTMLElement;
-        const content = vol.querySelector('.volume-content') as HTMLElement;
-        const icon = vol.querySelector('.volume-morph-icon') as MorphIconElement | null;
-        const chapters = Array.from(content.querySelectorAll('.chapter-item')) as HTMLElement[];
-        return { vol, header, content, icon, chapters };
-      });
-
-      // Volume Accordion Logic
-      volumeData.forEach(({ header, content, icon, vol }) => {
-        header.addEventListener('click', () => {
-          const isHidden = content.classList.contains('hidden');
-          if (isHidden) {
-            content.classList.remove('hidden');
-            content.classList.add('flex');
-            header.setAttribute('aria-expanded', 'true');
-            icon?.morphTo(ChevronDown, 'bouncy');
-          } else {
-            content.classList.add('hidden');
-            content.classList.remove('flex');
-            header.setAttribute('aria-expanded', 'false');
-            icon?.morphTo(ChevronRight, 'bouncy');
-          }
-        });
-      });
-
-      // Open the first volume by default
-      if (volumeData.length > 0) {
-        const firstVol = volumeData[0];
-        firstVol.content.classList.remove('hidden');
-        firstVol.content.classList.add('flex');
-        firstVol.header.setAttribute('aria-expanded', 'true');
-        firstVol.icon?.morphTo(ChevronDown); // fast initial open
+  
+      let cachedChapters: any[] = [];
+      let sortAscending = true;
+      let currentQuery = "";
+      let debounceTimer: any;
+  
+      const novelId = container.getAttribute('data-novel-id');
+      if (!novelId) return;
+  
+      // 1. Fungsi Format Tanggal
+      function formatDate(dateStr: string) {
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
       }
-      
-      const totalItems = volumeData.reduce((acc, curr) => acc + curr.chapters.length, 0);
-      const lastReadAttr = container.getAttribute('data-last-read');
-      const lastReadNumber = lastReadAttr ? parseInt(lastReadAttr, 10) : -1;
-      
-      let firstUnreadItem: HTMLElement | null = null;
-      let firstUnreadVolume: typeof volumeData[0] | null = null;
-
-      if (lastReadNumber > -1 && totalItems > 0) {
-        // Find first unread chapter across all volumes
-        for (const data of volumeData) {
-          const found = data.chapters.find(item => {
-            const title = item.querySelector('h3')?.textContent || '';
-            const match = title.match(/Chapter (\d+)/);
-            if (match) return parseInt(match[1], 10) > lastReadNumber;
-            return false;
-          });
-          if (found) {
-            firstUnreadItem = found;
-            firstUnreadVolume = data;
-            break;
-          }
+  
+      // 2. Render HTML ke DOM
+      function renderChapters(chapters: any[]) {
+        if (chapters.length === 0) {
+          container!.innerHTML = `<div class="text-center py-10 text-zinc-500 text-sm">Tidak ada bab ditemukan.</div>`;
+          return;
         }
-      }
-
-      function renderVisibility() {
-        const sortedVolumes = isAscending ? volumeData : [...volumeData].reverse();
-
-        sortedVolumes.forEach(({ vol, content, chapters, header, icon }) => {
-          // 1. Re-append volume to container
-          container!.appendChild(vol);
+  
+        // Grouping by Volume
+        const volumesMap = new Map();
+        chapters.forEach(ch => {
+          const volName = ch.volume || 'Volume 01';
+          if (!volumesMap.has(volName)) volumesMap.set(volName, []);
+          volumesMap.get(volName).push(ch);
+        });
+  
+        // Get Read History
+        const history = JSON.parse(localStorage.getItem('celeslib_read_chapters') || '{}');
+        const readChapters = history[novelId] || [];
+  
+        let html = "";
+        volumesMap.forEach((chs, volTitle) => {
+          const isVolRead = chs.every((c: any) => readChapters.includes(c.id));
+          const volReadClass = isVolRead ? "is-read" : "";
+  
+          html += `
+            <div class="volume-wrapper flex flex-col gap-2">
+              <button type="button" class="volume-header flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors cursor-pointer group ${volReadClass}">
+                <span class="font-bold text-lg text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 group-[.is-read]:text-zinc-400 dark:group-[.is-read]:text-zinc-500">${volTitle}</span>
+                <div class="text-zinc-400 dark:text-zinc-600 group-hover:text-black dark:group-hover:text-white">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right volume-icon transition-transform"><path d="m9 18 6-6-6-6"/></svg>
+                </div>
+              </button>
+              <div class="volume-content hidden flex-col gap-2">`;
           
-          let visibleCount = 0;
-          const sortedChapters = isAscending ? chapters : [...chapters].reverse();
-          
-          // 2. Re-append chapters to content
-          sortedChapters.forEach(chapter => {
-            content.appendChild(chapter);
-            
-            // Search filter
-            const title = chapter.querySelector('h3')?.textContent?.toLowerCase() || '';
-            if (searchQuery === "" || title.includes(searchQuery)) {
-              chapter.style.display = 'flex';
-              visibleCount++;
-            } else {
-              chapter.style.display = 'none';
-            }
+          chs.forEach((c: any) => {
+            const isRead = readChapters.includes(c.id) ? "opacity-60" : "";
+            const iconRead = readChapters.includes(c.id) 
+              ? `<svg class="w-4 h-4 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
+              : `<span class="w-4 h-4"></span>`;
+  
+            html += `
+              <a href="/read/${c.id}" class="chapter-item flex items-center justify-between p-3 px-4 rounded bg-zinc-50 dark:bg-black/40 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors ${isRead}">
+                <div class="flex flex-col">
+                  <span class="text-sm font-bold text-black dark:text-white">${c.title || 'Chapter ' + c.chapter_number}</span>
+                  <span class="text-[10px] text-zinc-500 mt-1">${formatDate(c.created_at)}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  ${iconRead}
+                </div>
+              </a>`;
           });
-
-          // 3. Hide volume if no matches, otherwise show
-          if (visibleCount === 0) {
-            vol.style.display = 'none';
-          } else {
-            vol.style.display = 'flex';
-            // Auto-open volume if searching
-            if (searchQuery !== "" && content.classList.contains('hidden')) {
+  
+          html += `</div></div>`;
+        });
+  
+        container!.innerHTML = html;
+  
+        // Re-bind click event untuk akordeon volume
+        container!.querySelectorAll('.volume-header').forEach((header: any) => {
+          header.addEventListener('click', () => {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.volume-icon');
+            if (content.classList.contains('hidden')) {
               content.classList.remove('hidden');
               content.classList.add('flex');
-              header.setAttribute('aria-expanded', 'true');
-              icon?.morphTo(ChevronDown, 'bouncy');
+              icon.style.transform = 'rotate(90deg)';
+            } else {
+              content.classList.add('hidden');
+              content.classList.remove('flex');
+              icon.style.transform = 'rotate(0deg)';
             }
-          }
+          });
         });
+  
+        // Buka volume pertama secara default
+        const firstHeader = container!.querySelector('.volume-header') as HTMLElement;
+        if (firstHeader) firstHeader.click();
       }
-
-      // === SORT LOGIC ===
-      if (sortBtn) {
-        sortBtn.addEventListener('click', () => {
-          isAscending = !isAscending;
-          renderVisibility();
-          chapterSortMorph?.morphTo(isAscending ? ArrowDownWideNarrow : ArrowDownNarrowWide, "bouncy");
-        });
-      }
-
-      // === SEARCH LOGIC ===
-      if (searchBtn && searchContainer && searchInput) {
-        searchBtn.addEventListener('click', () => {
-          const isOpening = searchContainer.classList.contains('hidden') || searchContainer.style.display === 'none';
-          if (isOpening) {
-            searchContainer.classList.remove('hidden');
-            searchContainer.style.display = 'flex';
-          } else {
-            searchContainer.classList.add('hidden');
-            searchContainer.style.display = 'none';
-          }
-          
-          if (isOpening) {
-            chapterSearchMorph?.morphTo(X, "snappy");
-            searchInput.focus();
-          } else {
-            chapterSearchMorph?.morphTo(Search, "bouncy");
-            searchInput.value = "";
-            searchQuery = "";
-            renderVisibility();
-          }
-        });
-
-        searchInput.addEventListener('input', (e) => {
-          searchQuery = (e.target as HTMLInputElement).value.toLowerCase();
-          renderVisibility();
-        });
-      }
-
-      // Initial render
-      renderVisibility();
-      
-      if (firstUnreadItem && firstUnreadVolume) {
-        setTimeout(() => {
-          // Ensure the volume is open
-          if (firstUnreadVolume.content.classList.contains('hidden')) {
-            firstUnreadVolume.content.classList.remove('hidden');
-            firstUnreadVolume.content.classList.add('flex');
-            firstUnreadVolume.header.setAttribute('aria-expanded', 'true');
-            firstUnreadVolume.icon?.morphTo(ChevronDown);
-          }
-          firstUnreadItem!.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 100);
-      }
-
-      // === CLIENT-SIDE READ HISTORY (CHECKMARKS) ===
-      try {
-        const novelId = container.getAttribute('data-novel-id');
-        const lastReadId = container.getAttribute('data-last-read-id');
-        if (novelId) {
-          const history = JSON.parse(localStorage.getItem('celeslib_read_chapters') || '{}');
-          const readChapters = history[novelId] || [];
-          
-          // Also include the server-provided lastReadChapterId just in case they switched devices
-          if (lastReadId && !readChapters.includes(lastReadId)) {
-            readChapters.push(lastReadId);
-          }
-
-          if (readChapters.length > 0) {
-            const allItems = container.querySelectorAll('.chapter-item');
-            allItems.forEach((item) => {
-              const chapterId = item.getAttribute('data-chapter-id');
-              if (chapterId && readChapters.includes(chapterId)) {
-                item.classList.add('is-read');
-              }
-            });
-
-            const volumeWrappers = container.querySelectorAll('.volume-wrapper');
-            volumeWrappers.forEach((vol) => {
-              const chapters = Array.from(vol.querySelectorAll('.chapter-item'));
-              if (chapters.length > 0 && chapters.every(ch => ch.classList.contains('is-read'))) {
-                const header = vol.querySelector('.volume-header');
-                if (header) {
-                  header.classList.add('is-read');
-                }
-              }
-            });
-          }
+  
+      // 3. Filter & Sort Logic
+      function applyFilterAndRender() {
+        let result = cachedChapters;
+        if (currentQuery) {
+          const q = currentQuery.toLowerCase();
+          result = result.filter(c => String(c.chapter_number).includes(q) || c.title.toLowerCase().includes(q));
         }
-      } catch(e) {
-        console.error("Error applying read history styles:", e);
+        if (!sortAscending) {
+          result = [...result].reverse();
+        }
+        renderChapters(result);
       }
+  
+      // 4. Bind Events (Search & Sort)
+      if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+          currentQuery = (e.target as HTMLInputElement).value;
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(() => applyFilterAndRender(), 300);
+        });
+      }
+  
+      if (searchBtn && searchContainer) {
+        searchBtn.addEventListener("click", () => {
+          searchContainer.classList.toggle("hidden");
+          searchContainer.classList.toggle("flex");
+          if (!searchContainer.classList.contains("hidden")) searchInput.focus();
+        });
+      }
+  
+      if (sortBtn) {
+        sortBtn.addEventListener("click", () => {
+          sortAscending = !sortAscending;
+          // Ubah teks tombol berdasarkan arah sort
+          sortBtn.innerHTML = sortAscending 
+            ? `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-wide-narrow"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/></svg> <span>Sort</span>`
+            : `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-narrow-wide"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h4"/><path d="M11 8h7"/><path d="M11 12h10"/></svg> <span>Sort</span>`;
+          applyFilterAndRender();
+        });
+      }
+  
+      // 5. Initial Fetch
+      fetch(`/api/chapters?novelId=${novelId}`)
+        .then(res => res.json())
+        .then(data => {
+          cachedChapters = Array.isArray(data) ? data : [];
+          applyFilterAndRender();
+        })
+        .catch(err => {
+          console.error(err);
+          container!.innerHTML = `<div class="text-center py-10 text-red-500 text-sm">Gagal memuat bab. Silakan refresh halaman.</div>`;
+        });
     }
 
 
@@ -561,31 +484,10 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
           </div>
 
           <div id="chaptersContainer" class="flex flex-col gap-2 overflow-y-auto max-h-117.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber} data-novel-id={novel.id} data-last-read-id={lastReadChapterId || ''}>
-            {volumes.map((vol, vIdx) => (
-              <div class="volume-wrapper flex flex-col gap-2">
-                <button type="button" class="volume-header flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors cursor-pointer group" aria-expanded="false">
-                  <span class="font-bold text-lg text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 group-[.is-read]:text-zinc-400 dark:group-[.is-read]:text-zinc-500">{vol.title}</span>
-                  <div class="transition-colors flex items-center justify-center text-zinc-400 dark:text-zinc-600 group-[.is-read]:text-indigo-600 dark:group-[.is-read]:text-indigo-400 group-[.is-read]:opacity-70 group-hover:text-black dark:group-hover:text-white">
-                    <div class="block group-[.is-read]:hidden">
-                      <MorphIcon icon={ChevronRight} size={20} class="volume-morph-icon" />
-                    </div>
-                    <div class="hidden group-[.is-read]:block">
-                      <MorphIcon icon={Check} size={20} />
-                    </div>
-                  </div>
-                </button>
-                <div class="volume-content hidden flex-col gap-2">
-                  {vol.chapters.map((chapter: any, index: number) => (
-                    <ChapterItem chapter={chapter as Chapter} index={index + (vIdx * 100)} />
-                  ))}
-                </div>
-              </div>
-            ))}
-            {chapters.length === 0 && (
-              <div class="text-center py-10 border border-dashed border-black/10 dark:border-white/5 rounded-sm transition-colors">
-                <p class="text-zinc-600 dark:text-zinc-500 text-sm font-medium transition-colors">No chapters published yet.</p>
-              </div>
-            )}
+            <div class="text-center py-10 flex flex-col items-center justify-center text-zinc-500 gap-3" id="chaptersLoading">
+              <div class="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+              <span class="text-sm font-medium">Memuat daftar bab...</span>
+            </div>
           </div>
 
         </div>
