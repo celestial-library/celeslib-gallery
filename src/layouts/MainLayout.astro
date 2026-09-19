@@ -38,10 +38,13 @@ const user = await Astro.locals.currentUser();
 
 let userRole = 'reader';
 
-if (auth?.userId && user) {
-  const userEmail = user.emailAddresses[0]?.emailAddress;
-  const adminEmails = ["azzilmi089@gmail.com", "whisemart@gmail.com", "jusufherlamb@gmail.com"];
-  userRole = adminEmails.includes(userEmail) ? 'admin' : 'reader';
+if (auth?.userId) {
+  const { data: profile } = await supabaseAdmin
+    .from('profiles')
+    .select('role')
+    .eq('id', auth.userId)
+    .single();
+  if (profile?.role === 'admin') userRole = 'admin';
 }
 
 ---
