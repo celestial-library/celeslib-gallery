@@ -20,7 +20,7 @@ const { heroNovels } = Astro.props;
         <a 
           href={`/series/${novel.slug}`} 
           data-hero-slide={index}
-          class="relative w-full shrink-0 snap-center rounded-xl overflow-hidden bg-[#18181a] border border-white/5 h-60 md:h-85 flex items-center group/card transition-all"
+          class="relative w-full shrink-0 snap-center rounded-lg overflow-hidden bg-[#18181a] border border-white/5 h-60 md:h-85 flex items-center group/card transition-all"
           draggable="false"
         >
           <!-- Background Image (Masked Fade) -->
@@ -31,6 +31,7 @@ const { heroNovels } = Astro.props;
                 alt="" 
                 class="w-full h-full object-cover object-[center_20%] opacity-80 transition-opacity duration-300 pointer-events-none" 
                 loading="eager"
+                fetchpriority="high"
                 draggable="false"
               />
             )}
