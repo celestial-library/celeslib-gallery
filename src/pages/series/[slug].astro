@@ -620,12 +620,33 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
 </MainLayout>
 
 <script define:vars={{ novelId: novel.id }}>
-  // Asinkron increment view tanpa membebani SSR
   if (novelId) {
-    fetch('/api/views', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ novel_id: novelId })
-    }).catch(err => console.error('Gagal mencatat views:', err));
+    const storageKey = `celeslib_view_counted`;
+    const TTL_MS = 60 * 60 * 1000; // 1 jam
+
+    try {
+      const raw = sessionStorage.getItem(storageKey);
+      const counted = raw ? JSON.parse(raw) : {};
+      const now = Date.now();
+
+      // Hanya hitung jika novel ini belum dihitung dalam 1 jam terakhir
+      if (!counted[novelId] || now - counted[novelId] > TTL_MS) {
+        fetch('/api/views', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ novel_id: novelId })
+        }).catch(err => console.error('Gagal mencatat views:', err));
+
+        counted[novelId] = now;
+        sessionStorage.setItem(storageKey, JSON.stringify(counted));
+      }
+    } catch (e) {
+      // Fallback: sessionStorage tidak tersedia, tetap catat views
+      fetch('/api/views', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ novel_id: novelId })
+      }).catch(err => console.error('Gagal mencatat views:', err));
+    }
   }
 </script>

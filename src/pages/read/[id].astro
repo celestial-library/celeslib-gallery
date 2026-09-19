@@ -704,12 +704,30 @@ const nextChapter = nextResult.data || null;
     console.error("Gagal menyimpan local history:", e);
   }
 
-  // Simpan riwayat baca secara asinkron di latar belakang
+  // Simpan riwayat baca secara asinkron di latar belakang (dengan dedup)
   if (isLoggedIn && novelId && chapterId) {
-    fetch("/api/history", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId }),
-    }).catch((err) => console.error("Gagal mencatat riwayat baca:", err));
+    try {
+      const historyKey = 'celeslib_last_synced_chapter';
+      const lastSynced = JSON.parse(localStorage.getItem(historyKey) || '{}');
+
+      // Hanya panggil API jika chapter ini berbeda dari yang terakhir disimpan
+      if (lastSynced[novelId] !== chapterId) {
+        fetch("/api/history", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId }),
+        }).then(() => {
+          lastSynced[novelId] = chapterId;
+          localStorage.setItem(historyKey, JSON.stringify(lastSynced));
+        }).catch((err) => console.error("Gagal mencatat riwayat baca:", err));
+      }
+    } catch (e) {
+      // Fallback jika localStorage tidak tersedia
+      fetch("/api/history", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId }),
+      }).catch((err) => console.error("Gagal mencatat riwayat baca:", err));
+    }
   }
 </script>
