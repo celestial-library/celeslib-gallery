@@ -81,7 +81,11 @@ const prevChapter = prevResult.data || null;
 const nextChapter = nextResult.data || null;
 ---
 
-<MainLayout>
+<MainLayout
+  title={`${chapter.title || `Bab ${chapter.chapter_number}`} — ${chapter.novels?.title || 'Celeslib'}`}
+  description={`Baca ${chapter.title || `Bab ${chapter.chapter_number}`} dari novel ${chapter.novels?.title} di Celeslib.`}
+  canonical={`https://celeslib.cloud/read/${chapter.id}`}
+>
   <!-- FLOATING NAVBAR -->
   <div
     id="readingNavbar"

@@ -118,7 +118,12 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
 //    - Comments  → /api/comments  (client-side fetch in CommentSection.astro)
 ---
 
-<MainLayout>
+<MainLayout
+  title={`${novel.title} — Celeslib`}
+  description={novel.description?.slice(0, 160) || `Baca ${novel.title} di Celeslib`}
+  ogImage={novel.cover_url || undefined}
+  canonical={`https://celeslib.cloud/series/${novel.slug}`}
+>
   <!-- Floating Nav Buttons -->
   <div class="fixed top-4 left-0 right-0 z-50 pointer-events-none">
     <div class="w-full px-4 md:px-8">
