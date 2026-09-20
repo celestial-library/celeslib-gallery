@@ -22,6 +22,32 @@ const novelId = url.searchParams.get('novel_id');
 // Jika tidak ada novel_id, tendang balik ke daftar novel
 if (!novelId) return Astro.redirect('/admin/novels');
 
+if (Astro.request.method === 'POST') {
+  const formData = await Astro.request.formData();
+  const action = formData.get('action');
+  
+  if (action === 'set_volume') {
+    const volName = formData.get('volume_name')?.toString();
+    const startCh = parseFloat(formData.get('start_ch')?.toString() || '0');
+    const endCh = parseFloat(formData.get('end_ch')?.toString() || '0');
+    
+    if (volName && startCh > 0 && endCh >= startCh) {
+      await supabaseAdmin
+        .from('chapters')
+        .update({ volume: volName })
+        .eq('novel_id', novelId)
+        .gte('chapter_number', startCh)
+        .lte('chapter_number', endCh);
+    }
+  } else if (action === 'reset_volume') {
+    // Menyatukan seluruh chapter ke default state agar seolah tidak ada volume
+    await supabaseAdmin
+      .from('chapters')
+      .update({ volume: 'Volume 01' })
+      .eq('novel_id', novelId);
+  }
+}
+
 // 2. Ambil data Novel (untuk Judul) dan daftar Chapter
 const { data: novel, error: novelError } = await supabaseAdmin
   .from('novels')
@@ -47,17 +73,17 @@ const allChapters = chapters || [];
   
   <!-- Page Header -->
   <header class="mb-8">
-    <nav class="flex items-center gap-2 text-sm font-medium text-[#98A2B3] mb-4">
-      <a href="/admin" class="hover:text-white transition">Admin</a>
+    <nav class="flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-zinc-400 mb-4">
+      <a href="/admin" class="hover:text-gray-900 dark:text-white transition">Admin</a>
       <i data-lucide="chevron-right" class="w-4 h-4 text-[#344054]"></i>
-      <a href="/admin/novels" class="hover:text-white transition">Novels</a>
+      <a href="/admin/novels" class="hover:text-gray-900 dark:text-white transition">Novels</a>
       <i data-lucide="chevron-right" class="w-4 h-4 text-[#344054]"></i>
-      <span class="text-white">Chapters</span>
+      <span class="text-gray-900 dark:text-white">Chapters</span>
     </nav>
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-semibold text-white tracking-tight">{novel.title}</h1>
-        <p class="text-sm text-[#98A2B3] mt-1">Manage all chapters for this novel.</p>
+        <h1 class="text-3xl font-semibold text-gray-900 dark:text-white tracking-tight">{novel.title}</h1>
+        <p class="text-sm text-gray-500 dark:text-zinc-400 mt-1">Manage all chapters for this novel.</p>
       </div>
       <div class="flex items-center gap-3">
         <a href={`/admin/novels/chapters/create?novel_id=${novelId}`} class="bg-white text-gray-900 hover:bg-gray-100 px-4 py-2.5 rounded-md text-sm font-semibold shadow-sm transition flex items-center gap-2">
@@ -70,61 +96,63 @@ const allChapters = chapters || [];
   <!-- Table Toolbar -->
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
     <div class="relative w-full sm:w-80">
-      <i data-lucide="search" class="w-4 h-4 text-[#98A2B3] absolute left-3 top-1/2 -translate-y-1/2"></i>
-      <input type="text" placeholder="Search chapters..." class="w-full bg-[#101828] border border-[#344054] rounded-md pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition placeholder:text-[#98A2B3]" />
+      <i data-lucide="search" class="w-4 h-4 text-gray-500 dark:text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+      <input type="text" id="localSearch" placeholder="Search chapters..." class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 rounded-md pl-9 pr-4 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition placeholder:text-gray-500 dark:text-zinc-400" />
     </div>
+    <button onclick="document.getElementById('volumeModal').classList.remove('hidden')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-md text-sm font-bold transition shadow-sm flex items-center gap-2 shrink-0">
+      <i data-lucide="layers" class="w-4 h-4"></i> Manage Volumes
+    </button>
   </div>
 
   <!-- Table Container -->
-  <div class="bg-[#1D2939] border border-[#344054] rounded-lg shadow-sm overflow-hidden flex flex-col">
+  <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg shadow-sm overflow-hidden flex flex-col">
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse min-w-[800px]">
         <thead>
-          <tr class="bg-[#101828] border-b border-[#344054]">
-            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Ch.</th>
-            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Title</th>
-            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Status</th>
-            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Word Count</th>
-            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Published</th>
-            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider text-right">Actions</th>
+          <tr class="bg-gray-50 dark:bg-zinc-800 border-b border-gray-200 dark:border-zinc-800">
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Ch.</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Title</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Word Count</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Published</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider text-right">Actions</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[#344054]">
+        <tbody class="divide-y divide-gray-200 dark:divide-zinc-800">
           {allChapters.map(ch => (
-            <tr class="hover:bg-white/[0.02] transition">
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-[#98A2B3] font-mono">
-                {ch.chapter_number}
+            <tr class="searchable-row hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400 font-mono">
+                {String(ch.chapter_number).split('.').map((p, i) => i === 0 ? p.padStart(3, '0') : p).join('.')}
               </td>
               <td class="px-6 py-4">
                 <div class="min-w-0">
-                  <p class="text-sm font-semibold text-white truncate max-w-sm">{ch.title}</p>
-                  <p class="text-xs text-[#98A2B3] mt-0.5 max-w-sm truncate">{ch.content.replace(/<[^>]+>/g, '').substring(0, 50)}...</p>
+                  <p class="text-sm font-semibold text-gray-900 dark:text-white truncate max-w-sm">{ch.title}</p>
+                  <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5 max-w-sm truncate">{ch.content.replace(/<[^>]+>/g, '').substring(0, 50)}...</p>
                 </div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border ${
                   ch.status === 'published' 
                   ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                  : 'bg-[#101828] text-[#EAECF0] border-[#344054]' 
+                  : 'bg-gray-50 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 border-gray-200 dark:border-zinc-800' 
                 }`}>
-                  <span class={`w-1.5 h-1.5 rounded-full ${ch.status === 'published' ? 'bg-emerald-400' : 'bg-[#98A2B3]'}`}></span>
                   {ch.status.charAt(0).toUpperCase() + ch.status.slice(1)}
                 </span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-[#98A2B3]">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400">
                 {ch.word_count || 0}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-[#98A2B3]">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400">
                 {ch.published_at ? new Date(ch.published_at).toLocaleDateString("en-US", { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <div class="flex items-center justify-end gap-2">
                   {ch.status === 'published' && (
-                    <a href={`/read/${ch.id}`} target="_blank" class="p-2 rounded-md bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Read on Website">
+                    <a href={`/read/${ch.id}`} target="_blank" class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:text-white transition" title="Read on Website">
                       <i data-lucide="external-link" class="w-4 h-4"></i>
                     </a>
                   )}
-                  <a href={`/admin/novels/chapters/edit?id=${ch.id}`} class="p-2 rounded-md bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Edit Chapter">
+                  <a href={`/admin/novels/chapters/edit?id=${ch.id}`} class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:text-white transition" title="Edit Chapter">
                     <i data-lucide="edit-2" class="w-4 h-4"></i>
                   </a>
                 </div>
@@ -133,9 +161,9 @@ const allChapters = chapters || [];
           ))}
           {allChapters.length === 0 && (
             <tr>
-              <td colspan="6" class="px-6 py-12 text-center text-sm text-[#98A2B3]">
+              <td colspan="6" class="px-6 py-12 text-center text-sm text-gray-500 dark:text-zinc-400">
                 <div class="flex flex-col items-center gap-3">
-                  <div class="w-10 h-10 rounded-full bg-[#101828] border border-[#344054] flex items-center justify-center">
+                  <div class="w-10 h-10 rounded-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 flex items-center justify-center">
                     <i data-lucide="search" class="w-5 h-5 text-[#344054]"></i>
                   </div>
                   <p>No chapters found for this novel.</p>
@@ -147,10 +175,75 @@ const allChapters = chapters || [];
       </table>
     </div>
     {allChapters.length > 0 && (
-      <div class="px-6 py-4 border-t border-[#344054] flex items-center justify-between bg-[#101828]">
-        <span class="text-sm text-[#98A2B3]">Showing {allChapters.length} chapters</span>
+      <div class="px-6 py-4 border-t border-gray-200 dark:border-zinc-800 flex items-center justify-between bg-gray-50 dark:bg-zinc-800">
+        <span class="text-sm text-gray-500 dark:text-zinc-400">Showing {allChapters.length} chapters</span>
       </div>
     )}
   </div>
 
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('localSearch');
+    const rows = document.querySelectorAll('.searchable-row');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase();
+        rows.forEach(row => {
+          row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
+        });
+      });
+    }
+  });
+</script>
+
+<!-- Volume Manager Modal -->
+<div id="volumeModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity" onclick="document.getElementById('volumeModal').classList.add('hidden')"></div>
+  <div class="flex min-h-full items-center justify-center p-4">
+    <div class="relative w-full max-w-md rounded-xl bg-white dark:bg-zinc-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 p-6 transition-all">
+      <div class="flex items-center justify-between mb-5 border-b border-gray-100 dark:border-zinc-800 pb-3">
+        <h3 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2"><i data-lucide="layers" class="w-5 h-5 text-indigo-500"></i> Manage Volumes</h3>
+        <button onclick="document.getElementById('volumeModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-500 dark:hover:text-zinc-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Set Volume Range Form -->
+      <form method="POST" class="space-y-4 mb-6">
+        <input type="hidden" name="action" value="set_volume" />
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 mb-1">Nama Volume</label>
+          <input type="text" name="volume_name" placeholder="Contoh: Volume 01" required class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-md px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex gap-4">
+          <div class="flex-1">
+            <label class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 mb-1">Dari Chapter</label>
+            <select name="start_ch" required class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-md px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer appearance-none">
+              <option value="" disabled selected>Pilih awal...</option>
+              {allChapters.sort((a,b) => a.chapter_number - b.chapter_number).map(c => (
+                <option value={c.chapter_number}>Chapter {c.chapter_number}</option>
+              ))}
+            </select>
+          </div>
+          <div class="flex-1">
+            <label class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 mb-1">Sampai Chapter</label>
+            <select name="end_ch" required class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-md px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer appearance-none">
+              <option value="" disabled selected>Pilih akhir...</option>
+              {allChapters.sort((a,b) => a.chapter_number - b.chapter_number).map(c => (
+                <option value={c.chapter_number}>Chapter {c.chapter_number}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-md py-2 text-sm font-bold transition shadow-sm">Tetapkan Volume</button>
+      </form>
+
+      <!-- Reset/Disable Volumes Form -->
+      <form method="POST" class="border-t border-gray-100 dark:border-zinc-800 pt-4" onsubmit="return confirm('Apakah Anda yakin ingin mereset/menonaktifkan semua pengelompokan Volume pada novel ini?')">
+        <input type="hidden" name="action" value="reset_volume" />
+        <button type="submit" class="w-full bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20 rounded-md py-2 text-sm font-bold transition">Nonaktifkan / Reset Semua Volume</button>
+      </form>
+    </div>
+  </div>
+</div>
 </AdminLayout>

@@ -19,7 +19,8 @@ export default defineConfig({
         'astro/entrypoints/prerender': fileURLToPath(
           new URL('./node_modules/astro/dist/entrypoints/prerender.js', import.meta.url)
         )
-      }
+      },
+      dedupe: ['react', 'react-dom']
     }
   },
   server: {

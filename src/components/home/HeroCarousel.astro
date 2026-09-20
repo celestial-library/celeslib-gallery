@@ -25,9 +25,9 @@ const { heroNovels } = Astro.props;
         >
           <!-- Background Image (Masked Fade) -->
           <div class="absolute inset-0 z-0 pointer-events-none" style="-webkit-mask-image: radial-gradient(ellipse at 100% 20%, black 20%, transparent 75%); mask-image: radial-gradient(ellipse at 100% 20%, black 20%, transparent 75%);">
-            {novel.cover_url && (
+            {(novel.banner_url || novel.cover_url) && (
               <img 
-                src={novel.cover_url} 
+                src={novel.banner_url || novel.cover_url} 
                 alt="" 
                 class="w-full h-full object-cover object-[center_20%] opacity-80 transition-opacity duration-300 pointer-events-none" 
                 loading="eager"

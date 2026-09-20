@@ -28,19 +28,17 @@ const { data: ch } = await supabaseAdmin
 if (!ch) return Astro.redirect('/admin/novels');
 ---
 
-<AdminLayout title={`Edit: ${ch.title}`} activePage="novels">
-  <div class="h-full -mx-6 md:-mx-8 lg:-mx-10 -my-6 md:-my-8 lg:-my-10">
-    <WritingStudio 
-      novel={ch.novels}
-      initialData={{
-        id: ch.id,
-        title: ch.title,
-        chapter_number: ch.chapter_number,
-        content: ch.content,
-        status: ch.status as 'draft' | 'published'
-      }}
-      isEdit={true}
-      backUrl={`/admin/novels/chapters?novel_id=${ch.novels.id}`}
-    />
-  </div>
+<AdminLayout title={`Edit: ${ch.title}`} activePage="novels" noPadding={true}>
+  <WritingStudio 
+    novel={ch.novels}
+    initialData={{
+      id: ch.id,
+      title: ch.title,
+      chapter_number: ch.chapter_number,
+      content: ch.content,
+      status: ch.status as 'draft' | 'published'
+    }}
+    isEdit={true}
+    backUrl={`/admin/novels/chapters?novel_id=${ch.novels.id}`}
+  />
 </AdminLayout>

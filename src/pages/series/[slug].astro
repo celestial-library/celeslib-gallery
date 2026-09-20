@@ -161,16 +161,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
           <p class="text-zinc-200 font-medium mb-6 drop-shadow-md">{novel.author_name_override || novel.profiles?.username || 'Anonim'}</p>
           
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
-             {firstChapter ? (
-               <a href={`/read/${firstChapter.id}`} class="bg-indigo-600 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-indigo-500 transition shadow-lg flex items-center justify-center gap-2 text-sm flex-1 md:flex-none">
-                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" /></svg>
-                 Baca
-               </a>
-             ) : (
-               <button disabled class="bg-zinc-800 text-zinc-400 px-6 py-2.5 rounded-sm font-bold cursor-not-allowed flex items-center justify-center gap-2 text-sm flex-1 md:flex-none">
-                 No Chapters
-               </button>
-             )}
+              <a href="#chapters" id="readNovelBtn" class="bg-indigo-600 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-indigo-500 transition shadow-lg flex items-center justify-center gap-2 text-sm flex-1 md:flex-none">Memuat...</a>
               <BookmarkButton novelId={novel.id} isBookmarked={!!isBookmarked} userId={userId} />
              
              <button class="bg-zinc-800 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-zinc-700 transition flex items-center justify-center gap-2 shadow-lg text-sm w-full md:w-auto md:flex-none">
@@ -260,19 +251,29 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
         const readChapters = history[novelId] || [];
   
         let html = "";
+        const showVolumeHeader = volumesMap.size > 1;
+
         volumesMap.forEach((chs, volTitle) => {
           const isVolRead = chs.every((c: any) => readChapters.includes(c.id));
           const volReadClass = isVolRead ? "is-read" : "";
   
-          html += `
-            <div class="volume-wrapper flex flex-col gap-2">
-              <button type="button" class="volume-header flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-black border border-transparent hover:border-black/10 dark:hover:border-white/10 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors cursor-pointer group ${volReadClass}">
-                <span class="font-bold text-lg text-zinc-800 dark:text-zinc-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 group-[.is-read]:text-zinc-400 dark:group-[.is-read]:text-zinc-500">${volTitle}</span>
+          let htmlItem = `<div class="volume-wrapper flex flex-col gap-2">`;
+          
+          if (showVolumeHeader) {
+            htmlItem += `
+              <button type="button" class="volume-header flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-[#1a1b1e] border border-transparent hover:border-black/10 dark:hover:border-white/10 transition-colors cursor-pointer group ${volReadClass}">
+                <span class="font-black text-lg text-zinc-800 dark:text-zinc-200 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 group-[.is-read]:text-zinc-400 dark:group-[.is-read]:text-zinc-600">${volTitle}</span>
                 <div class="text-zinc-400 dark:text-zinc-600 group-hover:text-black dark:group-hover:text-white">
                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right volume-icon transition-transform"><path d="m9 18 6-6-6-6"/></svg>
                 </div>
               </button>
-              <div class="volume-content hidden flex-col gap-2">`;
+            `;
+          }
+
+          const contentDisplay = showVolumeHeader ? "hidden" : "flex";
+          const indentClass = showVolumeHeader ? "pl-0 md:pl-4" : "";
+          
+          htmlItem += `<div class="volume-content ${contentDisplay} flex-col gap-2 ${indentClass}">`;
           
           chs.forEach((c: any) => {
             const isRead = readChapters.includes(c.id) ? "opacity-60" : "";
@@ -280,11 +281,11 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
               ? `<svg class="w-4 h-4 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
               : `<span class="w-4 h-4"></span>`;
   
-            html += `
-              <a href="/read/${c.id}" class="chapter-item flex items-center justify-between p-3 px-4 rounded bg-zinc-50 dark:bg-black/40 hover:bg-zinc-200 dark:hover:bg-zinc-900 transition-colors ${isRead}">
+            htmlItem += `
+              <a href="/read/${c.id}" class="chapter-item flex items-center justify-between py-2.5 px-4 rounded-md bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 hover:border-indigo-500/30 dark:hover:border-indigo-500/30 transition-colors shadow-sm ${isRead}">
                 <div class="flex flex-col">
-                  <span class="text-sm font-bold text-black dark:text-white">${c.title || 'Chapter ' + c.chapter_number}</span>
-                  <span class="text-[10px] text-zinc-500 mt-1">${formatDate(c.created_at)}</span>
+                  <span class="text-sm font-bold text-black dark:text-gray-300">Chapter ${c.chapter_number}</span>
+                  <span class="text-[10px] text-zinc-500 mt-0.5">${formatDate(c.created_at)}</span>
                 </div>
                 <div class="flex items-center gap-3">
                   ${iconRead}
@@ -292,7 +293,8 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
               </a>`;
           });
   
-          html += `</div></div>`;
+          htmlItem += `</div></div>`;
+          html += htmlItem;
         });
   
         container!.innerHTML = html;
@@ -366,6 +368,29 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
         .then(data => {
           cachedChapters = Array.isArray(data) ? data : [];
           applyFilterAndRender();
+          const readBtn = document.getElementById('readNovelBtn');
+          if (readBtn) {
+            if (cachedChapters.length === 0) {
+              readBtn.textContent = 'Belum Ada Bab';
+              readBtn.removeAttribute('href');
+              readBtn.classList.add('opacity-50', 'pointer-events-none');
+            } else {
+              const history = JSON.parse(localStorage.getItem('celeslib_read_chapters') || '{}');
+              const readChapters = history[novelId] || [];
+              const sortedAsc = [...cachedChapters].sort((a,b) => a.chapter_number - b.chapter_number);
+              
+              const dbLastRead = container.getAttribute('data-last-read-id');
+              const lastReadId = dbLastRead || (readChapters.length > 0 ? readChapters[readChapters.length - 1] : null);
+              
+              if (lastReadId) {
+                readBtn.textContent = 'Lanjut Baca';
+                readBtn.href = `/read/${lastReadId}`;
+              } else {
+                readBtn.textContent = 'Baca';
+                readBtn.href = `/read/${sortedAsc[0].id}`;
+              }
+            }
+          }
         })
         .catch(err => {
           console.error(err);
@@ -464,8 +489,8 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
         <div class="bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-md p-4 md:p-6 shadow-lg transition-colors">
            <div class="flex items-center justify-between mb-4 border-b border-black/5 dark:border-white/5 pb-3 transition-colors">
              <div class="flex items-center gap-4">
-               <h2 class="text-xl md:text-2xl font-black text-black dark:text-white transition-colors">{chapters.length} Chapters</h2>
-               <span class="text-zinc-600 dark:text-zinc-500 text-xs font-bold uppercase tracking-widest hidden md:block transition-colors">Chapter 1/{chapters.length || 0}</span>
+               <h2 class="text-xl md:text-2xl font-black text-black dark:text-white transition-colors">{novel.chapter_count || 0} Chapters</h2>
+               <span class="text-zinc-600 dark:text-zinc-500 text-xs font-bold uppercase tracking-widest hidden md:block transition-colors">Chapter 1/{novel.chapter_count || 0}</span>
              </div>
              <div class="flex items-center gap-2 md:gap-4">
                <!-- Search Input (Hidden by default) -->

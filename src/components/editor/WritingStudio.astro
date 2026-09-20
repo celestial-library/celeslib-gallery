@@ -24,46 +24,8 @@ const {
 } = Astro.props;
 ---
 
-<div id="writing-studio-container" class="min-h-screen bg-white dark:bg-zinc-950 text-gray-900 dark:text-gray-100 flex flex-col font-sans selection:bg-indigo-100 selection:text-indigo-900 transition-colors duration-300">
-  
-  <!-- TOP HEADER BAR -->
-  <header class="sticky top-0 z-40 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-gray-200 dark:border-zinc-800 px-6 lg:px-12 py-4 flex items-center justify-between gap-4 transition-colors duration-300">
-    <!-- Breadcrumbs -->
-    <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-zinc-400 font-medium">
-      <a href="/admin/novels" class="hover:text-gray-700 dark:hover:text-gray-200 transition">Novels</a>
-      <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-      <span class="hover:text-gray-700 dark:hover:text-gray-200 transition cursor-pointer">{novel.title}</span>
-      <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-      <span class="bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 px-2.5 py-0.5 rounded-md text-xs font-semibold">{isEdit ? 'Edit Chapter' : 'New Chapter'}</span>
-    </div>
 
-    <!-- Actions -->
-    <div class="flex items-center gap-3">
-      <button 
-        type="button" 
-        id="btnSaveDraft" 
-        class="px-4 py-2 border border-gray-300 dark:border-zinc-700 rounded-lg text-sm font-semibold text-gray-700 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800 transition shadow-sm bg-white dark:bg-zinc-900"
-      >
-        Save as draft
-      </button>
-      <button 
-        type="button" 
-        id="btnPublish" 
-        class="px-4 py-2 bg-gray-900 dark:bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 dark:hover:bg-indigo-700 transition shadow-sm"
-      >
-        Publish changes
-      </button>
-      <button 
-        type="button" 
-        id="zenModeToggle" 
-        class="p-2 border border-gray-300 dark:border-zinc-700 rounded-lg text-gray-500 dark:text-zinc-400 hover:bg-gray-50 dark:hover:bg-zinc-800 transition ml-1" 
-        title="Focus Mode"
-      >
-        <i data-lucide="maximize" class="w-4 h-4"></i>
-      </button>
-    </div>
-  </header>
-
+<div id="writing-studio-container" class="flex-1 flex flex-col bg-white dark:bg-[#101115] overflow-y-auto text-gray-900 dark:text-gray-100 font-sans transition-colors duration-300 min-h-screen relative">
   <!-- DRAFT RECOVERY BANNER -->
   <div id="draftRecoveryBanner" style="display: none;" class="bg-indigo-50 border-b border-indigo-100 px-6 py-3 flex items-center justify-between gap-4 text-sm">
     <div class="flex items-center gap-2 text-indigo-700 font-medium">
@@ -71,24 +33,53 @@ const {
       <span>Ditemukan draf bab tersimpan otomatis (<span id="draftTimestamp" class="font-bold"></span>). Ingin memulihkannya?</span>
     </div>
     <div class="flex items-center gap-2 shrink-0">
-      <button type="button" id="restoreDraftBtn" class="px-3 py-1.5 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold rounded-md shadow-sm transition">Pulihkan</button>
-      <button type="button" id="dismissDraftBtn" class="px-3 py-1.5 bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 font-medium rounded-md transition shadow-sm">Abaikan</button>
+      <button type="button" id="restoreDraftBtn" class="px-3 py-1.5 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold rounded-sm shadow-sm transition">Pulihkan</button>
+      <button type="button" id="dismissDraftBtn" class="px-3 py-1.5 bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 font-medium rounded-sm transition shadow-sm">Abaikan</button>
     </div>
   </div>
 
-  <!-- MAIN CANVAS -->
-  <main class="flex-1 w-full max-w-5xl mx-auto px-6 sm:px-12 py-12">
-    <form id="studioForm">
-      <input type="hidden" name="novel_id" value={novel.id} />
-      {isEdit && <input type="hidden" name="chapter_id" value={initialData.id} />}
-      <input type="hidden" name="status" id="chapterStatusInput" value={initialData.status || 'draft'} />
-      <input type="hidden" name="redirect_url" value={backUrl} />
-      <textarea name="content" id="hiddenContentInput" class="hidden">{initialData.content}</textarea>
+  <header class="w-full flex flex-col sm:flex-row sm:items-center justify-between px-4 md:px-8 py-4 mb-6 border-b border-gray-100 dark:border-zinc-800/50">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex items-center space-x-2 text-sm font-medium text-gray-500 dark:text-zinc-500 mb-4 sm:mb-0">
+      <span>Translator</span>
+      <span class="text-gray-300 dark:text-zinc-700">/</span>
+      <span>Admin</span>
+      <span class="text-gray-300 dark:text-zinc-700">/</span>
+      <span class="text-gray-900 dark:text-zinc-200">{novel.title}</span>
+    </nav>
+    
+    <!-- Action Buttons -->
+    <div class="flex items-center space-x-3 shrink-0">
+      <button type="button" class="px-4 py-2 text-sm font-semibold rounded border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors shadow-sm">
+        Preview
+      </button>
+      <button type="button" id="btnSaveDraft" class="px-4 py-2 text-sm font-semibold rounded border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors shadow-sm">
+        Save draft
+      </button>
+      
+      <!-- Split Publish Button -->
+      <div class="inline-flex rounded shadow-sm">
+        <button type="button" id="btnPublish" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white dark:bg-indigo-500 dark:hover:bg-indigo-600 rounded-l transition-colors border-r border-indigo-700 dark:border-indigo-600">
+          Publish
+        </button>
+        <button type="button" class="px-2 py-2 bg-indigo-600 hover:bg-indigo-700 text-white dark:bg-indigo-500 dark:hover:bg-indigo-600 rounded-r transition-colors flex items-center justify-center">
+          <i data-lucide="chevron-down" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
 
-      <div id="writeViewWrapper" class="space-y-6">
-        
-        <!-- Title and Metadata -->
-        <div>
+  <div class="w-full max-w-4xl mx-auto px-4 md:px-0 flex-1 flex flex-col">
+    <main class="w-full flex-1 flex flex-col">
+      <form id="studioForm" class="flex-1 flex flex-col">
+        <input type="hidden" name="novel_id" value={novel.id} />
+        {isEdit && <input type="hidden" name="chapter_id" value={initialData.id} />}
+        <input type="hidden" name="status" id="chapterStatusInput" value={initialData.status || 'draft'} />
+        <input type="hidden" name="redirect_url" value={backUrl} />
+        <textarea name="content" id="hiddenContentInput" class="hidden">{initialData.content}</textarea>
+
+        <!-- Baris Kedua: Judul & Nomor Bab -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <input 
             type="text" 
             name="title" 
@@ -96,10 +87,11 @@ const {
             required 
             value={initialData.title}
             placeholder="Chapter Title" 
-            class="w-full bg-transparent text-4xl sm:text-[42px] font-bold text-gray-900 dark:text-white placeholder-gray-300 dark:placeholder-zinc-700 outline-none border-none p-0 tracking-tight leading-tight focus:ring-0 mb-3" 
+            class="w-full bg-transparent text-4xl md:text-5xl font-black text-gray-900 dark:text-white placeholder-gray-300 dark:placeholder-zinc-700 outline-none border-none p-0 tracking-tight leading-tight focus:ring-0" 
           />
-          <div class="flex items-center gap-2">
-            <span class="text-sm text-gray-500 dark:text-zinc-400 font-medium">Chapter</span>
+          
+          <div class="flex items-center shrink-0">
+            <span class="text-gray-500 dark:text-zinc-500 font-bold text-lg md:text-xl mr-2">Ch.</span>
             <input 
               type="number" 
               step="0.1" 
@@ -107,106 +99,74 @@ const {
               id="inputChapterNumber"
               required 
               value={initialData.chapter_number}
-              class="w-16 bg-transparent text-sm text-gray-700 dark:text-zinc-300 font-medium outline-none border-b border-gray-300 dark:border-zinc-700 focus:border-gray-900 dark:focus:border-white transition text-center" 
+              placeholder="0"
+              class="w-16 md:w-20 bg-transparent text-2xl md:text-3xl font-bold text-gray-900 dark:text-white outline-none border-none focus:ring-0 p-0 text-center [&::-webkit-inner-spin-button]:appearance-none" 
             />
           </div>
         </div>
 
-        <div class="mt-10 mb-6">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Featured excerpt</h3>
-          <p class="text-sm text-gray-500 dark:text-zinc-400 mt-1">This will be displayed on both the author's profile and individual book pages.</p>
-        </div>
+      <!-- Toolbar -->
+      <div class="relative z-10 flex flex-wrap items-center gap-1.5 py-2 w-full text-sm text-gray-600 dark:text-zinc-400 mb-2" id="tiptapToolbar">
+        
+        <!-- Formatting -->
+        <button type="button" data-action="bold" class="p-2 rounded-sm hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-zinc-200 text-gray-800 transition-colors" title="Bold">
+          <i data-lucide="bold" class="w-4 h-4"></i>
+        </button>
+        <button type="button" data-action="italic" class="p-2 rounded-sm hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-zinc-200 text-gray-800 transition-colors" title="Italic">
+          <i data-lucide="italic" class="w-4 h-4"></i>
+        </button>
+        <button type="button" data-action="underline" class="p-2 rounded-sm hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-zinc-200 text-gray-800 transition-colors" title="Underline">
+          <i data-lucide="underline" class="w-4 h-4"></i>
+        </button>
 
-        <!-- Inline Formatting Toolbar -->
-        <div class="flex flex-wrap items-center gap-1.5 p-1.5 border border-gray-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900 shadow-sm max-w-fit mb-8" id="tiptapToolbar">
-          
-          <button type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-700 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800 transition border border-transparent hover:border-gray-200 dark:hover:border-zinc-700" title="Font">
-            <i data-lucide="type" class="w-4 h-4 text-gray-400 dark:text-zinc-500"></i>
-            Inter
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 dark:text-zinc-500"></i>
-          </button>
-          
-          <button type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-700 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800 transition border border-transparent hover:border-gray-200 dark:hover:border-zinc-700" title="Size">
-            16px
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400 dark:text-zinc-500"></i>
-          </button>
 
-          <span class="w-px h-5 bg-gray-200 dark:bg-zinc-800 mx-1"></span>
+        
+        <!-- Alignment -->
+        <button type="button" data-action="align-left" class="p-2 rounded-sm hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-zinc-200 text-gray-800 transition-colors" title="Align Left">
+          <i data-lucide="align-left" class="w-4 h-4"></i>
+        </button>
+        <button type="button" data-action="align-center" class="p-2 rounded-sm hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-zinc-200 text-gray-800 transition-colors" title="Align Center">
+          <i data-lucide="align-center" class="w-4 h-4"></i>
+        </button>
+        <button type="button" data-action="align-right" class="p-2 rounded-sm hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-zinc-200 text-gray-800 transition-colors" title="Align Right">
+          <i data-lucide="align-right" class="w-4 h-4"></i>
+        </button>
 
-          <button type="button" data-action="bold" class="t-btn p-1.5 rounded-lg text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-white transition">
-            <i data-lucide="bold" class="w-4 h-4"></i>
-          </button>
-          <button type="button" data-action="italic" class="t-btn p-1.5 rounded-lg text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-white transition">
-            <i data-lucide="italic" class="w-4 h-4"></i>
-          </button>
-          <button type="button" data-action="strike" class="t-btn p-1.5 rounded-lg text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-white transition">
-            <i data-lucide="underline" class="w-4 h-4"></i>
-          </button>
 
-          <span class="w-px h-5 bg-gray-200 dark:bg-zinc-800 mx-1"></span>
-          
-          <button type="button" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 transition">
-            <div class="w-4 h-4 rounded-full bg-gray-900 dark:bg-zinc-300"></div>
-          </button>
 
-          <span class="w-px h-5 bg-gray-200 dark:bg-zinc-800 mx-1"></span>
-          
-          <button type="button" class="t-btn p-1.5 rounded-lg text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-white transition">
-            <i data-lucide="align-left" class="w-4 h-4"></i>
-          </button>
-          <button type="button" class="t-btn p-1.5 rounded-lg text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-white transition">
-            <i data-lucide="align-center" class="w-4 h-4"></i>
-          </button>
-          <button type="button" data-action="bullet-list" class="t-btn p-1.5 rounded-lg text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-white transition">
-            <i data-lucide="list" class="w-4 h-4"></i>
-          </button>
-
-          <span class="w-px h-5 bg-gray-200 dark:bg-zinc-800 mx-1"></span>
-          
-          <button type="button" class="t-btn p-1.5 rounded-lg text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-white transition">
-            <i data-lucide="link" class="w-4 h-4"></i>
-          </button>
-          <button type="button" class="t-btn p-1.5 rounded-lg text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-white transition">
-            <i data-lucide="image" class="w-4 h-4"></i>
-          </button>
-          <button type="button" class="t-btn p-1.5 rounded-lg text-gray-500 dark:text-zinc-400 hover:bg-gray-100 dark:hover:bg-zinc-800 hover:text-gray-900 dark:hover:text-white transition">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <!-- Tiptap WYSIWYG Area -->
-        <div class="min-h-[600px] cursor-text bg-transparent rounded-lg pb-32">
-          <div id="tiptap-editor"></div>
-        </div>
-
-        <!-- Floating Autosave Indicator -->
-        <div id="autosaveIndicator" class="fixed bottom-6 right-6 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-gray-200 shadow-lg text-xs font-medium text-gray-600 transition-opacity opacity-0 z-50">
-          <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-          <span id="autosaveText">Draft saved</span>
-        </div>
-
+        <!-- Media & Extras -->
+        <button type="button" data-action="link" class="p-2 rounded-sm hover:bg-gray-100 dark:hover:bg-zinc-800 dark:text-zinc-200 text-gray-800 transition-colors" title="Insert Link">
+          <i data-lucide="link" class="w-4 h-4"></i>
+        </button>
       </div>
 
-      <!-- Bubble Menu -->
-      <div id="bubble-menu" style="display: none;" class="bg-gray-900 rounded-lg shadow-xl p-1 flex items-center gap-0.5 z-50">
-        <button type="button" data-tiptap="bold" class="bubble-btn px-2 py-1.5 rounded text-xs font-semibold text-white hover:bg-gray-700 transition" title="Bold ⌘B">B</button>
-        <button type="button" data-tiptap="italic" class="bubble-btn px-2 py-1.5 rounded text-xs font-serif italic text-white hover:bg-gray-700 transition">I</button>
-        <button type="button" data-tiptap="strike" class="bubble-btn px-2 py-1.5 rounded text-xs line-through text-white hover:bg-gray-700 transition">S</button>
-        <span class="w-px h-3.5 bg-gray-700 mx-1"></span>
-        <button type="button" data-tiptap="h2" class="bubble-btn px-2 py-1.5 rounded text-xs font-semibold text-white hover:bg-gray-700 transition">H2</button>
-        <button type="button" data-tiptap="dialogue-quote" class="bubble-btn px-2 py-1.5 rounded text-xs font-semibold text-white hover:bg-gray-700 transition">“”</button>
+      <!-- Editor Canvas -->
+      <div class="relative bg-transparent border-none p-8 text-[15px] leading-relaxed text-gray-800 dark:text-zinc-300 font-normal space-y-4 flex-1 cursor-text transition-colors duration-300">
+        <div id="tiptap-editor" class="min-h-[460px] pb-10"></div>
+        
+        <!-- Autosave Indicator -->
+        <div id="autosaveIndicator" class="absolute bottom-6 right-6 flex items-center gap-2 px-3 py-1.5 rounded-sm bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 shadow-sm text-[11px] font-medium text-gray-600 dark:text-zinc-400 transition-opacity opacity-0 pointer-events-none z-10">
+          <span class="w-1.5 h-1.5 rounded-sm bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
+          <span id="autosaveText">Draft saved</span>
+        </div>
       </div>
 
       <!-- Error Message -->
-      <div id="errorMsgBox" style="display: none;" class="mt-8 p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm font-medium flex items-center gap-3">
-        <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 text-red-500"></i>
+      <div id="errorMsgBox" style="display: none;" class="mt-4 p-4 rounded-sm bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-700 dark:text-red-400 text-[13px] font-medium flex items-center gap-3">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
         <span id="errorMsgText"></span>
+      </div>
+
+      <!-- Bubble Menu -->
+      <div id="bubble-menu" style="display: none;" class="absolute -top-11 left-1/2 -translate-x-1/2 flex items-center space-x-1 bg-gray-900 dark:bg-black border border-gray-700 dark:border-zinc-800 px-2 py-1.5 rounded-sm shadow-xl z-30">
+        <button type="button" data-tiptap="bold" class="px-2.5 py-1 text-sm font-bold text-gray-200 hover:text-white hover:bg-gray-700 dark:hover:bg-zinc-800 rounded transition-colors">B</button>
+        <button type="button" data-tiptap="italic" class="px-2.5 py-1 text-sm italic text-gray-200 hover:text-white hover:bg-gray-700 dark:hover:bg-zinc-800 rounded transition-colors">I</button>
+        <button type="button" data-tiptap="underline" class="px-2.5 py-1 text-sm font-medium underline text-gray-200 hover:text-white hover:bg-gray-700 dark:hover:bg-zinc-800 rounded transition-colors">U</button>
       </div>
 
     </form>
   </main>
 </div>
-
 <style is:global>
   /* TIPTAP WYSIWYG STYLING (UNTITLED UI LIGHT/DARK MODE) */
   :root {
@@ -280,6 +240,9 @@ const {
   import CharacterCount from '@tiptap/extension-character-count';
   import Placeholder from '@tiptap/extension-placeholder';
   import BubbleMenu from '@tiptap/extension-bubble-menu';
+  import Underline from '@tiptap/extension-underline';
+  import TextAlign from '@tiptap/extension-text-align';
+  import Link from '@tiptap/extension-link';
 
   function setupWritingStudio() {
     const studioContainer = document.getElementById('writing-studio-container');
@@ -301,7 +264,6 @@ const {
     const autosaveIndicator = document.getElementById('autosaveIndicator');
     const autosaveText = document.getElementById('autosaveText');
 
-    const zenToggle = document.getElementById('zenModeToggle');
     const bubbleMenuEl = document.getElementById('bubble-menu');
     
     const draftBanner = document.getElementById('draftRecoveryBanner');
@@ -342,7 +304,10 @@ const {
           placeholder: 'Start writing your chapter here...'
         }),
         CharacterCount.configure({ mode: 'textSize' }),
-        BubbleMenu.configure({ element: bubbleMenuEl })
+        BubbleMenu.configure({ element: bubbleMenuEl }),
+        Underline,
+        TextAlign.configure({ types: ['heading', 'paragraph'] }),
+        Link.configure({ openOnClick: false, HTMLAttributes: { class: 'text-indigo-600 underline cursor-pointer' } })
       ],
       content: initialHtml,
       editorProps: {
@@ -365,11 +330,11 @@ const {
       const setButtonState = (selector: string, isActive: boolean) => {
         document.querySelectorAll(selector).forEach(btn => {
           if (isActive) {
-            btn.classList.add('bg-gray-100', 'text-gray-900');
-            btn.classList.remove('text-gray-500');
+            btn.classList.add('bg-gray-200', 'text-gray-900', 'dark:bg-[#20222a]', 'dark:text-zinc-100');
+            btn.classList.remove('text-gray-500', 'text-gray-700', 'text-gray-800', 'dark:text-zinc-300');
           } else {
-            btn.classList.remove('bg-gray-100', 'text-gray-900');
-            btn.classList.add('text-gray-500');
+            btn.classList.remove('bg-gray-200', 'text-gray-900', 'dark:bg-[#20222a]', 'dark:text-zinc-100');
+            btn.classList.add('text-gray-700', 'dark:text-zinc-300');
           }
         });
       };
@@ -377,6 +342,11 @@ const {
       setButtonState('[data-action="italic"], [data-tiptap="italic"]', editor.isActive('italic'));
       setButtonState('[data-action="strike"], [data-tiptap="strike"]', editor.isActive('strike'));
       setButtonState('[data-action="h2"], [data-tiptap="h2"]', editor.isActive('heading', { level: 2 }));
+      setButtonState('[data-action="underline"], [data-tiptap="underline"]', editor.isActive('underline'));
+      setButtonState('[data-action="align-left"]', editor.isActive({ textAlign: 'left' }));
+      setButtonState('[data-action="align-center"]', editor.isActive({ textAlign: 'center' }));
+      setButtonState('[data-action="align-right"]', editor.isActive({ textAlign: 'right' }));
+      setButtonState('[data-action="link"]', editor.isActive('link'));
     }
 
     function handleEditorAction(action: string) {
@@ -386,6 +356,18 @@ const {
         case 'italic': editor.chain().focus().toggleItalic().run(); break;
         case 'strike': editor.chain().focus().toggleStrike().run(); break;
         case 'h2': editor.chain().focus().toggleHeading({ level: 2 }).run(); break;
+        case 'underline': editor.chain().focus().toggleUnderline().run(); break;
+        case 'align-left': editor.chain().focus().setTextAlign('left').run(); break;
+        case 'align-center': editor.chain().focus().setTextAlign('center').run(); break;
+        case 'align-right': editor.chain().focus().setTextAlign('right').run(); break;
+        case 'link': 
+          if (editor.isActive('link')) {
+            editor.chain().focus().unsetLink().run();
+          } else {
+            const url = window.prompt('Masukkan URL:');
+            if (url) editor.chain().focus().setLink({ href: url }).run();
+          }
+          break;
         case 'dialogue-quote': 
           const { from, to } = editor.state.selection;
           const selectedText = editor.state.doc.textBetween(from, to, ' ');
@@ -459,22 +441,6 @@ const {
         }
       }
     } catch (e) {}
-
-    let isZen = false;
-    if (zenToggle) {
-      zenToggle.addEventListener('click', () => {
-        isZen = !isZen;
-        if (isZen) {
-          document.body.classList.add('overflow-hidden');
-          studioContainer.classList.add('fixed', 'inset-0', 'z-50', 'bg-white');
-          zenToggle.classList.add('bg-gray-100', 'text-gray-900');
-        } else {
-          document.body.classList.remove('overflow-hidden');
-          studioContainer.classList.remove('fixed', 'inset-0', 'z-50', 'bg-white');
-          zenToggle.classList.remove('bg-gray-100', 'text-gray-900');
-        }
-      });
-    }
 
     async function submitChapter(targetStatus: 'draft' | 'published') {
       statusInput.value = targetStatus;

@@ -27,15 +27,15 @@ const allNovels = novels || [];
   
   <!-- Page Header -->
   <header class="mb-8">
-    <nav class="flex items-center gap-2 text-sm font-medium text-[#98A2B3] mb-4">
-      <a href="/admin" class="hover:text-white transition">Admin</a>
+    <nav class="flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-zinc-400 mb-4">
+      <a href="/admin" class="hover:text-gray-900 dark:text-white transition">Admin</a>
       <i data-lucide="chevron-right" class="w-4 h-4 text-[#344054]"></i>
-      <span class="text-white">Novels</span>
+      <span class="text-gray-900 dark:text-white">Novels</span>
     </nav>
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-semibold text-white tracking-tight">Novels Management</h1>
-        <p class="text-sm text-[#98A2B3] mt-1">Manage all novels, view chapters, and edit metadata.</p>
+        <h1 class="text-3xl font-semibold text-gray-900 dark:text-white tracking-tight">Novels Management</h1>
+        <p class="text-sm text-gray-500 dark:text-zinc-400 mt-1">Manage all novels, view chapters, and edit metadata.</p>
       </div>
       <div class="flex items-center gap-3">
         <a href="/admin/novels/create" class="bg-white text-gray-900 hover:bg-gray-100 px-4 py-2.5 rounded-md text-sm font-semibold shadow-sm transition flex items-center gap-2">
@@ -48,67 +48,66 @@ const allNovels = novels || [];
   <!-- Table Toolbar -->
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
     <div class="relative w-full sm:w-80">
-      <i data-lucide="search" class="w-4 h-4 text-[#98A2B3] absolute left-3 top-1/2 -translate-y-1/2"></i>
-      <input type="text" id="localSearch" placeholder="Search novels..." class="w-full bg-[#101828] border border-[#344054] rounded-md pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition placeholder:text-[#98A2B3]" />
+      <i data-lucide="search" class="w-4 h-4 text-gray-500 dark:text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+      <input type="text" id="localSearch" placeholder="Search novels..." class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 rounded-md pl-9 pr-4 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition placeholder:text-gray-500 dark:text-zinc-400" />
     </div>
-    <button class="bg-[#101828] border border-[#344054] text-[#EAECF0] hover:bg-[#1D2939] px-4 py-2 rounded-md text-sm font-semibold transition flex items-center gap-2">
+    <button class="bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 text-gray-700 dark:text-zinc-300 hover:bg-white dark:bg-zinc-900 px-4 py-2 rounded-md text-sm font-semibold transition flex items-center gap-2">
       <i data-lucide="filter" class="w-4 h-4"></i> Filters
     </button>
   </div>
 
   <!-- Table Container -->
-  <div class="bg-[#1D2939] border border-[#344054] rounded-lg shadow-sm overflow-hidden flex flex-col">
+  <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg shadow-sm overflow-hidden flex flex-col">
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse min-w-[800px]">
         <thead>
-          <tr class="bg-[#101828] border-b border-[#344054]">
-            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Novel Name</th>
-            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Author</th>
-            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Status</th>
-            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider">Date Added</th>
-            <th class="px-6 py-3 text-xs font-medium text-[#98A2B3] uppercase tracking-wider text-right">Actions</th>
+          <tr class="bg-gray-50 dark:bg-zinc-800 border-b border-gray-200 dark:border-zinc-800">
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Novel Name</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Author</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Date Added</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider text-right">Actions</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[#344054]">
+        <tbody class="divide-y divide-gray-200 dark:divide-zinc-800">
           {allNovels.map(n => (
-            <tr class="searchable-row hover:bg-white/[0.02] transition">
+            <tr class="searchable-row hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition">
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center gap-4">
-                  <div class="w-10 h-14 rounded bg-[#101828] border border-[#344054] overflow-hidden shrink-0 flex items-center justify-center">
+                  <div class="w-10 h-14 rounded bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 overflow-hidden shrink-0 flex items-center justify-center">
                     {n.cover_url ? (
                       <img src={n.cover_url} class="w-full h-full object-cover" alt={n.title} />
                     ) : (
-                      <i data-lucide="image" class="w-5 h-5 text-[#98A2B3]"></i>
+                      <i data-lucide="image" class="w-5 h-5 text-gray-500 dark:text-zinc-400"></i>
                     )}
                   </div>
                   <div class="min-w-0">
-                    <p class="text-sm font-semibold text-white truncate max-w-xs">{n.title}</p>
-                    <p class="text-xs text-[#98A2B3] font-mono mt-0.5">ID: {n.id.slice(0,8)}</p>
+                    <p class="text-sm font-semibold text-gray-900 dark:text-white truncate max-w-xs">{n.title}</p>
+                    <p class="text-xs text-gray-500 dark:text-zinc-400 font-mono mt-0.5">ID: {n.id.slice(0,8)}</p>
                   </div>
                 </div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-[#EAECF0]">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-zinc-300">
                 {n.author_name_override || `@${n.profiles?.username || 'anon'}`}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border ${
                   n.status === 'completed' 
-                  ? 'bg-[#101828] text-[#EAECF0] border-[#344054]' 
+                  ? 'bg-gray-50 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 border-gray-200 dark:border-zinc-800' 
                   : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                 }`}>
-                  <span class={`w-1.5 h-1.5 rounded-full ${n.status === 'completed' ? 'bg-[#98A2B3]' : 'bg-emerald-400'}`}></span>
                   {n.status.charAt(0).toUpperCase() + n.status.slice(1)}
                 </span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-[#98A2B3]">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400">
                 {new Date(n.created_at || "").toLocaleDateString("en-US", { month: 'short', day: 'numeric', year: 'numeric' })}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <div class="flex items-center justify-end gap-2">
-                  <a href={`/admin/novels/chapters?novel_id=${n.id}`} class="p-2 rounded-md bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Manage Chapters">
+                  <a href={`/admin/novels/chapters?novel_id=${n.id}`} class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:text-white transition" title="Manage Chapters">
                     <i data-lucide="list" class="w-4 h-4"></i>
                   </a>
-                  <a href={`/admin/novels/edit?id=${n.id}`} class="p-2 rounded-md bg-[#101828] border border-[#344054] hover:bg-[#1D2939] text-[#98A2B3] hover:text-white transition" title="Edit Novel">
+                  <a href={`/admin/novels/edit?id=${n.id}`} class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:text-white transition" title="Edit Novel">
                     <i data-lucide="edit-2" class="w-4 h-4"></i>
                   </a>
                 </div>
@@ -117,9 +116,9 @@ const allNovels = novels || [];
           ))}
           {allNovels.length === 0 && (
             <tr>
-              <td colspan="5" class="px-6 py-12 text-center text-sm text-[#98A2B3]">
+              <td colspan="5" class="px-6 py-12 text-center text-sm text-gray-500 dark:text-zinc-400">
                 <div class="flex flex-col items-center gap-3">
-                  <div class="w-10 h-10 rounded-full bg-[#101828] border border-[#344054] flex items-center justify-center">
+                  <div class="w-10 h-10 rounded-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 flex items-center justify-center">
                     <i data-lucide="search" class="w-5 h-5 text-[#344054]"></i>
                   </div>
                   <p>No novels found in the system.</p>
@@ -131,11 +130,11 @@ const allNovels = novels || [];
       </table>
     </div>
     {allNovels.length > 0 && (
-      <div class="px-6 py-4 border-t border-[#344054] flex items-center justify-between bg-[#101828]">
-        <span class="text-sm text-[#98A2B3]">Showing {allNovels.length} results</span>
+      <div class="px-6 py-4 border-t border-gray-200 dark:border-zinc-800 flex items-center justify-between bg-gray-50 dark:bg-zinc-800">
+        <span class="text-sm text-gray-500 dark:text-zinc-400">Showing {allNovels.length} results</span>
         <div class="flex items-center gap-2">
-          <button class="px-3 py-1.5 text-sm font-medium text-[#EAECF0] bg-[#1D2939] border border-[#344054] rounded-md opacity-50 cursor-not-allowed">Previous</button>
-          <button class="px-3 py-1.5 text-sm font-medium text-[#EAECF0] bg-[#1D2939] border border-[#344054] rounded-md opacity-50 cursor-not-allowed">Next</button>
+          <button class="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md opacity-50 cursor-not-allowed">Previous</button>
+          <button class="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md opacity-50 cursor-not-allowed">Next</button>
         </div>
       </div>
     )}
