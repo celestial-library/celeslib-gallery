@@ -31,6 +31,11 @@
   .theme-sepia .text-zinc-800 {
     color: #433422 !important;
   }
+  .theme-sepia .theme-btn.bg-indigo-600,
+  .theme-sepia .font-btn.bg-indigo-600,
+  .theme-sepia .\!text-white {
+    color: #ffffff !important;
+  }
   .theme-sepia .text-zinc-700,
   .theme-sepia .text-zinc-600,
   .theme-sepia .text-zinc-500 {
@@ -41,6 +46,109 @@
   .theme-sepia .border-zinc-200,
   .theme-sepia .border-zinc-300 {
     border-color: #d6c6a7 !important;
+  }
+
+  /* Admin Panel Theme Adaptations (Light Mode) */
+  html:not(.dark):not(.theme-sepia) .bg-\[\#121214\] {
+    background-color: #ffffff !important;
+    border-color: #e4e4e7 !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  }
+  html:not(.dark):not(.theme-sepia) .bg-zinc-900 {
+    background-color: #f4f4f5 !important;
+    border-color: #e4e4e7 !important;
+  }
+  html:not(.dark):not(.theme-sepia) .bg-black {
+    background-color: #f4f4f5 !important;
+    border-color: #d4d4d8 !important;
+    color: #18181b !important;
+  }
+  html:not(.dark):not(.theme-sepia) .bg-black\/60,
+  html:not(.dark):not(.theme-sepia) .bg-black\/40,
+  html:not(.dark):not(.theme-sepia) .bg-black\/20 {
+    background-color: #f4f4f5 !important;
+    border-color: #e4e4e7 !important;
+    color: #18181b !important;
+  }
+  html:not(.dark):not(.theme-sepia) .border-white\/5,
+  html:not(.dark):not(.theme-sepia) .border-white\/10 {
+    border-color: #e4e4e7 !important;
+  }
+  html:not(.dark):not(.theme-sepia) .divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #f4f4f5 !important;
+  }
+  html:not(.dark):not(.theme-sepia) tr.hover\:bg-white\/2:hover {
+    background-color: #f4f4f5 !important;
+  }
+  html:not(.dark):not(.theme-sepia) th.bg-black\/40 {
+    background-color: #f4f4f5 !important;
+    color: #71717a !important;
+  }
+  html:not(.dark):not(.theme-sepia) .bg-white\/1,
+  html:not(.dark):not(.theme-sepia) .bg-white\/2 {
+    background-color: #f4f4f5 !important;
+    border-color: #e4e4e7 !important;
+  }
+  html:not(.dark):not(.theme-sepia) h1.text-white,
+  html:not(.dark):not(.theme-sepia) h2.text-white,
+  html:not(.dark):not(.theme-sepia) h3.text-white,
+  html:not(.dark):not(.theme-sepia) h4.text-white {
+    color: #18181b !important;
+  }
+  html:not(.dark):not(.theme-sepia) select.bg-black\/60,
+  html:not(.dark):not(.theme-sepia) select.bg-black,
+  html:not(.dark):not(.theme-sepia) input.bg-black {
+    background-color: #ffffff !important;
+    border-color: #d4d4d8 !important;
+    color: #18181b !important;
+  }
+
+  /* Admin Panel Theme Adaptations (Sepia Mode) */
+  .theme-sepia .bg-\[\#121214\] {
+    background-color: #fdf6e3 !important;
+    border-color: #d6c6a7 !important;
+  }
+  .theme-sepia .bg-zinc-900,
+  .theme-sepia .bg-black,
+  .theme-sepia .bg-black\/60,
+  .theme-sepia .bg-black\/40,
+  .theme-sepia .bg-black\/20 {
+    background-color: #eaddc5 !important;
+    border-color: #d6c6a7 !important;
+    color: #433422 !important;
+  }
+  .theme-sepia .border-white\/5,
+  .theme-sepia .border-white\/10 {
+    border-color: #d6c6a7 !important;
+  }
+  .theme-sepia .divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #d6c6a7 !important;
+  }
+  .theme-sepia tr.hover\:bg-white\/2:hover {
+    background-color: #eaddc5 !important;
+  }
+  .theme-sepia th.bg-black\/40 {
+    background-color: #eaddc5 !important;
+    color: #735d46 !important;
+  }
+  .theme-sepia .bg-white\/1,
+  .theme-sepia .bg-white\/2,
+  .theme-sepia .bg-white\/5 {
+    background-color: #eaddc5 !important;
+    border-color: #d6c6a7 !important;
+  }
+  .theme-sepia h1.text-white,
+  .theme-sepia h2.text-white,
+  .theme-sepia h3.text-white,
+  .theme-sepia h4.text-white {
+    color: #433422 !important;
+  }
+  .theme-sepia select.bg-black\/60,
+  .theme-sepia select.bg-black,
+  .theme-sepia input.bg-black {
+    background-color: #fdf6e3 !important;
+    border-color: #d6c6a7 !important;
+    color: #433422 !important;
   }
   
   /* ============================================
