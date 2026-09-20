@@ -23,7 +23,13 @@ export interface Novel {
   banner_url: string | null;
   description: string | null;
   status: string;
-  tags: string[] | null;
+  novel_tags?: {
+    tags: {
+      name: string;
+      slug: string;
+    };
+  }[];
+  tags?: string[] | null;
   views: number;
   author_id: string;
   author_name_override: string | null;
@@ -72,7 +78,7 @@ export interface Comment {
 // ─── Reading History ─────────────────────────────────────────
 export interface ReadingHistoryItem {
   updated_at: string;
-  novels: Pick<Novel, 'title' | 'slug' | 'cover_url'> | null;
+  novels: Pick<Novel, 'title' | 'slug' | 'cover_url' | 'banner_url'> | null;
   chapters: Pick<Chapter, 'id' | 'chapter_number' | 'title'> | null;
 }
 
@@ -97,7 +103,14 @@ export interface LibraryNovel {
   slug: string;
   cover_url: string | null;
   status: string;
-  tags: string[] | null;
+  novel_tags?: {
+    tags: {
+      name: string;
+      slug: string;
+    };
+  }[];
+  tags?: string[] | null;
+  saves_count?: number;
   description: string | null;
   chapters: LibraryChapter[];
 }

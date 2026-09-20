@@ -51,8 +51,8 @@ const uniqueGenres = [...MASTER_GENRES].sort();
 
 // 4. Bangun Kueri Dinamis Supabase (Optimized: Tanpa join berat ke chapters)
 let dbQuery = supabase
-  .from('novels')
-  .select('id, title, slug, cover_url, banner_url, status, tags, description, views, chapter_count, latest_chapter_number, updated_at, author_id, author_name_override, user_library(count)', { count: 'exact' });
+  .from('vw_novels_search')
+  .select('id, title, slug, cover_url, banner_url, status, tags, description, views, chapter_count, latest_chapter_number, updated_at, author_id, author_name_override, saves_count', { count: 'exact' });
 
 if (q) dbQuery = dbQuery.ilike('title', `%${q}%`);
 
@@ -290,7 +290,7 @@ function formatCompact(num: number) {
           const latestDate = novel.updated_at || '';
 
           // Kalkulasi Saves (Bookmarks)
-          const savesCount = novel.user_library?.[0]?.count || 0;
+          const savesCount = novel.saves_count || 0;
 
           return (
             <div class="flex gap-4 md:gap-5 group relative py-3 md:py-4 transition-colors border-b lg:border-transparent border-black/5 dark:border-white/5 last:border-transparent">

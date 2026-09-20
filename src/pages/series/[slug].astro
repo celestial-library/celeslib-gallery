@@ -25,7 +25,8 @@ if (!userId && Astro.request.method === 'GET') {
 const { data: novelData, error } = await supabase
   .from('novels')
   .select(`
-    id, title, slug, cover_url, banner_url, status, tags, description, views, author_id, chapter_count, latest_chapter_number, author_name_override, updated_at,
+    id, title, slug, cover_url, banner_url, status, description, views, author_id, chapter_count, latest_chapter_number, author_name_override, updated_at,
+    novel_tags ( tags ( name, slug ) ),
     profiles ( username, avatar_url ),
     novel_genres ( genres ( id, name, slug ) )
   `)
@@ -57,7 +58,7 @@ const [savesResult, bookmarkResult, recsResult, historyResult, commentsResult] =
     : Promise.resolve({ data: null }),
   supabase
     .from('novels')
-    .select('id, title, slug, cover_url, tags')
+    .select('id, title, slug, cover_url, novel_tags(tags(name, slug))')
     .neq('id', novel.id)
     .neq('status', 'pending')
     .neq('status', 'rejected')
@@ -248,7 +249,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
   
         // Get Read History
         const history = JSON.parse(localStorage.getItem('celeslib_read_chapters') || '{}');
-        const readChapters = history[novelId] || [];
+        const readChapters = history[novelId as string] || [];
   
         let html = "";
         const showVolumeHeader = volumesMap.size > 1;
@@ -276,16 +277,18 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
           htmlItem += `<div class="volume-content ${contentDisplay} flex-col gap-2 ${indentClass}">`;
           
           chs.forEach((c: any) => {
-            const isRead = readChapters.includes(c.id) ? "opacity-60" : "";
-            const iconRead = readChapters.includes(c.id) 
+            const hasRead = readChapters.includes(c.id);
+            const isRead = hasRead ? "opacity-60" : "";
+            const bgColor = hasRead ? "bg-zinc-50 dark:bg-[#121214]" : "bg-white dark:bg-black";
+            const iconRead = hasRead 
               ? `<svg class="w-4 h-4 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
               : `<span class="w-4 h-4"></span>`;
   
             htmlItem += `
-              <a href="/read/${c.id}" class="chapter-item flex items-center justify-between py-2.5 px-4 rounded-md bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 hover:border-indigo-500/30 dark:hover:border-indigo-500/30 transition-colors shadow-sm ${isRead}">
+              <a href="/read/${c.id}" class="chapter-item flex items-center justify-between py-3.5 px-5 rounded-md ${bgColor} border border-black/5 dark:border-white/5 hover:border-indigo-500/30 dark:hover:border-indigo-500/30 transition-colors shadow-sm ${isRead}">
                 <div class="flex flex-col">
-                  <span class="text-sm font-bold text-black dark:text-gray-300">Chapter ${c.chapter_number}</span>
-                  <span class="text-[10px] text-zinc-500 mt-0.5">${formatDate(c.created_at)}</span>
+                  <span class="text-base font-bold text-black dark:text-gray-300">Chapter ${c.chapter_number}</span>
+                  <span class="text-xs text-zinc-500 mt-0.5">${formatDate(c.created_at)}</span>
                 </div>
                 <div class="flex items-center gap-3">
                   ${iconRead}
@@ -347,7 +350,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
         searchBtn.addEventListener("click", () => {
           searchContainer.classList.toggle("hidden");
           searchContainer.classList.toggle("flex");
-          if (!searchContainer.classList.contains("hidden")) searchInput.focus();
+          if (!searchContainer.classList.contains("hidden")) searchInput?.focus();
         });
       }
   
@@ -368,7 +371,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
         .then(data => {
           cachedChapters = Array.isArray(data) ? data : [];
           applyFilterAndRender();
-          const readBtn = document.getElementById('readNovelBtn');
+          const readBtn = document.getElementById('readNovelBtn') as HTMLAnchorElement | null;
           if (readBtn) {
             if (cachedChapters.length === 0) {
               readBtn.textContent = 'Belum Ada Bab';
@@ -474,10 +477,13 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
                {genre.name}
              </span>
            ))}
-           {novel.tags?.map((tag: string) => (
-             <span class="grow text-center bg-white dark:bg-black border border-black/10 dark:border-white/5 text-zinc-700 dark:text-zinc-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
-               {tag}
-             </span>
+           {novel.novel_tags?.map((nt: any) => (
+             <a
+               href={`/search?q=${nt.tags.slug}`}
+               class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors capitalize"
+             >
+               {nt.tags.name}
+             </a>
            ))}
         </div>
       </div>
@@ -537,7 +543,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
                   <div class="absolute bottom-0 left-0 w-full p-3.5 md:p-4 z-10">
                     <h3 class="text-white font-bold text-sm line-clamp-2 leading-tight mb-1.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">{rec.title}</h3>
                     <div class="flex gap-2">
-                       {rec.tags?.[0] && <span class="text-[9px] font-bold text-zinc-300 uppercase tracking-widest">{rec.tags[0]}</span>}
+                       {rec.novel_tags?.[0] && <span class="text-[9px] font-bold text-zinc-300 uppercase tracking-widest">{rec.novel_tags[0].tags.name}</span>}
                     </div>
                   </div>
                 </a>

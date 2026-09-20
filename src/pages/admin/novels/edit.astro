@@ -22,13 +22,14 @@ if (!novelId) return Astro.redirect('/admin/novels');
 
 const { data: novel, error } = await supabaseAdmin
   .from('novels')
-  .select('*')
+  .select('*, novel_tags(tags(name))')
   .eq('id', novelId)
   .single();
 
 if (error || !novel) return Astro.redirect('/admin/novels');
 
-const tagsString = (novel.tags || []).join(', ');
+const tagsList = (novel.novel_tags || []).map((nt: any) => nt.tags?.name).filter(Boolean);
+const tagsString = tagsList.join(', ');
 ---
 
 <AdminLayout title={`Edit ${novel.title} | Admin`} activePage="novels" stickyFooter={true}>

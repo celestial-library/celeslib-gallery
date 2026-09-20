@@ -55,9 +55,9 @@ const { data: novel, error: novelError } = await supabaseAdmin
   .eq('id', novelId)
   .single();
 
-const { data: chapters, error: chaptersError } = await supabaseAdmin
+const { data: chapters } = await supabaseAdmin
   .from('chapters')
-  .select('*')
+  .select('id, novel_id, title, chapter_number, volume, status, is_premium, created_at')
   .eq('novel_id', novelId)
   .order('chapter_number', { ascending: false });
 

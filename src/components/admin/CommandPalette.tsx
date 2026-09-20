@@ -79,7 +79,7 @@ export default function CommandPalette() {
       try {
         const res = await fetch(`/api/admin/search?q=${encodeURIComponent(query)}`);
         if (res.ok) {
-          const data = await res.json();
+          const data = (await res.json()) as SearchResults;
           setResults(data);
         }
       } catch (error) {

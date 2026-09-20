@@ -36,6 +36,7 @@ Celeslib adalah platform membaca Webnovel. Teknologi yang kita gunakan:
 - **Verifikasi Role Database:** **DILARANG KERAS** melakukan *hardcode* email admin di source code (misal di `MainLayout.astro`). Selalu verifikasi role admin menggunakan kueri ke tabel `profiles.role` di Supabase.
 - **Klien Publik (`supabase`):** Gunakan klien Anon Key hanya di halaman publik yang bergantung pada RLS (menyembunyikan *draft*).
 - **Klien Admin (`supabaseAdmin`):** Wajib divalidasi dengan `locals.auth().userId` sebelum dipakai di halaman `/admin/*` atau `/api/*`.
+- **Relasi Tags & Genres:** Kolom array `tags` pada tabel `novels` telah dihapus. Data tag dan genre disimpan di tabel terpisah dengan arsitektur relasional (*junction table*: `novel_tags` dan `novel_genres`). Gunakan view `vw_novels_search` untuk pencarian, dan RPC `set_novel_tags` untuk melakukan *upsert* saat operasi edit/create novel.
 
 ### B. Performa Tinggi & Skalabilitas (Sangat Penting)
 - **In-Memory Client-Side Rendering:** Untuk data yang masif (seperti >1.000 bab di Daftar Isi atau Halaman Series), **HINDARI** mapping komponen langsung di server (SSR Overfetching). Gunakan arsitektur *Client-Side In-Memory*: Astro mengirim DOM kosong, lalu *Vanilla JS* mengambil data via `/api/*` dalam bentuk JSON dan memetakan ke `innerHTML`.

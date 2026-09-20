@@ -40,7 +40,8 @@ const { data: libraryData } = await supabaseAdmin
     id,
     created_at,
     novels (
-      id, title, slug, cover_url, banner_url, status, tags, description, views, chapter_count, latest_chapter_number, updated_at, author_id, author_name_override,
+      id, title, slug, cover_url, banner_url, status, description, views, chapter_count, latest_chapter_number, updated_at, author_id, author_name_override,
+      novel_tags(tags(name, slug)),
       chapters ( id, chapter_number, created_at )
     )
   `)
@@ -55,7 +56,8 @@ const { data: historyData } = await supabaseAdmin
     updated_at,
     last_chapter_id,
     novels (
-      id, title, slug, cover_url, banner_url, status, tags, description, views, chapter_count, latest_chapter_number, updated_at, author_id, author_name_override,
+      id, title, slug, cover_url, banner_url, status, description, views, chapter_count, latest_chapter_number, updated_at, author_id, author_name_override,
+      novel_tags(tags(name, slug)),
       chapters ( id, chapter_number, created_at )
     )
   `)

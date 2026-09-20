@@ -506,8 +506,10 @@ if (auth?.userId) {
           lastScrollY = currentScrollY;
         };
 
-        window.removeEventListener('scroll', window._scrollHideHandler);
-        window._scrollHideHandler = scrollHandler;
+        if ((window as any)._scrollHideHandler) {
+          window.removeEventListener('scroll', (window as any)._scrollHideHandler);
+        }
+        (window as any)._scrollHideHandler = scrollHandler;
         window.addEventListener('scroll', scrollHandler, { passive: true });
       }
 

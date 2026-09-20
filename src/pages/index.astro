@@ -40,7 +40,8 @@ if (userId) {
 const { data: allNovels, error } = await supabase
   .from('novels')
   .select(`
-    id, title, slug, cover_url, banner_url, status, tags, description, updated_at, views, chapter_count, latest_chapter_number, author_id, author_name_override
+    id, title, slug, cover_url, banner_url, status, description, updated_at, views, chapter_count, latest_chapter_number, author_id, author_name_override,
+    novel_tags(tags(name, slug))
   `)
   .neq('status', 'pending')
   .neq('status', 'rejected')
