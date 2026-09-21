@@ -179,8 +179,10 @@ const updateNovels = novels;
       <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Update</h2>
       {error && <p class="text-red-500 text-sm mb-4">Gagal memuat data: {error.message}</p>}
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-x-2 gap-y-4 md:gap-x-3 md:gap-y-6">
-        {updateNovels.map((novel) => (
-          <NovelCard novel={novel} variant="detailed" />
+        {updateNovels.slice(0, 24).map((novel, index) => (
+          <div class={index >= 20 ? 'md:hidden lg:block' : ''}>
+            <NovelCard novel={novel} variant="detailed" />
+          </div>
         ))}
       </div>
     </section>
@@ -199,8 +201,10 @@ const updateNovels = novels;
       </div>
 
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-x-2 gap-y-4 md:gap-x-3 md:gap-y-6">
-        {popularNovels.map((novel) => (
-          <NovelCard novel={novel} variant="detailed" />
+        {popularNovels.slice(0, 12).map((novel, index) => (
+          <div class={index >= 10 ? 'hidden lg:block' : index >= 8 ? 'hidden md:block' : index >= 6 ? 'hidden sm:block' : ''}>
+            <NovelCard novel={novel} variant="detailed" />
+          </div>
         ))}
       </div>
     </section>

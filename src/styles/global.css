@@ -1,7 +1,16 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'MinecraftTen';
+  src: url('/fonts/MinecraftTen-VGORe.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   --color-sepia: #f4ecd8;
+  --font-minecraft: 'MinecraftTen', cursive;
 }
 /* ============================================
    GLOBAL: Sembunyikan scrollbar di semua elemen

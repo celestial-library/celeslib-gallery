@@ -17,7 +17,10 @@ interface Props {
 const { user, userRole, isSearchPage } = Astro.props;
 ---
 <nav id="mainNavbar" class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-all duration-300 ease-in-out">
-  <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-zinc-900 dark:text-white col-span-1">CELESLIB</a>
+  <a href="/" class="flex items-center gap-2 md:gap-3 col-span-1">
+    <img src="/Logo.webp" alt="Celeslib Logo" class="w-8 h-8 md:w-10 md:h-10 object-contain drop-shadow-md" />
+    <span class="text-4xl md:text-5xl font-minecraft font-bold uppercase tracking-widest text-white drop-shadow-md leading-none mt-1.5">CELESLIB</span>
+  </a>
   
   <div class="flex items-center justify-end gap-3 md:gap-6 col-span-1 md:order-last">
     <button type="button" id="mobileSearchToggle" class={`md:hidden text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer ${isSearchPage ? 'hidden' : ''}`} aria-label="Open search">
