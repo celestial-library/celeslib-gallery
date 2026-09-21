@@ -4,7 +4,7 @@ import WritingStudio from '../../../../components/editor/WritingStudio.astro';
 import { supabaseAdmin } from '../../../../lib/supabase';
 
 const auth = Astro.locals.auth();
-if (!auth?.userId) return Astro.redirect('/');
+if (!auth?.userId) return Astro.redirect(new URL('/', Astro.url).toString());
 
 const { data: profile } = await supabaseAdmin
   .from('profiles')
@@ -13,7 +13,7 @@ const { data: profile } = await supabaseAdmin
   .single();
 
 if (profile?.role !== 'admin') {
-  return Astro.redirect('/');
+  return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
 const url = new URL(Astro.request.url);
@@ -25,7 +25,7 @@ const { data: ch } = await supabaseAdmin
   .eq('id', id)
   .single();
 
-if (!ch) return Astro.redirect('/admin/novels');
+if (!ch) return Astro.redirect(new URL('/admin/novels', Astro.url).toString());
 ---
 
 <AdminLayout title={`Edit: ${ch.title}`} activePage="novels" noPadding={true}>

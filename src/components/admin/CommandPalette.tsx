@@ -97,7 +97,7 @@ export default function CommandPalette() {
   const hasResults = results.novels.length > 0 || results.users.length > 0;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[10vh] sm:pt-[15vh]">
+    <div className="fixed inset-0 z-100 flex items-start justify-center pt-[10vh] sm:pt-[15vh]">
       {/* Backdrop overlay */}
       <div 
         className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"

@@ -77,7 +77,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         }), { status: 200 });
       } catch (localErr: unknown) {
         const message = localErr instanceof Error ? localErr.message : String(localErr);
-        console.error('Gagal menyimpan file secara lokal:', localErr);
+        console.error('Gagal menyimpan file secara lokal:', message);
         return new Response(JSON.stringify({ error: 'R2 binding tidak aktif dan gagal menyimpan file lokal' }), { status: 500 });
       }
     }
@@ -101,7 +101,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
-    console.error('API /api/upload Error:', err);
+    console.error('API /api/upload Error:', message);
     return new Response(JSON.stringify({ error: message || 'Gagal mengupload file ke R2' }), { status: 500 });
   }
 };

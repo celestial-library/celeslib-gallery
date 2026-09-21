@@ -1,11 +1,10 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
-import { supabase, supabaseAdmin } from "../../lib/supabase";
-import type { AdminChapterActivity, AdminUserActivity, AdminNovelActivity, Novel, Profile } from "../../lib/types";
+import { supabaseAdmin } from "../../lib/supabase";
 
 // 1. Cek Keamanan
 const auth = Astro.locals.auth();
-if (!auth?.userId) return Astro.redirect("/");
+if (!auth?.userId) return Astro.redirect(new URL("/", Astro.url).toString());
 
 const { data: profile } = await supabaseAdmin
   .from("profiles")
@@ -14,7 +13,7 @@ const { data: profile } = await supabaseAdmin
   .single();
 
 if (profile?.role !== "admin") {
-  return Astro.redirect("/");
+  return Astro.redirect(new URL("/", Astro.url).toString());
 }
 
 // 2. MESIN PEMROSES DATA

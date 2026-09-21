@@ -88,14 +88,14 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
     <div class="h-screen w-full flex bg-gray-50 dark:bg-zinc-950 transition-colors duration-300">
       
       <!-- Sidebar Fixed Spacer (Reserves space for 56px) -->
-      <div class="hidden md:block w-[56px] flex-shrink-0"></div>
+      <div class="hidden md:block w-14 shrink-0"></div>
       
       <!-- Sidebar Fixed -->
-      <aside class="fixed top-0 left-0 h-screen w-[56px] hover:w-[220px] bg-white dark:bg-zinc-900 border-r border-gray-200 dark:border-zinc-800 hidden md:flex flex-col z-[60] transition-all duration-300 ease-in-out group overflow-hidden">
+      <aside class="fixed top-0 left-0 h-screen w-14 hover:w-64 bg-white dark:bg-zinc-900 border-r border-gray-200 dark:border-zinc-800 hidden md:flex flex-col z-60 transition-all duration-300 ease-in-out group overflow-hidden">
         <!-- Brand / Logo Area -->
         <div class="h-14 border-b border-gray-200 dark:border-zinc-800 flex items-center shrink-0 transition-colors duration-300">
           <a href="/" class="text-xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center overflow-hidden w-full">
-            <div class="flex items-center justify-center shrink-0 w-[56px] h-[56px]">
+            <div class="flex items-center justify-center shrink-0 w-14 h-14">
                <div class="w-7 h-7 rounded-md bg-indigo-600 flex items-center justify-center shadow-sm">
                  <i data-lucide="book" class="w-4 h-4 text-white"></i>
                </div>

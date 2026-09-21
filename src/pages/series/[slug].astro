@@ -1,15 +1,11 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { supabase, supabaseAdmin } from '../../lib/supabase';
-import { timeAgo } from '../../lib/date';
-import type { Comment, Chapter, Novel } from '../../lib/types';
+import type { Comment, Novel } from '../../lib/types';
 import MorphIcon from 'morphicons/astro';
-import { Bookmark, Check, Search, X, ArrowDownWideNarrow, ArrowDownNarrowWide, ChevronRight } from 'lucide';
-import { Share2, AlertCircle, BookOpen, Clock, PenTool, Hash, Filter, ChevronDown, ChevronUp, Image as ImageIcon, Star, MessageSquare } from 'lucide';
+import { Search, ArrowDownWideNarrow } from 'lucide';
 import CommentSection from '../../components/comments/CommentSection.astro';
 import BookmarkButton from '../../components/ui/BookmarkButton.astro';
-import NovelCard from '../../components/ui/NovelCard.astro';
-import ChapterItem from '../../components/ui/ChapterItem.astro';
 
 const { slug } = Astro.params;
 const auth = Astro.locals.auth();
@@ -33,7 +29,7 @@ const { data: novelData, error } = await supabase
   .eq('slug', slug)
   .single();
 
-if (error || !novelData) return Astro.redirect('/404');
+if (error || !novelData) return Astro.redirect(new URL('/404', Astro.url).toString());
 
 const novel = novelData as unknown as Novel;
 const dbGenres = (novelData.novel_genres || []).map((ng: any) => ng.genres).filter(Boolean);
@@ -86,8 +82,6 @@ const recommendations = recsResult.data || [];
 const lastReadChapterId = historyResult.data?.last_chapter_id;
 const lastReadChapterNumber = -1; // Placeholder for UI
 const seriesComments = (commentsResult.data || []) as Comment[];
-const topLevelComments = seriesComments.filter((c) => !c.parent_id);
-const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_id === parentId).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
 
 // 4. POST handlers fully migrated to API endpoints:
 //    - Bookmarks → /api/bookmarks (client-side fetch in initBookmark())
@@ -186,9 +180,6 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
   </div>
 
   <script>
-    import { Bookmark, Check, Search, X, ArrowDownWideNarrow, ArrowDownNarrowWide, ChevronRight, ChevronDown } from "lucide";
-    import type { MorphIconElement } from "morphicons/element";
-
     function initDesc() {
       const descContainer = document.getElementById("desc-container");
       const readMoreWrapper = document.getElementById("read-more-wrapper");
@@ -543,7 +534,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
                   <div class="absolute bottom-0 left-0 w-full p-3.5 md:p-4 z-10">
                     <h3 class="text-white font-bold text-sm line-clamp-2 leading-tight mb-1.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">{rec.title}</h3>
                     <div class="flex gap-2">
-                       {rec.novel_tags?.[0] && <span class="text-[9px] font-bold text-zinc-300 uppercase tracking-widest">{rec.novel_tags[0].tags.name}</span>}
+                       {rec.novel_tags?.[0] && <span class="text-[9px] font-bold text-zinc-300 uppercase tracking-widest">{Array.isArray(rec.novel_tags[0].tags) ? rec.novel_tags[0].tags[0]?.name : (rec.novel_tags[0].tags as any)?.name}</span>}
                     </div>
                   </div>
                 </a>
@@ -557,7 +548,7 @@ const getReplies = (parentId: string) => seriesComments.filter((c) => c.parent_i
   </div>
 </MainLayout>
 
-<script define:vars={{ novelId: novel.id }}>
+<script is:inline define:vars={{ novelId: novel.id }}>
   if (novelId) {
     const storageKey = `celeslib_view_counted`;
     const TTL_MS = 60 * 60 * 1000; // 1 jam

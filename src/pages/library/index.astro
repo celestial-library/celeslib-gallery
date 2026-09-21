@@ -7,7 +7,7 @@ import type { LibraryRow, HistoryRow, LibraryDisplayItem, LibraryNovel, LibraryC
 // 1. Proteksi Halaman
 const auth = Astro.locals.auth();
 if (!auth?.userId) {
-  return Astro.redirect('/');
+  return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
 // 2. ACTION HANDLER: Hapus Bookmark Langsung dari Halaman Ini
@@ -24,8 +24,8 @@ if (Astro.request.method === "POST") {
       .eq('novel_id', novelId);
     
     // Redirect untuk merefresh halaman di tab saat ini
-    const tab = Astro.url.searchParams.get('tab') || 'bookmarks';
-    return Astro.redirect(`/library?tab=${tab}`);
+    const currentTab = Astro.url.searchParams.get('tab') || 'bookmarks';
+    return Astro.redirect(new URL(`/library?tab=${currentTab}`, Astro.url).toString());
   }
 }
 
@@ -85,9 +85,9 @@ function normalizeRows(rows: (LibraryRow | HistoryRow)[], isHistory: boolean): L
 let displayItems: LibraryDisplayItem[];
 
 if (activeTab === 'history') {
-  displayItems = normalizeRows((historyData || []) as HistoryRow[], true);
+  displayItems = normalizeRows((historyData || []) as unknown as HistoryRow[], true);
 } else {
-  displayItems = normalizeRows((libraryData || []) as LibraryRow[], false);
+  displayItems = normalizeRows((libraryData || []) as unknown as LibraryRow[], false);
 }
 
 // 7. Sort Logic — fully typed
@@ -205,13 +205,13 @@ if (sortBy === 'recently_updated') {
 
                 {/* Tombol Continue Reading & Hapus Bookmark */}
                 <div class="mt-4 flex items-center gap-3 relative z-30">
-                   <a href={continueLink} onclick="event.stopPropagation();" class="bg-indigo-600 text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">
+                   <a href={continueLink} onclick="window.event && window.event.stopPropagation();" class="bg-indigo-600 text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">
                      Continue reading &rsaquo;
                    </a>
                    
                    {/* Tombol Hapus Bookmark (Ikon Biru) - Hanya di Tab Bookmarks */}
                    {!item.isHistory && (
-                     <form method="POST" action={`/library?tab=bookmarks`} onclick="event.stopPropagation();">
+                     <form method="POST" action={`/library?tab=bookmarks`} onclick="window.event && window.event.stopPropagation();">
                         <input type="hidden" name="action" value="remove_bookmark" />
                         <input type="hidden" name="novel_id" value={novel.id} />
                         <button type="submit" class="w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-500 transition text-white flex items-center justify-center shadow-lg shadow-indigo-600/20 tooltip-trigger" title="Hapus Bookmark">

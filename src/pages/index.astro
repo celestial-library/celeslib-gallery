@@ -48,15 +48,10 @@ const { data: allNovels, error } = await supabase
   .order('updated_at', { ascending: false })
   .limit(30);
 
-const novels = (allNovels || []) as Novel[];
+const novels = (allNovels || []) as unknown as Novel[];
 
 // ──────────────────────────────────────────
 // 3. HELPERS
-// ──────────────────────────────────────────
-function getLatestChapter(novel: Novel): number {
-  return novel.latest_chapter_number || 0;
-}
-
 // ──────────────────────────────────────────
 // 4. DISTRIBUTE DATA
 // ──────────────────────────────────────────

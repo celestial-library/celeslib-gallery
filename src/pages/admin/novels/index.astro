@@ -3,7 +3,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 import { supabaseAdmin } from '../../../lib/supabase';
 
 const auth = Astro.locals.auth();
-if (!auth?.userId) return Astro.redirect('/');
+if (!auth?.userId) return Astro.redirect(new URL('/', Astro.url).toString());
 
 const { data: profile } = await supabaseAdmin
   .from('profiles')
@@ -12,7 +12,7 @@ const { data: profile } = await supabaseAdmin
   .single();
 
 if (profile?.role !== 'admin') {
-  return Astro.redirect('/');
+  return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
 const { data: novels } = await supabaseAdmin
@@ -49,9 +49,9 @@ const allNovels = novels || [];
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
     <div class="relative w-full sm:w-80">
       <i data-lucide="search" class="w-4 h-4 text-gray-500 dark:text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-      <input type="text" id="localSearch" placeholder="Search novels..." class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 rounded-md pl-9 pr-4 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition placeholder:text-gray-500 dark:text-zinc-400" />
+      <input type="text" id="localSearch" placeholder="Search novels..." class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 rounded-md pl-9 pr-4 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition placeholder:text-gray-500 dark:placeholder:text-zinc-400" />
     </div>
-    <button class="bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 text-gray-700 dark:text-zinc-300 hover:bg-white dark:bg-zinc-900 px-4 py-2 rounded-md text-sm font-semibold transition flex items-center gap-2">
+    <button class="bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 text-gray-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-900 px-4 py-2 rounded-md text-sm font-semibold transition flex items-center gap-2">
       <i data-lucide="filter" class="w-4 h-4"></i> Filters
     </button>
   </div>
@@ -59,7 +59,7 @@ const allNovels = novels || [];
   <!-- Table Container -->
   <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg shadow-sm overflow-hidden flex flex-col">
     <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse min-w-[800px]">
+      <table class="w-full text-left border-collapse min-w-200">
         <thead>
           <tr class="bg-gray-50 dark:bg-zinc-800 border-b border-gray-200 dark:border-zinc-800">
             <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Novel Name</th>
@@ -104,10 +104,10 @@ const allNovels = novels || [];
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <div class="flex items-center justify-end gap-2">
-                  <a href={`/admin/novels/chapters?novel_id=${n.id}`} class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:text-white transition" title="Manage Chapters">
+                  <a href={`/admin/novels/chapters?novel_id=${n.id}`} class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:hover:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white transition" title="Manage Chapters">
                     <i data-lucide="list" class="w-4 h-4"></i>
                   </a>
-                  <a href={`/admin/novels/edit?id=${n.id}`} class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:text-white transition" title="Edit Novel">
+                  <a href={`/admin/novels/edit?id=${n.id}`} class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:hover:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white transition" title="Edit Novel">
                     <i data-lucide="edit-2" class="w-4 h-4"></i>
                   </a>
                   <button 

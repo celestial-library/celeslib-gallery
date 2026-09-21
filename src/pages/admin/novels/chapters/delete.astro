@@ -2,7 +2,7 @@
 import { supabaseAdmin } from '../../../../lib/supabase';
 
 const auth = Astro.locals.auth();
-if (!auth?.userId) return Astro.redirect('/');
+if (!auth?.userId) return Astro.redirect(new URL('/', Astro.url).toString());
 
 const { data: profile } = await supabaseAdmin
   .from('profiles')
@@ -11,7 +11,7 @@ const { data: profile } = await supabaseAdmin
   .single();
 
 if (profile?.role !== 'admin') {
-  return Astro.redirect('/');
+  return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
 if (Astro.request.method === 'POST') {
@@ -53,9 +53,9 @@ if (Astro.request.method === 'POST') {
     }
   }
   
-  return Astro.redirect(`/admin/novels/chapters?novel_id=${novelId}`);
+  return Astro.redirect(new URL(`/admin/novels/chapters?novel_id=${novelId}`, Astro.url).toString());
 }
 
 // Jika diakses via GET (tidak sengaja), tendang balik ke admin
-return Astro.redirect('/admin/novels');
+return Astro.redirect(new URL('/admin/novels', Astro.url).toString());
 ---

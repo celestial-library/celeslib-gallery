@@ -30,7 +30,7 @@ export const onRequest = clerkMiddleware(async (auth, context, next) => {
 
   // Proteksi rute privat: jika belum login, tolak dan arahkan ke homepage
   if (isPrivatePath && !userId) {
-    return context.redirect('/');
+    return context.redirect(new URL('/', context.request.url).toString());
   }
 
   const isNoCachePath = isPrivatePath ||

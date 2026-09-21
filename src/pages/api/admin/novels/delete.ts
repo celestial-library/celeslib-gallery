@@ -18,7 +18,7 @@ async function handleDelete({ request, locals }: { request: Request; locals: App
       return new Response(JSON.stringify({ error: 'Akses ditolak. Hanya admin yang diizinkan.' }), { status: 403 });
     }
 
-    const body = await request.json().catch(() => null);
+    const body = await request.json().catch(() => null) as any;
     if (!body || !body.novel_id) {
       return new Response(JSON.stringify({ error: 'Payload tidak valid: novel_id diperlukan.' }), { status: 400 });
     }

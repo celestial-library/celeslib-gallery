@@ -5,7 +5,7 @@ import type { Profile } from "../../../lib/types";
 
 // 1. Cek Keamanan
 const auth = Astro.locals.auth();
-if (!auth?.userId) return Astro.redirect("/");
+if (!auth?.userId) return Astro.redirect(new URL("/", Astro.url).toString());
 
 const { data: profile } = await supabaseAdmin
   .from("profiles")
@@ -14,7 +14,7 @@ const { data: profile } = await supabaseAdmin
   .single();
 
 if (profile?.role !== "admin") {
-  return Astro.redirect("/");
+  return Astro.redirect(new URL("/", Astro.url).toString());
 }
 
 // 2. MESIN PEMROSES DATA
@@ -73,7 +73,7 @@ const allUsersList = (allUsersData || []) as unknown as Profile[];
             <button class="px-4 py-2 text-sm font-medium text-gray-500 dark:text-zinc-400 hover:bg-gray-50 dark:hover:bg-zinc-700 hover:text-gray-700 dark:hover:text-white transition-colors">Inactive</button>
          </div>
       </div>
-      <div class="relative w-full sm:w-[320px]">
+      <div class="relative w-full sm:w-80">
         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
           <i data-lucide="search" class="h-4 w-4 text-gray-400 dark:text-zinc-500"></i>
         </div>
@@ -107,7 +107,7 @@ const allUsersList = (allUsersData || []) as unknown as Profile[];
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center gap-3">
-                  <div class="h-10 w-10 flex-shrink-0 rounded-full overflow-hidden bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 flex items-center justify-center transition-colors">
+                  <div class="h-10 w-10 shrink-0 rounded-full overflow-hidden bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 flex items-center justify-center transition-colors">
                     {u.avatar_url ? (
                       <img class="h-10 w-10 object-cover" src={u.avatar_url} alt="" />
                     ) : (
@@ -118,7 +118,7 @@ const allUsersList = (allUsersData || []) as unknown as Profile[];
                   </div>
                   <div>
                     <div class="text-sm font-medium text-gray-900 dark:text-white transition-colors">{u.username || 'Anonymous'}</div>
-                    <div class="text-sm text-gray-500 dark:text-zinc-400 truncate max-w-[200px] transition-colors">{(u as any).email || `id: ${u.id.substring(0,8)}...`}</div>
+                    <div class="text-sm text-gray-500 dark:text-zinc-400 truncate max-w-50 transition-colors">{(u as any).email || `id: ${u.id.substring(0,8)}...`}</div>
                   </div>
                 </div>
               </td>

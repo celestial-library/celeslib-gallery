@@ -5,7 +5,7 @@ import WritingStudio from '../../../../components/editor/WritingStudio.astro';
 import BatchChapterStudio from '../../../../components/admin/BatchChapterStudio.astro';
 
 const auth = Astro.locals.auth();
-if (!auth?.userId) return Astro.redirect('/');
+if (!auth?.userId) return Astro.redirect(new URL('/', Astro.url).toString());
 
 const { data: profile } = await supabaseAdmin
   .from('profiles')
@@ -14,12 +14,12 @@ const { data: profile } = await supabaseAdmin
   .single();
 
 if (profile?.role !== 'admin') {
-  return Astro.redirect('/');
+  return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
 const url = new URL(Astro.request.url);
 const novelId = url.searchParams.get('novel_id') || '';
-if (!novelId) return Astro.redirect('/admin/novels');
+if (!novelId) return Astro.redirect(new URL('/admin/novels', Astro.url).toString());
 
 const mode = url.searchParams.get('mode') || 'single';
 
@@ -29,7 +29,7 @@ const { data: novel, error: novelError } = await supabaseAdmin
   .eq('id', novelId)
   .single();
 
-if (novelError || !novel) return Astro.redirect('/admin/novels');
+if (novelError || !novel) return Astro.redirect(new URL('/admin/novels', Astro.url).toString());
 
 const { data: latestCh } = await supabaseAdmin
   .from('chapters')

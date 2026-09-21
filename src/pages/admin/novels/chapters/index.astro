@@ -3,7 +3,7 @@ import AdminLayout from '../../../../layouts/AdminLayout.astro';
 import { supabaseAdmin } from '../../../../lib/supabase';
 
 const auth = Astro.locals.auth();
-if (!auth?.userId) return Astro.redirect('/');
+if (!auth?.userId) return Astro.redirect(new URL('/', Astro.url).toString());
 
 const { data: profile } = await supabaseAdmin
   .from('profiles')
@@ -12,7 +12,7 @@ const { data: profile } = await supabaseAdmin
   .single();
 
 if (profile?.role !== 'admin') {
-  return Astro.redirect('/');
+  return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
 // 1. Ambil novel_id dari URL secara aman
@@ -20,7 +20,7 @@ const url = new URL(Astro.request.url);
 const novelId = url.searchParams.get('novel_id');
 
 // Jika tidak ada novel_id, tendang balik ke daftar novel
-if (!novelId) return Astro.redirect('/admin/novels');
+if (!novelId) return Astro.redirect(new URL('/admin/novels', Astro.url).toString());
 
 if (Astro.request.method === 'POST') {
   const formData = await Astro.request.formData();
@@ -63,7 +63,7 @@ const { data: chapters } = await supabaseAdmin
 
 // 3. Proteksi jika Novel tidak ditemukan di Database
 if (novelError || !novel) {
-  return Astro.redirect('/admin/novels');
+  return Astro.redirect(new URL('/admin/novels', Astro.url).toString());
 }
 
 const allChapters = chapters || [];
@@ -100,7 +100,7 @@ const allChapters = chapters || [];
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
     <div class="relative w-full sm:w-80">
       <i data-lucide="search" class="w-4 h-4 text-gray-500 dark:text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-      <input type="text" id="localSearch" placeholder="Search chapters..." class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 rounded-md pl-9 pr-4 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition placeholder:text-gray-500 dark:text-zinc-400" />
+      <input type="text" id="localSearch" placeholder="Search chapters..." class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 rounded-md pl-9 pr-4 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition placeholder:text-gray-500 dark:placeholder:text-zinc-400" />
     </div>
     <button onclick="document.getElementById('volumeModal').classList.remove('hidden')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-md text-sm font-bold transition shadow-sm flex items-center gap-2 shrink-0">
       <i data-lucide="layers" class="w-4 h-4"></i> Manage Volumes
@@ -110,7 +110,7 @@ const allChapters = chapters || [];
   <!-- Table Container -->
   <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg shadow-sm overflow-hidden flex flex-col">
     <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse min-w-[800px]">
+      <table class="w-full text-left border-collapse min-w-200">
         <thead>
           <tr class="bg-gray-50 dark:bg-zinc-800 border-b border-gray-200 dark:border-zinc-800">
             <th class="px-4 py-3 w-10 text-center">
@@ -136,7 +136,7 @@ const allChapters = chapters || [];
               <td class="px-6 py-4">
                 <div class="min-w-0">
                   <p class="text-sm font-semibold text-gray-900 dark:text-white truncate max-w-sm">{ch.title}</p>
-                  <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5 max-w-sm truncate">{ch.content.replace(/<[^>]+>/g, '').substring(0, 50)}...</p>
+                  <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5 max-w-sm truncate">{ch.volume || 'Volume Default'}</p>
                 </div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
@@ -154,19 +154,19 @@ const allChapters = chapters || [];
                 </select>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400">
-                {ch.word_count || 0}
+                {(ch as any).word_count || 0}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400 ch-published-cell">
-                {ch.published_at ? new Date(ch.published_at).toLocaleDateString("en-US", { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}
+                {(ch as any).published_at ? new Date((ch as any).published_at).toLocaleDateString("en-US", { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <div class="flex items-center justify-end gap-1.5">
                   {ch.status === 'published' && (
-                    <a href={`/read/${ch.id}`} target="_blank" class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:text-white transition" title="Read on Website">
+                    <a href={`/read/${ch.id}`} target="_blank" class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:hover:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white transition" title="Read on Website">
                       <i data-lucide="external-link" class="w-4 h-4"></i>
                     </a>
                   )}
-                  <a href={`/admin/novels/chapters/edit?id=${ch.id}`} class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:text-white transition" title="Edit Chapter">
+                  <a href={`/admin/novels/chapters/edit?id=${ch.id}`} class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:hover:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white transition" title="Edit Chapter">
                     <i data-lucide="edit-2" class="w-4 h-4"></i>
                   </a>
                   <button 
@@ -206,49 +206,51 @@ const allChapters = chapters || [];
   </div>
 
   <!-- Floating Batch Action Bar -->
-  <div id="batchActionBar" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl shadow-2xl px-5 py-3 flex items-center gap-4 transition-all duration-300 max-w-xl w-[92%] sm:w-auto">
-    <div class="flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white shrink-0">
-      <span id="selectedCountBadge" class="font-bold text-indigo-600 dark:text-indigo-400 font-mono text-base">0</span>
-      <span>bab dipilih</span>
+  <div id="batchActionBar" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
+    <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl shadow-2xl px-5 py-3 flex items-center gap-4 transition-all duration-300 max-w-xl w-11/12 sm:w-auto">
+      <div class="flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white shrink-0">
+        <span id="selectedCountBadge" class="font-bold text-indigo-600 dark:text-indigo-400 font-mono text-base">0</span>
+        <span>bab dipilih</span>
+      </div>
+
+      <div class="h-5 w-px bg-gray-200 dark:bg-zinc-700 shrink-0"></div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button 
+          type="button" 
+          id="btnBatchSetPublished" 
+          class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-md transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          <span>Set Published</span>
+        </button>
+        <button 
+          type="button" 
+          id="btnBatchSetDraft" 
+          class="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-gray-800 dark:text-zinc-200 text-xs font-semibold rounded-md transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span>Set Draft</span>
+        </button>
+        <button 
+          type="button" 
+          id="btnBatchDelete" 
+          class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-md transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Hapus</span>
+        </button>
+      </div>
+
+      <button 
+        type="button" 
+        id="btnDeselectAll" 
+        class="ml-auto text-gray-400 hover:text-gray-600 dark:hover:text-zinc-300 p-1" 
+        title="Batalkan Pilihan"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
     </div>
-
-    <div class="h-5 w-px bg-gray-200 dark:bg-zinc-700 shrink-0"></div>
-
-    <div class="flex items-center gap-2 flex-wrap">
-      <button 
-        type="button" 
-        id="btnBatchSetPublished" 
-        class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-md transition shadow-sm flex items-center gap-1.5 cursor-pointer"
-      >
-        <i data-lucide="check" class="w-3.5 h-3.5"></i>
-        <span>Set Published</span>
-      </button>
-      <button 
-        type="button" 
-        id="btnBatchSetDraft" 
-        class="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-gray-800 dark:text-zinc-200 text-xs font-semibold rounded-md transition shadow-sm flex items-center gap-1.5 cursor-pointer"
-      >
-        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-        <span>Set Draft</span>
-      </button>
-      <button 
-        type="button" 
-        id="btnBatchDelete" 
-        class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-md transition shadow-sm flex items-center gap-1.5 cursor-pointer"
-      >
-        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-        <span>Hapus</span>
-      </button>
-    </div>
-
-    <button 
-      type="button" 
-      id="btnDeselectAll" 
-      class="ml-auto text-gray-400 hover:text-gray-600 dark:hover:text-zinc-300 p-1" 
-      title="Batalkan Pilihan"
-    >
-      <i data-lucide="x" class="w-4 h-4"></i>
-    </button>
   </div>
 
   <!-- Delete Chapter Modal (Single & Batch) -->
@@ -340,7 +342,7 @@ const allChapters = chapters || [];
     </div>
   </div>
 
-  <script define:vars={{ currentNovelId: novelId }}>
+  <script is:inline define:vars={{ currentNovelId: novelId }}>
     function initChaptersManagement() {
       const searchInput = document.getElementById('localSearch');
       const rows = document.querySelectorAll('.searchable-row');

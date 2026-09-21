@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabase, supabaseAdmin } from '../../lib/supabase';
+import { supabaseAdmin } from '../../lib/supabase';
 
 export const POST: APIRoute = async ({ request, locals }) => {
   // 1. Lapis Keamanan: Cek Auth Clerk

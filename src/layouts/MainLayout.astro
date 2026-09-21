@@ -299,7 +299,7 @@ if (auth?.userId) {
   </head>
   <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen" data-read-page={hideGlobalNav ? "true" : "false"}>
     {!hideGlobalNav && (
-      <nav id="mainNavbar" class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-colors transition-transform duration-300 ease-in-out">
+      <nav id="mainNavbar" class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-all duration-300 ease-in-out">
         <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-zinc-900 dark:text-white col-span-1">CELESLIB</a>
         
         <div class="flex items-center justify-end gap-3 md:gap-6 col-span-1 md:order-last">
@@ -380,7 +380,7 @@ if (auth?.userId) {
     )}
 
     <div id="globalSettingsModal" class={`fixed inset-0 z-100 hidden bg-transparent opacity-0 transition-opacity duration-300 ${useBottomSheet ? 'items-end justify-center p-0 md:pb-36 [&.opacity-0>div]:translate-y-full md:[&.opacity-0>div]:translate-y-0' : 'items-end justify-end p-6 md:p-10 [&.opacity-0>div]:translate-x-8 [&.opacity-0>div]:scale-95 md:[&.opacity-0>div]:translate-x-0 md:[&.opacity-0>div]:scale-100'}`}>
-      <div class={`bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 flex flex-col shadow-2xl transform transition-all duration-300 ${useBottomSheet ? 'w-full rounded-t-3xl pb-8 md:max-w-sm md:rounded-lg md:pb-0' : 'w-[280px] sm:w-max max-w-[calc(100vw-48px)] rounded-2xl md:max-w-sm md:rounded-lg md:w-full'} `} id="globalSettingsModalContent">
+      <div class={`bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 flex flex-col shadow-2xl transform transition-all duration-300 ${useBottomSheet ? 'w-full rounded-t-3xl pb-8 md:max-w-sm md:rounded-lg md:pb-0' : 'w-70 sm:w-max max-w-[calc(100vw-48px)] rounded-2xl md:max-w-sm md:rounded-lg md:w-full'} `} id="globalSettingsModalContent">
 
         
         <div class="p-6 flex flex-col gap-6">

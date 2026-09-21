@@ -290,7 +290,7 @@ function formatCompact(num: number) {
           const latestDate = novel.updated_at || '';
 
           // Kalkulasi Saves (Bookmarks)
-          const savesCount = novel.saves_count || 0;
+          const savesCount = (novel as any).saves_count || 0;
 
           return (
             <div class="flex gap-4 md:gap-5 group relative py-3 md:py-4 transition-colors border-b lg:border-transparent border-black/5 dark:border-white/5 last:border-transparent">

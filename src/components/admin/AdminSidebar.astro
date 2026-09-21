@@ -23,7 +23,7 @@ const menus = [
 ---
 
 <!-- Inner content is wider than collapsed sidebar; overflow-hidden on <aside> clips it -->
-<div class="flex-1 flex flex-col justify-between overflow-y-auto hide-scrollbar w-[220px]">
+<div class="flex-1 flex flex-col justify-between overflow-y-auto hide-scrollbar w-64">
 
   <div class="py-4 space-y-1">
 
@@ -34,7 +34,7 @@ const menus = [
       class="w-full flex items-center mb-4 group/search"
     >
       <!-- Icon: only visible when collapsed, hidden when sidebar is hovered open -->
-      <div class="flex items-center justify-center shrink-0 w-[56px] h-[36px] group-hover:hidden">
+      <div class="flex items-center justify-center shrink-0 w-14 h-9 group-hover:hidden">
         <i data-lucide="search" class="w-5 h-5 text-gray-400 dark:text-zinc-500"></i>
       </div>
       <!-- Search box: only appears when sidebar is expanded -->
@@ -56,10 +56,10 @@ const menus = [
           }`}
         >
           <!-- Icon: centered within 56px = collapsed sidebar width minus 2x px-2 padding = (56-16)/2 auto -->
-          <div class="flex items-center justify-center shrink-0 w-[40px] h-[36px]">
+          <div class="flex items-center justify-center shrink-0 w-10 h-9">
             <i
               data-lucide={item.icon}
-              class={`w-[18px] h-[18px] transition-colors ${
+              class={`w-4.5 h-4.5 transition-colors ${
                 activePage === item.id
                   ? 'text-gray-700 dark:text-zinc-200'
                   : 'text-gray-400 dark:text-zinc-500 group-hover/item:text-gray-700 dark:group-hover/item:text-zinc-200'
@@ -79,14 +79,14 @@ const menus = [
   <div class="py-3 mt-auto">
     <nav class="space-y-0.5 px-2 mb-2">
       <a href="/" class="flex items-center rounded text-sm font-medium transition-colors group/item text-gray-600 dark:text-zinc-400 group-hover:hover:bg-gray-100 dark:group-hover:hover:bg-zinc-800 group-hover:hover:text-gray-900 dark:group-hover:hover:text-white">
-        <div class="flex items-center justify-center shrink-0 w-[40px] h-[36px]">
-          <i data-lucide="life-buoy" class="w-[18px] h-[18px] text-gray-400 dark:text-zinc-500 group-hover/item:text-gray-700 dark:group-hover/item:text-zinc-200 transition-colors"></i>
+        <div class="flex items-center justify-center shrink-0 w-10 h-9">
+          <i data-lucide="life-buoy" class="w-4.5 h-4.5 text-gray-400 dark:text-zinc-500 group-hover/item:text-gray-700 dark:group-hover/item:text-zinc-200 transition-colors"></i>
         </div>
         <span class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden whitespace-nowrap transition-all duration-300 pr-3">Support</span>
       </a>
       <a href="/admin/settings" class="flex items-center rounded text-sm font-medium transition-colors group/item text-gray-600 dark:text-zinc-400 group-hover:hover:bg-gray-100 dark:group-hover:hover:bg-zinc-800 group-hover:hover:text-gray-900 dark:group-hover:hover:text-white">
-        <div class="flex items-center justify-center shrink-0 w-[40px] h-[36px]">
-          <i data-lucide="settings" class="w-[18px] h-[18px] text-gray-400 dark:text-zinc-500 group-hover/item:text-gray-700 dark:group-hover/item:text-zinc-200 transition-colors"></i>
+        <div class="flex items-center justify-center shrink-0 w-10 h-9">
+          <i data-lucide="settings" class="w-4.5 h-4.5 text-gray-400 dark:text-zinc-500 group-hover/item:text-gray-700 dark:group-hover/item:text-zinc-200 transition-colors"></i>
         </div>
         <span class="w-0 opacity-0 group-hover:w-auto group-hover:opacity-100 overflow-hidden whitespace-nowrap transition-all duration-300 pr-3">Settings</span>
       </a>
@@ -94,7 +94,7 @@ const menus = [
 
     <!-- User Profile -->
     <div class="flex items-center border-t border-gray-200 dark:border-zinc-800 pt-3 mx-2 group/item">
-      <div class="flex items-center justify-center shrink-0 w-[40px] h-[40px]">
+      <div class="flex items-center justify-center shrink-0 w-10 h-10">
         {avatarUrl ? (
           <img src={avatarUrl} alt={roleDisplay} class="w-8 h-8 rounded-full object-cover border border-gray-200 dark:border-zinc-700 shadow-sm" />
         ) : (

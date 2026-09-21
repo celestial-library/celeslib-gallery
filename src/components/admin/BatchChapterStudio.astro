@@ -132,8 +132,8 @@ const {
               <option value="custom">Kustom (Regex)</option>
             </select>
           </div>
-          <div id="customDelimiterWrapper" class="hidden flex items-center gap-2 w-full sm:w-auto">
-            <input type="text" id="customDelimiterInput" placeholder="Contoh: === CHAPTER \d+ ===" class="bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded px-2.5 py-1 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 w-full sm:w-64" />
+          <div id="customDelimiterWrapper" class="hidden w-full sm:w-auto">
+            <input type="text" id="customDelimiterInput" placeholder="Contoh: === CHAPTER \\d+ ===" class="bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded px-2.5 py-1 text-xs text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 w-full sm:w-64" />
           </div>
         </div>
 
@@ -188,43 +188,45 @@ const {
         </div>
 
         <!-- Global Batch Adjustments -->
-        <div id="batchQuickActions" class="hidden flex flex-wrap items-center gap-2">
-          <!-- Batch Volume Setter -->
-          <div class="flex items-center gap-1">
-            <input type="text" id="globalVolumeInput" placeholder="Set Volume..." class="bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded px-2 py-1 text-xs text-gray-900 dark:text-white w-28 focus:outline-none focus:border-indigo-500" />
-            <button type="button" id="btnApplyGlobalVolume" class="px-2 py-1 bg-gray-100 hover:bg-gray-200 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-gray-700 dark:text-zinc-200 text-xs rounded transition" title="Terapkan Volume ke semua bab">
-              Set Volume
+        <div id="batchQuickActions" class="hidden">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Batch Volume Setter -->
+            <div class="flex items-center gap-1">
+              <input type="text" id="globalVolumeInput" placeholder="Set Volume..." class="bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded px-2 py-1 text-xs text-gray-900 dark:text-white w-28 focus:outline-none focus:border-indigo-500" />
+              <button type="button" id="btnApplyGlobalVolume" class="px-2 py-1 bg-gray-100 hover:bg-gray-200 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-gray-700 dark:text-zinc-200 text-xs rounded transition" title="Terapkan Volume ke semua bab">
+                Set Volume
+              </button>
+            </div>
+
+            <!-- Batch Status Setter -->
+            <div class="flex items-center gap-1 border-l border-gray-200 dark:border-zinc-700 pl-2">
+              <button type="button" id="btnSetAllPublished" class="px-2 py-1 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 text-xs rounded font-medium transition">
+                Semua Published
+              </button>
+              <button type="button" id="btnSetAllDraft" class="px-2 py-1 bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 text-gray-700 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700 text-xs rounded font-medium transition">
+                Semua Draft
+              </button>
+            </div>
+
+            <!-- Renumber Sequential -->
+            <div class="flex items-center gap-1 border-l border-gray-200 dark:border-zinc-700 pl-2">
+              <input type="number" id="renumberStartInput" value={existingLatestChapter + 1} class="bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded px-2 py-1 text-xs text-gray-900 dark:text-white w-16 focus:outline-none focus:border-indigo-500" title="Mulai nomor dari" />
+              <button type="button" id="btnRenumberAll" class="px-2 py-1 bg-gray-100 hover:bg-gray-200 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-gray-700 dark:text-zinc-200 text-xs rounded transition" title="Urutkan ulang nomor bab secara sekuensial">
+                Urutkan Nomor
+              </button>
+            </div>
+
+            <!-- Clear All -->
+            <button type="button" id="btnClearAllStaged" class="p-1 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded transition ml-1" title="Kosongkan daftar">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           </div>
-
-          <!-- Batch Status Setter -->
-          <div class="flex items-center gap-1 border-l border-gray-200 dark:border-zinc-700 pl-2">
-            <button type="button" id="btnSetAllPublished" class="px-2 py-1 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 text-xs rounded font-medium transition">
-              Semua Published
-            </button>
-            <button type="button" id="btnSetAllDraft" class="px-2 py-1 bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 text-gray-700 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700 text-xs rounded font-medium transition">
-              Semua Draft
-            </button>
-          </div>
-
-          <!-- Renumber Sequential -->
-          <div class="flex items-center gap-1 border-l border-gray-200 dark:border-zinc-700 pl-2">
-            <input type="number" id="renumberStartInput" value={existingLatestChapter + 1} class="bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded px-2 py-1 text-xs text-gray-900 dark:text-white w-16 focus:outline-none focus:border-indigo-500" title="Mulai nomor dari" />
-            <button type="button" id="btnRenumberAll" class="px-2 py-1 bg-gray-100 hover:bg-gray-200 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-gray-700 dark:text-zinc-200 text-xs rounded transition" title="Urutkan ulang nomor bab secara sekuensial">
-              Urutkan Nomor
-            </button>
-          </div>
-
-          <!-- Clear All -->
-          <button type="button" id="btnClearAllStaged" class="p-1 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded transition ml-1" title="Kosongkan daftar">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-          </button>
         </div>
       </div>
 
       <!-- Table Body -->
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-[750px]">
+        <table class="w-full text-left border-collapse min-w-187.5">
           <thead>
             <tr class="bg-gray-50/50 dark:bg-zinc-800/50 border-b border-gray-200 dark:border-zinc-800 text-xs font-semibold text-gray-500 dark:text-zinc-400 uppercase tracking-wider">
               <th class="px-4 py-3 w-20">Ch #</th>
