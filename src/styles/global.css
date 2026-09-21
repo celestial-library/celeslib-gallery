@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+@theme {
+  --color-sepia: #f4ecd8;
+}
 /* ============================================
    GLOBAL: Sembunyikan scrollbar di semua elemen
    Fungsi scroll TETAP berjalan normal

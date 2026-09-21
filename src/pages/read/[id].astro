@@ -6,33 +6,29 @@ import TocModal from "../../components/reader/TocModal.astro";
 import { List } from "lucide";
 import type { Comment } from "../../lib/types";
 import CommentSection from "../../components/comments/CommentSection.astro";
+import ChapterNav from "../../components/reader/ChapterNav.astro";
 
 const { id } = Astro.params;
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
 
-// Edge Caching untuk pengunjung publik (anonim) pada request GET
-if (!userId && Astro.request.method === "GET") {
-  Astro.response.headers.set(
-    "Cache-Control",
-    "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
-  );
-  Astro.response.headers.set("Vary", "Accept-Encoding, Cookie");
-}
+// Edge Caching sudah ditangani oleh src/middleware.ts secara global
 
 // (Comment POST handlers removed — now handled by /api/comments)
 
 // 2. Fetch isi chapter dan data novel induknya
-const { data: chapter, error } = await supabase
+const { data: rawChapter, error } = await supabase
   .from("chapters")
   .select(
     `
-    *,
+    id, chapter_number, title, content, created_at, status, volume, novel_id,
     novels ( id, title, slug )
   `,
   )
   .eq("id", id)
   .single();
+
+const chapter = rawChapter as unknown as import('../../lib/types').ChapterWithNovel;
 
 if (error || !chapter) return Astro.redirect(new URL("/404", Astro.url).toString());
 
@@ -42,7 +38,7 @@ const [prevResult, nextResult, commentsResult, notesResult] = await Promise.all(
   supabase
     .from("chapters")
     .select("id, chapter_number, title, volume")
-    .eq("novel_id", chapter.novels.id)
+    .eq("novel_id", chapter.novels?.id || "")
     .eq("status", "published")
     .lt("chapter_number", chapter.chapter_number)
     .order("chapter_number", { ascending: false })
@@ -52,7 +48,7 @@ const [prevResult, nextResult, commentsResult, notesResult] = await Promise.all(
   supabase
     .from("chapters")
     .select("id, chapter_number, title, volume")
-    .eq("novel_id", chapter.novels.id)
+    .eq("novel_id", chapter.novels?.id || "")
     .eq("status", "published")
     .gt("chapter_number", chapter.chapter_number)
     .order("chapter_number", { ascending: true })
@@ -84,13 +80,26 @@ const nextChapter = nextResult.data || null;
   description={`Baca ${chapter.title || `Bab ${chapter.chapter_number}`} dari novel ${chapter.novels?.title} di Celeslib.`}
   canonical={`https://celeslib.cloud/read/${chapter.id}`}
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Chapter",
+      "name": chapter.title || `Bab ${chapter.chapter_number}`,
+      "isPartOf": {
+        "@type": "Book",
+        "name": chapter.novels?.title
+      },
+      "url": `https://celeslib.cloud/read/${chapter.id}`,
+      "datePublished": chapter.created_at
+    })} />
+  </Fragment>
   <!-- FLOATING NAVBAR -->
   <div
     id="readingNavbar"
-    class="fixed top-4 left-4 right-4 md:max-w-4xl md:mx-auto z-50 bg-white/90 dark:bg-[#1c1c1e]/90 text-zinc-900 dark:text-white backdrop-blur-xl rounded-xl flex items-center justify-between px-6 py-4 shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] transition-all duration-300 opacity-0 pointer-events-none -translate-y-4 border border-zinc-200 dark:border-white/10"
+    class="fixed top-4 left-4 right-4 md:max-w-4xl md:mx-auto z-50 bg-white/90 dark:bg-zinc-900/90 text-zinc-900 dark:text-white backdrop-blur-xl rounded-xl flex items-center justify-between px-6 py-4 shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] transition-all duration-300 opacity-0 pointer-events-none -translate-y-4 border border-zinc-200 dark:border-white/10"
   >
     <a
-      href={`/series/${chapter.novels.slug}`}
+      href={`/series/${chapter.novels?.slug || ""}`}
       class="text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors p-2 -ml-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
     >
       <svg
@@ -109,9 +118,9 @@ const nextChapter = nextResult.data || null;
     </a>
     <div class="flex-1 flex items-center justify-center gap-2 truncate px-4">
       <a
-        href={`/series/${chapter.novels.slug}`}
+        href={`/series/${chapter.novels?.slug || ""}`}
         class="text-sm font-bold text-zinc-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors truncate max-w-[45%] md:max-w-xs"
-        >{chapter.novels.title}</a
+        >{chapter.novels?.title || "Novel"}</a
       >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -260,7 +269,7 @@ const nextChapter = nextResult.data || null;
     }
   </Fragment>
 
-  <TocModal currentChapterId={id || ""} novelTitle={chapter.novels.title} novelId={chapter.novels.id} />
+  <TocModal currentChapterId={id || ""} novelTitle={chapter.novels?.title || ""} novelId={chapter.novels?.id || ""} />
 
   <div
     class="max-w-3xl mx-auto mt-6 mb-8 text-center reader-border border-b border-black/5 dark:border-white/5 pb-8 px-4 md:px-0 reader-header transition-colors flex flex-col items-center justify-center gap-2"
@@ -282,81 +291,27 @@ const nextChapter = nextResult.data || null;
     class="max-w-3xl mx-auto reader-text-muted text-zinc-800 dark:text-zinc-300 px-5 md:px-0 transition-colors duration-300 leading-relaxed font-serif"
   >
     {
-      chapter.content.includes("<p>") ||
-      chapter.content.includes("<p ") ||
-      chapter.content.includes("<div>") ? (
+      (chapter.content || "").includes("<p>") ||
+      (chapter.content || "").includes("<p ") ||
+      (chapter.content || "").includes("<div>") ? (
         <div
-          set:html={chapter.content}
-          class="max-w-none space-y-6 [&_p]:mb-6 md:[&_p]:mb-8"
+          id="chapter-content-block"
+          set:html={chapter.content || ""}
+          class="max-w-none space-y-6 [&_p]:mb-6 md:[&_p]:mb-8 select-none"
         />
       ) : (
-        chapter.content
-          .split("\n")
-          .map((paragraph: string) => <p class="mb-6 md:mb-8">{paragraph}</p>)
+        <div id="chapter-content-block" class="select-none">
+          {
+            (chapter.content || "")
+              .split("\n")
+              .map((paragraph: string) => <p class="mb-6 md:mb-8">{paragraph}</p>)
+          }
+        </div>
       )
     }
   </article>
 
-  <div
-    id="static-nav-buttons"
-    class="max-w-3xl mx-auto mt-20 pt-10 reader-border border-t border-black/5 dark:border-white/5 flex items-center justify-between px-5 md:px-0 transition-colors"
-  >
-    {
-      prevChapter ? (
-        <a
-          href={`/read/${prevChapter.id}`}
-          class="flex items-center gap-3 reader-text-main text-lg md:text-xl text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold transition-colors"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-6 w-6 md:h-7 md:w-7"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-          Previous
-        </a>
-      ) : (
-        <div />
-      )
-    }
-
-    {
-      nextChapter ? (
-        <a
-          href={`/read/${nextChapter.id}`}
-          class="flex items-center gap-3 reader-text-main text-lg md:text-xl text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold transition-colors ml-auto"
-        >
-          Next
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-6 w-6 md:h-7 md:w-7"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
-        </a>
-      ) : (
-        <div class="reader-text-muted text-lg md:text-xl text-zinc-500 font-semibold ml-auto">
-          Mentok
-        </div>
-      )
-    }
-  </div>
+  <ChapterNav prevChapter={prevChapter} nextChapter={nextChapter} />
 
   <div class="max-w-3xl mx-auto mt-20 mb-32 px-5 md:px-0 transition-colors">
     <CommentSection comments={chapterComments} userId={userId} chapterId={id} emptyMessage="Be the first to comment on this chapter!" />
@@ -365,6 +320,8 @@ const nextChapter = nextResult.data || null;
   <div id="translator-notes-data" data-notes={JSON.stringify(translatorNotes)} style="display: none;"></div>
 
   <script>
+    const initializedLinks = new WeakSet();
+    
     async function initTippy() {
       const article = document.getElementById("reader-article");
       if (!article) return;
@@ -392,8 +349,8 @@ const nextChapter = nextResult.data || null;
 
         links.forEach((link) => {
           // Prevent duplicate initialization if astro:page-load fires
-          // @ts-ignore
-          if (link._tippy) return;
+          if (initializedLinks.has(link)) return;
+          initializedLinks.add(link);
 
           // Extract everything after the '#' symbol
           const hrefVal = link.getAttribute("href");
@@ -401,8 +358,7 @@ const nextChapter = nextResult.data || null;
           const refId = hrefVal.substring(1);
           
           // Find matching note
-          // @ts-ignore
-          const note = translatorNotes.find((n) => n.ref_id === refId);
+          const note = translatorNotes.find((n: any) => n.ref_id === refId);
           if (note) {
             // Add Tailwind classes for styling (fallback if global CSS is overriden)
             link.classList.add("footnote-link");
@@ -657,9 +613,7 @@ const nextChapter = nextResult.data || null;
       }
 
       // 2. Simpan posisi scroll dengan debounce (500ms)
-      // @ts-ignore
       if (window._celeslibScrollHandler) {
-        // @ts-ignore
         window.removeEventListener("scroll", window._celeslibScrollHandler);
       }
 
@@ -672,7 +626,6 @@ const nextChapter = nextResult.data || null;
         }, 500);
       };
 
-      // @ts-ignore
       window._celeslibScrollHandler = handleScroll;
       window.addEventListener("scroll", handleScroll, { passive: true });
     }
@@ -729,4 +682,35 @@ const nextChapter = nextResult.data || null;
       }).catch((err) => console.error("Gagal mencatat riwayat baca:", err));
     }
   }
+</script>
+
+<script>
+  function initAntiCopy() {
+    const contentBlock = document.getElementById("chapter-content-block");
+    if (!contentBlock) return;
+    
+    // 1. Disable right-click (Context Menu)
+    contentBlock.addEventListener("contextmenu", (e) => e.preventDefault());
+    
+    // 2. Hijack the Copy event
+    contentBlock.addEventListener("copy", (e) => {
+      e.preventDefault();
+      if (e.clipboardData) {
+        e.clipboardData.setData('text/plain', 'Tindakan menyalin tidak diizinkan. Dukung penulis dengan membaca langsung di Celeslib!');
+      }
+    });
+    
+    // 3. Disable keyboard shortcuts (Ctrl+C, Ctrl+A, Ctrl+X, Ctrl+P, Ctrl+S)
+    contentBlock.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        if (['c', 'a', 'x', 'p', 's'].includes(e.key.toLowerCase())) {
+          e.preventDefault();
+        }
+      }
+    });
+  }
+
+  // Run on initial load and View Transitions
+  document.addEventListener("DOMContentLoaded", initAntiCopy);
+  document.addEventListener("astro:page-load", initAntiCopy);
 </script>

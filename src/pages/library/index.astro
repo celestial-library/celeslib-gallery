@@ -136,7 +136,7 @@ if (sortBy === 'recently_updated') {
         <input type="hidden" name="tab" value={activeTab} />
         
         <div class="flex items-center gap-3">
-          <select name="sort" class="bg-zinc-200 dark:bg-[#121214] border border-black/10 dark:border-white/5 rounded-lg px-4 py-2.5 text-sm font-bold text-black dark:text-white focus:outline-none focus:border-indigo-500 transition cursor-pointer min-w-45" onchange="document.getElementById('libraryFilterForm').submit()">
+          <select name="sort" class="bg-zinc-200 dark:bg-zinc-950 border border-black/10 dark:border-white/5 rounded-lg px-4 py-2.5 text-sm font-bold text-black dark:text-white focus:outline-none focus:border-indigo-500 transition cursor-pointer min-w-45" onchange="document.getElementById('libraryFilterForm').submit()">
             <option value="recently_added" selected={sortBy === 'recently_added'}>{activeTab === 'history' ? 'Recently Read' : 'Recently Added'}</option>
             <option value="recently_updated" selected={sortBy === 'recently_updated'}>Recently Updated</option>
             <option value="alphabetical" selected={sortBy === 'alphabetical'}>Alphabetical (A-Z)</option>
@@ -180,14 +180,14 @@ if (sortBy === 'recently_updated') {
           }
 
           return (
-            <div class="flex bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 hover:border-indigo-500 dark:hover:border-indigo-500 transition-colors duration-300 rounded-xl p-3 md:p-4 gap-4 md:gap-5 group shadow-lg relative cursor-pointer" onclick={`window.location.href='${continueLink}'`}>
+            <div class="flex bg-white dark:bg-zinc-950 border border-black/5 dark:border-white/5 hover:border-indigo-500 dark:hover:border-indigo-500 transition-colors duration-300 rounded-xl p-3 md:p-4 gap-4 md:gap-5 group shadow-lg relative cursor-pointer" onclick={`window.location.href='${continueLink}'`}>
               
               {/* Cover */}
               <div class="relative w-28 md:w-36 shrink-0 aspect-3/4.5 rounded-lg overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-700 font-bold text-[10px] uppercase text-center p-4">No Cover</div>
+                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-700 font-bold text-xs uppercase text-center p-4">No Cover</div>
                 )}
                 <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 dark:group-hover:bg-black/20 transition-colors duration-300 z-10"></div>
               </div>
@@ -205,13 +205,13 @@ if (sortBy === 'recently_updated') {
 
                 {/* Tombol Continue Reading & Hapus Bookmark */}
                 <div class="mt-4 flex items-center gap-3 relative z-30">
-                   <a href={continueLink} onclick="window.event && window.event.stopPropagation();" class="bg-indigo-600 text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">
+                   <a href={continueLink} onclick="event.stopPropagation();" class="bg-indigo-600 text-white px-5 py-2 rounded-full text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">
                      Continue reading &rsaquo;
                    </a>
                    
                    {/* Tombol Hapus Bookmark (Ikon Biru) - Hanya di Tab Bookmarks */}
                    {!item.isHistory && (
-                     <form method="POST" action={`/library?tab=bookmarks`} onclick="window.event && window.event.stopPropagation();">
+                     <form method="POST" action={`/library?tab=bookmarks`} onclick="event.stopPropagation();">
                         <input type="hidden" name="action" value="remove_bookmark" />
                         <input type="hidden" name="novel_id" value={novel.id} />
                         <button type="submit" class="w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-500 transition text-white flex items-center justify-center shadow-lg shadow-indigo-600/20 tooltip-trigger" title="Hapus Bookmark">
@@ -229,7 +229,7 @@ if (sortBy === 'recently_updated') {
           )
         })
       ) : (
-        <div class="col-span-full py-24 text-center border border-dashed border-zinc-300 dark:border-zinc-800 rounded-3xl bg-zinc-50 dark:bg-[#0a0a0a] transition-colors">
+        <div class="col-span-full py-24 text-center border border-dashed border-zinc-300 dark:border-zinc-800 rounded-3xl bg-zinc-50 dark:bg-neutral-950 transition-colors">
           <p class="text-zinc-600 dark:text-zinc-500 font-medium text-lg mb-2 transition-colors">Belum ada {activeTab === 'history' ? 'riwayat membaca' : 'koleksi'}.</p>
           <a href="/search" class="bg-zinc-900 text-white dark:bg-white dark:text-black px-6 py-2.5 rounded-full font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition inline-block mt-4">Mulai Eksplorasi</a>
         </div>

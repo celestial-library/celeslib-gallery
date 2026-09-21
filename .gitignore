@@ -1,15 +1,16 @@
-# build output
-dist/
-.vercel/
-# generated types
-.astro/
-#temen gueh
-
-# dependencies
+# Dependencies
 node_modules/
 
+# Build output & generated files
+dist/
+dist-ssr/
+.astro/
+.vercel/
+.wrangler/
+/graft/
+
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -17,25 +18,23 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Environment Variables
+.env
+.env.*
+!.env.example
+.dev.vars
 *.local
-.wrangler
-.env.production
 
-# macOS-specific files
+# OS & Editors
 .DS_Store
-
-# jetbrains setting folder
 .idea/
+.vscode/
 
-#sup
-supabase/
-.vercel
-.env*
+# Supabase Local Data (Keep migrations!)
+supabase/.temp/
+supabase/.branches/
 
-# Local task notes & security logs (Local only, do not commit to GitHub)
+# Local task notes & security logs
 TASK_*.md
 firewall-events-*.json
 
@@ -43,6 +42,5 @@ firewall-events-*.json
 public/uploads/*/*
 !public/uploads/*/.gitkeep
 
-
-# graft's local graph cache — regenerable, not committed (run `graft build`).
-/graft/
+# AI Agents
+.agents/plan/

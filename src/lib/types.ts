@@ -5,12 +5,16 @@
  * Digunakan di seluruh komponen .astro untuk menghilangkan `: any`.
  */
 
+export type NovelStatus = 'ongoing' | 'completed' | 'hiatus' | 'dropped' | 'pending' | 'rejected';
+export type ChapterStatus = 'draft' | 'published' | 'pending';
+export type UserRole = 'admin' | 'author' | 'reader' | 'moderator';
+
 // ─── Profiles ────────────────────────────────────────────────
 export interface Profile {
   id: string;
   username: string;
   avatar_url: string | null;
-  role: string | null;
+  role: UserRole | null;
   created_at: string | null;
 }
 
@@ -22,12 +26,24 @@ export interface Novel {
   cover_url: string | null;
   banner_url: string | null;
   description: string | null;
-  status: string;
+  status: NovelStatus;
   novel_tags?: {
     tags: {
       name: string;
       slug: string;
-    };
+    } | {
+      name: string;
+      slug: string;
+    }[];
+  }[];
+  novel_genres?: {
+    genres: {
+      name: string;
+      slug: string;
+    } | {
+      name: string;
+      slug: string;
+    }[];
   }[];
   tags?: string[] | null;
   views: number;
@@ -36,13 +52,13 @@ export interface Novel {
   chapter_count: number;
   latest_chapter_number: number;
   updated_at: string;
-  rating: number | null;
-  type: string | null;
+  rating?: number | null;
+  type?: string | null;
 
   // Relasi (opsional, tergantung query select)
-  profiles: Profile | null;
-  chapters: Chapter[] | null;
-  user_library: { count: number }[] | null;
+  profiles?: Profile | { username: string; avatar_url: string }[] | null;
+  chapters?: Chapter[] | null;
+  user_library?: { count: number }[] | null;
 }
 
 // ─── Chapters ────────────────────────────────────────────────
@@ -54,7 +70,7 @@ export interface Chapter {
   volume: string | null;
   content: string | null;
   created_at: string;
-  status: string;
+  status: ChapterStatus;
 }
 
 // ─── Comments ────────────────────────────────────────────────

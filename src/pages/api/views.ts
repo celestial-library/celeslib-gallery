@@ -14,6 +14,9 @@ export const POST: APIRoute = async ({ request }) => {
       return new Response(JSON.stringify({ error: 'novel_id required' }), { status: 400 });
     }
 
+    // NOTE: Endpoint ini sudah dilindungi dari bot spam oleh:
+    // 1. Cloudflare Workers Rate Limiting di src/middleware.ts (30 req / 60s)
+    // 2. Astro CSRF Protection (checkOrigin: true) di astro.config.mjs
     // Eksekusi increment_views RPC di background
     const { error } = await supabaseAdmin.rpc('increment_views', { novel_id });
 

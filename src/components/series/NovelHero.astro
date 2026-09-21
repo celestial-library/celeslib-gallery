@@ -1,0 +1,71 @@
+---
+import BookmarkButton from '../ui/BookmarkButton.astro';
+
+interface Props {
+  novel: any;
+  isBookmarked: boolean;
+  userId?: string | null;
+}
+
+const { novel, isBookmarked, userId } = Astro.props;
+---
+
+<div class="relative w-full min-h-85 md:min-h-115 overflow-hidden pt-24 pb-10 flex flex-col justify-end">
+  <!-- Hero Backdrop / Banner -->
+  {novel.banner_url ? (
+    <div class="absolute inset-0 z-0 pointer-events-none">
+      <div class="absolute inset-0 bg-neutral-950"></div>
+      <img 
+        src={novel.banner_url} 
+        alt={novel.title} 
+        class="w-full h-full object-cover object-center scale-105 transition-transform duration-1000 ease-out" 
+        fetchpriority="high"
+        loading="eager"
+      />
+      <!-- Multi-layer gradient overlays untuk keterbacaan teks maksimal -->
+      <div class="absolute inset-0 bg-linear-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-sepia via-black/60 to-black/30"></div>
+      <div class="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
+      <div class="absolute inset-0 backdrop-blur-xs"></div>
+    </div>
+  ) : novel.cover_url ? (
+    <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+      <div class="absolute inset-0 bg-neutral-950"></div>
+      <img src={novel.cover_url} alt="" class="w-full h-full object-cover object-center blur-sm opacity-60 scale-105" loading="lazy" />
+      <div class="absolute inset-0 bg-linear-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-sepia via-black/60 to-black/20"></div>
+      <div class="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
+    </div>
+  ) : (
+    <div class="absolute inset-0 z-0 bg-linear-to-b from-zinc-900 to-[#0a0a0a]"></div>
+  )}
+  
+  <!-- Hero Content -->
+  <div class="relative z-10 w-full px-4 md:px-8">
+    <div class="max-w-6xl mx-auto w-full flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-end">
+      
+      <!-- Cover -->
+      <div class="w-40 md:w-55 aspect-2/3 shrink-0 rounded-sm overflow-hidden shadow-2xl relative">
+          {novel.cover_url ? (
+            <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" fetchpriority="high" loading="eager" />
+          ) : (
+            <div class="w-full h-full bg-zinc-800 flex items-center justify-center text-zinc-500 text-xs font-bold uppercase">No Cover</div>
+          )}
+      </div>
+
+      <!-- Info & Buttons -->
+      <div class="flex-1 flex flex-col w-full text-center md:text-left mt-4 md:mt-0">
+        <h1 class="text-3xl md:text-5xl font-black text-white mb-2 leading-tight drop-shadow-lg">{novel.title}</h1>
+        <p class="text-zinc-200 font-medium mb-6 drop-shadow-md">{novel.author_name_override || novel.profiles?.username || 'Anonim'}</p>
+        
+        <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+            <a href="#chapters" id="readNovelBtn" class="bg-indigo-600 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-indigo-500 transition shadow-lg flex items-center justify-center gap-2 text-sm flex-1 md:flex-none">Memuat...</a>
+            <BookmarkButton novelId={novel.id} isBookmarked={!!isBookmarked} userId={userId} />
+            
+            <button class="bg-zinc-800 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-zinc-700 transition flex items-center justify-center gap-2 shadow-lg text-sm w-full md:w-auto md:flex-none">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></svg>
+              Tambah ke Readlist
+            </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

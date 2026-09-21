@@ -105,7 +105,7 @@ if (isQueryTooShort) {
   const { data, count, error } = await dbQuery.range(from, to);
 
   if (!error && data) {
-    searchResults = data as unknown as Novel[];
+    searchResults = data as Novel[];
     totalItems = count || 0;
   }
 }
@@ -139,7 +139,7 @@ function formatCompact(num: number) {
           name="q" 
           value={q} 
           placeholder="Search series..." 
-          class="w-full h-12.5 bg-zinc-100 dark:bg-[#1a1a1c] border border-black/5 dark:border-white/5 rounded-sm px-4 text-black dark:text-white focus:outline-none text-base md:text-lg font-medium transition-colors" 
+          class="w-full h-12.5 bg-zinc-100 dark:bg-zinc-900 border border-black/5 dark:border-white/5 rounded-sm px-4 text-black dark:text-white focus:outline-none text-base md:text-lg font-medium transition-colors" 
         />
         {q && (
           <button 
@@ -156,7 +156,7 @@ function formatCompact(num: number) {
         <button 
           type="button" 
           id="filterToggleBtn" 
-          class="shrink-0 flex items-center justify-center bg-zinc-100 dark:bg-[#1a1a1c] border border-black/5 dark:border-white/5 rounded-sm w-12.5 h-12.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-zinc-700 dark:text-zinc-300 focus:outline-none cursor-pointer" 
+          class="shrink-0 flex items-center justify-center bg-zinc-100 dark:bg-zinc-900 border border-black/5 dark:border-white/5 rounded-sm w-12.5 h-12.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-zinc-700 dark:text-zinc-300 focus:outline-none cursor-pointer" 
           title="Filter" 
           aria-label="Toggle Filter"
         >
@@ -166,7 +166,7 @@ function formatCompact(num: number) {
 
       <!-- Filter Container -->
       <div id="filterContainer" class={`${(typeFilter !== 'all' || statusFilter !== 'all' || includeGenres.length > 0 || excludeGenres.length > 0 || orderBy !== 'latest') ? '' : 'hidden'} mb-10`}>
-        <div class="bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-sm p-6 md:p-8 shadow-lg transition-colors duration-300 relative">
+        <div class="bg-white dark:bg-zinc-950 border border-black/5 dark:border-white/5 rounded-sm p-6 md:p-8 shadow-lg transition-colors duration-300 relative">
           
           <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-8 pt-2">
             
@@ -176,12 +176,12 @@ function formatCompact(num: number) {
                 <div class="flex flex-wrap gap-2">
                   <label class="cursor-pointer">
                     <input type="radio" name="type" value="all" checked={typeFilter === 'all'} class="hidden peer" />
-                    <div class="px-4 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-200 dark:bg-[#1e1e1e] peer-checked:bg-indigo-600 peer-checked:text-white hover:bg-black/10 dark:hover:bg-white/10 transition">Any</div>
+                    <div class="px-4 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-200 dark:bg-zinc-900 peer-checked:bg-indigo-600 peer-checked:text-white hover:bg-black/10 dark:hover:bg-white/10 transition">Any</div>
                   </label>
                   {allTypes.map(type => (
                     <label class="cursor-pointer">
                       <input type="radio" name="type" value={type.toLowerCase()} checked={typeFilter === type.toLowerCase()} class="hidden peer" />
-                      <div class="px-4 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-200 dark:bg-[#1e1e1e] peer-checked:bg-indigo-600 peer-checked:text-white hover:bg-black/10 dark:hover:bg-white/10 transition">{type}</div>
+                      <div class="px-4 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-200 dark:bg-zinc-900 peer-checked:bg-indigo-600 peer-checked:text-white hover:bg-black/10 dark:hover:bg-white/10 transition">{type}</div>
                     </label>
                   ))}
                 </div>
@@ -199,7 +199,7 @@ function formatCompact(num: number) {
                       <button 
                         type="button" 
                         class={`genre-btn flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-semibold transition-all border
-                          ${state === 'neutral' ? 'bg-zinc-200 dark:bg-[#1e1e1e] text-zinc-600 dark:text-zinc-400 border-transparent hover:bg-black/10 dark:hover:bg-white/10' : ''}
+                          ${state === 'neutral' ? 'bg-zinc-200 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-transparent hover:bg-black/10 dark:hover:bg-white/10' : ''}
                           ${state === 'include' ? 'bg-green-500 text-white border-green-600 shadow-sm' : ''}
                           ${state === 'exclude' ? 'bg-red-500 text-white border-red-600 shadow-sm' : ''}
                         `}
@@ -220,19 +220,19 @@ function formatCompact(num: number) {
               <div class="flex flex-col gap-3 relative z-40">
                 <span class="text-zinc-400 font-bold text-xs uppercase tracking-wider">Sort by</span>
                 <div class="relative group" id="sortDropdown">
-                  <button type="button" id="sortDropdownBtn" class="px-4 py-1.5 rounded bg-zinc-200 dark:bg-[#1e1e1e] hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-semibold text-zinc-800 dark:text-zinc-300 flex items-center justify-between min-w-35 gap-2 focus:outline-none">
+                  <button type="button" id="sortDropdownBtn" class="px-4 py-1.5 rounded bg-zinc-200 dark:bg-zinc-900 hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-semibold text-zinc-800 dark:text-zinc-300 flex items-center justify-between min-w-35 gap-2 focus:outline-none">
                     <span id="sortDropdownLabel">{orderBy === 'popular' ? 'Popular' : 'Latest'}</span>
                     <svg class="w-4 h-4 transition-transform duration-300" id="sortDropdownIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                   </button>
                   
-                  <div id="sortDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-35 bg-white dark:bg-[#1a1a1c] border border-black/10 dark:border-white/10 rounded-sm shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible -translate-y-2.5 transition-all duration-300">
+                  <div id="sortDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-35 bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-sm shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible -translate-y-2.5 transition-all duration-300">
                     <label class="cursor-pointer block">
                       <input type="radio" name="order_by" value="latest" checked={orderBy === 'latest'} class="hidden peer" />
-                      <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#121214] peer-checked:bg-indigo-600 peer-checked:text-white transition">Latest</div>
+                      <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">Latest</div>
                     </label>
                     <label class="cursor-pointer block">
                       <input type="radio" name="order_by" value="popular" checked={orderBy === 'popular'} class="hidden peer" />
-                      <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#121214] peer-checked:bg-indigo-600 peer-checked:text-white transition">Popular</div>
+                      <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">Popular</div>
                     </label>
                   </div>
                 </div>
@@ -241,20 +241,20 @@ function formatCompact(num: number) {
               <div class="flex flex-col gap-3 relative z-30">
                 <span class="text-zinc-400 font-bold text-xs uppercase tracking-wider">Status</span>
                 <div class="relative group" id="statusDropdown">
-                  <button type="button" id="statusDropdownBtn" class="px-4 py-1.5 rounded bg-zinc-200 dark:bg-[#1e1e1e] hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-semibold text-zinc-800 dark:text-zinc-300 flex items-center justify-between min-w-35 gap-2 focus:outline-none">
+                  <button type="button" id="statusDropdownBtn" class="px-4 py-1.5 rounded bg-zinc-200 dark:bg-zinc-900 hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-semibold text-zinc-800 dark:text-zinc-300 flex items-center justify-between min-w-35 gap-2 focus:outline-none">
                     <span id="statusDropdownLabel">{statusFilter === 'all' ? 'Any' : statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)}</span>
                     <svg class="w-4 h-4 transition-transform duration-300" id="statusDropdownIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                   </button>
                   
-                  <div id="statusDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-35 bg-white dark:bg-[#1a1a1c] border border-black/10 dark:border-white/10 rounded-sm shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible -translate-y-2.5 transition-all duration-300">
+                  <div id="statusDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-35 bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-sm shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible -translate-y-2.5 transition-all duration-300">
                     <label class="cursor-pointer block">
                       <input type="radio" name="status" value="all" checked={statusFilter === 'all'} class="hidden peer" />
-                      <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#121214] peer-checked:bg-indigo-600 peer-checked:text-white transition">Any</div>
+                      <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">Any</div>
                     </label>
                     {allStatuses.map(s => (
                       <label class="cursor-pointer block">
                         <input type="radio" name="status" value={s.toLowerCase()} checked={statusFilter === s.toLowerCase()} class="hidden peer" />
-                        <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-[#121214] peer-checked:bg-indigo-600 peer-checked:text-white transition">{s}</div>
+                        <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">{s}</div>
                       </label>
                     ))}
                   </div>
@@ -300,7 +300,7 @@ function formatCompact(num: number) {
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-700 font-bold text-[10px] uppercase text-center p-4">No Cover</div>
+                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-700 font-bold text-xs uppercase text-center p-4">No Cover</div>
                 )}
                 
                 <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 dark:group-hover:bg-black/20 transition-colors duration-300 z-10"></div>
@@ -326,7 +326,7 @@ function formatCompact(num: number) {
 
                 <div class="flex flex-wrap gap-1.5 mt-3">
                   {novel.tags?.slice(0, 3).map((tag: string) => (
-                    <span class="bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide transition-colors">{tag}</span>
+                    <span class="bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wide transition-colors">{tag}</span>
                   ))}
                 </div>
 
@@ -336,8 +336,8 @@ function formatCompact(num: number) {
 
                 <div class="mt-auto pt-3 relative z-20">
                   <a href={`/series/${novel.slug}?latest=true`} class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 rounded px-3 py-2 transition-colors group/chapter">
-                    <span class="text-[11px] font-bold text-zinc-800 dark:text-zinc-300 group-hover/chapter:text-indigo-600 dark:group-hover/chapter:text-indigo-400 transition-colors">Chapter {latestChapterNum}</span>
-                    <span class="text-[10px] font-medium text-zinc-500 uppercase tracking-wider">{timeAgo(latestDate)}</span>
+                    <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300 group-hover/chapter:text-indigo-600 dark:group-hover/chapter:text-indigo-400 transition-colors">Chapter {latestChapterNum}</span>
+                    <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider">{timeAgo(latestDate)}</span>
                   </a>
                 </div>
               </div>
@@ -346,12 +346,12 @@ function formatCompact(num: number) {
         })
       ) : isQueryTooShort ? (
         <div class="col-span-full py-20 flex items-center justify-center">
-          <div class="bg-zinc-800 dark:bg-[#1f2128] border border-zinc-700 dark:border-white/5 px-8 py-5 rounded-xl shadow-lg">
+          <div class="bg-zinc-800 dark:bg-slate-900 border border-zinc-700 dark:border-white/5 px-8 py-5 rounded-xl shadow-lg">
             <p class="text-zinc-200 dark:text-zinc-300 font-medium text-center text-sm md:text-base">Ketik Minimal 3 Huruf untuk Mencari</p>
           </div>
         </div>
       ) : (
-        <div class="col-span-full py-24 text-center border border-dashed border-zinc-300 dark:border-zinc-800 rounded-3xl bg-zinc-50 dark:bg-[#0a0a0a] transition-colors">
+        <div class="col-span-full py-24 text-center border border-dashed border-zinc-300 dark:border-zinc-800 rounded-3xl bg-zinc-50 dark:bg-neutral-950 transition-colors">
           <p class="text-zinc-500 font-medium text-lg mb-2">No results found.</p>
         </div>
       )}
@@ -360,7 +360,7 @@ function formatCompact(num: number) {
     {totalPages > 1 && (
       <div class="flex justify-center items-center gap-4 border-t border-black/10 dark:border-white/5 pt-10 mt-10 transition-colors">
         {hasPrevPage ? (
-          <a href={getPageUrl(currentPage - 1)} class="px-7 py-3 rounded-full bg-white dark:bg-[#121214] border border-black/10 dark:border-white/10 text-black dark:text-white font-bold hover:bg-black/5 dark:hover:bg-white/5 transition flex items-center gap-2">
+          <a href={getPageUrl(currentPage - 1)} class="px-7 py-3 rounded-full bg-white dark:bg-zinc-950 border border-black/10 dark:border-white/10 text-black dark:text-white font-bold hover:bg-black/5 dark:hover:bg-white/5 transition flex items-center gap-2">
             &larr; Prev
           </a>
         ) : (
@@ -371,7 +371,7 @@ function formatCompact(num: number) {
 
         <div class="flex items-center gap-2.5 text-sm font-bold text-zinc-500 dark:text-zinc-400">
           {Array.from({ length: totalPages }).map((_, i) => (
-             <a href={getPageUrl(i + 1)} class={`w-11 h-11 flex items-center justify-center rounded-full transition font-black text-xs ${currentPage === i + 1 ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-[#121214] border border-black/10 dark:border-white/5 hover:border-black/20 dark:hover:border-white/20 text-zinc-900 dark:text-white hover:text-black dark:hover:text-white'}`}>
+             <a href={getPageUrl(i + 1)} class={`w-11 h-11 flex items-center justify-center rounded-full transition font-black text-xs ${currentPage === i + 1 ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-zinc-950 border border-black/10 dark:border-white/5 hover:border-black/20 dark:hover:border-white/20 text-zinc-900 dark:text-white hover:text-black dark:hover:text-white'}`}>
                {i + 1}
              </a>
           ))}
@@ -430,7 +430,7 @@ function formatCompact(num: number) {
         
         // Update styling
         btn.className = `genre-btn flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-semibold transition-all border ${
-          newState === 'neutral' ? 'bg-zinc-200 dark:bg-[#1e1e1e] text-zinc-600 dark:text-zinc-400 border-transparent hover:bg-black/10 dark:hover:bg-white/10' :
+          newState === 'neutral' ? 'bg-zinc-200 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-transparent hover:bg-black/10 dark:hover:bg-white/10' :
           newState === 'include' ? 'bg-green-500 text-white border-green-600 shadow-sm' :
           'bg-red-500 text-white border-red-600 shadow-sm'
         }`;

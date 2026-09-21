@@ -1,0 +1,46 @@
+---
+interface Props {
+  useBottomSheet?: boolean;
+}
+
+const { useBottomSheet = false } = Astro.props;
+---
+
+<div id="globalSettingsModal" class={`fixed inset-0 z-100 hidden bg-transparent opacity-0 transition-opacity duration-300 ${useBottomSheet ? 'items-end justify-center p-0 md:pb-36 [&.opacity-0>div]:translate-y-full md:[&.opacity-0>div]:translate-y-0' : 'items-end justify-end p-6 md:p-10 [&.opacity-0>div]:translate-x-8 [&.opacity-0>div]:scale-95 md:[&.opacity-0>div]:translate-x-0 md:[&.opacity-0>div]:scale-100'}`}>
+  <div class={`bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 flex flex-col shadow-2xl transform transition-all duration-300 ${useBottomSheet ? 'w-full rounded-t-3xl pb-8 md:max-w-sm md:rounded-lg md:pb-0' : 'w-70 sm:w-max max-w-[calc(100vw-48px)] rounded-2xl md:max-w-sm md:rounded-lg md:w-full'} `} id="globalSettingsModalContent">
+
+    <div class="p-6 flex flex-col gap-6">
+      <!-- Theme -->
+      <div>
+        <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Tema</label>
+        <div class="grid grid-cols-4 gap-2" id="themeBtnGroup">
+          <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="theme-btn py-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Gelap</button>
+          <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="theme-btn py-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Terang</button>
+          <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="theme-btn py-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sepia</button>
+          <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="theme-btn py-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sistem</button>
+        </div>
+      </div>
+
+      <!-- Font Family (only on reading pages) -->
+      <div id="readerFontSection" class="hidden">
+        <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Jenis Font</label>
+        <div class="grid grid-cols-2 gap-2" id="fontFamilyBtnGroup">
+          <button data-font="font-family-serif" onclick="setGlobalFont('font-family-serif')" class="font-btn py-2.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm" style="font-family: Georgia, 'Times New Roman', serif;">Serif</button>
+          <button data-font="font-family-sans" onclick="setGlobalFont('font-family-sans')" class="font-btn py-2.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm" style="font-family: system-ui, -apple-system, sans-serif;">Sans-serif</button>
+        </div>
+      </div>
+
+      <!-- Font Size (only on reading pages) -->
+      <div id="readerSizeSection" class="hidden">
+        <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Ukuran Font</label>
+        <div class="flex items-center gap-3">
+          <button onclick="stepFontSize(-1)" class="w-11 h-11 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-lg shrink-0">A-</button>
+          <div class="flex-1 text-center">
+            <span id="fontSizeLabel" class="text-sm font-bold text-zinc-900 dark:text-white">Sedang</span>
+          </div>
+          <button onclick="stepFontSize(1)" class="w-11 h-11 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-lg shrink-0">A+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

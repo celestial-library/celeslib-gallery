@@ -1,0 +1,71 @@
+---
+import type { Chapter } from "../../lib/types";
+
+interface Props {
+  prevChapter: Pick<Chapter, "id" | "chapter_number" | "title"> | null;
+  nextChapter: Pick<Chapter, "id" | "chapter_number" | "title"> | null;
+}
+
+const { prevChapter, nextChapter } = Astro.props;
+---
+
+<div
+  id="static-nav-buttons"
+  class="max-w-3xl mx-auto mt-20 pt-10 reader-border border-t border-black/5 dark:border-white/5 flex items-center justify-between px-5 md:px-0 transition-colors"
+>
+  {
+    prevChapter ? (
+      <a
+        href={`/read/${prevChapter.id}`}
+        class="flex items-center gap-3 reader-text-main text-lg md:text-xl text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold transition-colors"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6 md:h-7 md:w-7"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 19l-7-7 7-7"
+          />
+        </svg>
+        Previous
+      </a>
+    ) : (
+      <div />
+    )
+  }
+
+  {
+    nextChapter ? (
+      <a
+        href={`/read/${nextChapter.id}`}
+        class="flex items-center gap-3 reader-text-main text-lg md:text-xl text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold transition-colors ml-auto"
+      >
+        Next
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6 md:h-7 md:w-7"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 5l7 7-7 7"
+          />
+        </svg>
+      </a>
+    ) : (
+      <div class="reader-text-muted text-lg md:text-xl text-zinc-500 font-semibold ml-auto">
+        Mentok
+      </div>
+    )
+  }
+</div>

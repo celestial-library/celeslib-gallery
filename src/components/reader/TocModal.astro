@@ -16,7 +16,7 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
   class="fixed inset-0 z-60 bg-transparent hidden items-end justify-center p-0 md:items-start md:pt-[32vh] md:p-0 opacity-0 transition-opacity duration-300 [&.opacity-0>div]:translate-y-full md:[&.opacity-0>div]:translate-y-0 md:[&.opacity-0>div]:scale-95"
 >
   <div
-    class="bg-white dark:bg-[#0e0e10] border-t border-x md:border border-black/10 dark:border-white/10 rounded-t-3xl md:rounded-xl w-full md:max-w-2xl h-[50vh] md:h-[60vh] flex flex-col shadow-2xl transform transition-all duration-300 md:scale-100"
+    class="bg-white dark:bg-zinc-950 border-t border-x md:border border-black/10 dark:border-white/10 rounded-t-3xl md:rounded-xl w-full md:max-w-2xl h-[50vh] md:h-[60vh] flex flex-col shadow-2xl transform transition-all duration-300 md:scale-100"
     id="tocModalContent"
   >
     <div class="p-6 pb-4 flex justify-between items-center transition-colors border-b border-black/5 dark:border-white/5">
@@ -30,12 +30,12 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
     
     <div class="p-6 transition-colors flex gap-3">
       <div class="relative flex-1">
-        <input type="text" id="tocSearchInput" placeholder="Cari nomor chapter atau judul..." class="w-full bg-white dark:bg-[#151518] border border-black/10 dark:border-white/10 rounded-lg px-5 py-4 text-base md:text-lg text-black dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors" autocomplete="off" />
+        <input type="text" id="tocSearchInput" placeholder="Cari nomor chapter atau judul..." class="w-full bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-lg px-5 py-4 text-base md:text-lg text-black dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors" autocomplete="off" />
         <div class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
         </div>
       </div>
-      <button id="tocSortBtn" class="bg-white dark:bg-[#151518] border border-black/10 dark:border-white/10 rounded-lg px-5 flex items-center justify-center text-zinc-500 hover:text-black dark:hover:text-white transition-colors" aria-label="Urutkan" title="Urutkan Chapter">
+      <button id="tocSortBtn" class="bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-lg px-5 flex items-center justify-center text-zinc-500 hover:text-black dark:hover:text-white transition-colors" aria-label="Urutkan" title="Urutkan Chapter">
         <MorphIcon icon={ArrowDown} size={22} id="tocSortMorphIcon" />
       </button>
     </div>
@@ -111,11 +111,12 @@ const { currentChapterId, novelTitle, novelId } = Astro.props;
         const numberColor = isActive ? "text-indigo-500" : "text-zinc-400 dark:text-zinc-600";
         const titleColor = isActive ? "text-black dark:text-white" : "text-zinc-600 dark:text-zinc-400";
 
+        const safeTitle = c.title.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         html += `
           <a href="/read/${c.id}" id="toc-chapter-${c.id}"
             class="toc-item p-4 md:p-5 rounded-lg flex items-center gap-4 md:gap-6 transition ${bgClass}">
             <span class="toc-number font-black text-xl md:text-2xl w-10 md:w-14 text-center ${numberColor}">${c.chapter_number}</span>
-            <span class="toc-title font-medium md:text-lg line-clamp-2 leading-snug ${titleColor}">${c.title}</span>
+            <span class="toc-title font-medium md:text-lg line-clamp-2 leading-snug ${titleColor}">${safeTitle}</span>
           </a>`;
       }
       listElement.innerHTML = html;

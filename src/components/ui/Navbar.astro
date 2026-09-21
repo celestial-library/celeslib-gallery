@@ -1,0 +1,74 @@
+---
+import { 
+  Show, 
+  UserButton, 
+  SignInButton 
+} from '@clerk/astro/components';
+import MorphIcon from 'morphicons/astro';
+import { Search, X } from 'lucide';
+import UserProfileMenu from '../navbar/UserProfileMenu.astro';
+
+interface Props {
+  user: any;
+  userRole: string;
+  isSearchPage: boolean;
+}
+
+const { user, userRole, isSearchPage } = Astro.props;
+---
+<nav id="mainNavbar" class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-all duration-300 ease-in-out">
+  <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-zinc-900 dark:text-white col-span-1">CELESLIB</a>
+  
+  <div class="flex items-center justify-end gap-3 md:gap-6 col-span-1 md:order-last">
+    <button type="button" id="mobileSearchToggle" class={`md:hidden text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer ${isSearchPage ? 'hidden' : ''}`} aria-label="Open search">
+      <MorphIcon icon={Search} size={20} id="mobileSearchMorphIcon" />
+    </button>
+
+    <Show when="signed-out">
+      <SignInButton mode="modal" asChild>
+        <button class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3.5 md:px-6 py-1.5 md:py-2 rounded-full font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition text-xs md:text-sm shadow-md shrink-0">
+          Masuk / Daftar
+        </button>
+      </SignInButton>
+    </Show>
+
+    <Show when="signed-in">
+      <a href="/library" class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition hidden sm:block">My Library</a>
+
+      {user ? (
+        <UserProfileMenu user={user} role={userRole} />
+      ) : (
+        <div class="flex items-center justify-center shrink-0 min-w-9 min-h-9">
+          <UserButton />
+        </div>
+      )}
+    </Show>
+  </div>
+
+  <div id="searchContainer" class={`hidden md:flex absolute inset-0 md:static bg-white/95 dark:bg-zinc-950/95 md:bg-transparent md:dark:bg-transparent z-50 px-4 items-center justify-center md:px-0 md:w-auto w-full md:ml-auto md:mr-6 ${isSearchPage ? 'md:hidden lg:flex' : ''}`}>
+    <form id="navbarSearchForm" action="/search" method="GET" class="relative flex w-full md:w-auto items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-indigo-500 transition" novalidate>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <input type="search" id="mobileSearchInput" name="q" placeholder="Cari novel..." class="peer appearance-none bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 grow md:w-48" autocomplete="off" />
+      
+      <button type="reset" class="hidden peer-[:not(:placeholder-shown)]:flex items-center justify-center p-1 text-zinc-500 hover:text-black dark:hover:text-white mr-1 transition rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800" aria-label="Clear search">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <button type="submit" class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition shrink-0">
+        Cari
+      </button>
+
+      <!-- Custom Tooltip -->
+      <div id="searchErrorTooltip" class="absolute top-[calc(100%+8px)] left-0 md:left-auto md:right-0 w-max max-w-70 bg-zinc-800 dark:bg-slate-900 border border-zinc-700 dark:border-white/5 px-4 py-2.5 rounded-lg shadow-xl opacity-0 invisible transition-all duration-300 -translate-y-2.5 z-100 pointer-events-none">
+        <p class="text-zinc-200 dark:text-zinc-300 font-medium text-xs md:text-xs">Ketik Minimal 3 Huruf untuk Mencari</p>
+      </div>
+    </form>
+    <button type="button" id="mobileSearchClose" class="md:hidden ml-4 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition shrink-0 flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5" aria-label="Close search">
+      <MorphIcon icon={X} size={20} id="mobileSearchCloseMorphIcon" />
+    </button>
+  </div>
+</nav>

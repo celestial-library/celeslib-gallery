@@ -1,16 +1,10 @@
 ---
 import '../styles/global.css';
-import { 
-  Show, 
-  UserButton, 
-  SignInButton 
-} from '@clerk/astro/components';
-import { supabase, supabaseAdmin } from '../lib/supabase';
 import Footer from '../components/Footer.astro';
-import MorphIcon from 'morphicons/astro';
-import { Search, X } from 'lucide';
-import UserProfileMenu from '../components/navbar/UserProfileMenu.astro';
+import { supabaseAdmin } from '../lib/supabase';
 import Toast from '../components/ui/Toast.astro';
+import SettingsModal from '../components/reader/SettingsModal.astro';
+import Navbar from '../components/ui/Navbar.astro';
 interface Props {
   title?: string;
   description?: string;
@@ -88,15 +82,16 @@ if (auth?.userId) {
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="manifest" href="/site.webmanifest">
     
+    <script src="../scripts/theme.ts"></script>
     <script is:inline>
       // ==========================================
-      // THEME
+      // THEME FOUC PREVENTION
       // ==========================================
       function getSystemTheme() {
         return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'theme-dark' : 'theme-light';
       }
 
-      function applyTheme(theme) {
+      function applyThemeInitial(theme) {
         document.documentElement.classList.remove('dark', 'theme-sepia');
         if (document.body) {
           document.body.style.backgroundColor = '';
@@ -119,242 +114,18 @@ if (auth?.userId) {
         }
       }
 
-      // Initialize themes immediately to prevent FOUC
       let currentGlobalTheme = localStorage.getItem('global_theme');
       if (!currentGlobalTheme) {
         currentGlobalTheme = localStorage.getItem('reader_theme') || 'theme-dark';
         localStorage.setItem('global_theme', currentGlobalTheme);
       }
-      applyTheme(currentGlobalTheme);
-
-      window.setGlobalTheme = function(themeClass) {
-        localStorage.setItem('global_theme', themeClass);
-        if(themeClass !== 'theme-system') localStorage.setItem('reader_theme', themeClass);
-        applyTheme(themeClass);
-        highlightActiveButtons();
-      };
-
-      // ==========================================
-      // FONT FAMILY
-      // ==========================================
-      window.setGlobalFont = function(fontClass) {
-        localStorage.setItem('reader_font_family', fontClass);
-        applyFontSettings();
-        highlightActiveButtons();
-      };
-
-      // ==========================================
-      // FONT SIZE (step-based A-/A+)
-      // ==========================================
-      const FONT_SIZES = ['font-size-sm', 'font-size-md', 'font-size-lg'];
-      const FONT_SIZE_LABELS = { 'font-size-sm': 'Kecil', 'font-size-md': 'Sedang', 'font-size-lg': 'Besar' };
-
-      window.stepFontSize = function(direction) {
-        const current = localStorage.getItem('reader_font_size') || 'font-size-md';
-        let idx = FONT_SIZES.indexOf(current);
-        idx = Math.max(0, Math.min(FONT_SIZES.length - 1, idx + direction));
-        localStorage.setItem('reader_font_size', FONT_SIZES[idx]);
-        applyFontSettings();
-        updateFontSizeLabel();
-      };
-
-      function updateFontSizeLabel() {
-        const label = document.getElementById('fontSizeLabel');
-        if (!label) return;
-        const current = localStorage.getItem('reader_font_size') || 'font-size-md';
-        label.textContent = FONT_SIZE_LABELS[current] || 'Sedang';
-      }
-
-      // ==========================================
-      // APPLY FONT SETTINGS TO READER ARTICLE
-      // ==========================================
-      function applyFontSettings() {
-        const article = document.getElementById('reader-article');
-        if (!article) return;
-
-        const fontFamily = localStorage.getItem('reader_font_family') || 'font-family-serif';
-        const fontSize = localStorage.getItem('reader_font_size') || 'font-size-md';
-
-        article.classList.remove('font-family-serif', 'font-family-sans');
-        article.classList.add(fontFamily);
-
-        article.classList.remove('font-size-sm', 'font-size-md', 'font-size-lg');
-        article.classList.add(fontSize);
-      }
-
-      // ==========================================
-      // ACTIVE STATE HIGHLIGHTING
-      // ==========================================
-      function highlightActiveButtons() {
-        const currentTheme = localStorage.getItem('global_theme') || 'theme-dark';
-        const currentFont = localStorage.getItem('reader_font_family') || 'font-family-serif';
-
-        document.querySelectorAll('.theme-btn').forEach(btn => {
-          const isActive = btn.dataset.theme === currentTheme;
-          btn.classList.toggle('bg-indigo-600', isActive);
-          btn.classList.toggle('!text-white', isActive);
-          btn.classList.toggle('border-indigo-600', isActive);
-          btn.classList.toggle('shadow-sm', isActive);
-          btn.classList.toggle('bg-zinc-100', !isActive);
-          btn.classList.toggle('dark:bg-zinc-800', !isActive);
-        });
-        document.querySelectorAll('.font-btn').forEach(btn => {
-          const isActive = btn.dataset.font === currentFont;
-          btn.classList.toggle('bg-indigo-600', isActive);
-          btn.classList.toggle('!text-white', isActive);
-          btn.classList.toggle('border-indigo-600', isActive);
-          btn.classList.toggle('shadow-sm', isActive);
-          btn.classList.toggle('bg-zinc-100', !isActive);
-          btn.classList.toggle('dark:bg-zinc-800', !isActive);
-        });
-        updateFontSizeLabel();
-      }
-
-      // ==========================================
-      // SHOW FONT SECTIONS ON READ PAGES
-      // ==========================================
-      function showReaderSections() {
-        const isReadPage = document.body && document.body.dataset.readPage === 'true';
-        const fontSection = document.getElementById('readerFontSection');
-        const sizeSection = document.getElementById('readerSizeSection');
-        
-        if (isReadPage) {
-          if (fontSection) fontSection.classList.remove('hidden');
-          if (sizeSection) sizeSection.classList.remove('hidden');
-        }
-      }
-
-      // ==========================================
-      // SETTINGS MODAL LOGIC
-      // ==========================================
-      document.addEventListener('DOMContentLoaded', () => {
-        // Safe to run body-dependent logic now
-        applyTheme(localStorage.getItem('global_theme') || 'theme-dark');
-        applyFontSettings();
-        showReaderSections();
-        
-        const settingsBtn = document.getElementById('globalSettingsToggleBtn');
-        const settingsModal = document.getElementById('globalSettingsModal');
-        const settingsCloseBtn = document.getElementById('globalSettingsCloseBtn');
-        const settingsModalContent = document.getElementById('globalSettingsModalContent');
-        const gearSvg = document.getElementById('globalSettingsGearSvg');
-
-        function openModal() {
-          if(!settingsModal) return;
-          highlightActiveButtons();
-          settingsModal.classList.remove('hidden');
-          settingsModal.classList.add('flex');
-          if (window.innerWidth < 768) {
-            document.body.style.overflow = 'hidden';
-          }
-          if (gearSvg) {
-            gearSvg.classList.add('rotate-45', 'text-indigo-600', 'dark:text-indigo-400');
-          }
-          setTimeout(() => {
-            settingsModal.classList.remove('opacity-0');
-          }, 10);
-        }
-
-        function closeModal() {
-          if(!settingsModal) return;
-          settingsModal.classList.add('opacity-0');
-          if (gearSvg) {
-            gearSvg.classList.remove('rotate-45', 'text-indigo-600', 'dark:text-indigo-400');
-          }
-          document.body.style.overflow = '';
-          setTimeout(() => { 
-            settingsModal.classList.add('hidden');
-            settingsModal.classList.remove('flex'); 
-          }, 200);
-        }
-
-        function toggleModal(e) {
-          if (e) e.stopPropagation();
-          if(!settingsModal) return;
-          if (settingsModal.classList.contains('hidden')) {
-            openModal();
-          } else {
-            closeModal();
-          }
-        }
-
-        if (settingsBtn) settingsBtn.addEventListener('click', toggleModal);
-        if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeModal);
-        if (settingsModal) settingsModal.addEventListener('click', (e) => { 
-          if (e.target === settingsModal) closeModal(); 
-        });
-        document.addEventListener('keydown', (e) => { 
-          if (e.key === 'Escape' && settingsModal && !settingsModal.classList.contains('hidden')) {
-            closeModal();
-          }
-        });
-
-        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
-          if (localStorage.getItem('global_theme') === 'theme-system') {
-            applyTheme('theme-system');
-          }
-        });
-      });
+      applyThemeInitial(currentGlobalTheme);
     </script>
+    <slot name="head" />
   </head>
   <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen" data-read-page={hideGlobalNav ? "true" : "false"}>
     {!hideGlobalNav && (
-      <nav id="mainNavbar" class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-all duration-300 ease-in-out">
-        <a href="/" class="text-xl md:text-2xl font-black uppercase tracking-widest text-zinc-900 dark:text-white col-span-1">CELESLIB</a>
-        
-        <div class="flex items-center justify-end gap-3 md:gap-6 col-span-1 md:order-last">
-          <button type="button" id="mobileSearchToggle" class={`md:hidden text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer ${isSearchPage ? 'hidden' : ''}`} aria-label="Open search">
-            <MorphIcon icon={Search} size={20} id="mobileSearchMorphIcon" />
-          </button>
-
-          <Show when="signed-out">
-            <SignInButton mode="modal" asChild>
-              <button class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3.5 md:px-6 py-1.5 md:py-2 rounded-full font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition text-xs md:text-sm shadow-md shrink-0">
-                Masuk / Daftar
-              </button>
-            </SignInButton>
-          </Show>
-
-          <Show when="signed-in">
-            <a href="/library" class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition hidden sm:block">My Library</a>
-
-            {user ? (
-              <UserProfileMenu user={user} role={userRole} />
-            ) : (
-              <div class="flex items-center justify-center shrink-0 min-w-9 min-h-9">
-                <UserButton />
-              </div>
-            )}
-          </Show>
-        </div>
-
-        <div id="searchContainer" class={`hidden md:flex absolute inset-0 md:static bg-white/95 dark:bg-zinc-950/95 md:bg-transparent md:dark:bg-transparent z-50 px-4 items-center justify-center md:px-0 md:w-auto w-full md:ml-auto md:mr-6 ${isSearchPage ? 'md:hidden lg:flex' : ''}`}>
-          <form id="navbarSearchForm" action="/search" method="GET" class="relative flex w-full md:w-auto items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-indigo-500 transition" novalidate>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input type="search" id="mobileSearchInput" name="q" placeholder="Cari novel..." class="peer appearance-none bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 grow md:w-48" autocomplete="off" />
-            
-            <button type="reset" class="hidden peer-[:not(:placeholder-shown)]:flex items-center justify-center p-1 text-zinc-500 hover:text-black dark:hover:text-white mr-1 transition rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800" aria-label="Clear search">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-
-            <button type="submit" class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition shrink-0">
-              Cari
-            </button>
-
-            <!-- Custom Tooltip -->
-            <div id="searchErrorTooltip" class="absolute top-[calc(100%+8px)] left-0 md:left-auto md:right-0 w-max max-w-70 bg-zinc-800 dark:bg-[#1f2128] border border-zinc-700 dark:border-white/5 px-4 py-2.5 rounded-lg shadow-xl opacity-0 invisible transition-all duration-300 -translate-y-2.5 z-100 pointer-events-none">
-              <p class="text-zinc-200 dark:text-zinc-300 font-medium text-[11px] md:text-xs">Ketik Minimal 3 Huruf untuk Mencari</p>
-            </div>
-          </form>
-          <button type="button" id="mobileSearchClose" class="md:hidden ml-4 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition shrink-0 flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5" aria-label="Close search">
-            <MorphIcon icon={X} size={20} id="mobileSearchCloseMorphIcon" />
-          </button>
-        </div>
-      </nav>
+      <Navbar user={user} userRole={userRole} isSearchPage={isSearchPage} />
     )}
 
     <main class={`w-full relative z-10 flex flex-col min-h-[calc(100vh-100px)] ${isFullWidth ? '' : 'max-w-7xl mx-auto px-4 md:px-6 mt-6'}`}>
@@ -367,7 +138,7 @@ if (auth?.userId) {
     <Toast />
 
     {!isStudioPage && (
-      <div id="floatingNavContainer" class={`fixed z-90 flex transition-all duration-300 ${isReadPage ? 'bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex-row items-center gap-1 md:gap-2 bg-white/90 dark:bg-[#1c1c1e]/90 backdrop-blur-xl p-1.5 px-3 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-zinc-200 dark:border-white/10 opacity-0 pointer-events-none translate-y-4' : 'bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3'}`}>
+      <div id="floatingNavContainer" class={`fixed z-90 flex transition-all duration-300 ${isReadPage ? 'bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex-row items-center gap-1 md:gap-2 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl p-1.5 px-3 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-zinc-200 dark:border-white/10 opacity-0 pointer-events-none translate-y-4' : 'bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3'}`}>
         <slot name="floating-buttons" />
         <button id="globalSettingsToggleBtn" class={`text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-all duration-200 flex items-center justify-center group relative ${isReadPage ? 'p-3 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg' : 'rounded-full bg-white dark:bg-zinc-800 p-3 md:p-3.5 shadow-xl hover:scale-105 border border-zinc-200 dark:border-white/10'}`} title="Personalisasi" aria-label="Personalisasi">
           <svg id="globalSettingsGearSvg" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -379,45 +150,7 @@ if (auth?.userId) {
       </div>
     )}
 
-    <div id="globalSettingsModal" class={`fixed inset-0 z-100 hidden bg-transparent opacity-0 transition-opacity duration-300 ${useBottomSheet ? 'items-end justify-center p-0 md:pb-36 [&.opacity-0>div]:translate-y-full md:[&.opacity-0>div]:translate-y-0' : 'items-end justify-end p-6 md:p-10 [&.opacity-0>div]:translate-x-8 [&.opacity-0>div]:scale-95 md:[&.opacity-0>div]:translate-x-0 md:[&.opacity-0>div]:scale-100'}`}>
-      <div class={`bg-white dark:bg-[#0e0e10] border border-zinc-200 dark:border-white/10 flex flex-col shadow-2xl transform transition-all duration-300 ${useBottomSheet ? 'w-full rounded-t-3xl pb-8 md:max-w-sm md:rounded-lg md:pb-0' : 'w-70 sm:w-max max-w-[calc(100vw-48px)] rounded-2xl md:max-w-sm md:rounded-lg md:w-full'} `} id="globalSettingsModalContent">
-
-        
-        <div class="p-6 flex flex-col gap-6">
-          <!-- Theme -->
-          <div>
-            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Tema</label>
-            <div class="grid grid-cols-4 gap-2" id="themeBtnGroup">
-              <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="theme-btn py-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Gelap</button>
-              <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="theme-btn py-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Terang</button>
-              <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="theme-btn py-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sepia</button>
-              <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="theme-btn py-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sistem</button>
-            </div>
-          </div>
-
-          <!-- Font Family (only on reading pages) -->
-          <div id="readerFontSection" class="hidden">
-            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Jenis Font</label>
-            <div class="grid grid-cols-2 gap-2" id="fontFamilyBtnGroup">
-              <button data-font="font-family-serif" onclick="setGlobalFont('font-family-serif')" class="font-btn py-2.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm" style="font-family: Georgia, 'Times New Roman', serif;">Serif</button>
-              <button data-font="font-family-sans" onclick="setGlobalFont('font-family-sans')" class="font-btn py-2.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm" style="font-family: system-ui, -apple-system, sans-serif;">Sans-serif</button>
-            </div>
-          </div>
-
-          <!-- Font Size (only on reading pages) -->
-          <div id="readerSizeSection" class="hidden">
-            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Ukuran Font</label>
-            <div class="flex items-center gap-3">
-              <button onclick="stepFontSize(-1)" class="w-11 h-11 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-lg shrink-0">A-</button>
-              <div class="flex-1 text-center">
-                <span id="fontSizeLabel" class="text-sm font-bold text-zinc-900 dark:text-white">Sedang</span>
-              </div>
-              <button onclick="stepFontSize(1)" class="w-11 h-11 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 transition flex items-center justify-center font-bold text-lg shrink-0">A+</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <SettingsModal useBottomSheet={useBottomSheet} />
 
 
 

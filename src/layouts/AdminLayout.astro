@@ -18,13 +18,14 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | Admin Celeslib</title>
+    <meta name="robots" content="noindex, nofollow">
     <link rel="apple-touch-icon" sizes="192x192" href="/web-app-manifest-192x192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="/web-app-manifest-512x512.png">
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="manifest" href="/site.webmanifest">
-    <script is:inline src="https://unpkg.com/lucide@latest"></script>
+    <script is:inline defer src="https://unpkg.com/lucide@0.460.0"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script is:inline>
       // ==========================================
@@ -150,9 +151,18 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
       function initIcons() {
         if (typeof lucide !== 'undefined') {
           lucide.createIcons();
+        } else {
+          setTimeout(initIcons, 50); // Retry until the CDN script finishes downloading
         }
       }
-      initIcons();
+      
+      // Hook into all possible lifecycle events
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initIcons);
+      } else {
+        initIcons();
+      }
+      document.addEventListener('astro:page-load', initIcons);
       document.addEventListener('astro:after-swap', initIcons);
 
       // Theme Modal Logic

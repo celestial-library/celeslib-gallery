@@ -13,13 +13,12 @@ function getEnvVar(key: string): string {
   return (import.meta.env as Record<string, string>)?.[key] || '';
 }
 
-const supabaseUrl = 
-  getEnvVar('PUBLIC_SUPABASE_URL') || 
-  "https://khsbekxfvsloxrhwsjrv.supabase.co";
+const supabaseUrl = getEnvVar('PUBLIC_SUPABASE_URL');
+const supabaseAnonKey = getEnvVar('PUBLIC_SUPABASE_ANON_KEY');
 
-const supabaseAnonKey = 
-  getEnvVar('PUBLIC_SUPABASE_ANON_KEY') || 
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtoc2Jla3hmdnNsb3hyaHdzanJ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzMzU1NzksImV4cCI6MjA4OTkxMTU3OX0.FWHIiadF5L0lIMe1gwskV-rf7SlXwr-HSx95k2y5G6U";
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error("Missing PUBLIC_SUPABASE_URL or PUBLIC_SUPABASE_ANON_KEY in environment variables.");
+}
 
 // Public client — respects RLS (for read-only public data)
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
@@ -33,8 +32,7 @@ function getAdminClient(): SupabaseClient {
   if (!_adminClient) {
     const serviceKey = getEnvVar('SUPABASE_SERVICE_ROLE_KEY');
     if (!serviceKey) {
-      console.warn('⚠️ [Supabase] SUPABASE_SERVICE_ROLE_KEY tidak ditemukan di environment. Menggunakan anon client sebagai fallback darurat.');
-      return supabase;
+      throw new Error('⚠️ [Supabase] FATAL: SUPABASE_SERVICE_ROLE_KEY tidak ditemukan. Admin operations aborted.');
     }
     _adminClient = createClient(supabaseUrl, serviceKey, {
       auth: {

@@ -2,20 +2,16 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import { supabase, supabaseAdmin } from '../../lib/supabase';
 import type { Comment, Novel } from '../../lib/types';
-import MorphIcon from 'morphicons/astro';
-import { Search, ArrowDownWideNarrow } from 'lucide';
 import CommentSection from '../../components/comments/CommentSection.astro';
-import BookmarkButton from '../../components/ui/BookmarkButton.astro';
+import NovelHero from '../../components/series/NovelHero.astro';
+import NovelStats from '../../components/series/NovelStats.astro';
+import ChapterList from '../../components/series/ChapterList.astro';
 
 const { slug } = Astro.params;
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
 
-// Edge Caching untuk pengunjung publik (anonim) pada request GET
-if (!userId && Astro.request.method === 'GET') {
-  Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
-  Astro.response.headers.set('Vary', 'Accept-Encoding, Cookie');
-}
+// Edge Caching sudah ditangani oleh src/middleware.ts secara global
 
 // 1. Fetch Data Novel Utama (Optimized: specific columns, filter published chapters)
 const { data: novelData, error } = await supabase
@@ -31,7 +27,7 @@ const { data: novelData, error } = await supabase
 
 if (error || !novelData) return Astro.redirect(new URL('/404', Astro.url).toString());
 
-const novel = novelData as unknown as Novel;
+const novel = novelData as Novel;
 const dbGenres = (novelData.novel_genres || []).map((ng: any) => ng.genres).filter(Boolean);
 
 // 1.5 Format Views (Optimis +1 untuk tampilan)
@@ -42,7 +38,7 @@ const formattedViews = Intl.NumberFormat('en-US', { notation: 'compact', maximum
 const [savesResult, bookmarkResult, recsResult, historyResult, commentsResult] = await Promise.all([
   supabase
     .from('user_library')
-    .select('*', { count: 'exact', head: true })
+    .select('id', { count: 'exact', head: true })
     .eq('novel_id', novel.id),
   userId
     ? supabaseAdmin
@@ -94,6 +90,18 @@ const seriesComments = (commentsResult.data || []) as Comment[];
   ogImage={novel.cover_url || undefined}
   canonical={`https://celeslib.cloud/series/${novel.slug}`}
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Book",
+      "name": novel.title,
+      "author": { "@type": "Person", "name": novel.author_name_override || (Array.isArray(novel.profiles) ? novel.profiles[0]?.username : novel.profiles?.username) || 'Anonim' },
+      "image": novel.cover_url,
+      "url": `https://celeslib.cloud/series/${novel.slug}`,
+      "genre": dbGenres.map((g: any) => g.name),
+      "numberOfPages": novel.chapter_count || 0
+    })} />
+  </Fragment>
   <!-- Floating Nav Buttons -->
   <div class="fixed top-4 left-0 right-0 z-50 pointer-events-none">
     <div class="w-full px-4 md:px-8">
@@ -108,66 +116,7 @@ const seriesComments = (commentsResult.data || []) as Comment[];
     </div>
   </div>
 
-  <!-- Hero Header -->
-  <div class="relative w-full min-h-85 md:min-h-115 overflow-hidden pt-24 pb-10 flex flex-col justify-end">
-    <!-- Hero Backdrop / Banner -->
-    {novel.banner_url ? (
-      <div class="absolute inset-0 z-0 pointer-events-none">
-        <div class="absolute inset-0 bg-[#0a0a0a]"></div>
-        <img 
-          src={novel.banner_url} 
-          alt={novel.title} 
-          class="w-full h-full object-cover object-center scale-105 transition-transform duration-1000 ease-out" 
-          fetchpriority="high"
-          loading="eager"
-        />
-        <!-- Multi-layer gradient overlays untuk keterbacaan teks maksimal -->
-        <div class="absolute inset-0 bg-linear-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-[#f4ecd8] via-black/60 to-black/30"></div>
-        <div class="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
-        <div class="absolute inset-0 backdrop-blur-xs"></div>
-      </div>
-    ) : novel.cover_url ? (
-      <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        <div class="absolute inset-0 bg-[#0a0a0a]"></div>
-        <img src={novel.cover_url} alt="" class="w-full h-full object-cover object-center blur-sm opacity-60 scale-105" loading="lazy" />
-        <div class="absolute inset-0 bg-linear-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-[#f4ecd8] via-black/60 to-black/20"></div>
-        <div class="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
-      </div>
-    ) : (
-      <div class="absolute inset-0 z-0 bg-linear-to-b from-zinc-900 to-[#0a0a0a]"></div>
-    )}
-    
-    <!-- Hero Content -->
-    <div class="relative z-10 w-full px-4 md:px-8">
-      <div class="max-w-6xl mx-auto w-full flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-end">
-        
-        <!-- Cover -->
-        <div class="w-40 md:w-55 aspect-3/4 shrink-0 rounded-sm overflow-hidden shadow-2xl relative">
-           {novel.cover_url ? (
-             <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" fetchpriority="high" loading="eager" />
-           ) : (
-             <div class="w-full h-full bg-zinc-800 flex items-center justify-center text-zinc-500 text-xs font-bold uppercase">No Cover</div>
-           )}
-        </div>
-
-        <!-- Info & Buttons -->
-        <div class="flex-1 flex flex-col w-full text-center md:text-left mt-4 md:mt-0">
-          <h1 class="text-3xl md:text-5xl font-black text-white mb-2 leading-tight drop-shadow-lg">{novel.title}</h1>
-          <p class="text-zinc-200 font-medium mb-6 drop-shadow-md">{novel.author_name_override || novel.profiles?.username || 'Anonim'}</p>
-          
-          <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
-              <a href="#chapters" id="readNovelBtn" class="bg-indigo-600 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-indigo-500 transition shadow-lg flex items-center justify-center gap-2 text-sm flex-1 md:flex-none">Memuat...</a>
-              <BookmarkButton novelId={novel.id} isBookmarked={!!isBookmarked} userId={userId} />
-             
-             <button class="bg-zinc-800 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-zinc-700 transition flex items-center justify-center gap-2 shadow-lg text-sm w-full md:w-auto md:flex-none">
-               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></svg>
-               Tambah ke Readlist
-             </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <NovelHero novel={novel} isBookmarked={!!isBookmarked} userId={userId} />
 
   <!-- Description -->
   <div class="max-w-6xl mx-auto w-full px-4 md:px-8 mt-8 text-left">
@@ -200,197 +149,7 @@ const seriesComments = (commentsResult.data || []) as Comment[];
       }
     }
 
-    function initChapterControls() {
-      const container = document.getElementById("chaptersContainer");
-      const searchInput = document.getElementById("chapterSearchInput");
-      const searchBtn = document.getElementById("searchChaptersBtn");
-      const sortBtn = document.getElementById("sortChaptersBtn");
-      const searchContainer = document.getElementById("chapterSearchContainer");
-      
-      if (!container) return;
-  
-      let cachedChapters: any[] = [];
-      let sortAscending = true;
-      let currentQuery = "";
-      let debounceTimer: any;
-  
-      const novelId = container.getAttribute('data-novel-id');
-      if (!novelId) return;
-  
-      // 1. Fungsi Format Tanggal
-      function formatDate(dateStr: string) {
-        const d = new Date(dateStr);
-        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-      }
-  
-      // 2. Render HTML ke DOM
-      function renderChapters(chapters: any[]) {
-        if (chapters.length === 0) {
-          container!.innerHTML = `<div class="text-center py-10 text-zinc-500 text-sm">Tidak ada bab ditemukan.</div>`;
-          return;
-        }
-  
-        // Grouping by Volume
-        const volumesMap = new Map();
-        chapters.forEach(ch => {
-          const volName = ch.volume || 'Volume 01';
-          if (!volumesMap.has(volName)) volumesMap.set(volName, []);
-          volumesMap.get(volName).push(ch);
-        });
-  
-        // Get Read History
-        const history = JSON.parse(localStorage.getItem('celeslib_read_chapters') || '{}');
-        const readChapters = history[novelId as string] || [];
-  
-        let html = "";
-        const showVolumeHeader = volumesMap.size > 1;
-
-        volumesMap.forEach((chs, volTitle) => {
-          const isVolRead = chs.every((c: any) => readChapters.includes(c.id));
-          const volReadClass = isVolRead ? "is-read" : "";
-  
-          let htmlItem = `<div class="volume-wrapper flex flex-col gap-2">`;
-          
-          if (showVolumeHeader) {
-            htmlItem += `
-              <button type="button" class="volume-header flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-[#1a1b1e] border border-transparent hover:border-black/10 dark:hover:border-white/10 transition-colors cursor-pointer group ${volReadClass}">
-                <span class="font-black text-lg text-zinc-800 dark:text-zinc-200 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 group-[.is-read]:text-zinc-400 dark:group-[.is-read]:text-zinc-600">${volTitle}</span>
-                <div class="text-zinc-400 dark:text-zinc-600 group-hover:text-black dark:group-hover:text-white">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right volume-icon transition-transform"><path d="m9 18 6-6-6-6"/></svg>
-                </div>
-              </button>
-            `;
-          }
-
-          const contentDisplay = showVolumeHeader ? "hidden" : "flex";
-          const indentClass = showVolumeHeader ? "pl-0 md:pl-4" : "";
-          
-          htmlItem += `<div class="volume-content ${contentDisplay} flex-col gap-2 ${indentClass}">`;
-          
-          chs.forEach((c: any) => {
-            const hasRead = readChapters.includes(c.id);
-            const isRead = hasRead ? "opacity-60" : "";
-            const bgColor = hasRead ? "bg-zinc-50 dark:bg-[#121214]" : "bg-white dark:bg-black";
-            const iconRead = hasRead 
-              ? `<svg class="w-4 h-4 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`
-              : `<span class="w-4 h-4"></span>`;
-  
-            htmlItem += `
-              <a href="/read/${c.id}" class="chapter-item flex items-center justify-between py-3.5 px-5 rounded-md ${bgColor} border border-black/5 dark:border-white/5 hover:border-indigo-500/30 dark:hover:border-indigo-500/30 transition-colors shadow-sm ${isRead}">
-                <div class="flex flex-col">
-                  <span class="text-base font-bold text-black dark:text-gray-300">Chapter ${c.chapter_number}</span>
-                  <span class="text-xs text-zinc-500 mt-0.5">${formatDate(c.created_at)}</span>
-                </div>
-                <div class="flex items-center gap-3">
-                  ${iconRead}
-                </div>
-              </a>`;
-          });
-  
-          htmlItem += `</div></div>`;
-          html += htmlItem;
-        });
-  
-        container!.innerHTML = html;
-  
-        // Re-bind click event untuk akordeon volume
-        container!.querySelectorAll('.volume-header').forEach((header: any) => {
-          header.addEventListener('click', () => {
-            const content = header.nextElementSibling;
-            const icon = header.querySelector('.volume-icon');
-            if (content.classList.contains('hidden')) {
-              content.classList.remove('hidden');
-              content.classList.add('flex');
-              icon.style.transform = 'rotate(90deg)';
-            } else {
-              content.classList.add('hidden');
-              content.classList.remove('flex');
-              icon.style.transform = 'rotate(0deg)';
-            }
-          });
-        });
-  
-        // Buka volume pertama secara default
-        const firstHeader = container!.querySelector('.volume-header') as HTMLElement;
-        if (firstHeader) firstHeader.click();
-      }
-  
-      // 3. Filter & Sort Logic
-      function applyFilterAndRender() {
-        let result = cachedChapters;
-        if (currentQuery) {
-          const q = currentQuery.toLowerCase();
-          result = result.filter(c => String(c.chapter_number).includes(q) || c.title.toLowerCase().includes(q));
-        }
-        if (!sortAscending) {
-          result = [...result].reverse();
-        }
-        renderChapters(result);
-      }
-  
-      // 4. Bind Events (Search & Sort)
-      if (searchInput) {
-        searchInput.addEventListener("input", (e) => {
-          currentQuery = (e.target as HTMLInputElement).value;
-          clearTimeout(debounceTimer);
-          debounceTimer = setTimeout(() => applyFilterAndRender(), 300);
-        });
-      }
-  
-      if (searchBtn && searchContainer) {
-        searchBtn.addEventListener("click", () => {
-          searchContainer.classList.toggle("hidden");
-          searchContainer.classList.toggle("flex");
-          if (!searchContainer.classList.contains("hidden")) searchInput?.focus();
-        });
-      }
-  
-      if (sortBtn) {
-        sortBtn.addEventListener("click", () => {
-          sortAscending = !sortAscending;
-          // Ubah teks tombol berdasarkan arah sort
-          sortBtn.innerHTML = sortAscending 
-            ? `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-wide-narrow"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/></svg> <span>Sort</span>`
-            : `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-narrow-wide"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h4"/><path d="M11 8h7"/><path d="M11 12h10"/></svg> <span>Sort</span>`;
-          applyFilterAndRender();
-        });
-      }
-  
-      // 5. Initial Fetch
-      fetch(`/api/chapters?novelId=${novelId}`)
-        .then(res => res.json())
-        .then(data => {
-          cachedChapters = Array.isArray(data) ? data : [];
-          applyFilterAndRender();
-          const readBtn = document.getElementById('readNovelBtn') as HTMLAnchorElement | null;
-          if (readBtn) {
-            if (cachedChapters.length === 0) {
-              readBtn.textContent = 'Belum Ada Bab';
-              readBtn.removeAttribute('href');
-              readBtn.classList.add('opacity-50', 'pointer-events-none');
-            } else {
-              const history = JSON.parse(localStorage.getItem('celeslib_read_chapters') || '{}');
-              const readChapters = history[novelId] || [];
-              const sortedAsc = [...cachedChapters].sort((a,b) => a.chapter_number - b.chapter_number);
-              
-              const dbLastRead = container.getAttribute('data-last-read-id');
-              const lastReadId = dbLastRead || (readChapters.length > 0 ? readChapters[readChapters.length - 1] : null);
-              
-              if (lastReadId) {
-                readBtn.textContent = 'Lanjut Baca';
-                readBtn.href = `/read/${lastReadId}`;
-              } else {
-                readBtn.textContent = 'Baca';
-                readBtn.href = `/read/${sortedAsc[0].id}`;
-              }
-            }
-          }
-        })
-        .catch(err => {
-          console.error(err);
-          container!.innerHTML = `<div class="text-center py-10 text-red-500 text-sm">Gagal memuat bab. Silakan refresh halaman.</div>`;
-        });
-    }
+    // Chapter Controls dipindahkan ke komponen ChapterList
 
 
     function initComment() {
@@ -408,7 +167,6 @@ const seriesComments = (commentsResult.data || []) as Comment[];
 
     function initAll() {
       initDesc();
-      initChapterControls();
       initComment();
     }
 
@@ -421,98 +179,16 @@ const seriesComments = (commentsResult.data || []) as Comment[];
     <div class="flex flex-col lg:flex-row gap-8">
       
       <div class="w-full lg:w-1/3 xl:w-[30%] flex flex-col gap-6">
-        
-        
-
-        <div class="flex items-center justify-between bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-md py-4 px-2 shadow-lg transition-colors">
-           <div class="text-center flex-1 flex items-center justify-center gap-2 text-yellow-500">
-             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 md:h-7 md:w-7" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-             <span class="font-black text-xl md:text-2xl">{novel.rating || '4.8'}</span>
-           </div>
-           <div class="text-center flex-1 flex items-center justify-center gap-2 text-green-500 border-l border-black/5 dark:border-white/5 transition-colors">
-             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 md:h-7 md:w-7" viewBox="0 0 20 20" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" /></svg>
-             <span class="font-black text-xl md:text-2xl">{formattedViews}</span>
-           </div>
-           <div class="text-center flex-1 flex items-center justify-center gap-2 text-indigo-500 border-l border-black/5 dark:border-white/5 transition-colors">
-             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 md:h-7 md:w-7" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm11 1H6v8l4-2 4 2V6z" clip-rule="evenodd" /></svg>
-             <span class="font-black text-xl md:text-2xl" id="totalBookmarksCount">{totalBookmarks}</span>
-           </div>
-        </div>
-
-        <div class="bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-md p-5 shadow-lg transition-colors">
-          <h3 class="text-black dark:text-white font-bold mb-1 transition-colors">Support Author</h3>
-          <p class="text-xs text-zinc-600 dark:text-zinc-500 mb-4 leading-relaxed transition-colors"></p>
-          <div class="grid grid-cols-3 gap-2 mb-4">
-            <button class="bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-md py-2 flex items-center justify-center gap-1 hover:border-yellow-500 transition-colors">
-              <span class="w-3 h-3 rounded-full bg-yellow-500"></span><span class="text-xs text-zinc-900 dark:text-white font-medium transition-colors">5</span>
-            </button>
-            <button class="bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-md py-2 flex items-center justify-center gap-1 hover:border-yellow-500 transition-colors">
-              <span class="w-3 h-3 rounded-full bg-yellow-500"></span><span class="text-xs text-zinc-900 dark:text-white font-medium transition-colors">10</span>
-            </button>
-            <button class="bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-md py-2 flex items-center justify-center gap-1 hover:border-yellow-500 transition-colors">
-              <span class="w-3 h-3 rounded-full bg-yellow-500"></span><span class="text-xs text-zinc-900 dark:text-white font-medium transition-colors">50</span>
-            </button>
-          </div>
-          <div class="flex gap-2">
-            <input type="number" placeholder="Custom amount" class="w-full bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-md px-3 py-2 text-xs text-black dark:text-white focus:outline-none focus:border-indigo-500 transition-colors" />
-            <button class="bg-indigo-600 text-white px-5 py-2 rounded-md text-xs font-bold hover:bg-indigo-500 transition">Donate</button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-           <span class="grow text-center bg-white dark:bg-black border border-black/10 dark:border-white/5 text-zinc-700 dark:text-zinc-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
-             {novel.status}
-           </span>
-           {dbGenres.map((genre: any) => (
-             <span class="grow text-center bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 text-[10px] font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
-               {genre.name}
-             </span>
-           ))}
-           {novel.novel_tags?.map((nt: any) => (
-             <a
-               href={`/search?q=${nt.tags.slug}`}
-               class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors capitalize"
-             >
-               {nt.tags.name}
-             </a>
-           ))}
-        </div>
+        <NovelStats novel={novel} formattedViews={formattedViews} totalBookmarks={totalBookmarks} dbGenres={dbGenres} />
       </div>
 
       <div class="flex-1 flex flex-col gap-8">
-        
-
-
-        <div class="bg-white dark:bg-[#121214] border border-black/5 dark:border-white/5 rounded-md p-4 md:p-6 shadow-lg transition-colors">
-           <div class="flex items-center justify-between mb-4 border-b border-black/5 dark:border-white/5 pb-3 transition-colors">
-             <div class="flex items-center gap-4">
-               <h2 class="text-xl md:text-2xl font-black text-black dark:text-white transition-colors">{novel.chapter_count || 0} Chapters</h2>
-               <span class="text-zinc-600 dark:text-zinc-500 text-xs font-bold uppercase tracking-widest hidden md:block transition-colors">Chapter 1/{novel.chapter_count || 0}</span>
-             </div>
-             <div class="flex items-center gap-2 md:gap-4">
-               <!-- Search Input (Hidden by default) -->
-               <div id="chapterSearchContainer" class="hidden items-center relative">
-                 <input type="text" id="chapterSearchInput" placeholder="Cari chapter..." class="bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-sm px-3 py-1.5 text-xs text-black dark:text-white focus:outline-none focus:border-indigo-500 w-24 md:w-32 transition-colors" />
-               </div>
-               
-                <button id="searchChaptersBtn" class="text-zinc-600 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors flex items-center justify-center p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5" title="Search Chapter" aria-label="Search Chapter">
-                  <MorphIcon icon={Search} size={18} id="chapterSearchMorphIcon" />
-                </button>
-                <button id="sortChaptersBtn" class="text-zinc-600 dark:text-zinc-500 text-sm font-bold hover:text-black dark:hover:text-white flex items-center gap-1.5 transition-colors" title="Urutkan Chapter" aria-label="Urutkan Chapter">
-                  <MorphIcon icon={ArrowDownWideNarrow} size={16} id="chapterSortMorphIcon" />
-                  <span>Sort</span>
-                </button>
-             </div>
-          </div>
-
-          <div id="chaptersContainer" class="flex flex-col gap-2 overflow-y-auto max-h-117.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber} data-novel-id={novel.id} data-last-read-id={lastReadChapterId || ''}>
-            <div class="text-center py-10 flex flex-col items-center justify-center text-zinc-500 gap-3" id="chaptersLoading">
-              <div class="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-              <span class="text-sm font-medium">Memuat daftar bab...</span>
-            </div>
-          </div>
-
-        </div>
+        <ChapterList 
+          novelId={novel.id} 
+          chapterCount={novel.chapter_count || 0} 
+          lastReadChapterNumber={lastReadChapterNumber} 
+          lastReadChapterId={lastReadChapterId} 
+        />
 
         <CommentSection comments={seriesComments} userId={userId} novelId={novel.id} emptyMessage="Be the first to comment on this novel!" />
 
@@ -528,7 +204,7 @@ const seriesComments = (commentsResult.data || []) as Comment[];
                   {rec.cover_url ? (
                     <img src={rec.cover_url} alt={rec.title} class="w-full h-full object-cover" loading="lazy" />
                   ) : (
-                    <div class="w-full h-full flex items-center justify-center text-zinc-500 text-[10px] font-bold uppercase">No Cover</div>
+                    <div class="w-full h-full flex items-center justify-center text-zinc-500 text-xs font-bold uppercase">No Cover</div>
                   )}
                   <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-transparent pointer-events-none"></div>
                   <div class="absolute bottom-0 left-0 w-full p-3.5 md:p-4 z-10">

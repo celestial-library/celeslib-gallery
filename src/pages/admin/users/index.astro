@@ -195,7 +195,7 @@ const allUsersList = (allUsersData || []) as unknown as Profile[];
   <input type="hidden" name="new_role" id="formNewRole" />
 </form>
 <script is:inline>
-  function editUserRole(userId, currentRole) {
+  window.editUserRole = function(userId, currentRole) {
     const role = window.prompt(`Ubah role untuk user ini (admin/user):`, currentRole);
     if (role && (role === 'admin' || role === 'user') && role !== currentRole) {
       document.getElementById('formAction').value = 'change_role';
@@ -205,12 +205,12 @@ const allUsersList = (allUsersData || []) as unknown as Profile[];
     } else if (role) {
       alert('Role tidak valid atau tidak ada perubahan.');
     }
-  }
-  function deleteUser(userId) {
+  };
+  window.deleteUser = function(userId) {
     if(confirm('Aksi ini akan menghapus user dari Supabase (Tidak memengaruhi auth Clerk). Lanjutkan?')) {
       alert('Fitur hapus user belum diimplementasikan di sisi server. Silakan buat endpoint penghapusan terlebih dahulu.');
     }
-  }
+  };
 </script>
 
   <script is:inline>

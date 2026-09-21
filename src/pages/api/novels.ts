@@ -79,11 +79,7 @@ export const PUT: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    const { data: profile } = await supabaseAdmin
-      .from('profiles')
-      .select('role')
-      .eq('id', auth.userId)
-      .single();
+
 
     const formData = await request.formData();
     const novelId = (formData.get('novel_id') || formData.get('novelId'))?.toString();
@@ -105,11 +101,10 @@ export const PUT: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Judul novel wajib diisi!' }), { status: 400 });
     }
 
-    const { data: existingNovel } = await supabaseAdmin
-      .from('novels')
-      .select('id, author_id')
-      .eq('id', novelId)
-      .single();
+    const [ { data: profile }, { data: existingNovel } ] = await Promise.all([
+      supabaseAdmin.from('profiles').select('role').eq('id', auth.userId).single(),
+      supabaseAdmin.from('novels').select('id, author_id').eq('id', novelId).single()
+    ]);
 
     if (!existingNovel) {
       return new Response(JSON.stringify({ error: 'Novel tidak ditemukan' }), { status: 404 });

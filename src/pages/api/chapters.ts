@@ -1,40 +1,33 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin } from '../../lib/supabase';
+import { supabaseAdmin, supabase } from '../../lib/supabase';
 
 async function verifyAccess(userId: string, novelId: string) {
-  const { data: profile } = await supabaseAdmin
-    .from('profiles')
-    .select('role')
-    .eq('id', userId)
-    .single();
+  const [ { data: profile }, { data: novel } ] = await Promise.all([
+    supabaseAdmin.from('profiles').select('role').eq('id', userId).single(),
+    supabaseAdmin.from('novels').select('author_id').eq('id', novelId).single()
+  ]);
 
   if (profile?.role === 'admin') return true;
-
-  const { data: novel } = await supabaseAdmin
-    .from('novels')
-    .select('author_id')
-    .eq('id', novelId)
-    .single();
-
   return novel?.author_id === userId;
 }
 
 async function syncNovelStats(novelId: string) {
   try {
-    const { data: chapters } = await supabaseAdmin
+    const { data: chapters, count } = await supabaseAdmin
       .from('chapters')
-      .select('chapter_number')
+      .select('chapter_number', { count: 'exact' })
       .eq('novel_id', novelId)
       .eq('status', 'published')
-      .order('chapter_number', { ascending: false });
+      .order('chapter_number', { ascending: false })
+      .limit(1);
 
-    const count = chapters?.length || 0;
+    const exactCount = count || 0;
     const latestNumber = chapters?.[0]?.chapter_number || 0;
 
     await supabaseAdmin
       .from('novels')
       .update({
-        chapter_count: count,
+        chapter_count: exactCount,
         latest_chapter_number: latestNumber,
         updated_at: new Date().toISOString()
       })
@@ -54,7 +47,7 @@ export const GET: APIRoute = async ({ request }) => {
   }
 
   try {
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await supabase
       .from('chapters')
       .select('id, chapter_number, title, volume, created_at')
       .eq('novel_id', novelId)

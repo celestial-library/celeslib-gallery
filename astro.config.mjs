@@ -8,9 +8,11 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import clerk from '@clerk/astro';
 import cloudflare from '@astrojs/cloudflare';
+import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://celeslib.cloud',
   vite: {
     plugins: [tailwindcss()],
     resolve: {
@@ -28,10 +30,10 @@ export default defineConfig({
     allowedHosts: true
   },
 
-  integrations: [react(), mdx(), clerk()],
+  integrations: [react(), mdx(), clerk(), sitemap()],
   output: 'server',
   adapter: cloudflare(),
   security: {
-    checkOrigin: false
+    checkOrigin: true
   }
 });

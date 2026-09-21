@@ -10,11 +10,7 @@ import HeroCarousel from '../components/home/HeroCarousel.astro';
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
 
-// Edge Caching untuk pengunjung publik (anonim)
-if (!userId) {
-  Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
-  Astro.response.headers.set('Vary', 'Accept-Encoding, Cookie');
-}
+// Edge Caching sudah ditangani oleh src/middleware.ts secara global
 
 // ──────────────────────────────────────────
 // 1. CONTINUE READING (logged-in users only)
@@ -37,18 +33,31 @@ if (userId) {
 // ──────────────────────────────────────────
 // 2. FETCH ALL NOVELS (Optimized: No N+1 join)
 // ──────────────────────────────────────────
-const { data: allNovels, error } = await supabase
-  .from('novels')
-  .select(`
-    id, title, slug, cover_url, banner_url, status, description, updated_at, views, chapter_count, latest_chapter_number, author_id, author_name_override,
-    novel_tags(tags(name, slug))
-  `)
-  .neq('status', 'pending')
-  .neq('status', 'rejected')
-  .order('updated_at', { ascending: false })
-  .limit(30);
+const [ { data: allNovels, error }, { data: popularNovelsData } ] = await Promise.all([
+  supabase
+    .from('novels')
+    .select(`
+      id, title, slug, cover_url, banner_url, status, description, updated_at, views, chapter_count, latest_chapter_number, author_id, author_name_override,
+      novel_tags(tags(name, slug))
+    `)
+    .neq('status', 'pending')
+    .neq('status', 'rejected')
+    .order('updated_at', { ascending: false })
+    .limit(30),
+  supabase
+    .from('novels')
+    .select(`
+      id, title, slug, cover_url, banner_url, status, description, updated_at, views, chapter_count, latest_chapter_number, author_id, author_name_override,
+      novel_tags(tags(name, slug))
+    `)
+    .neq('status', 'pending')
+    .neq('status', 'rejected')
+    .order('views', { ascending: false })
+    .limit(10)
+]);
 
-const novels = (allNovels || []) as unknown as Novel[];
+const novels = (allNovels || []) as Novel[];
+const popularNovels = (popularNovelsData || []) as Novel[];
 
 // ──────────────────────────────────────────
 // 3. HELPERS
@@ -59,9 +68,7 @@ const heroNovels = novels.slice(0, 5);
 const recentlyUpdated = novels.slice(1, 4);
 const recommendedNovels = novels;
 const updateNovels = novels;
-const popularNovels = [...novels].sort((a, b) => {
-  return (b.views || 0) - (a.views || 0);
-});
+
 ---
 
 <MainLayout>
@@ -87,7 +94,7 @@ const popularNovels = [...novels].sort((a, b) => {
               topLabel="Lanjutkan Membaca"
               topLabelClass="text-indigo-400"
             >
-              <p slot="subtext" class="text-zinc-300 text-[11px] md:text-xs font-medium m-0 drop-shadow-sm">Lanjutkan: <span class="text-indigo-300 font-bold">Bab {item.chapters?.chapter_number}</span></p>
+              <p slot="subtext" class="text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">Lanjutkan: <span class="text-indigo-300 font-bold">Bab {item.chapters?.chapter_number}</span></p>
             </HorizontalNovelCard>
           ))
         ) : (
@@ -100,7 +107,7 @@ const popularNovels = [...novels].sort((a, b) => {
               topLabel="Recently Updated"
               topLabelClass="text-zinc-400"
             >
-              <p slot="subtext" class="text-zinc-300 text-[11px] md:text-xs font-medium m-0 drop-shadow-sm">
+              <p slot="subtext" class="text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">
                 {novel.updated_at ? timeAgo(novel.updated_at) : ''}
               </p>
             </HorizontalNovelCard>
@@ -114,13 +121,13 @@ const popularNovels = [...novels].sort((a, b) => {
     <section class="mb-10" id="recommended">
       <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Recommended</h2>
 
-      <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-4 bg-white dark:bg-[#14141a] rounded-sm p-3.5 md:p-4 border border-black/5 dark:border-white/4 shadow-sm dark:shadow-none transition-colors h-full">
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-4 bg-white dark:bg-zinc-950 rounded-sm p-3.5 md:p-4 border border-black/5 dark:border-white/4 shadow-sm dark:shadow-none transition-colors h-full">
 
         {/* ── KIRI: 3 Card Cover Besar ── */}
         <div class="grid grid-cols-3 gap-x-2 gap-y-4 md:gap-x-3 md:gap-y-6">
           {recommendedNovels.slice(0, 3).map((novel) => (
             <a href={`/series/${novel.slug}`} class="flex flex-col no-underline group transition-transform hover:-translate-y-1">
-              <div class="relative aspect-3/4.5 rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] mb-1.5 transition-colors">
+              <div class="relative aspect-3/4.5 rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 mb-1.5 transition-colors">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
                 ) : (
@@ -129,7 +136,7 @@ const popularNovels = [...novels].sort((a, b) => {
 
                 <div class="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-80 dark:opacity-100"></div>
               </div>
-              <span class="text-zinc-500 text-[10px] font-medium px-0.5">{novel.chapter_count || 0} Chapters</span>
+              <span class="text-zinc-500 text-xs font-medium px-0.5">{novel.chapter_count || 0} Chapters</span>
               <h3 class="text-zinc-800 dark:text-zinc-300 text-xs font-semibold line-clamp-2 leading-snug px-0.5 m-0 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
             </a>
           ))}
@@ -140,15 +147,15 @@ const popularNovels = [...novels].sort((a, b) => {
           <div id="rec-carousel" class="grid grid-rows-3 grid-flow-col sm:grid-flow-row auto-cols-[100%] sm:auto-cols-auto sm:grid-rows-3 sm:grid-cols-2 gap-x-3 gap-y-1.5 overflow-x-auto sm:overflow-x-visible pb-0 snap-x snap-mandatory custom-thin-scrollbar mobile-hide-scrollbar flex-1">
             {recommendedNovels.slice(3, 9).map((novel) => (
               <a href={`/series/${novel.slug}`} class="flex items-center gap-3 no-underline p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors group sm:snap-none snap-start h-full">
-                <div class="w-16 aspect-3/4.2 rounded-sm overflow-hidden bg-zinc-200 dark:bg-[#1a1a1e] shrink-0 transition-colors shadow-sm">
+                <div class="w-16 aspect-3/4.2 rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 shrink-0 transition-colors shadow-sm">
                   {novel.cover_url ? (
                     <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                   ) : (
-                    <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-[10px]">N</div>
+                    <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-xs">N</div>
                   )}
                 </div>
                 <div class="flex flex-col justify-center min-w-0 gap-1.5 pr-2">
-                  <span class="text-green-500 dark:text-green-400 text-[11px] font-bold capitalize leading-none">{novel.status}</span>
+                  <span class="text-green-500 dark:text-green-400 text-xs font-bold capitalize leading-none">{novel.status}</span>
                   <span class="text-zinc-500 text-xs font-medium leading-none">{novel.chapter_count || 0} Ch</span>
                   <h3 class="text-zinc-800 dark:text-zinc-300 text-sm font-bold line-clamp-2 leading-snug m-0 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
                 </div>

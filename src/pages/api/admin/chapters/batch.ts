@@ -12,20 +12,21 @@ interface ChapterBatchItem {
 
 async function syncNovelStats(novelId: string) {
   try {
-    const { data: chapters } = await supabaseAdmin
+    const { count, data: chapters } = await supabaseAdmin
       .from('chapters')
-      .select('chapter_number')
+      .select('chapter_number', { count: 'exact' })
       .eq('novel_id', novelId)
       .eq('status', 'published')
-      .order('chapter_number', { ascending: false });
+      .order('chapter_number', { ascending: false })
+      .limit(1);
 
-    const count = chapters?.length || 0;
+    const exactCount = count ?? 0;
     const latestNumber = chapters?.[0]?.chapter_number || 0;
 
     await supabaseAdmin
       .from('novels')
       .update({
-        chapter_count: count,
+        chapter_count: exactCount,
         latest_chapter_number: latestNumber,
         updated_at: new Date().toISOString(),
       })

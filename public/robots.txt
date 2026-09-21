@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /author/
+Disallow: /api/
+Disallow: /library/
+Sitemap: https://celeslib.cloud/sitemap-index.xml
