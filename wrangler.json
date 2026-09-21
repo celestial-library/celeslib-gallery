@@ -8,11 +8,7 @@
       "bucket_name": "celeslib-assets"
     }
   ],
-  "vars": {
-    "PUBLIC_SUPABASE_URL": "",
-    "PUBLIC_SUPABASE_ANON_KEY": "",
-    "PUBLIC_CLERK_PUBLISHABLE_KEY": ""
-  },
+
   "unsafe": {
     "bindings": [
       {
