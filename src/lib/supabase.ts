@@ -7,25 +7,42 @@ function getEnvVar(key: string): string {
       return (env as Record<string, string>)[key];
     }
   } catch {}
-  if (typeof process !== 'undefined' && process.env?.[key]) {
-    return process.env[key] || '';
-  }
   return (import.meta.env as Record<string, string>)?.[key] || '';
 }
 
-const supabaseUrl = getEnvVar('PUBLIC_SUPABASE_URL');
-const supabaseAnonKey = getEnvVar('PUBLIC_SUPABASE_ANON_KEY');
-
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error("Missing PUBLIC_SUPABASE_URL or PUBLIC_SUPABASE_ANON_KEY in environment variables.");
+function getSupabaseConfig() {
+  const url = getEnvVar('PUBLIC_SUPABASE_URL');
+  const anonKey = getEnvVar('PUBLIC_SUPABASE_ANON_KEY');
+  if (!url || !anonKey) {
+    throw new Error("Missing PUBLIC_SUPABASE_URL or PUBLIC_SUPABASE_ANON_KEY in environment variables.");
+  }
+  return { url, anonKey };
 }
 
 // Public client — respects RLS (for read-only public data)
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Menggunakan Proxy agar inisialisasi dijalankan secara dinamis saat runtime request.
+let _publicClient: SupabaseClient | null = null;
+
+function getPublicClient(): SupabaseClient {
+  if (!_publicClient) {
+    const { url, anonKey } = getSupabaseConfig();
+    _publicClient = createClient(url, anonKey);
+  }
+  return _publicClient;
+}
+
+export const supabase = new Proxy({} as SupabaseClient, {
+  get(_target, prop) {
+    const client = getPublicClient();
+    const value = Reflect.get(client, prop, client);
+    if (typeof value === 'function') {
+      return value.bind(client);
+    }
+    return value;
+  },
+});
 
 // Admin client — bypasses RLS (for server-side writes only, NEVER expose to client)
-// Menggunakan Proxy agar inisialisasi dijalankan secara dinamis saat runtime request,
-// mencegah Worker crash fatal pada module-load jika secret belum terbaca.
 let _adminClient: SupabaseClient | null = null;
 
 function getAdminClient(): SupabaseClient {
@@ -34,7 +51,8 @@ function getAdminClient(): SupabaseClient {
     if (!serviceKey) {
       throw new Error('⚠️ [Supabase] FATAL: SUPABASE_SERVICE_ROLE_KEY tidak ditemukan. Admin operations aborted.');
     }
-    _adminClient = createClient(supabaseUrl, serviceKey, {
+    const { url } = getSupabaseConfig();
+    _adminClient = createClient(url, serviceKey, {
       auth: {
         persistSession: false,
         autoRefreshToken: false,

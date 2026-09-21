@@ -62,7 +62,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
       try {
         const fs = await import('node:fs/promises');
         const path = await import('node:path');
-        const uploadDir = path.join(process.cwd(), 'public', 'uploads', folder);
+        const cwdFunc = (globalThis as any).process?.cwd;
+        const cwd = cwdFunc ? cwdFunc() : '';
+        const uploadDir = path.join(cwd, 'public', 'uploads', folder);
         await fs.mkdir(uploadDir, { recursive: true });
         const localFileName = `${crypto.randomUUID()}.${ext}`;
         const filePath = path.join(uploadDir, localFileName);
