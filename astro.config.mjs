@@ -16,12 +16,18 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     resolve: {
-      alias: {
-        // Work around Rollup resolution on Windows not finding the bundled Astro prerender entry.
-        'astro/entrypoints/prerender': fileURLToPath(
-          new URL('./node_modules/astro/dist/entrypoints/prerender.js', import.meta.url)
-        )
-      },
+      alias: [
+        {
+          find: 'astro/entrypoints/prerender',
+          replacement: fileURLToPath(new URL('./node_modules/astro/dist/entrypoints/prerender.js', import.meta.url))
+        },
+        ...(process.argv.includes('build') ? [
+          { find: /^node:fs$/, replacement: fileURLToPath(new URL('./src/lib/fs-stub.ts', import.meta.url)) },
+          { find: /^node:fs\/promises$/, replacement: fileURLToPath(new URL('./src/lib/fs-stub.ts', import.meta.url)) },
+          { find: /^fs$/, replacement: fileURLToPath(new URL('./src/lib/fs-stub.ts', import.meta.url)) },
+          { find: /^fs\/promises$/, replacement: fileURLToPath(new URL('./src/lib/fs-stub.ts', import.meta.url)) }
+        ] : [])
+      ],
       dedupe: ['react', 'react-dom']
     },
     build: {
