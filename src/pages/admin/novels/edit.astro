@@ -199,6 +199,64 @@ const tagsString = tagsList.join(', ');
         </div>
 
       </form>
+
+      <!-- Danger Zone -->
+      <div class="mt-12 pt-8 border-t border-red-200 dark:border-red-950/60">
+        <div class="bg-red-50/60 dark:bg-red-950/20 border border-red-200 dark:border-red-900/40 rounded-lg p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-red-700 dark:text-red-400">Danger Zone</h3>
+            <p class="text-xs text-red-600/80 dark:text-red-400/70 mt-1">
+              Hapus novel ini secara permanen. Seluruh bab, riwayat pembaca, dan komentar akan ikut terhapus dari sistem.
+            </p>
+          </div>
+          <button 
+            type="button" 
+            id="btnOpenDeleteNovelModal" 
+            class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-md text-sm font-semibold transition shadow-sm flex items-center gap-2 shrink-0 cursor-pointer"
+          >
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Hapus Novel Ini</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteNovelModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+      <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" id="deleteNovelBackdrop"></div>
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="relative w-full max-w-md rounded-xl bg-white dark:bg-zinc-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 p-6 transition-all">
+          <div class="flex items-center gap-3 mb-4 text-red-600 dark:text-red-400">
+            <div class="w-10 h-10 rounded-full bg-red-100 dark:bg-red-950/50 flex items-center justify-center shrink-0">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600 dark:text-red-400"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-white">Delete Novel</h3>
+              <p class="text-xs text-gray-500 dark:text-zinc-400">Tindakan ini tidak dapat dibatalkan</p>
+            </div>
+          </div>
+          <p class="text-sm text-gray-600 dark:text-zinc-300 mb-6">
+            Apakah Anda yakin ingin menghapus novel <strong>"{novel.title}"</strong>? Seluruh bab dan data terkait akan dihapus secara permanen.
+          </p>
+          <div class="flex items-center justify-end gap-3">
+            <button 
+              type="button" 
+              id="cancelDeleteNovelBtn" 
+              class="px-4 py-2 bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-700 text-gray-700 dark:text-zinc-200 rounded-md text-sm font-medium transition shadow-sm"
+            >
+              Batal
+            </button>
+            <button 
+              type="button" 
+              id="confirmDeleteNovelBtn" 
+              class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-md text-sm font-semibold transition shadow-sm flex items-center gap-2"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <span id="confirmDeleteNovelBtnText">Hapus Novel</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- STICKY FOOTER BAR -->
@@ -355,6 +413,52 @@ const tagsString = tagsList.join(', ');
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalText;
       if ((window as any).lucide) (window as any).lucide.createIcons();
+    }
+  });
+
+  // Handle Delete Novel from Danger Zone
+  const btnOpenDeleteModal = document.getElementById('btnOpenDeleteNovelModal');
+  const deleteNovelModal = document.getElementById('deleteNovelModal');
+  const deleteNovelBackdrop = document.getElementById('deleteNovelBackdrop');
+  const cancelDeleteNovelBtn = document.getElementById('cancelDeleteNovelBtn');
+  const confirmDeleteNovelBtn = document.getElementById('confirmDeleteNovelBtn') as HTMLButtonElement;
+  const confirmDeleteNovelBtnText = document.getElementById('confirmDeleteNovelBtnText');
+  const novelIdInput = document.querySelector('input[name="novel_id"]') as HTMLInputElement;
+
+  function closeDeleteModal() {
+    deleteNovelModal?.classList.add('hidden');
+  }
+
+  btnOpenDeleteModal?.addEventListener('click', () => {
+    deleteNovelModal?.classList.remove('hidden');
+    if ((window as any).lucide) (window as any).lucide.createIcons();
+  });
+
+  cancelDeleteNovelBtn?.addEventListener('click', closeDeleteModal);
+  deleteNovelBackdrop?.addEventListener('click', closeDeleteModal);
+
+  confirmDeleteNovelBtn?.addEventListener('click', async () => {
+    const novelId = novelIdInput?.value;
+    if (!novelId) return;
+
+    confirmDeleteNovelBtn.disabled = true;
+    if (confirmDeleteNovelBtnText) confirmDeleteNovelBtnText.textContent = 'Menghapus...';
+
+    try {
+      const res = await fetch('/api/admin/novels/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ novel_id: novelId })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menghapus novel');
+
+      window.location.href = '/admin/novels';
+    } catch (err: any) {
+      alert('Error: ' + err.message);
+      confirmDeleteNovelBtn.disabled = false;
+      if (confirmDeleteNovelBtnText) confirmDeleteNovelBtnText.textContent = 'Hapus Novel';
     }
   });
 </script>

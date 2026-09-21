@@ -110,6 +110,15 @@ const allNovels = novels || [];
                   <a href={`/admin/novels/edit?id=${n.id}`} class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:text-white transition" title="Edit Novel">
                     <i data-lucide="edit-2" class="w-4 h-4"></i>
                   </a>
+                  <button 
+                    type="button" 
+                    class="btn-delete-novel p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/40 text-gray-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 transition" 
+                    data-id={n.id} 
+                    data-title={n.title}
+                    title="Delete Novel"
+                  >
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
                 </div>
               </td>
             </tr>
@@ -140,8 +149,46 @@ const allNovels = novels || [];
     )}
   </div>
 
+  <!-- Delete Novel Confirmation Modal -->
+  <div id="deleteNovelModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" id="deleteNovelBackdrop"></div>
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="relative w-full max-w-md rounded-xl bg-white dark:bg-zinc-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 p-6 transition-all">
+        <div class="flex items-center gap-3 mb-4 text-red-600 dark:text-red-400">
+          <div class="w-10 h-10 rounded-full bg-red-100 dark:bg-red-950/50 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600 dark:text-red-400"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white">Delete Novel</h3>
+            <p class="text-xs text-gray-500 dark:text-zinc-400">Tindakan ini tidak dapat dibatalkan</p>
+          </div>
+        </div>
+        <p class="text-sm text-gray-600 dark:text-zinc-300 mb-6">
+          Apakah Anda yakin ingin menghapus novel <strong id="deleteNovelTitleTarget" class="text-gray-900 dark:text-white font-semibold"></strong>? Seluruh bab, riwayat baca, komentar, dan data terkait akan dihapus secara permanen.
+        </p>
+        <div class="flex items-center justify-end gap-3">
+          <button 
+            type="button" 
+            id="cancelDeleteNovelBtn" 
+            class="px-4 py-2 bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-700 text-gray-700 dark:text-zinc-200 rounded-md text-sm font-medium transition shadow-sm"
+          >
+            Batal
+          </button>
+          <button 
+            type="button" 
+            id="confirmDeleteNovelBtn" 
+            class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-md text-sm font-semibold transition shadow-sm flex items-center gap-2"
+          >
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span id="confirmDeleteNovelBtnText">Hapus Novel</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script is:inline>
-    document.addEventListener('DOMContentLoaded', () => {
+    function initNovelsPage() {
       const searchInput = document.getElementById('localSearch');
       const rows = document.querySelectorAll('.searchable-row');
 
@@ -150,14 +197,78 @@ const allNovels = novels || [];
           const query = e.target.value.toLowerCase();
           rows.forEach(row => {
             const textContent = row.textContent.toLowerCase();
-            if (textContent.includes(query)) {
-              row.style.display = '';
-            } else {
-              row.style.display = 'none';
-            }
+            row.style.display = textContent.includes(query) ? '' : 'none';
           });
         });
       }
-    });
+
+      // Delete Modal Elements
+      const deleteModal = document.getElementById('deleteNovelModal');
+      const deleteBackdrop = document.getElementById('deleteNovelBackdrop');
+      const cancelDeleteBtn = document.getElementById('cancelDeleteNovelBtn');
+      const confirmDeleteBtn = document.getElementById('confirmDeleteNovelBtn');
+      const confirmDeleteBtnText = document.getElementById('confirmDeleteNovelBtnText');
+      const deleteNovelTitleTarget = document.getElementById('deleteNovelTitleTarget');
+
+      let targetNovelId = null;
+      let targetNovelRow = null;
+
+      function closeModal() {
+        deleteModal?.classList.add('hidden');
+        targetNovelId = null;
+        targetNovelRow = null;
+      }
+
+      document.querySelectorAll('.btn-delete-novel').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const target = e.currentTarget;
+          targetNovelId = target.getAttribute('data-id');
+          const title = target.getAttribute('data-title') || 'Novel ini';
+          targetNovelRow = target.closest('tr');
+
+          if (deleteNovelTitleTarget) deleteNovelTitleTarget.textContent = `"${title}"`;
+          deleteModal?.classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
+        });
+      });
+
+      cancelDeleteBtn?.addEventListener('click', closeModal);
+      deleteBackdrop?.addEventListener('click', closeModal);
+
+      confirmDeleteBtn?.addEventListener('click', async () => {
+        if (!targetNovelId) return;
+
+        confirmDeleteBtn.disabled = true;
+        if (confirmDeleteBtnText) confirmDeleteBtnText.textContent = 'Menghapus...';
+
+        try {
+          const res = await fetch('/api/admin/novels/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ novel_id: targetNovelId }),
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Gagal menghapus novel');
+
+          if (targetNovelRow) {
+            targetNovelRow.remove();
+          } else {
+            window.location.reload();
+          }
+          closeModal();
+        } catch (err) {
+          alert('Error: ' + err.message);
+        } finally {
+          confirmDeleteBtn.disabled = false;
+          if (confirmDeleteBtnText) confirmDeleteBtnText.textContent = 'Hapus Novel';
+        }
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', initNovelsPage);
+    document.addEventListener('astro:page-load', initNovelsPage);
   </script>
 </AdminLayout>

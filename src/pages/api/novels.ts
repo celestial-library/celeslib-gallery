@@ -79,46 +79,74 @@ export const PUT: APIRoute = async ({ request, locals }) => {
   }
 
   try {
+    const { data: profile } = await supabaseAdmin
+      .from('profiles')
+      .select('role')
+      .eq('id', auth.userId)
+      .single();
+
     const formData = await request.formData();
-    const novel_id = formData.get('novel_id')?.toString();
+    const novelId = (formData.get('novel_id') || formData.get('novelId'))?.toString();
     const title = formData.get('title')?.toString();
-    const description = formData.get('description')?.toString();
-    const status = formData.get('status')?.toString();
+    const description = formData.get('description')?.toString() || '';
+    const cover_url = formData.get('cover_url')?.toString() || '';
+    const banner_url = formData.get('banner_url')?.toString() || null;
     const author_name_override = formData.get('author_name_override')?.toString() || null;
+    const status = formData.get('status')?.toString() || 'ongoing';
     
     const tagsString = formData.get('tags')?.toString() || '';
     const tags = tagsString.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0);
 
-    if (!novel_id || !title) {
-      return new Response(JSON.stringify({ error: 'ID Novel dan Judul wajib diisi!' }), { status: 400 });
+    if (!novelId) {
+      return new Response(JSON.stringify({ error: 'ID novel tidak valid' }), { status: 400 });
     }
 
-    const { error } = await supabaseAdmin
+    if (!title) {
+      return new Response(JSON.stringify({ error: 'Judul novel wajib diisi!' }), { status: 400 });
+    }
+
+    const { data: existingNovel } = await supabaseAdmin
+      .from('novels')
+      .select('id, author_id')
+      .eq('id', novelId)
+      .single();
+
+    if (!existingNovel) {
+      return new Response(JSON.stringify({ error: 'Novel tidak ditemukan' }), { status: 404 });
+    }
+
+    if (profile?.role !== 'admin' && existingNovel.author_id !== auth.userId) {
+      return new Response(JSON.stringify({ error: 'Akses ditolak' }), { status: 403 });
+    }
+
+    const { error: updateError } = await supabaseAdmin
       .from('novels')
       .update({
         title,
         description,
-        status,
+        cover_url,
+        banner_url,
         author_name_override,
+        status,
         updated_at: new Date().toISOString()
       })
-      .eq('id', novel_id);
+      .eq('id', novelId);
 
-    if (error) {
-      if (error.code === '23505') throw new Error('Judul novel ini sudah dipakai, gunakan judul lain.');
-      throw new Error(error.message);
+    if (updateError) {
+      if (updateError.code === '23505') throw new Error('Judul novel ini sudah dipakai, gunakan judul lain.');
+      throw new Error(updateError.message);
     }
 
     if (tags.length > 0) {
-      await supabaseAdmin.rpc('set_novel_tags', { p_novel_id: novel_id, p_tags: tags });
+      await supabaseAdmin.rpc('set_novel_tags', { p_novel_id: novelId, p_tags: tags });
     } else {
-      await supabaseAdmin.rpc('set_novel_tags', { p_novel_id: novel_id, p_tags: [] });
+      await supabaseAdmin.rpc('set_novel_tags', { p_novel_id: novelId, p_tags: [] });
     }
 
-    return new Response(JSON.stringify({ 
-      success: true, 
-      message: 'Novel berhasil diupdate!',
-      redirect: '/admin/novels' 
+    return new Response(JSON.stringify({
+      success: true,
+      message: 'Novel berhasil diperbarui!',
+      redirect: '/admin/novels'
     }), { status: 200 });
 
   } catch (err: unknown) {

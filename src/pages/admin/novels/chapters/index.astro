@@ -86,7 +86,10 @@ const allChapters = chapters || [];
         <p class="text-sm text-gray-500 dark:text-zinc-400 mt-1">Manage all chapters for this novel.</p>
       </div>
       <div class="flex items-center gap-3">
-        <a href={`/admin/novels/chapters/create?novel_id=${novelId}`} class="bg-white text-gray-900 hover:bg-gray-100 px-4 py-2.5 rounded-md text-sm font-semibold shadow-sm transition flex items-center gap-2">
+        <a href={`/admin/novels/chapters/create?novel_id=${novelId}&mode=batch`} class="bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50 px-4 py-2.5 rounded-md text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <i data-lucide="folder-up" class="w-4 h-4"></i> Batch Import
+        </a>
+        <a href={`/admin/novels/chapters/create?novel_id=${novelId}`} class="bg-white text-gray-900 hover:bg-gray-100 px-4 py-2.5 rounded-md text-sm font-semibold shadow-sm transition flex items-center gap-2 border border-gray-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700">
           <i data-lucide="plus" class="w-4 h-4"></i> New Chapter
         </a>
       </div>
@@ -110,18 +113,24 @@ const allChapters = chapters || [];
       <table class="w-full text-left border-collapse min-w-[800px]">
         <thead>
           <tr class="bg-gray-50 dark:bg-zinc-800 border-b border-gray-200 dark:border-zinc-800">
-            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Ch.</th>
+            <th class="px-4 py-3 w-10 text-center">
+              <input type="checkbox" id="selectAllChapters" class="rounded border-gray-300 dark:border-zinc-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer" title="Pilih Semua" />
+            </th>
+            <th class="px-4 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-16">Ch.</th>
             <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Title</th>
-            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider w-36">Status</th>
             <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Word Count</th>
             <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Published</th>
-            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider text-right">Actions</th>
+            <th class="px-6 py-3 text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider text-right w-32">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-200 dark:divide-zinc-800">
           {allChapters.map(ch => (
-            <tr class="searchable-row hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition">
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400 font-mono">
+            <tr class="searchable-row hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition" data-id={ch.id}>
+              <td class="px-4 py-4 whitespace-nowrap text-center">
+                <input type="checkbox" class="chapter-checkbox rounded border-gray-300 dark:border-zinc-700 text-indigo-600 focus:ring-indigo-500 cursor-pointer" value={ch.id} data-id={ch.id} />
+              </td>
+              <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400 font-mono">
                 {String(ch.chapter_number).split('.').map((p, i) => i === 0 ? p.padStart(3, '0') : p).join('.')}
               </td>
               <td class="px-6 py-4">
@@ -131,22 +140,27 @@ const allChapters = chapters || [];
                 </div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border ${
-                  ch.status === 'published' 
-                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                  : 'bg-gray-50 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 border-gray-200 dark:border-zinc-800' 
-                }`}>
-                  {ch.status.charAt(0).toUpperCase() + ch.status.slice(1)}
-                </span>
+                <select 
+                  class={`ch-status-select text-xs font-semibold rounded-md border px-2.5 py-1 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500 ${
+                    ch.status === 'published' 
+                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' 
+                    : 'bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 border-gray-200 dark:border-zinc-700'
+                  }`}
+                  data-id={ch.id}
+                  data-original={ch.status}
+                >
+                  <option value="published" selected={ch.status === 'published'}>Published</option>
+                  <option value="draft" selected={ch.status !== 'published'}>Draft</option>
+                </select>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400">
                 {ch.word_count || 0}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400 ch-published-cell">
                 {ch.published_at ? new Date(ch.published_at).toLocaleDateString("en-US", { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                <div class="flex items-center justify-end gap-2">
+                <div class="flex items-center justify-end gap-1.5">
                   {ch.status === 'published' && (
                     <a href={`/read/${ch.id}`} target="_blank" class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:text-white transition" title="Read on Website">
                       <i data-lucide="external-link" class="w-4 h-4"></i>
@@ -155,13 +169,23 @@ const allChapters = chapters || [];
                   <a href={`/admin/novels/chapters/edit?id=${ch.id}`} class="p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-white dark:bg-zinc-900 text-gray-500 dark:text-zinc-400 hover:text-gray-900 dark:text-white transition" title="Edit Chapter">
                     <i data-lucide="edit-2" class="w-4 h-4"></i>
                   </a>
+                  <button 
+                    type="button" 
+                    class="btn-delete-chapter p-2 rounded-md bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 hover:bg-red-50 dark:hover:bg-red-950/40 text-gray-500 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 transition" 
+                    data-id={ch.id} 
+                    data-number={ch.chapter_number}
+                    data-title={ch.title}
+                    title="Hapus Bab"
+                  >
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
                 </div>
               </td>
             </tr>
           ))}
           {allChapters.length === 0 && (
             <tr>
-              <td colspan="6" class="px-6 py-12 text-center text-sm text-gray-500 dark:text-zinc-400">
+              <td colspan="7" class="px-6 py-12 text-center text-sm text-gray-500 dark:text-zinc-400">
                 <div class="flex flex-col items-center gap-3">
                   <div class="w-10 h-10 rounded-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 flex items-center justify-center">
                     <i data-lucide="search" class="w-5 h-5 text-[#344054]"></i>
@@ -176,74 +200,408 @@ const allChapters = chapters || [];
     </div>
     {allChapters.length > 0 && (
       <div class="px-6 py-4 border-t border-gray-200 dark:border-zinc-800 flex items-center justify-between bg-gray-50 dark:bg-zinc-800">
-        <span class="text-sm text-gray-500 dark:text-zinc-400">Showing {allChapters.length} chapters</span>
+        <span class="text-sm text-gray-500 dark:text-zinc-400" id="totalChaptersLabel">Showing {allChapters.length} chapters</span>
       </div>
     )}
   </div>
 
-<script is:inline>
-  document.addEventListener('DOMContentLoaded', () => {
-    const searchInput = document.getElementById('localSearch');
-    const rows = document.querySelectorAll('.searchable-row');
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        const query = e.target.value.toLowerCase();
-        rows.forEach(row => {
-          row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
-        });
-      });
-    }
-  });
-</script>
+  <!-- Floating Batch Action Bar -->
+  <div id="batchActionBar" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl shadow-2xl px-5 py-3 flex items-center gap-4 transition-all duration-300 max-w-xl w-[92%] sm:w-auto">
+    <div class="flex items-center gap-1.5 text-sm font-medium text-gray-900 dark:text-white shrink-0">
+      <span id="selectedCountBadge" class="font-bold text-indigo-600 dark:text-indigo-400 font-mono text-base">0</span>
+      <span>bab dipilih</span>
+    </div>
 
-<!-- Volume Manager Modal -->
-<div id="volumeModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
-  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity" onclick="document.getElementById('volumeModal').classList.add('hidden')"></div>
-  <div class="flex min-h-full items-center justify-center p-4">
-    <div class="relative w-full max-w-md rounded-xl bg-white dark:bg-zinc-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 p-6 transition-all">
-      <div class="flex items-center justify-between mb-5 border-b border-gray-100 dark:border-zinc-800 pb-3">
-        <h3 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2"><i data-lucide="layers" class="w-5 h-5 text-indigo-500"></i> Manage Volumes</h3>
-        <button onclick="document.getElementById('volumeModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-500 dark:hover:text-zinc-300">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+    <div class="h-5 w-px bg-gray-200 dark:bg-zinc-700 shrink-0"></div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <button 
+        type="button" 
+        id="btnBatchSetPublished" 
+        class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-md transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+      >
+        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+        <span>Set Published</span>
+      </button>
+      <button 
+        type="button" 
+        id="btnBatchSetDraft" 
+        class="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-gray-800 dark:text-zinc-200 text-xs font-semibold rounded-md transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+      >
+        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+        <span>Set Draft</span>
+      </button>
+      <button 
+        type="button" 
+        id="btnBatchDelete" 
+        class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-md transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+      >
+        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        <span>Hapus</span>
+      </button>
+    </div>
+
+    <button 
+      type="button" 
+      id="btnDeselectAll" 
+      class="ml-auto text-gray-400 hover:text-gray-600 dark:hover:text-zinc-300 p-1" 
+      title="Batalkan Pilihan"
+    >
+      <i data-lucide="x" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- Delete Chapter Modal (Single & Batch) -->
+  <div id="deleteChapterModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" id="deleteChapterBackdrop"></div>
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="relative w-full max-w-md rounded-xl bg-white dark:bg-zinc-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 p-6 transition-all">
+        <div class="flex items-center gap-3 mb-4 text-red-600 dark:text-red-400">
+          <div class="w-10 h-10 rounded-full bg-red-100 dark:bg-red-950/50 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600 dark:text-red-400"></i>
+          </div>
+          <div>
+            <h3 id="deleteChapterModalTitle" class="text-lg font-bold text-gray-900 dark:text-white">Hapus Bab</h3>
+            <p class="text-xs text-gray-500 dark:text-zinc-400">Tindakan ini tidak dapat dibatalkan</p>
+          </div>
+        </div>
+        <p id="deleteChapterModalDesc" class="text-sm text-gray-600 dark:text-zinc-300 mb-6">
+          Apakah Anda yakin ingin menghapus bab yang dipilih?
+        </p>
+        <div class="flex items-center justify-end gap-3">
+          <button 
+            type="button" 
+            id="cancelDeleteChapterBtn" 
+            class="px-4 py-2 bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-700 text-gray-700 dark:text-zinc-200 rounded-md text-sm font-medium transition shadow-sm"
+          >
+            Batal
+          </button>
+          <button 
+            type="button" 
+            id="confirmDeleteChapterBtn" 
+            class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-md text-sm font-semibold transition shadow-sm flex items-center gap-2"
+          >
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span id="confirmDeleteChapterBtnText">Hapus</span>
+          </button>
+        </div>
       </div>
-
-      <!-- Set Volume Range Form -->
-      <form method="POST" class="space-y-4 mb-6">
-        <input type="hidden" name="action" value="set_volume" />
-        <div>
-          <label class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 mb-1">Nama Volume</label>
-          <input type="text" name="volume_name" placeholder="Contoh: Volume 01" required class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-md px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
-        </div>
-        <div class="flex gap-4">
-          <div class="flex-1">
-            <label class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 mb-1">Dari Chapter</label>
-            <select name="start_ch" required class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-md px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer appearance-none">
-              <option value="" disabled selected>Pilih awal...</option>
-              {allChapters.sort((a,b) => a.chapter_number - b.chapter_number).map(c => (
-                <option value={c.chapter_number}>Chapter {c.chapter_number}</option>
-              ))}
-            </select>
-          </div>
-          <div class="flex-1">
-            <label class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 mb-1">Sampai Chapter</label>
-            <select name="end_ch" required class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-md px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer appearance-none">
-              <option value="" disabled selected>Pilih akhir...</option>
-              {allChapters.sort((a,b) => a.chapter_number - b.chapter_number).map(c => (
-                <option value={c.chapter_number}>Chapter {c.chapter_number}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-md py-2 text-sm font-bold transition shadow-sm">Tetapkan Volume</button>
-      </form>
-
-      <!-- Reset/Disable Volumes Form -->
-      <form method="POST" class="border-t border-gray-100 dark:border-zinc-800 pt-4" onsubmit="return confirm('Apakah Anda yakin ingin mereset/menonaktifkan semua pengelompokan Volume pada novel ini?')">
-        <input type="hidden" name="action" value="reset_volume" />
-        <button type="submit" class="w-full bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20 rounded-md py-2 text-sm font-bold transition">Nonaktifkan / Reset Semua Volume</button>
-      </form>
     </div>
   </div>
-</div>
+
+  <!-- Volume Manager Modal -->
+  <div id="volumeModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity" onclick="document.getElementById('volumeModal').classList.add('hidden')"></div>
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="relative w-full max-w-md rounded-xl bg-white dark:bg-zinc-900 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 p-6 transition-all">
+        <div class="flex items-center justify-between mb-5 border-b border-gray-100 dark:border-zinc-800 pb-3">
+          <h3 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2"><i data-lucide="layers" class="w-5 h-5 text-indigo-500"></i> Manage Volumes</h3>
+          <button onclick="document.getElementById('volumeModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-500 dark:hover:text-zinc-300">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Set Volume Range Form -->
+        <form method="POST" class="space-y-4 mb-6">
+          <input type="hidden" name="action" value="set_volume" />
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 mb-1">Nama Volume</label>
+            <input type="text" name="volume_name" placeholder="Contoh: Volume 01" required class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-md px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="flex gap-4">
+            <div class="flex-1">
+              <label class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 mb-1">Dari Chapter</label>
+              <select name="start_ch" required class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-md px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer appearance-none">
+                <option value="" disabled selected>Pilih awal...</option>
+                {allChapters.sort((a,b) => a.chapter_number - b.chapter_number).map(c => (
+                  <option value={c.chapter_number}>Chapter {c.chapter_number}</option>
+                ))}
+              </select>
+            </div>
+            <div class="flex-1">
+              <label class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 mb-1">Sampai Chapter</label>
+              <select name="end_ch" required class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-md px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer appearance-none">
+                <option value="" disabled selected>Pilih akhir...</option>
+                {allChapters.sort((a,b) => a.chapter_number - b.chapter_number).map(c => (
+                  <option value={c.chapter_number}>Chapter {c.chapter_number}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-md py-2 text-sm font-bold transition shadow-sm">Tetapkan Volume</button>
+        </form>
+
+        <!-- Reset/Disable Volumes Form -->
+        <form method="POST" class="border-t border-gray-100 dark:border-zinc-800 pt-4" onsubmit="return confirm('Apakah Anda yakin ingin mereset/menonaktifkan semua pengelompokan Volume pada novel ini?')">
+          <input type="hidden" name="action" value="reset_volume" />
+          <button type="submit" class="w-full bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20 rounded-md py-2 text-sm font-bold transition">Nonaktifkan / Reset Semua Volume</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script define:vars={{ currentNovelId: novelId }}>
+    function initChaptersManagement() {
+      const searchInput = document.getElementById('localSearch');
+      const rows = document.querySelectorAll('.searchable-row');
+      const selectAll = document.getElementById('selectAllChapters');
+      const checkboxes = document.querySelectorAll('.chapter-checkbox');
+      const batchBar = document.getElementById('batchActionBar');
+      const selectedBadge = document.getElementById('selectedCountBadge');
+      const btnDeselectAll = document.getElementById('btnDeselectAll');
+      const btnBatchSetPublished = document.getElementById('btnBatchSetPublished');
+      const btnBatchSetDraft = document.getElementById('btnBatchSetDraft');
+      const btnBatchDelete = document.getElementById('btnBatchDelete');
+
+      // Modal Delete
+      const deleteModal = document.getElementById('deleteChapterModal');
+      const deleteBackdrop = document.getElementById('deleteChapterBackdrop');
+      const cancelDeleteBtn = document.getElementById('cancelDeleteChapterBtn');
+      const confirmDeleteBtn = document.getElementById('confirmDeleteChapterBtn');
+      const confirmDeleteBtnText = document.getElementById('confirmDeleteChapterBtnText');
+      const deleteModalTitle = document.getElementById('deleteChapterModalTitle');
+      const deleteModalDesc = document.getElementById('deleteChapterModalDesc');
+
+      let chaptersToDelete = [];
+
+      // Local Search
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          const query = e.target.value.toLowerCase();
+          rows.forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
+          });
+        });
+      }
+
+      // Update Batch Bar UI
+      function updateSelectionState() {
+        const checked = Array.from(checkboxes).filter(cb => cb.checked);
+        const count = checked.length;
+        if (selectedBadge) selectedBadge.textContent = String(count);
+
+        if (count > 0) {
+          batchBar?.classList.remove('hidden');
+        } else {
+          batchBar?.classList.add('hidden');
+        }
+
+        if (selectAll) {
+          selectAll.checked = count === checkboxes.length && count > 0;
+          selectAll.indeterminate = count > 0 && count < checkboxes.length;
+        }
+      }
+
+      selectAll?.addEventListener('change', (e) => {
+        const isChecked = e.target.checked;
+        checkboxes.forEach(cb => {
+          // Hanya centang row yang sedang terlihat jika difilter
+          const row = cb.closest('tr');
+          if (!row || row.style.display !== 'none') {
+            cb.checked = isChecked;
+          }
+        });
+        updateSelectionState();
+      });
+
+      checkboxes.forEach(cb => {
+        cb.addEventListener('change', updateSelectionState);
+      });
+
+      btnDeselectAll?.addEventListener('click', () => {
+        checkboxes.forEach(cb => cb.checked = false);
+        if (selectAll) selectAll.checked = false;
+        updateSelectionState();
+      });
+
+      // Status Style Updater
+      function setStatusSelectStyle(selectEl, status) {
+        if (status === 'published') {
+          selectEl.className = 'ch-status-select text-xs font-semibold rounded-md border px-2.5 py-1 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+        } else {
+          selectEl.className = 'ch-status-select text-xs font-semibold rounded-md border px-2.5 py-1 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 border-gray-200 dark:border-zinc-700';
+        }
+      }
+
+      // Single Status Change Event
+      document.querySelectorAll('.ch-status-select').forEach(select => {
+        select.addEventListener('change', async (e) => {
+          const target = e.target;
+          const chapterId = target.getAttribute('data-id');
+          const newStatus = target.value;
+          const prevStatus = target.getAttribute('data-original');
+
+          target.disabled = true;
+
+          try {
+            const res = await fetch('/api/admin/chapters/status', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                novel_id: currentNovelId,
+                chapter_ids: [chapterId],
+                status: newStatus
+              })
+            });
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Gagal mengubah status');
+
+            target.setAttribute('data-original', newStatus);
+            setStatusSelectStyle(target, newStatus);
+          } catch (err) {
+            alert('Error: ' + err.message);
+            target.value = prevStatus;
+          } finally {
+            target.disabled = false;
+          }
+        });
+      });
+
+      // Batch Status Change Handler
+      async function executeBatchStatus(targetStatus) {
+        const checked = Array.from(checkboxes).filter(cb => cb.checked);
+        const ids = checked.map(cb => cb.value);
+        if (ids.length === 0) return;
+
+        const actionBtn = targetStatus === 'published' ? btnBatchSetPublished : btnBatchSetDraft;
+        const originalHtml = actionBtn?.innerHTML;
+        if (actionBtn) {
+          actionBtn.disabled = true;
+          actionBtn.innerHTML = 'Menyimpan...';
+        }
+
+        try {
+          const res = await fetch('/api/admin/chapters/status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              novel_id: currentNovelId,
+              chapter_ids: ids,
+              status: targetStatus
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Gagal mengubah status batch');
+
+          // Update UI rows
+          ids.forEach(id => {
+            const row = document.querySelector(`tr[data-id="${id}"]`);
+            if (row) {
+              const sel = row.querySelector('.ch-status-select');
+              if (sel) {
+                sel.value = targetStatus;
+                sel.setAttribute('data-original', targetStatus);
+                setStatusSelectStyle(sel, targetStatus);
+              }
+            }
+          });
+
+          // Uncheck all
+          checkboxes.forEach(cb => cb.checked = false);
+          if (selectAll) selectAll.checked = false;
+          updateSelectionState();
+
+        } catch (err) {
+          alert('Error: ' + err.message);
+        } finally {
+          if (actionBtn) {
+            actionBtn.disabled = false;
+            actionBtn.innerHTML = originalHtml;
+            if (window.lucide) window.lucide.createIcons();
+          }
+        }
+      }
+
+      btnBatchSetPublished?.addEventListener('click', () => executeBatchStatus('published'));
+      btnBatchSetDraft?.addEventListener('click', () => executeBatchStatus('draft'));
+
+      // Modal Close
+      function closeDeleteModal() {
+        deleteModal?.classList.add('hidden');
+        chaptersToDelete = [];
+      }
+
+      cancelDeleteBtn?.addEventListener('click', closeDeleteModal);
+      deleteBackdrop?.addEventListener('click', closeDeleteModal);
+
+      // Single Delete Trigger
+      document.querySelectorAll('.btn-delete-chapter').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const target = e.currentTarget;
+          const id = target.getAttribute('data-id');
+          const number = target.getAttribute('data-number');
+          const title = target.getAttribute('data-title') || '';
+
+          chaptersToDelete = [id];
+          if (deleteModalTitle) deleteModalTitle.textContent = 'Hapus Bab';
+          if (deleteModalDesc) deleteModalDesc.textContent = `Apakah Anda yakin ingin menghapus Chapter ${number} ("${title}")?`;
+          deleteModal?.classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
+        });
+      });
+
+      // Batch Delete Trigger
+      btnBatchDelete?.addEventListener('click', () => {
+        const checked = Array.from(checkboxes).filter(cb => cb.checked);
+        const ids = checked.map(cb => cb.value);
+        if (ids.length === 0) return;
+
+        chaptersToDelete = ids;
+        if (deleteModalTitle) deleteModalTitle.textContent = 'Hapus Bab Terpilih';
+        if (deleteModalDesc) deleteModalDesc.textContent = `Apakah Anda yakin ingin menghapus ${ids.length} bab terpilih secara permanen?`;
+        deleteModal?.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      // Confirm Delete Handler
+      confirmDeleteBtn?.addEventListener('click', async () => {
+        if (chaptersToDelete.length === 0) return;
+
+        confirmDeleteBtn.disabled = true;
+        if (confirmDeleteBtnText) confirmDeleteBtnText.textContent = 'Menghapus...';
+
+        try {
+          const res = await fetch('/api/admin/chapters/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              novel_id: currentNovelId,
+              chapter_ids: chaptersToDelete
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Gagal menghapus bab');
+
+          // Remove deleted rows from DOM
+          chaptersToDelete.forEach(id => {
+            const row = document.querySelector(`tr[data-id="${id}"]`);
+            if (row) row.remove();
+          });
+
+          // Refresh counter label
+          const remainingRows = document.querySelectorAll('.searchable-row');
+          const counterLabel = document.getElementById('totalChaptersLabel');
+          if (counterLabel) counterLabel.textContent = `Showing ${remainingRows.length} chapters`;
+
+          closeDeleteModal();
+          updateSelectionState();
+
+        } catch (err) {
+          alert('Error: ' + err.message);
+        } finally {
+          confirmDeleteBtn.disabled = false;
+          if (confirmDeleteBtnText) confirmDeleteBtnText.textContent = 'Hapus';
+          if (window.lucide) window.lucide.createIcons();
+        }
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', initChaptersManagement);
+    document.addEventListener('astro:page-load', initChaptersManagement);
+  </script>
 </AdminLayout>
