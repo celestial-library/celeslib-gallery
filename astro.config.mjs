@@ -23,6 +23,16 @@ export default defineConfig({
         )
       },
       dedupe: ['react', 'react-dom']
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          banner: "/* prevent-process-polyfill */"
+        }
+      }
+    },
+    ssr: {
+      noExternal: ['@cloudflare/unenv-preset']
     }
   },
   server: {
