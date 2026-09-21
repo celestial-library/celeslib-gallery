@@ -16,20 +16,20 @@ interface Props {
 
 const { user, userRole, isSearchPage } = Astro.props;
 ---
-<nav id="mainNavbar" class="grid grid-cols-2 md:flex md:justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-all duration-300 ease-in-out">
-  <a href="/" class="flex items-center gap-2 md:gap-3 col-span-1">
+<nav id="mainNavbar" class="flex justify-between items-center p-4 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-all duration-300 ease-in-out">
+  <a href="/" class="flex items-center gap-2 md:gap-3 shrink min-w-0">
     <img src="/Logo.webp" alt="Celeslib Logo" class="w-8 h-8 md:w-10 md:h-10 object-contain drop-shadow-md" />
-    <span class="text-4xl md:text-5xl font-minecraft font-bold uppercase tracking-widest text-white drop-shadow-md leading-none mt-1.5">CELESLIB</span>
+    <span class="text-2xl sm:text-3xl md:text-5xl truncate font-minecraft font-bold uppercase tracking-widest text-white drop-shadow-md leading-none mt-1.5">CELESLIB</span>
   </a>
   
-  <div class="flex items-center justify-end gap-3 md:gap-6 col-span-1 md:order-last">
+  <div class="flex items-center justify-end gap-2 sm:gap-3 md:gap-6 md:order-last">
     <button type="button" id="mobileSearchToggle" class={`md:hidden text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer ${isSearchPage ? 'hidden' : ''}`} aria-label="Open search">
       <MorphIcon icon={Search} size={20} id="mobileSearchMorphIcon" />
     </button>
 
     <Show when="signed-out">
       <SignInButton mode="modal" asChild>
-        <button class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3.5 md:px-6 py-1.5 md:py-2 rounded-full font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition text-xs md:text-sm shadow-md shrink-0">
+        <button class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3 md:px-6 py-1.5 md:py-2 rounded-full font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition text-xs md:text-sm shadow-md shrink-0">
           Masuk / Daftar
         </button>
       </SignInButton>
