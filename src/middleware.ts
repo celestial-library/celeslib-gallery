@@ -2,6 +2,11 @@ import { clerkMiddleware } from '@clerk/astro/server';
 import { env } from 'cloudflare:workers';
 
 export const onRequest = clerkMiddleware(async (auth, context, next) => {
+  // Inject env untuk supabase singleton
+  if (context.locals?.runtime?.env) {
+    (globalThis as any).__CF_ENV = context.locals.runtime.env;
+  }
+
   const url = new URL(context.request.url);
   const isApi = url.pathname.startsWith('/api');
 
