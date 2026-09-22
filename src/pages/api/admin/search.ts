@@ -11,6 +11,20 @@ export const GET: APIRoute = async ({ request, locals }) => {
     });
   }
 
+  // Cek otorisasi role 'admin' di tabel profiles
+  const { data: profile } = await supabaseAdmin
+    .from('profiles')
+    .select('role')
+    .eq('id', auth.userId)
+    .single();
+
+  if (profile?.role !== 'admin') {
+    return new Response(JSON.stringify({ error: 'Forbidden: Admin access required' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
   const url = new URL(request.url);
   const query = url.searchParams.get('q');
 
