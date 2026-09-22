@@ -3,7 +3,7 @@ import MorphIcon from "morphicons/astro";
 import { X, LogIn, UserPlus, EyeOff } from "lucide";
 ---
 
-<div id="customLoginModal" class="fixed inset-0 z-[100] hidden bg-black/60 backdrop-blur-sm items-end md:items-center justify-center opacity-0 transition-opacity duration-300">
+<div id="customLoginModal" class="fixed inset-0 z-100 hidden bg-black/60 backdrop-blur-sm items-end md:items-center justify-center opacity-0 transition-opacity duration-300">
   <div class="relative w-full md:max-w-sm bg-white dark:bg-zinc-950 rounded-t-3xl md:rounded-xl shadow-2xl p-6 pb-12 md:pb-6 transform translate-y-full md:translate-y-0 md:scale-95 transition-transform duration-300 md:mx-4 border-t md:border border-black/10 dark:border-white/10" id="customLoginModalContent">
     <div class="w-12 h-1.5 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mb-6 md:hidden"></div>
     
@@ -152,7 +152,7 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
     const otpForm = document.getElementById('otpForm');
 
     // View Switcher Logic
-    function showView(view) {
+    function showView(view: HTMLElement | null) {
       [loginView, signUpView, otpView].forEach(v => {
         if (v) v.classList.add('hidden');
         if (v) v.classList.remove('flex');
@@ -187,6 +187,7 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
     let isOpen = false;
 
     function openModal() {
+      if (!modal || !content) return;
       isOpen = true;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -199,13 +200,14 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
     }
 
     function closeModal() {
+      if (!modal || !content) return;
       isOpen = false;
       modal.classList.add('opacity-0');
       content.classList.remove('translate-y-0', 'md:scale-100');
       content.classList.add('translate-y-full', 'md:scale-95');
       document.body.style.overflow = '';
       setTimeout(() => {
-        if (!isOpen) {
+        if (!isOpen && modal) {
           modal.classList.add('hidden');
           modal.classList.remove('flex');
         }
@@ -230,7 +232,7 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
     // --- Authentication Logic ---
     
     // Set loading state for a button
-    function setLoading(btn, isLoading, originalHtml) {
+    function setLoading(btn: HTMLButtonElement | null, isLoading: boolean, originalHtml: string) {
       if (!btn) return;
       if (isLoading) {
         btn.setAttribute('data-original-html', originalHtml);
@@ -246,8 +248,11 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
     // Restore buttons on back-forward cache (BFCache) hit
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) {
-        document.querySelectorAll('button[data-original-html]').forEach(btn => {
-          btn.innerHTML = btn.getAttribute('data-original-html');
+        document.querySelectorAll<HTMLButtonElement>('button[data-original-html]').forEach(btn => {
+          const originalHtml = btn.getAttribute('data-original-html');
+          if (originalHtml) {
+            btn.innerHTML = originalHtml;
+          }
           btn.disabled = false;
           btn.removeAttribute('data-original-html');
         });
@@ -255,7 +260,7 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
     });
 
     // Helper to format Clerk errors
-    function getClerkError(err) {
+    function getClerkError(err: any) {
       if (err.errors && err.errors.length > 0) {
         const code = err.errors[0].code;
         if (code === 'captcha_invalid' || code === 'not_allowed_access') {
@@ -270,12 +275,12 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
     if (loginForm) {
       loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = document.getElementById('loginEmail')?.value;
-        const password = document.getElementById('loginPassword')?.value;
-        const btn = document.getElementById('loginSubmitBtn');
-        const errorEl = document.getElementById('loginError');
+        const email = (document.getElementById('loginEmail') as HTMLInputElement | null)?.value;
+        const password = (document.getElementById('loginPassword') as HTMLInputElement | null)?.value;
+        const btn = document.getElementById('loginSubmitBtn') as HTMLButtonElement | null;
+        const errorEl = document.getElementById('loginError') as HTMLElement | null;
         
-        if (!email || !password || !window.Clerk?.client) return;
+        if (!email || !password || !window.Clerk?.client || !btn || !errorEl) return;
         
         errorEl.classList.add('hidden');
         const originalHtml = btn.innerHTML;
@@ -293,7 +298,7 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
           } else {
             console.log("SignIn status not complete", res);
           }
-        } catch (err) {
+        } catch (err: any) {
           console.error(err);
           errorEl.textContent = getClerkError(err);
           errorEl.classList.remove('hidden');
@@ -306,12 +311,12 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
     if (signUpForm) {
       signUpForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = document.getElementById('signUpEmail')?.value;
-        const password = document.getElementById('signUpPassword')?.value;
-        const btn = document.getElementById('signUpSubmitBtn');
-        const errorEl = document.getElementById('signUpError');
+        const email = (document.getElementById('signUpEmail') as HTMLInputElement | null)?.value;
+        const password = (document.getElementById('signUpPassword') as HTMLInputElement | null)?.value;
+        const btn = document.getElementById('signUpSubmitBtn') as HTMLButtonElement | null;
+        const errorEl = document.getElementById('signUpError') as HTMLElement | null;
         
-        if (!email || !password || !window.Clerk?.client) return;
+        if (!email || !password || !window.Clerk?.client || !btn || !errorEl) return;
         
         errorEl.classList.add('hidden');
         const originalHtml = btn.innerHTML;
@@ -326,7 +331,7 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
           await res.prepareEmailAddressVerification({ strategy: 'email_code' });
           showView(otpView);
           setLoading(btn, false, originalHtml);
-        } catch (err) {
+        } catch (err: any) {
           console.error(err);
           errorEl.textContent = getClerkError(err);
           errorEl.classList.remove('hidden');
@@ -339,11 +344,11 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
     if (otpForm) {
       otpForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const code = document.getElementById('otpCode')?.value;
-        const btn = document.getElementById('otpSubmitBtn');
-        const errorEl = document.getElementById('otpError');
+        const code = (document.getElementById('otpCode') as HTMLInputElement | null)?.value;
+        const btn = document.getElementById('otpSubmitBtn') as HTMLButtonElement | null;
+        const errorEl = document.getElementById('otpError') as HTMLElement | null;
         
-        if (!code || !window.Clerk?.client) return;
+        if (!code || !window.Clerk?.client || !btn || !errorEl) return;
         
         errorEl.classList.add('hidden');
         const originalHtml = btn.innerHTML;
@@ -361,7 +366,7 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
             console.log("Verification not complete", attempt);
             setLoading(btn, false, originalHtml);
           }
-        } catch (err) {
+        } catch (err: any) {
           console.error(err);
           errorEl.textContent = getClerkError(err);
           errorEl.classList.remove('hidden');
@@ -371,7 +376,7 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
     }
 
     // Google SSO Buttons
-    const ssoBtns = document.querySelectorAll('.sso-google-btn');
+    const ssoBtns = document.querySelectorAll<HTMLButtonElement>('.sso-google-btn');
     ssoBtns.forEach(btn => {
       btn.addEventListener('click', async (e) => {
         e.preventDefault();

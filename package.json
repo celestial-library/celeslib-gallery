@@ -40,6 +40,7 @@
     "morphicons": "^1.7.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "svix": "^2.5.0",
     "tailwindcss": "^4.2.2",
     "tippy.js": "^6.3.7",
     "wrangler": "^4.130.0"
