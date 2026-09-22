@@ -33,6 +33,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
       .replace(/(^-|-$)+/g, '');   // Hapus strip di awal/akhir
     const slug = rawSlug || `novel-${Date.now()}`;
 
+    // Cek role user
+    const { data: profile } = await supabaseAdmin
+      .from('profiles')
+      .select('role')
+      .eq('id', auth.userId)
+      .single();
+    const isUserAdmin = profile?.role === 'admin';
+
     // 4. Injeksi Data ke Supabase
     const { data, error } = await supabaseAdmin
       .from('novels')
@@ -44,7 +52,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         cover_url,
         banner_url,
         author_name_override,
-        status: 'ongoing' // Bypass admin approval
+        status: isUserAdmin ? 'ongoing' : 'pending' // Admin auto-ongoing, Author = pending
       })
       .select()
       .single();
@@ -114,17 +122,23 @@ export const PUT: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Akses ditolak' }), { status: 403 });
     }
 
+    const updatePayload: any = {
+      title,
+      description,
+      cover_url,
+      banner_url,
+      author_name_override,
+      updated_at: new Date().toISOString()
+    };
+    
+    // Hanya admin yang boleh mengupdate status secara bebas
+    if (profile?.role === 'admin') {
+      updatePayload.status = status;
+    }
+
     const { error: updateError } = await supabaseAdmin
       .from('novels')
-      .update({
-        title,
-        description,
-        cover_url,
-        banner_url,
-        author_name_override,
-        status,
-        updated_at: new Date().toISOString()
-      })
+      .update(updatePayload)
       .eq('id', novelId);
 
     if (updateError) {

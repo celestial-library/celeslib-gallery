@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { supabase } from '../lib/supabase';
+import { supabase, supabaseAdmin } from '../lib/supabase';
 import { timeAgo } from '../lib/date';
 import type { Novel, ReadingHistoryItem } from '../lib/types';
 import NovelCard from '../components/ui/NovelCard.astro';
@@ -17,7 +17,7 @@ const userId = auth?.userId;
 // ──────────────────────────────────────────
 let continueReading: ReadingHistoryItem[] = [];
 if (userId) {
-  const { data: history } = await supabase
+  const { data: history } = await supabaseAdmin
     .from('reading_history')
     .select(`
       updated_at,
