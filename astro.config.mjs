@@ -49,6 +49,10 @@ export default defineConfig({
   integrations: [react(), mdx(), clerk(), sitemap()],
   output: 'server',
   adapter: cloudflare(),
+  image: {
+    service: { entrypoint: 'astro/assets/services/passthrough' },
+    remotePatterns: [{ protocol: 'https' }]
+  },
   security: {
     checkOrigin: true
   }

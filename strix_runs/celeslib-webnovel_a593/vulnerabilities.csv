@@ -1,0 +1,11 @@
+id,title,severity,timestamp,file
+vuln-0002,Live Supabase service_role key committed to git history in `.dev.vars`,CRITICAL,2026-09-22 03:27:25 UTC,vulnerabilities/vuln-0002.md
+vuln-0001,Broken Function-Level Authorization: any authenticated reader can query the admin search API,MEDIUM,2026-09-22 03:26:50 UTC,vulnerabilities/vuln-0001.md
+vuln-0003,Content approval workflow is not enforced: any authenticated user can self-publish novels and chapters,MEDIUM,2026-09-22 03:27:39 UTC,vulnerabilities/vuln-0003.md
+vuln-0006,Reading history exposed to anonymous clients: world-readable row-level security policy on reading_history,MEDIUM,2026-09-22 03:28:06 UTC,vulnerabilities/vuln-0006.md
+vuln-0010,Supabase anon key exposes user role metadata and private reading history,MEDIUM,2026-09-22 03:30:26 UTC,vulnerabilities/vuln-0010.md
+vuln-0004,CVE-2026-67214 in nanoid 5.1.6 (denial of service via negative size input),INFO,2026-09-22 03:27:43 UTC,vulnerabilities/vuln-0004.md
+vuln-0005,CVE-2026-85730 in smol-toml 1.6.1 (denial of service via malformed TOML),INFO,2026-09-22 03:27:56 UTC,vulnerabilities/vuln-0005.md
+vuln-0007,CVE-2026-33327 in sharp 0.34.5 (libvips `vipsload` memory corruption),INFO,2026-09-22 03:28:19 UTC,vulnerabilities/vuln-0007.md
+vuln-0008,"Astro 6.4.8 advisory cluster (CVE-2026-84376 and siblings, incl. CVE-less critical RCE)",INFO,2026-09-22 03:28:40 UTC,vulnerabilities/vuln-0008.md
+vuln-0009,CVE-2026-73086 in nanoid 5.1.6 (predictable ID generation via integer overflow),INFO,2026-09-22 03:28:54 UTC,vulnerabilities/vuln-0009.md

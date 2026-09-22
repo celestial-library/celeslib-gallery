@@ -42,15 +42,5 @@ export const onRequest = clerkMiddleware(async (auth, context, next) => {
     return response;
   }
 
-  // Halaman publik cerita: pasang Edge Caching (s-maxage=300, stale-while-revalidate=86400)
-  const isPublicStory = url.pathname === '/' ||
-                        url.pathname.startsWith('/series/') ||
-                        url.pathname.startsWith('/read/') ||
-                        url.pathname.startsWith('/search');
-
-  if (isPublicStory && context.request.method === 'GET' && response.status === 200) {
-    response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
-  }
-
   return response;
 });

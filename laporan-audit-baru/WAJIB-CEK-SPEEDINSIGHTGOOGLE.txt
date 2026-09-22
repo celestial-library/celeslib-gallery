@@ -1,0 +1,2 @@
+Speed Insight Google(mobile): https://pagespeed.web.dev/analysis/https-celeslib-cloud/wvsbqeca1u?form_factor=mobile
+Speed Insight Google(dekstop): https://pagespeed.web.dev/analysis/https-celeslib-cloud/wvsbqeca1u?form_factor=desktop
