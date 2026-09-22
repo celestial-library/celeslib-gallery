@@ -1,8 +1,9 @@
 ---
-import { Show, UserButton, SignInButton } from "@clerk/astro/components";
+import { Show, UserButton } from "@clerk/astro/components";
 import MorphIcon from "morphicons/astro";
-import { Search, X } from "lucide";
+import { Search, X, User } from "lucide";
 import UserProfileMenu from "../navbar/UserProfileMenu.astro";
+import LoginModal from "../auth/LoginModal.astro";
 
 interface Props {
   user: any;
@@ -45,14 +46,14 @@ const { user, userRole, isSearchPage } = Astro.props;
     </button>
 
     <Show when="signed-out">
-      <SignInButton mode="modal" asChild>
-        <button
-          class="bg-zinc-900 text-white dark:bg-white dark:text-black px-2.5 sm:px-3 md:px-6 py-1.5 md:py-2 rounded-full font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition text-[10px] sm:text-xs md:text-sm shadow-md shrink-0 whitespace-nowrap"
-        >
-          <span class="hidden sm:inline">Masuk</span>
-          <span class="sm:hidden">Masuk</span>
-        </button>
-      </SignInButton>
+      <button 
+        type="button" 
+        id="openLoginModalBtn"
+        aria-label="Masuk"
+        class="relative flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition shadow-sm outline-none border border-black/5 dark:border-white/5 cursor-pointer shrink-0"
+      >
+        <MorphIcon icon={User} size={22} />
+      </button>
     </Show>
 
     <Show when="signed-in">
@@ -156,3 +157,5 @@ const { user, userRole, isSearchPage } = Astro.props;
     </button>
   </div>
 </nav>
+
+<LoginModal />
