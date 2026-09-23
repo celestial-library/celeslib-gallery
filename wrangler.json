@@ -8,7 +8,12 @@
       "bucket_name": "celeslib-assets"
     }
   ],
-
+  "vars": {
+    "PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuY2VsZXNsaWIuY2xvdWQk",
+    "PUBLIC_SUPABASE_URL": "https://khsbekxfvsloxrhwsjrv.supabase.co",
+    "PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_5ip1Sd20v6nk4xBbNSVWuQ_28zDCWzt",
+    "BAYAR_CHECKOUT_URL": "https://www.bayar.gg/pay"
+  },
   "unsafe": {
     "bindings": [
       {
