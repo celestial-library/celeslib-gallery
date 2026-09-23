@@ -292,7 +292,7 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   <TocModal currentChapterId={id || ""} novelTitle={chapter.novels?.title || ""} novelId={chapter.novels?.id || ""} />
 
   <!-- Highlighter Toolbar -->
-  <div id="highlighter-toolbar" class="fixed z-[120] bg-zinc-900 dark:bg-zinc-800 border border-zinc-700 rounded-xl shadow-2xl px-3 py-2 flex gap-3 items-center transition-all duration-200 opacity-0 pointer-events-none" style="transform: translate(-50%, -150%);">
+  <div id="highlighter-toolbar" class="absolute z-[120] bg-zinc-900 dark:bg-zinc-800 border border-zinc-700 rounded-xl shadow-2xl px-3 py-2 flex gap-3 items-center transition-all duration-200 opacity-0 pointer-events-none" style="transform: translate(-50%, -150%);">
     <button class="color-btn w-6 h-6 rounded-full bg-red-400 hover:scale-110 transition-transform shadow-inner" data-color="red" title="Merah"></button>
     <button class="color-btn w-6 h-6 rounded-full bg-yellow-400 hover:scale-110 transition-transform shadow-inner" data-color="yellow" title="Kuning"></button>
     <button class="color-btn w-6 h-6 rounded-full bg-green-400 hover:scale-110 transition-transform shadow-inner" data-color="green" title="Hijau"></button>
@@ -646,8 +646,10 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
         target.closest("#floatingNavContainer") ||
         target.closest("#tocModal") ||
         target.closest("#globalSettingsModal") ||
+        target.closest("#highlighter-toolbar") ||
         target.closest("[data-tippy-root]") ||
-        document.body.getAttribute('data-tippy-active') === 'true'
+        document.body.getAttribute('data-tippy-active') === 'true' ||
+        (window.getSelection()?.toString().trim().length || 0) > 0
       ) {
         return;
       }
@@ -1028,9 +1030,15 @@ document.addEventListener("DOMContentLoaded", () => {
         
         if (rect.width === 0 && rect.height === 0) return;
         
-        toolbar.style.left = `${rect.left + rect.width / 2}px`;
-        toolbar.style.top = `${rect.top}px`;
+        toolbar.style.left = `${window.scrollX + rect.left + rect.width / 2}px`;
+        toolbar.style.top = `${window.scrollY + rect.top}px`;
         toolbar.classList.remove('opacity-0', 'pointer-events-none');
+        
+        // Hide navbars if they are currently visible
+        const readingNavbar = document.getElementById("readingNavbar");
+        const floatingNavContainer = document.getElementById("floatingNavContainer");
+        if (readingNavbar) readingNavbar.classList.add("opacity-0", "pointer-events-none", "-translate-y-4");
+        if (floatingNavContainer) floatingNavContainer.classList.add("opacity-0", "pointer-events-none", "translate-y-4");
         
         let pNode = sel.anchorNode;
         while (pNode && pNode.nodeName !== 'P') pNode = pNode.parentNode;
