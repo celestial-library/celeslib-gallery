@@ -348,13 +348,13 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
 
   <!-- Actions Section: Report & Vote -->
   <div class="max-w-3xl mx-auto mt-12 mb-6 px-5 md:px-0 flex flex-wrap gap-4 items-center justify-center">
-    <button id="btnVoteNovel" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors" title="Vote Novel">
-      <MorphIcon icon={ThumbsUp} size={18} />
-      <span>Vote</span>
-    </button>
     <button id="btnReportTypo" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors" title="Lapor Error">
       <MorphIcon icon={Flag} size={18} />
       <span>Report</span>
+    </button>
+    <button id="btnVoteNovel" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors group" title="Vote Novel">
+      <MorphIcon icon={ThumbsUp} size={18} class="vote-icon transition-all group-[.voted]:fill-indigo-500 group-[.voted]:text-indigo-500" />
+      <span class="vote-text group-[.voted]:text-indigo-500 group-[.voted]:font-bold">Vote</span>
     </button>
   </div>
 
@@ -870,8 +870,9 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
         
+        const textSpan = newBtnVote.querySelector('.vote-text');
         newBtnVote.classList.add('opacity-50', 'pointer-events-none');
-        newBtnVote.innerHTML = 'Voting...';
+        if (textSpan) textSpan.innerHTML = 'Voting...';
         
         try {
           const res = await fetch('/api/novels/vote', {
@@ -884,18 +885,18 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!res.ok) {
             window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data.error || 'Gagal melakukan vote', type: 'error' } }));
             newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
-            newBtnVote.innerHTML = '⭐ Vote Novel Ini';
+            if (textSpan) textSpan.innerHTML = 'Vote';
           } else {
             window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terima kasih! Vote Anda telah dicatat.', type: 'success' } }));
-            newBtnVote.innerHTML = '⭐ Berhasil Vote!';
-            newBtnVote.classList.replace('bg-indigo-600', 'bg-green-600');
-            newBtnVote.classList.replace('hover:bg-indigo-700', 'hover:bg-green-700');
+            newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
+            newBtnVote.classList.add('voted');
+            if (textSpan) textSpan.innerHTML = 'Voted';
           }
         } catch (e) {
           console.error("API Fetch Error:", e);
           window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terjadi kesalahan jaringan.', type: 'error' } }));
           newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
-          newBtnVote.innerHTML = '⭐ Vote Novel Ini';
+          if (textSpan) textSpan.innerHTML = 'Vote';
         }
       });
     }
