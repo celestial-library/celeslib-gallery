@@ -1,5 +1,4 @@
 import { clerkMiddleware } from '@clerk/astro/server';
-import { env } from 'cloudflare:workers';
 
 export const onRequest = clerkMiddleware(async (auth, context, next) => {
 
@@ -8,7 +7,7 @@ export const onRequest = clerkMiddleware(async (auth, context, next) => {
 
   // Proteksi Rate Limiting untuk mutasi API (Cloudflare Workers Rate Limit Binding)
   if (isApi && context.request.method !== 'GET') {
-    const rateLimiter = (env as unknown as Env).RATE_LIMITER;
+    const rateLimiter = context.locals.runtime?.env?.RATE_LIMITER;
     if (rateLimiter) {
       const ip = context.clientAddress || context.request.headers.get('cf-connecting-ip') || 'unknown';
       const { success } = await rateLimiter.limit({ key: ip });

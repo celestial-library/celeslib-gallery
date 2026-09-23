@@ -317,6 +317,10 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
 
   <article
     id="reader-article"
+    data-novel-id={chapter.novels?.id || ""}
+    data-chapter-id={id}
+    data-is-logged-in={userId ? "true" : "false"}
+    data-is-premium={isPremium ? "true" : "false"}
     class="max-w-3xl mx-auto reader-text-muted text-zinc-800 dark:text-zinc-300 px-5 md:px-0 transition-colors duration-300 leading-relaxed font-serif"
   >
     {
@@ -400,7 +404,7 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   </div>
 
   <div class="max-w-3xl mx-auto mt-8 mb-32 px-5 md:px-0 transition-colors">
-    <CommentSection comments={chapterComments} userId={userId} chapterId={id} emptyMessage="Be the first to comment on this chapter!" />
+    <CommentSection comments={chapterComments} userId={userId} chapterId={id} novelId={chapter.novels?.id} emptyMessage="Be the first to comment on this chapter!" />
   </div>
 
   <div id="translator-notes-data" data-notes={JSON.stringify(translatorNotes)} style="display: none;"></div>
@@ -721,13 +725,16 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   document.addEventListener("astro:page-load", initReaderControls);
 </script>
 
-<script is:inline
-  define:vars={{
-    novelId: chapter.novels?.id,
-    chapterId: id,
-    isLoggedIn: !!userId,
-  }}
->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const article = document.getElementById("reader-article");
+    if (!article) return;
+    const novelId = article.dataset.novelId;
+    const chapterId = article.dataset.chapterId;
+    const isLoggedIn = article.dataset.isLoggedIn === "true";
+    const isPremium = article.dataset.isPremium === "true";
+
   // Simpan riwayat baca ke localStorage (untuk checkmark di halaman daftar isi)
   try {
     if (novelId && chapterId) {
@@ -768,6 +775,7 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
       }).catch((err) => console.error("Gagal mencatat riwayat baca:", err));
     }
   }
+});
 </script>
 
 <script>
@@ -794,6 +802,37 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
         }
       }
     });
+    
+    // Attach Premium Modal Listeners ONCE
+    const pModal = document.getElementById('premiumModal');
+    const pModalContent = document.getElementById('premiumModalContent');
+    const closePModal = () => {
+      if(pModal && pModalContent) {
+        pModal.classList.add('opacity-0', 'pointer-events-none');
+        pModalContent.classList.add('scale-95');
+      }
+    };
+    
+    const btnCancelPremium = document.getElementById('btnCancelPremium');
+    if(btnCancelPremium) {
+      const newBtn = btnCancelPremium.cloneNode(true);
+      btnCancelPremium.parentNode.replaceChild(newBtn, btnCancelPremium);
+      newBtn.addEventListener('click', closePModal);
+    }
+    
+    const pModalBackdrop = document.getElementById('premiumModalBackdrop');
+    if(pModalBackdrop) {
+      const newBackdrop = pModalBackdrop.cloneNode(true);
+      pModalBackdrop.parentNode.replaceChild(newBackdrop, pModalBackdrop);
+      newBackdrop.addEventListener('click', closePModal);
+    }
+    
+    const btnGoPremium = document.getElementById('btnGoPremium');
+    if(btnGoPremium) {
+      const newGo = btnGoPremium.cloneNode(true);
+      btnGoPremium.parentNode.replaceChild(newGo, btnGoPremium);
+      newGo.addEventListener('click', () => window.location.href = '/premium');
+    }
   }
 
   // Run on initial load and View Transitions
@@ -801,8 +840,15 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   document.addEventListener("astro:page-load", initAntiCopy);
 </script>
 
-<script is:inline define:vars={{ novelId: chapter.novels?.id, chapterId: id, isLoggedIn: !!userId, isPremium }}>
+<script>
   function initActionButtons() {
+    const article = document.getElementById("reader-article");
+    if (!article) return;
+    const novelId = article.dataset.novelId;
+    const chapterId = article.dataset.chapterId;
+    const isLoggedIn = article.dataset.isLoggedIn === "true";
+    const isPremium = article.dataset.isPremium === "true";
+
     const btnVote = document.getElementById('btnVoteNovel');
     const btnReport = document.getElementById('btnReportTypo');
     const reportModal = document.getElementById('reportModal');
@@ -928,6 +974,13 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
 
   // HIGHLIGHTER LOGIC
   function initHighlighter() {
+    const article = document.getElementById("reader-article");
+    if (!article) return;
+    const novelId = article.dataset.novelId;
+    const chapterId = article.dataset.chapterId;
+    const isLoggedIn = article.dataset.isLoggedIn === "true";
+    const isPremium = article.dataset.isPremium === "true";
+
     const article = document.getElementById("reader-article");
     if (!article) return;
 
@@ -1076,20 +1129,6 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
       }
     }
 
-    const pModal = document.getElementById('premiumModal');
-    const pModalContent = document.getElementById('premiumModalContent');
-    const closePModal = () => {
-      if(pModal && pModalContent) {
-        pModal.classList.add('opacity-0', 'pointer-events-none');
-        pModalContent.classList.add('scale-95');
-      }
-    };
-    const btnCancelPremium = document.getElementById('btnCancelPremium');
-    if(btnCancelPremium) btnCancelPremium.addEventListener('click', closePModal);
-    const pModalBackdrop = document.getElementById('premiumModalBackdrop');
-    if(pModalBackdrop) pModalBackdrop.addEventListener('click', closePModal);
-    const btnGoPremium = document.getElementById('btnGoPremium');
-    if(btnGoPremium) btnGoPremium.addEventListener('click', () => window.location.href = '/premium');
   }
 
   document.addEventListener('DOMContentLoaded', initHighlighter);

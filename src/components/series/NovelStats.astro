@@ -77,7 +77,7 @@ const { novel, formattedViews, totalBookmarks, dbGenres } = Astro.props;
     >
       <span class="w-3 h-3 rounded-full bg-yellow-500"></span><span
         class="text-xs text-zinc-900 dark:text-white font-medium transition-colors"
-        >Rp 5k</span
+        >5</span
       >
     </button>
     <button
@@ -86,7 +86,7 @@ const { novel, formattedViews, totalBookmarks, dbGenres } = Astro.props;
     >
       <span class="w-3 h-3 rounded-full bg-yellow-500"></span><span
         class="text-xs text-zinc-900 dark:text-white font-medium transition-colors"
-        >Rp 10k</span
+        >10</span
       >
     </button>
     <button
@@ -95,7 +95,7 @@ const { novel, formattedViews, totalBookmarks, dbGenres } = Astro.props;
     >
       <span class="w-3 h-3 rounded-full bg-yellow-500"></span><span
         class="text-xs text-zinc-900 dark:text-white font-medium transition-colors"
-        >Rp 50k</span
+        >50</span
       >
     </button>
   </div>
@@ -103,7 +103,7 @@ const { novel, formattedViews, totalBookmarks, dbGenres } = Astro.props;
     <input
       type="number"
       id="customDonateAmount"
-      placeholder="Nominal (Min 5000)"
+      placeholder="Isi Nominal"
       class="w-full bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-md px-3 py-2 text-xs text-black dark:text-white focus:outline-none focus:border-indigo-500 transition-colors"
     />
     <button
@@ -143,75 +143,105 @@ const { novel, formattedViews, totalBookmarks, dbGenres } = Astro.props;
   function initDonation() {
     const processDonation = async (amount: number, btn: HTMLButtonElement) => {
       if (amount < 5000) {
-        window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Minimal donasi adalah Rp 5.000', type: 'error' } }));
+        window.dispatchEvent(
+          new CustomEvent("show-toast", {
+            detail: {
+              message: "Minimal donasi adalah Rp 5.000",
+              type: "error",
+            },
+          }),
+        );
         return;
       }
-      
+
       const originalText = btn.innerHTML;
-      btn.innerHTML = 'Memproses...';
+      btn.innerHTML = "Memproses...";
       btn.disabled = true;
 
       try {
-        const res = await fetch('/api/bayar/create-invoice', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ type: 'donation', amount })
+        const res = await fetch("/api/bayar/create-invoice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "donation", amount }),
         });
-        
+
         if (res.status === 401) {
-          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Anda harus login terlebih dahulu.', type: 'error' } }));
+          window.dispatchEvent(
+            new CustomEvent("show-toast", {
+              detail: {
+                message: "Anda harus login terlebih dahulu.",
+                type: "error",
+              },
+            }),
+          );
           btn.innerHTML = originalText;
           btn.disabled = false;
           return;
         }
 
-        const data = await res.json() as any;
-        
+        const data = (await res.json()) as any;
+
         if (data.payment_url) {
           window.location.href = data.payment_url;
         } else {
-          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data.error || 'Terjadi kesalahan saat memproses pembayaran', type: 'error' } }));
+          window.dispatchEvent(
+            new CustomEvent("show-toast", {
+              detail: {
+                message:
+                  data.error || "Terjadi kesalahan saat memproses pembayaran",
+                type: "error",
+              },
+            }),
+          );
           btn.innerHTML = originalText;
           btn.disabled = false;
         }
       } catch (err) {
-        window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Gagal terhubung ke server', type: 'error' } }));
+        window.dispatchEvent(
+          new CustomEvent("show-toast", {
+            detail: { message: "Gagal terhubung ke server", type: "error" },
+          }),
+        );
         btn.innerHTML = originalText;
         btn.disabled = false;
       }
     };
 
-    document.querySelectorAll('.donate-btn').forEach((el) => {
+    document.querySelectorAll(".donate-btn").forEach((el) => {
       // Prevent multiple bindings
       const btn = el as HTMLButtonElement;
       const newBtn = btn.cloneNode(true) as HTMLButtonElement;
       if (btn.parentNode) {
         btn.parentNode.replaceChild(newBtn, btn);
       }
-      
-      newBtn.addEventListener('click', (e) => {
+
+      newBtn.addEventListener("click", (e) => {
         const targetBtn = e.currentTarget as HTMLButtonElement;
-        const amount = parseInt(targetBtn.dataset.amount || '0', 10);
+        const amount = parseInt(targetBtn.dataset.amount || "0", 10);
         processDonation(amount, targetBtn);
       });
     });
 
-    const btnCustom = document.getElementById('btnDonateCustom') as HTMLButtonElement;
-    const inputCustom = document.getElementById('customDonateAmount') as HTMLInputElement;
-    
+    const btnCustom = document.getElementById(
+      "btnDonateCustom",
+    ) as HTMLButtonElement;
+    const inputCustom = document.getElementById(
+      "customDonateAmount",
+    ) as HTMLInputElement;
+
     if (btnCustom && inputCustom) {
       const newBtnCustom = btnCustom.cloneNode(true) as HTMLButtonElement;
       if (btnCustom.parentNode) {
         btnCustom.parentNode.replaceChild(newBtnCustom, btnCustom);
       }
 
-      newBtnCustom.addEventListener('click', () => {
-        const amount = parseInt(inputCustom.value || '0', 10);
+      newBtnCustom.addEventListener("click", () => {
+        const amount = parseInt(inputCustom.value || "0", 10);
         processDonation(amount, newBtnCustom);
       });
     }
   }
 
-  document.addEventListener('DOMContentLoaded', initDonation);
-  document.addEventListener('astro:page-load', initDonation);
+  document.addEventListener("DOMContentLoaded", initDonation);
+  document.addEventListener("astro:page-load", initDonation);
 </script>

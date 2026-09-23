@@ -42,8 +42,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
         amount: amount,
         description: type === 'premium' ? 'Langganan Celeslib Premium (30 Hari)' : 'Dukungan Translator / Donasi',
         payment_url: import.meta.env.BAYAR_CHECKOUT_URL || 'https://www.bayar.gg/pay',
-        payment_method: 'gopay_qris', // Default to GoPay QRIS since it's generally best for Indo or fallback to qris
-        callback_url: `${origin}/api/webhooks/bayar`,
+        // Hapus payment_method karena menyebabkan error dari API bayar.gg jika merchant belum mengaktifkan fiturnya
+        callback_url: origin.startsWith('http://localhost') ? 'https://dummy.com/webhook' : `${origin}/api/webhooks/bayar`,
         redirect_url: `${origin}/`
       })
     });
