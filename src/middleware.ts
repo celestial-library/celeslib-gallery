@@ -1,6 +1,9 @@
 import { clerkMiddleware } from '@clerk/astro/server';
 
 export const onRequest = clerkMiddleware(async (auth, context, next) => {
+  if (context.locals.runtime?.env) {
+    (globalThis as any).__CF_ENV = context.locals.runtime.env;
+  }
 
   const url = new URL(context.request.url);
   const isApi = url.pathname.startsWith('/api');
@@ -10,12 +13,16 @@ export const onRequest = clerkMiddleware(async (auth, context, next) => {
     const rateLimiter = context.locals.runtime?.env?.RATE_LIMITER;
     if (rateLimiter) {
       const ip = context.clientAddress || context.request.headers.get('cf-connecting-ip') || 'unknown';
-      const { success } = await rateLimiter.limit({ key: ip });
-      if (!success) {
-        return new Response(JSON.stringify({ error: 'Terlalu banyak request. Silakan coba lagi nanti.' }), {
-          status: 429,
-          headers: { 'Content-Type': 'application/json' }
-        });
+      try {
+        const { success } = await rateLimiter.limit({ key: ip });
+        if (!success) {
+          return new Response(JSON.stringify({ error: 'Terlalu banyak request. Silakan coba lagi nanti.' }), {
+            status: 429,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+      } catch (err) {
+        console.warn('Rate Limiter Error (Bypassed):', err);
       }
     }
   }

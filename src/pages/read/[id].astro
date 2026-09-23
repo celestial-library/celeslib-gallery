@@ -317,7 +317,7 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
 
   <article
     id="reader-article"
-    data-novel-id={chapter.novels?.id || ""}
+    data-novel-id={chapter.novel_id || ""}
     data-chapter-id={id}
     data-is-logged-in={userId ? "true" : "false"}
     data-is-premium={isPremium ? "true" : "false"}
@@ -404,7 +404,7 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   </div>
 
   <div class="max-w-3xl mx-auto mt-8 mb-32 px-5 md:px-0 transition-colors">
-    <CommentSection comments={chapterComments} userId={userId} chapterId={id} novelId={chapter.novels?.id} emptyMessage="Be the first to comment on this chapter!" />
+    <CommentSection comments={chapterComments} userId={userId} chapterId={id} novelId={chapter.novel_id} emptyMessage="Be the first to comment on this chapter!" />
   </div>
 
   <div id="translator-notes-data" data-notes={JSON.stringify(translatorNotes)} style="display: none;"></div>
@@ -892,6 +892,7 @@ document.addEventListener("DOMContentLoaded", () => {
             newBtnVote.classList.replace('hover:bg-indigo-700', 'hover:bg-green-700');
           }
         } catch (e) {
+          console.error("API Fetch Error:", e);
           window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terjadi kesalahan jaringan.', type: 'error' } }));
           newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
           newBtnVote.innerHTML = '⭐ Vote Novel Ini';
@@ -960,6 +961,7 @@ document.addEventListener("DOMContentLoaded", () => {
             closeModal();
           }
         } catch (e) {
+          console.error("API Fetch Error:", e);
           window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terjadi kesalahan jaringan.', type: 'error' } }));
         } finally {
           newBtnSubmit.classList.remove('opacity-50', 'pointer-events-none');

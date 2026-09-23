@@ -76,6 +76,7 @@ export default function CommentSection({
         showToast(data?.error || 'Gagal memproses tindakan.');
       }
     } catch (e) {
+      console.error("API Fetch Error:", e);
       showToast('Terjadi kesalahan jaringan.');
     }
     return false;
