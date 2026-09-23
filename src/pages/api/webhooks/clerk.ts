@@ -8,7 +8,6 @@ import { env } from 'cloudflare:workers';
 export const POST: APIRoute = async ({ request, locals }) => {
   const CLERK_WEBHOOK_SECRET = 
     (typeof env !== 'undefined' && (env as Record<string, string>)?.['CLERK_WEBHOOK_SECRET']) ||
-    locals.runtime?.env?.CLERK_WEBHOOK_SECRET || 
     import.meta.env.CLERK_WEBHOOK_SECRET;
 
   if (!CLERK_WEBHOOK_SECRET) {
