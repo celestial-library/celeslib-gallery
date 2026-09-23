@@ -15,8 +15,7 @@ export async function syncUserToSupabase(clerkUser: ClerkUser | null) {
     .upsert({
       id: clerkUser.id,
       username: clerkUser.username || clerkUser.firstName || 'Reader',
-      avatar_url: clerkUser.imageUrl,
-      updated_at: new Date(),
+      avatar_url: clerkUser.imageUrl
     }, { onConflict: 'id' });
 
   if (error) console.error('Sync Error:', error.message);

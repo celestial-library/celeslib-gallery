@@ -40,8 +40,7 @@ if (auth?.userId) {
         await supabaseAdmin.from('profiles').insert({
           id: clerkUser.id,
           username: clerkUser.username || clerkUser.firstName || 'Reader',
-          avatar_url: clerkUser.imageUrl,
-          updated_at: new Date()
+          avatar_url: clerkUser.imageUrl
         });
       }
     } catch (err) {
