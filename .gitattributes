@@ -1,0 +1,9 @@
+# Ignore internal agent files and templates from GitHub language statistics
+.agents/** linguist-vendored
+.agents/** linguist-generated
+
+# Ignore design reference files
+src/pages/premium.html linguist-vendored
+
+# Ignore utility scripts (Optional)
+scripts/** linguist-vendored
