@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+
 import type { Novel } from '../../lib/types';
 
 interface Props {
@@ -26,11 +26,9 @@ const { heroNovels } = Astro.props;
           <!-- Background Image (Masked Fade) -->
           <div class="absolute inset-0 z-0 pointer-events-none [-webkit-mask-image:radial-gradient(ellipse_at_100%_20%,black_20%,transparent_75%)] mask-[radial-gradient(ellipse_at_100%_20%,black_20%,transparent_75%)]">
             {(novel.banner_url || novel.cover_url) && (
-              <Image 
+              <img 
                 src={novel.banner_url || novel.cover_url || ''} 
                 alt={novel.title}
-                width={1200}
-                height={600}
                 class="w-full h-full object-cover object-[center_20%] opacity-80 transition-opacity duration-300 pointer-events-none" 
                 loading={index === 0 ? "eager" : "lazy"}
                 fetchpriority={index === 0 ? "high" : "auto"}

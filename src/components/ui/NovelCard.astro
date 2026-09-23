@@ -5,7 +5,7 @@
  * Digunakan di: index (Update, Popular), series (Recommendations)
  * Menampilkan cover, judul, badge chapter, dan waktu update.
  */
-import { Image } from 'astro:assets';
+
 import type { Novel } from '../../lib/types';
 import { timeAgo } from '../../lib/date';
 
@@ -24,7 +24,7 @@ const latestCh = novel.latest_chapter_number || 0;
   
   <div class="relative aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 mb-1.5 transition-colors">
     {novel.cover_url ? (
-      <Image src={novel.cover_url || ''} alt={novel.title} width={300} height={420} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
+      <img src={novel.cover_url || ''} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
     ) : (
       <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-xs font-bold">No Cover</div>
     )}
