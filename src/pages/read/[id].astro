@@ -883,20 +883,26 @@ document.addEventListener("DOMContentLoaded", () => {
           const data = await res.json();
           
           if (!res.ok) {
-            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data.error || 'Gagal melakukan vote', type: 'error' } }));
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data.error || 'Gagal memproses vote', type: 'error' } }));
             newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
-            if (textSpan) textSpan.innerHTML = 'Vote';
+            if (textSpan) textSpan.innerHTML = newBtnVote.classList.contains('voted') ? 'Voted' : 'Vote';
           } else {
-            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terima kasih! Vote Anda telah dicatat.', type: 'success' } }));
             newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
-            newBtnVote.classList.add('voted');
-            if (textSpan) textSpan.innerHTML = 'Voted';
+            if (data.action === 'unvoted') {
+              window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Vote berhasil dibatalkan.', type: 'info' } }));
+              newBtnVote.classList.remove('voted');
+              if (textSpan) textSpan.innerHTML = 'Vote';
+            } else {
+              window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terima kasih! Vote Anda telah dicatat.', type: 'success' } }));
+              newBtnVote.classList.add('voted');
+              if (textSpan) textSpan.innerHTML = 'Voted';
+            }
           }
         } catch (e) {
           console.error("API Fetch Error:", e);
           window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terjadi kesalahan jaringan.', type: 'error' } }));
           newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
-          if (textSpan) textSpan.innerHTML = 'Vote';
+          if (textSpan) textSpan.innerHTML = newBtnVote.classList.contains('voted') ? 'Voted' : 'Vote';
         }
       });
     }

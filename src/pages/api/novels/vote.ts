@@ -19,27 +19,31 @@ export const POST: APIRoute = async ({ request, locals }) => {
       });
     }
 
-    // Cek kapan terakhir kali user ini vote novel ini
-    const { data: lastVote } = await supabaseAdmin
+    // Cek apakah user sudah vote novel ini
+    const { data: existingVote } = await supabaseAdmin
       .from('novel_votes')
-      .select('created_at')
+      .select('id')
       .eq('user_id', userId)
       .eq('novel_id', novel_id)
-      .order('created_at', { ascending: false })
       .limit(1)
-      .single();
+      .maybeSingle();
 
-    if (lastVote) {
-      const lastVoteTime = new Date(lastVote.created_at).getTime();
-      const currentTime = new Date().getTime();
-      const diffInMinutes = (currentTime - lastVoteTime) / 1000 / 60;
-
-      if (diffInMinutes < 1) {
-        return new Response(
-          JSON.stringify({ error: 'Terlalu cepat. Harap tunggu 1 menit sebelum voting lagi.' }),
-          { status: 429, headers: { 'Content-Type': 'application/json' } }
-        );
+    if (existingVote) {
+      // Logika Batal Vote (Unvote)
+      await supabaseAdmin.from('novel_votes').delete().eq('id', existingVote.id);
+      
+      const { error: rpcError } = await supabaseAdmin.rpc('decrement_novel_vote', {
+        target_novel_id: novel_id,
+      });
+      
+      if (rpcError) {
+        console.error('RPC Decrement Vote Error:', rpcError);
       }
+
+      return new Response(JSON.stringify({ success: true, action: 'unvoted' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
 
     // Insert ke novel_votes
@@ -65,7 +69,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       // Tetap kembalikan success karena vote-nya sudah masuk, walau denormalisasinya gagal
     }
 
-    return new Response(JSON.stringify({ success: true }), {
+    return new Response(JSON.stringify({ success: true, action: 'voted' }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
