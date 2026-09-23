@@ -292,12 +292,12 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   <TocModal currentChapterId={id || ""} novelTitle={chapter.novels?.title || ""} novelId={chapter.novels?.id || ""} />
 
   <!-- Highlighter Toolbar -->
-  <div id="highlighter-toolbar" class="absolute z-[120] bg-zinc-900 dark:bg-zinc-800 border border-zinc-700 rounded-xl shadow-2xl px-3 py-2 flex gap-3 items-center transition-all duration-200 opacity-0 pointer-events-none" style="transform: translate(-50%, -150%);">
+  <div id="highlighter-toolbar" class="absolute z-[120] bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border border-black/10 dark:border-white/10 rounded-lg shadow-xl px-3 py-2 flex gap-3 items-center transition-all duration-200 opacity-0 pointer-events-none" style="transform: translate(-50%, -150%);">
     <button class="color-btn w-6 h-6 rounded-full bg-red-400 hover:scale-110 transition-transform shadow-inner" data-color="red" title="Merah"></button>
     <button class="color-btn w-6 h-6 rounded-full bg-yellow-400 hover:scale-110 transition-transform shadow-inner" data-color="yellow" title="Kuning"></button>
     <button class="color-btn w-6 h-6 rounded-full bg-green-400 hover:scale-110 transition-transform shadow-inner" data-color="green" title="Hijau"></button>
-    <div class="h-4 w-px bg-zinc-600 mx-1"></div>
-    <span class="text-xs text-zinc-400 font-bold uppercase tracking-wider">Highlight</span>
+    <div class="h-4 w-px bg-black/20 dark:bg-white/20 mx-1"></div>
+    <span class="text-xs text-zinc-600 dark:text-zinc-300 font-bold uppercase tracking-wider">Tandai</span>
   </div>
 
   <div
