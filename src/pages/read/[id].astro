@@ -359,14 +359,14 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   </div>
 
   <!-- Report Modal -->
-  <div id="reportModal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
-    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="reportModalBackdrop"></div>
-    <div class="relative bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4 transform scale-95 transition-transform duration-300 border border-zinc-200 dark:border-zinc-800" id="reportModalContent">
+  <div id="reportModal" class="fixed inset-0 z-[100] flex items-end md:items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 [&.opacity-0>#reportModalContent]:translate-y-full md:[&.opacity-0>#reportModalContent]:translate-y-0 md:[&.opacity-0>#reportModalContent]:scale-95">
+    <div class="absolute inset-0 bg-black/40" id="reportModalBackdrop"></div>
+    <div class="relative bg-white dark:bg-zinc-900 rounded-t-2xl md:rounded-xl shadow-2xl p-6 w-full max-w-md md:mx-4 transform transition-all duration-300 border-t md:border border-zinc-200 dark:border-zinc-800" id="reportModalContent">
       <h3 class="text-xl font-black text-zinc-900 dark:text-white mb-4">Lapor Typo / Error</h3>
       <div class="space-y-4">
         <div>
           <label class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Subjek</label>
-          <select id="reportSubject" class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none">
+          <select id="reportSubject" class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none">
             <option value="Typo / Salah Ketik">Typo / Salah Ketik</option>
             <option value="Paragraf Terpotong / Hilang">Paragraf Terpotong / Hilang</option>
             <option value="Masalah Gambar">Masalah Gambar</option>
@@ -375,11 +375,11 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
         </div>
         <div>
           <label class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Deskripsi</label>
-          <textarea id="reportDescription" rows="4" class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none placeholder-zinc-400" placeholder="Jelaskan di paragraf mana typo/error terjadi..."></textarea>
+          <textarea id="reportDescription" rows="4" class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none placeholder-zinc-400" placeholder="Jelaskan di paragraf mana typo/error terjadi..."></textarea>
         </div>
         <div class="flex items-center justify-end gap-3 pt-2">
-          <button id="btnCancelReport" class="px-5 py-2 text-zinc-600 dark:text-zinc-400 font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition">Batal</button>
-          <button id="btnSubmitReport" class="px-5 py-2 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center min-w-[100px]">Kirim</button>
+          <button id="btnCancelReport" class="px-5 py-2 text-zinc-600 dark:text-zinc-400 font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition">Batal</button>
+          <button id="btnSubmitReport" class="px-5 py-2 bg-red-500 hover:bg-red-600 text-white font-bold rounded-lg shadow-lg transition flex items-center justify-center min-w-[100px]">Kirim</button>
         </div>
       </div>
     </div>
@@ -908,12 +908,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       reportModal.classList.remove('opacity-0', 'pointer-events-none');
-      reportModalContent.classList.remove('scale-95');
     };
     
     const closeModal = () => {
       reportModal.classList.add('opacity-0', 'pointer-events-none');
-      reportModalContent.classList.add('scale-95');
       if (descriptionEl) descriptionEl.value = '';
     };
 
