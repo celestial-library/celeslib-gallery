@@ -981,9 +981,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const isLoggedIn = article.dataset.isLoggedIn === "true";
     const isPremium = article.dataset.isPremium === "true";
 
-    const article = document.getElementById("reader-article");
-    if (!article) return;
-
     // Load saved highlights
     if (isLoggedIn) {
       fetch(`/api/highlights?chapter_id=${chapterId}`)
