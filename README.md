@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=timeGradient&height=200&section=header&text=%20CELESLIB&fontSize=60&animation=fadeIn&fontAlignY=35" width="100%" alt="Header" />
+  <img src="public/banner.svg" width="600" alt="Celeslib Logo and Title" />
   
   <h3 align="center">
-    <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=24&pause=1000&color=3ECF8E&center=true&vCenter=true&width=500&lines=Next-Gen+Web+Novel+Platform;Lightning+Fast+Reader;Built+on+the+Edge+with+Astro;Read+Your+Favorite+Novels" alt="Typing SVG" />
+    <img src="https://readme-typing-svg.herokuapp.com?font=Plus+Jakarta+Sans&weight=600&size=24&pause=1000&color=6366f1&center=true&vCenter=true&width=600&lines=Next-Gen+Web+Novel+Platform;Lightning+Fast+Reader;Built+on+the+Edge+with+Astro;Read+Your+Favorite+Novels" alt="Typing SVG" />
   </h3>
 
   <p align="center">
