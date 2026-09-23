@@ -1,9 +1,14 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+// @ts-ignore
+import { env } from 'cloudflare:workers';
 
 function getEnvVar(key: string): string {
   try {
     if (typeof globalThis !== 'undefined' && (globalThis as any).__CF_ENV?.[key]) {
       return (globalThis as any).__CF_ENV[key];
+    }
+    if (typeof env !== 'undefined' && (env as Record<string, string>)?.[key]) {
+      return (env as Record<string, string>)[key];
     }
   } catch {}
   return (import.meta.env as Record<string, string>)?.[key] || '';

@@ -1,4 +1,6 @@
 import type { APIRoute } from 'astro';
+// @ts-ignore
+import { env } from 'cloudflare:workers';
 
 export const POST: APIRoute = async ({ request, locals }) => {
   // 1. Keamanan: Cek autentikasi user via Clerk
@@ -48,10 +50,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const ext = extensionMap[file.type] || 'jpg';
     const filename = `${folder}/${crypto.randomUUID()}.${ext}`;
 
-    // 5. Akses Cloudflare R2 Binding via locals
+    // 5. Akses Cloudflare R2 Binding via locals atau env
     let bucket: any;
     try {
-      bucket = locals.runtime?.env?.ASSETS_BUCKET;
+      bucket = (typeof env !== 'undefined' && (env as any)?.ASSETS_BUCKET) || locals.runtime?.env?.ASSETS_BUCKET;
     } catch {
       bucket = undefined;
     }
