@@ -863,14 +863,27 @@ document.addEventListener("DOMContentLoaded", () => {
       // Anti-duplicate listener logic for ViewTransitions
       const newBtnVote = btnVote.cloneNode(true);
       btnVote.parentNode.replaceChild(newBtnVote, btnVote);
+      const textSpan = newBtnVote.querySelector('.vote-text');
       
+      // Initial fetch to get vote status
+      if (isLoggedIn) {
+        fetch(`/api/novels/vote_status?chapter_id=${chapterId}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.hasVoted) {
+              newBtnVote.classList.add('voted');
+              if (textSpan) textSpan.innerHTML = 'Voted';
+            }
+          })
+          .catch(e => console.error('Failed to fetch vote status', e));
+      }
+
       newBtnVote.addEventListener('click', async () => {
         if (!isLoggedIn) {
           window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Anda harus login untuk melakukan vote.', type: 'error' } }));
           return;
         }
         
-        const textSpan = newBtnVote.querySelector('.vote-text');
         newBtnVote.classList.add('opacity-50', 'pointer-events-none');
         if (textSpan) textSpan.innerHTML = 'Voting...';
         
@@ -878,7 +891,8 @@ document.addEventListener("DOMContentLoaded", () => {
           const res = await fetch('/api/novels/vote', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ novel_id: novelId })
+            body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId })
+
           });
           const data = await res.json();
           
