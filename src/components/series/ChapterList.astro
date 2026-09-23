@@ -8,9 +8,10 @@ interface Props {
   chapterCount: number;
   lastReadChapterNumber: number | null;
   lastReadChapterId: string | null;
+  lastReadParagraphId?: string | null;
 }
 
-const { novelId, chapterCount, lastReadChapterNumber, lastReadChapterId } = Astro.props;
+const { novelId, chapterCount, lastReadChapterNumber, lastReadChapterId, lastReadParagraphId } = Astro.props;
 
 // SSR Data Fetching
 const { data: chapters } = await supabase
@@ -62,7 +63,7 @@ const showVolumeHeader = volumesMap.size > 1;
     </div>
   </div>
 
-  <div id="chaptersContainer" class="flex flex-col gap-2 overflow-y-auto max-h-96 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber} data-novel-id={novelId} data-last-read-id={lastReadChapterId || ''}>
+  <div id="chaptersContainer" class="flex flex-col gap-2 overflow-y-auto max-h-96 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" data-last-read={lastReadChapterNumber} data-novel-id={novelId} data-last-read-id={lastReadChapterId || ''} data-last-paragraph-id={lastReadParagraphId || ''}>
     
     {!chapters || chapters.length === 0 ? (
       <div class="text-center py-10 text-zinc-500 text-sm">Tidak ada bab ditemukan.</div>
@@ -116,6 +117,7 @@ const showVolumeHeader = volumesMap.size > 1;
     const readChapters = history[novelId] || [];
     
     let dbLastRead = container.getAttribute('data-last-read-id');
+    let dbLastParagraph = container.getAttribute('data-last-paragraph-id');
     let lastReadId = dbLastRead || (readChapters.length > 0 ? readChapters[readChapters.length - 1] : null);
 
     const chapterItems = container.querySelectorAll('.chapter-item');
@@ -153,7 +155,7 @@ const showVolumeHeader = volumesMap.size > 1;
     if (readBtn && chapterItems.length > 0) {
       if (lastReadId) {
         readBtn.textContent = 'Lanjut Baca';
-        readBtn.href = `/read/${lastReadId}`;
+        readBtn.href = `/read/${lastReadId}${dbLastParagraph ? '#' + dbLastParagraph : ''}`;
       } else if (firstChapterId) {
         readBtn.textContent = 'Baca';
         readBtn.href = `/read/${firstChapterId}`;

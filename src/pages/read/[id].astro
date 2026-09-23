@@ -297,7 +297,7 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
     <button class="color-btn w-6 h-6 rounded-full bg-yellow-400 hover:scale-110 transition-transform shadow-inner" data-color="yellow" title="Kuning"></button>
     <button class="color-btn w-6 h-6 rounded-full bg-green-400 hover:scale-110 transition-transform shadow-inner" data-color="green" title="Hijau"></button>
     <div class="h-4 w-px bg-black/20 dark:bg-white/20 mx-1"></div>
-    <span class="text-xs text-zinc-600 dark:text-zinc-300 font-bold uppercase tracking-wider">Tandai</span>
+    <button id="btn-mark-progress" class="text-xs text-zinc-600 dark:text-zinc-300 font-bold uppercase tracking-wider hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors cursor-pointer focus:outline-none">Tandai</button>
   </div>
 
   <div
@@ -1004,6 +1004,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const isLoggedIn = article.dataset.isLoggedIn === "true";
     const isPremium = article.dataset.isPremium === "true";
 
+    if (window.location.hash) {
+      const target = document.getElementById(window.location.hash.substring(1));
+      if (target) {
+        setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 500);
+      }
+    }
+
     // Load saved highlights
     if (isLoggedIn) {
       fetch(`/api/highlights?chapter_id=${chapterId}`)
@@ -1102,6 +1109,42 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
     });
+
+    const btnMark = document.getElementById('btn-mark-progress');
+    if (btnMark) {
+      const newBtnMark = btnMark.cloneNode(true);
+      btnMark.parentNode.replaceChild(newBtnMark, btnMark);
+      newBtnMark.addEventListener('click', async () => {
+        if (!isLoggedIn) {
+          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Anda harus login untuk menandai progress.', type: 'error' } }));
+          return;
+        }
+        
+        if (currentSelection) {
+          const toolbar = document.getElementById('highlighter-toolbar');
+          if (toolbar) toolbar.classList.add('opacity-0', 'pointer-events-none');
+          window.getSelection().removeAllRanges();
+          const pId = currentSelection.paragraph_id;
+          currentSelection = null;
+          
+          try {
+            const res = await fetch('/api/history', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId, last_paragraph_id: pId })
+            });
+            if (res.ok) {
+              window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Berhasil ditandai sebagai bacaan terakhir.', type: 'success' } }));
+            } else {
+              window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Gagal menandai progress.', type: 'error' } }));
+            }
+          } catch(e) {
+            console.error(e);
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terjadi kesalahan.', type: 'error' } }));
+          }
+        }
+      });
+    }
   }
 
   function applyHighlightToDOM(paragraphId, start, end, color, existingRange = null) {

@@ -15,6 +15,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const body = rawBody as Record<string, unknown>;
     const novel_id = body.novel_id as string | undefined;
     const chapter_id = body.chapter_id as string | undefined;
+    const last_paragraph_id = body.last_paragraph_id as string | undefined;
 
     if (!novel_id || !chapter_id) {
       return new Response(JSON.stringify({ error: 'novel_id and chapter_id are required' }), { status: 400 });
@@ -25,6 +26,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         user_id: auth.userId,
         novel_id,
         last_chapter_id: chapter_id,
+        last_paragraph_id,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'user_id, novel_id' }

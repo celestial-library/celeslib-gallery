@@ -58,7 +58,7 @@ const [savesResult, bookmarkResult, recsResult, historyResult, commentsResult] =
   userId
     ? supabaseAdmin
         .from('reading_history')
-        .select('last_chapter_id')
+        .select('last_chapter_id, last_paragraph_id')
         .eq('user_id', userId)
         .eq('novel_id', novel.id)
         .maybeSingle()
@@ -76,6 +76,7 @@ const totalBookmarks = savesResult.count || 0;
 const isBookmarked = !!bookmarkResult.data;
 const recommendations = recsResult.data || [];
 const lastReadChapterId = historyResult.data?.last_chapter_id;
+const lastReadParagraphId = historyResult.data?.last_paragraph_id;
 const lastReadChapterNumber = -1; // Placeholder for UI
 const seriesComments = (commentsResult.data || []) as Comment[];
 
@@ -188,6 +189,7 @@ const seriesComments = (commentsResult.data || []) as Comment[];
           chapterCount={novel.chapter_count || 0} 
           lastReadChapterNumber={lastReadChapterNumber} 
           lastReadChapterId={lastReadChapterId} 
+          lastReadParagraphId={lastReadParagraphId}
         />
 
         <CommentSection comments={seriesComments} userId={userId} novelId={novel.id} emptyMessage="Be the first to comment on this novel!" />
