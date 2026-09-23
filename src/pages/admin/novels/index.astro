@@ -257,7 +257,7 @@ const allNovels = novels || [];
             window.location.reload();
           }
           closeModal();
-        } catch (err: any) {
+          } catch (err) {
           window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Error: ' + err.message, type: 'error' } }));
         } finally {
           confirmDeleteBtn.disabled = false;

@@ -11,7 +11,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       });
     }
 
-    const { novel_id } = await request.json();
+    const { novel_id } = await request.json() as any;
     if (!novel_id) {
       return new Response(JSON.stringify({ error: 'novel_id is required' }), {
         status: 400,

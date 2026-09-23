@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin } from '../../../lib/supabase';
+import { supabaseAdmin } from '../../lib/supabase';
 
 const DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1552008172313776149/VSul5COW8MOY--jZHLqz0_7StawqAtpYBaioJ4GRPyUxbfq7VWP18bwHF3gAW7h5YRmj';
 
@@ -15,7 +15,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     // 2. Parsing Body
-    const body = await request.json();
+    const body = await request.json() as any;
     const { target_id, category = 'chapter_error', subject, description } = body;
 
     if (!target_id || !subject || !description) {

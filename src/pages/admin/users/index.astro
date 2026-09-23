@@ -206,7 +206,7 @@ const allUsersList = (allUsersData || []) as unknown as Profile[];
       window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Role tidak valid atau tidak ada perubahan.', type: 'error' } }));
     }
   };
-  window.deleteUser = function(userId) {
+  window.deleteUser = function() {
     window.dispatchEvent(new CustomEvent('show-confirm', {
       detail: {
         title: "Konfirmasi Hapus",

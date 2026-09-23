@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin } from '../../../lib/supabase';
+import { supabaseAdmin } from '../../lib/supabase';
 
 export const GET: APIRoute = async ({ request, locals }) => {
   try {
@@ -51,7 +51,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Fitur ini khusus Premium' }), { status: 403 });
     }
 
-    const body = await request.json();
+    const body = await request.json() as any;
     const { chapter_id, paragraph_id, start_offset, end_offset, color, text_content } = body;
 
     if (!chapter_id || !paragraph_id || start_offset == null || end_offset == null || !color) {

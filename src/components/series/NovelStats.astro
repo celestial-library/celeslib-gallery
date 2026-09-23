@@ -165,7 +165,7 @@ const { novel, formattedViews, totalBookmarks, dbGenres } = Astro.props;
           return;
         }
 
-        const data = await res.json();
+        const data = await res.json() as any;
         
         if (data.payment_url) {
           window.location.href = data.payment_url;

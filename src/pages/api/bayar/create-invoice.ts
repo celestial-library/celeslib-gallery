@@ -8,7 +8,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
     }
 
-    const body = await request.json();
+    const body = await request.json() as any;
     const { type, amount } = body; // type: 'donation' | 'premium'
 
     if (!amount || amount < 5000) {
@@ -48,7 +48,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
     });
 
-    const data = await response.json();
+    const data = await response.json() as any;
     
     if (!data.success) {
       console.error("Bayar.gg API error:", data);
