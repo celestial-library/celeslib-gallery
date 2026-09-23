@@ -1,9 +1,9 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
-import { supabase } from "../../lib/supabase";
+import { supabase, supabaseAdmin } from "../../lib/supabase";
 import MorphIcon from "morphicons/astro";
 import TocModal from "../../components/reader/TocModal.astro";
-import { List } from "lucide";
+import { List, ThumbsUp, Flag } from "lucide";
 import type { Comment } from "../../lib/types";
 import CommentSection from "../../components/comments/CommentSection.astro";
 import ChapterNav from "../../components/reader/ChapterNav.astro";
@@ -73,6 +73,26 @@ const translatorNotes = notesResult.data || [];
 
 const prevChapter = prevResult.data || null;
 const nextChapter = nextResult.data || null;
+
+let isPremium = false;
+if (userId) {
+  try {
+    const { data: profile } = await supabaseAdmin.from('profiles').select('is_premium').eq('id', userId).single();
+    isPremium = !!profile?.is_premium;
+  } catch (e) {
+    console.error("Failed fetching premium status", e);
+  }
+}
+
+let processedContent = chapter.content || "";
+if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
+  let pIndex = 0;
+  processedContent = processedContent.replace(/<p\b([^>]*)>/gi, (match, attrs) => {
+    pIndex++;
+    if (attrs.includes('id=')) return match;
+    return `<p id="p-${pIndex}"${attrs}>`;
+  });
+}
 ---
 
 <MainLayout
@@ -271,6 +291,15 @@ const nextChapter = nextResult.data || null;
 
   <TocModal currentChapterId={id || ""} novelTitle={chapter.novels?.title || ""} novelId={chapter.novels?.id || ""} />
 
+  <!-- Highlighter Toolbar -->
+  <div id="highlighter-toolbar" class="fixed z-[120] bg-zinc-900 dark:bg-zinc-800 border border-zinc-700 rounded-xl shadow-2xl px-3 py-2 flex gap-3 items-center transition-all duration-200 opacity-0 pointer-events-none" style="transform: translate(-50%, -150%);">
+    <button class="color-btn w-6 h-6 rounded-full bg-red-400 hover:scale-110 transition-transform shadow-inner" data-color="red" title="Merah"></button>
+    <button class="color-btn w-6 h-6 rounded-full bg-yellow-400 hover:scale-110 transition-transform shadow-inner" data-color="yellow" title="Kuning"></button>
+    <button class="color-btn w-6 h-6 rounded-full bg-green-400 hover:scale-110 transition-transform shadow-inner" data-color="green" title="Hijau"></button>
+    <div class="h-4 w-px bg-zinc-600 mx-1"></div>
+    <span class="text-xs text-zinc-400 font-bold uppercase tracking-wider">Highlight</span>
+  </div>
+
   <div
     class="max-w-3xl mx-auto mt-6 mb-8 text-center reader-border border-b border-black/5 dark:border-white/5 pb-8 px-4 md:px-0 reader-header transition-colors flex flex-col items-center justify-center gap-2"
   >
@@ -296,15 +325,15 @@ const nextChapter = nextResult.data || null;
       (chapter.content || "").includes("<div>") ? (
         <div
           id="chapter-content-block"
-          set:html={chapter.content || ""}
-          class="max-w-none space-y-6 [&_p]:mb-6 md:[&_p]:mb-8 select-none"
+          set:html={processedContent}
+          class="max-w-none space-y-6 [&_p]:mb-6 md:[&_p]:mb-8 select-auto"
         />
       ) : (
-        <div id="chapter-content-block" class="select-none">
+        <div id="chapter-content-block" class="select-auto">
           {
             (chapter.content || "")
               .split("\n")
-              .map((paragraph: string) => <p class="mb-6 md:mb-8">{paragraph}</p>)
+              .map((paragraph: string, index: number) => <p id={`p-${index+1}`} class="mb-6 md:mb-8">{paragraph}</p>)
           }
         </div>
       )
@@ -313,7 +342,64 @@ const nextChapter = nextResult.data || null;
 
   <ChapterNav prevChapter={prevChapter} nextChapter={nextChapter} />
 
-  <div class="max-w-3xl mx-auto mt-20 mb-32 px-5 md:px-0 transition-colors">
+  <!-- Actions Section: Report & Vote -->
+  <div class="max-w-3xl mx-auto mt-12 mb-6 px-5 md:px-0 flex flex-wrap gap-4 items-center justify-center">
+    <button id="btnVoteNovel" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors" title="Vote Novel">
+      <MorphIcon icon={ThumbsUp} size={18} />
+      <span>Vote</span>
+    </button>
+    <button id="btnReportTypo" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors" title="Lapor Error">
+      <MorphIcon icon={Flag} size={18} />
+      <span>Report</span>
+    </button>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="reportModal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="reportModalBackdrop"></div>
+    <div class="relative bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4 transform scale-95 transition-transform duration-300 border border-zinc-200 dark:border-zinc-800" id="reportModalContent">
+      <h3 class="text-xl font-black text-zinc-900 dark:text-white mb-4">Lapor Typo / Error</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Subjek</label>
+          <select id="reportSubject" class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none">
+            <option value="Typo / Salah Ketik">Typo / Salah Ketik</option>
+            <option value="Paragraf Terpotong / Hilang">Paragraf Terpotong / Hilang</option>
+            <option value="Masalah Gambar">Masalah Gambar</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Deskripsi</label>
+          <textarea id="reportDescription" rows="4" class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none placeholder-zinc-400" placeholder="Jelaskan di paragraf mana typo/error terjadi..."></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button id="btnCancelReport" class="px-5 py-2 text-zinc-600 dark:text-zinc-400 font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition">Batal</button>
+          <button id="btnSubmitReport" class="px-5 py-2 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center min-w-[100px]">Kirim</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Premium Modal -->
+  <div id="premiumModal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="premiumModalBackdrop"></div>
+    <div class="relative bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4 transform scale-95 transition-transform duration-300 border border-zinc-200 dark:border-zinc-800" id="premiumModalContent">
+      <div class="flex items-center justify-center w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 rounded-full mb-4">
+        <span class="text-2xl">✨</span>
+      </div>
+      <h3 class="text-xl font-black text-zinc-900 dark:text-white mb-2">Fitur Khusus Premium</h3>
+      <p class="text-zinc-600 dark:text-zinc-400 mb-6 leading-relaxed">
+        Fitur stabilo warna-warni hanya tersedia untuk pelanggan Premium. Tingkatkan pengalaman membaca Anda sekarang!
+      </p>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button id="btnCancelPremium" class="px-5 py-2 text-zinc-600 dark:text-zinc-400 font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition">Batal</button>
+        <button id="btnGoPremium" class="px-5 py-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center min-w-[140px]">Beli Premium</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-3xl mx-auto mt-8 mb-32 px-5 md:px-0 transition-colors">
     <CommentSection comments={chapterComments} userId={userId} chapterId={id} emptyMessage="Be the first to comment on this chapter!" />
   </div>
 
@@ -713,4 +799,299 @@ const nextChapter = nextResult.data || null;
   // Run on initial load and View Transitions
   document.addEventListener("DOMContentLoaded", initAntiCopy);
   document.addEventListener("astro:page-load", initAntiCopy);
+</script>
+
+<script is:inline define:vars={{ novelId: chapter.novels?.id, chapterId: id, isLoggedIn: !!userId, isPremium }}>
+  function initActionButtons() {
+    const btnVote = document.getElementById('btnVoteNovel');
+    const btnReport = document.getElementById('btnReportTypo');
+    const reportModal = document.getElementById('reportModal');
+    const btnCancelReport = document.getElementById('btnCancelReport');
+    const btnSubmitReport = document.getElementById('btnSubmitReport');
+    const reportModalBackdrop = document.getElementById('reportModalBackdrop');
+    const reportModalContent = document.getElementById('reportModalContent');
+    const subjectEl = document.getElementById('reportSubject');
+    const descriptionEl = document.getElementById('reportDescription');
+
+    if (btnVote) {
+      // Anti-duplicate listener logic for ViewTransitions
+      const newBtnVote = btnVote.cloneNode(true);
+      btnVote.parentNode.replaceChild(newBtnVote, btnVote);
+      
+      newBtnVote.addEventListener('click', async () => {
+        if (!isLoggedIn) {
+          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Anda harus login untuk melakukan vote.', type: 'error' } }));
+          return;
+        }
+        
+        newBtnVote.classList.add('opacity-50', 'pointer-events-none');
+        newBtnVote.innerHTML = 'Voting...';
+        
+        try {
+          const res = await fetch('/api/novels/vote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ novel_id: novelId })
+          });
+          const data = await res.json();
+          
+          if (!res.ok) {
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data.error || 'Gagal melakukan vote', type: 'error' } }));
+            newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
+            newBtnVote.innerHTML = '⭐ Vote Novel Ini';
+          } else {
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terima kasih! Vote Anda telah dicatat.', type: 'success' } }));
+            newBtnVote.innerHTML = '⭐ Berhasil Vote!';
+            newBtnVote.classList.replace('bg-indigo-600', 'bg-green-600');
+            newBtnVote.classList.replace('hover:bg-indigo-700', 'hover:bg-green-700');
+          }
+        } catch (e) {
+          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terjadi kesalahan jaringan.', type: 'error' } }));
+          newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
+          newBtnVote.innerHTML = '⭐ Vote Novel Ini';
+        }
+      });
+    }
+
+    // Modal Logic
+    const openModal = () => {
+      if (!isLoggedIn) {
+        window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Anda harus login untuk mengirim laporan.', type: 'error' } }));
+        return;
+      }
+      reportModal.classList.remove('opacity-0', 'pointer-events-none');
+      reportModalContent.classList.remove('scale-95');
+    };
+    
+    const closeModal = () => {
+      reportModal.classList.add('opacity-0', 'pointer-events-none');
+      reportModalContent.classList.add('scale-95');
+      if (descriptionEl) descriptionEl.value = '';
+    };
+
+    if (btnReport) {
+      const newBtnReport = btnReport.cloneNode(true);
+      btnReport.parentNode.replaceChild(newBtnReport, btnReport);
+      newBtnReport.addEventListener('click', openModal);
+    }
+    
+    if (btnCancelReport) btnCancelReport.addEventListener('click', closeModal);
+    if (reportModalBackdrop) reportModalBackdrop.addEventListener('click', closeModal);
+
+    if (btnSubmitReport) {
+      const newBtnSubmit = btnSubmitReport.cloneNode(true);
+      btnSubmitReport.parentNode.replaceChild(newBtnSubmit, btnSubmitReport);
+      
+      newBtnSubmit.addEventListener('click', async () => {
+        const subject = subjectEl?.value;
+        const description = descriptionEl?.value;
+        
+        if (!description || description.trim() === '') {
+          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Deskripsi tidak boleh kosong', type: 'error' } }));
+          return;
+        }
+
+        newBtnSubmit.classList.add('opacity-50', 'pointer-events-none');
+        newBtnSubmit.innerHTML = 'Mengirim...';
+
+        try {
+          const res = await fetch('/api/reports', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              target_id: chapterId,
+              category: 'chapter_error',
+              subject,
+              description
+            })
+          });
+          const data = await res.json();
+          
+          if (!res.ok) {
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data.error || 'Gagal mengirim laporan', type: 'error' } }));
+          } else {
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Laporan berhasil dikirim. Terima kasih!', type: 'success' } }));
+            closeModal();
+          }
+        } catch (e) {
+          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terjadi kesalahan jaringan.', type: 'error' } }));
+        } finally {
+          newBtnSubmit.classList.remove('opacity-50', 'pointer-events-none');
+          newBtnSubmit.innerHTML = 'Kirim';
+        }
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', initActionButtons);
+  document.addEventListener('astro:page-load', initActionButtons);
+
+  // HIGHLIGHTER LOGIC
+  function initHighlighter() {
+    const article = document.getElementById("reader-article");
+    if (!article) return;
+
+    // Load saved highlights
+    if (isLoggedIn) {
+      fetch(`/api/highlights?chapter_id=${chapterId}`)
+        .then(res => res.json())
+        .then(highlights => {
+           if(Array.isArray(highlights)) {
+             highlights.forEach(h => applyHighlightToDOM(h.paragraph_id, h.start_offset, h.end_offset, h.color));
+           }
+        })
+        .catch(e => console.error("Failed loading highlights", e));
+    }
+
+    const toolbar = document.getElementById('highlighter-toolbar');
+    let currentSelection = null;
+
+    document.addEventListener('mouseup', (e) => {
+      if (!toolbar) return;
+      if (toolbar.contains(e.target)) return;
+      
+      const sel = window.getSelection();
+      if (sel && sel.toString().trim().length > 0 && article.contains(sel.anchorNode)) {
+        const range = sel.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        
+        if (rect.width === 0 && rect.height === 0) return;
+        
+        toolbar.style.left = `${rect.left + rect.width / 2}px`;
+        toolbar.style.top = `${rect.top}px`;
+        toolbar.classList.remove('opacity-0', 'pointer-events-none');
+        
+        let pNode = sel.anchorNode;
+        while (pNode && pNode.nodeName !== 'P') pNode = pNode.parentNode;
+        
+        if (pNode && pNode.id) {
+          const preCaretRange = range.cloneRange();
+          preCaretRange.selectNodeContents(pNode);
+          preCaretRange.setEnd(range.startContainer, range.startOffset);
+          const startOffset = preCaretRange.toString().length;
+          
+          currentSelection = {
+            paragraph_id: pNode.id,
+            start_offset: startOffset,
+            end_offset: startOffset + sel.toString().length,
+            text_content: sel.toString().trim(),
+            range: range.cloneRange()
+          };
+        } else {
+          currentSelection = null;
+        }
+      } else {
+        if(toolbar) toolbar.classList.add('opacity-0', 'pointer-events-none');
+        currentSelection = null;
+      }
+    });
+
+    document.querySelectorAll('.color-btn').forEach(btn => {
+      const newBtn = btn.cloneNode(true);
+      btn.parentNode.replaceChild(newBtn, btn);
+      
+      newBtn.addEventListener('click', async (e) => {
+        if (!isPremium) {
+          const pModal = document.getElementById('premiumModal');
+          const pModalContent = document.getElementById('premiumModalContent');
+          if(pModal && pModalContent) {
+            pModal.classList.remove('opacity-0', 'pointer-events-none');
+            pModalContent.classList.remove('scale-95');
+          }
+          return;
+        }
+        
+        if (currentSelection) {
+          const color = e.target.dataset.color;
+          applyHighlightToDOM(currentSelection.paragraph_id, currentSelection.start_offset, currentSelection.end_offset, color, currentSelection.range);
+          
+          toolbar.classList.add('opacity-0', 'pointer-events-none');
+          window.getSelection().removeAllRanges();
+          
+          const highlightData = { ...currentSelection, chapter_id: chapterId, color };
+          currentSelection = null;
+          
+          try {
+            await fetch('/api/highlights', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify(highlightData)
+            });
+          } catch(err) {
+            console.error('Gagal simpan highlight ke server', err);
+          }
+        }
+      });
+    });
+  }
+
+  function applyHighlightToDOM(paragraphId, start, end, color, existingRange = null) {
+    const p = document.getElementById(paragraphId);
+    if (!p) return;
+
+    let bgClass = "bg-yellow-200/50 dark:bg-yellow-400/30";
+    if (color === "red") bgClass = "bg-red-200/50 dark:bg-red-400/30";
+    if (color === "green") bgClass = "bg-green-200/50 dark:bg-green-400/30";
+
+    if (existingRange) {
+      try {
+        const mark = document.createElement('mark');
+        mark.className = `${bgClass} rounded-sm text-inherit mix-blend-multiply dark:mix-blend-lighten transition-colors`;
+        existingRange.surroundContents(mark);
+      } catch(e) {
+        console.warn('Gagal menyorot node kompleks', e);
+      }
+    } else {
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null, false);
+      let currentOffset = 0;
+      let node;
+      let startNode = null;
+      let endNode = null;
+      let nodeStartOffset = 0;
+      let nodeEndOffset = 0;
+
+      while ((node = walker.nextNode())) {
+        const len = node.nodeValue.length;
+        if (!startNode && currentOffset + len > start) {
+          startNode = node;
+          nodeStartOffset = start - currentOffset;
+        }
+        if (startNode && currentOffset + len >= end) {
+          endNode = node;
+          nodeEndOffset = end - currentOffset;
+          break;
+        }
+        currentOffset += len;
+      }
+
+      if (startNode && endNode) {
+        try {
+          const range = document.createRange();
+          range.setStart(startNode, nodeStartOffset);
+          range.setEnd(endNode, nodeEndOffset);
+          const mark = document.createElement('mark');
+          mark.className = `${bgClass} rounded-sm text-inherit mix-blend-multiply dark:mix-blend-lighten transition-colors`;
+          range.surroundContents(mark);
+        } catch(e) {}
+      }
+    }
+
+    const pModal = document.getElementById('premiumModal');
+    const pModalContent = document.getElementById('premiumModalContent');
+    const closePModal = () => {
+      if(pModal && pModalContent) {
+        pModal.classList.add('opacity-0', 'pointer-events-none');
+        pModalContent.classList.add('scale-95');
+      }
+    };
+    const btnCancelPremium = document.getElementById('btnCancelPremium');
+    if(btnCancelPremium) btnCancelPremium.addEventListener('click', closePModal);
+    const pModalBackdrop = document.getElementById('premiumModalBackdrop');
+    if(pModalBackdrop) pModalBackdrop.addEventListener('click', closePModal);
+    const btnGoPremium = document.getElementById('btnGoPremium');
+    if(btnGoPremium) btnGoPremium.addEventListener('click', () => window.location.href = '/premium');
+  }
+
+  document.addEventListener('DOMContentLoaded', initHighlighter);
+  document.addEventListener('astro:page-load', initHighlighter);
 </script>

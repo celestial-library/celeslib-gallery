@@ -3,8 +3,10 @@ import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import { supabaseAdmin } from '../lib/supabase';
 import Toast from '../components/ui/Toast.astro';
+import ConfirmModal from '../components/ui/ConfirmModal.astro';
 import SettingsModal from '../components/reader/SettingsModal.astro';
 import Navbar from '../components/ui/Navbar.astro';
+import LoginModal from '../components/auth/LoginModal.astro';
 interface Props {
   title?: string;
   description?: string;
@@ -136,6 +138,7 @@ if (auth?.userId) {
     </main>
 
     <Toast />
+    <ConfirmModal />
 
     {!isStudioPage && (
       <div id="floatingNavContainer" class={`fixed z-90 flex transition-all duration-300 ${isReadPage ? 'bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex-row items-center gap-1 md:gap-2 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl p-1.5 px-3 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-zinc-200 dark:border-white/10 opacity-0 pointer-events-none translate-y-4' : 'bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3'}`}>
@@ -249,5 +252,6 @@ if (auth?.userId) {
       document.addEventListener('DOMContentLoaded', initScrollHideHeader);
       document.addEventListener('astro:page-load', initScrollHideHeader);
     </script>
+    <LoginModal />
   </body>
 </html>

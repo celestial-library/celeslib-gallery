@@ -221,6 +221,9 @@ import { X, LogIn, UserPlus, EyeOff } from "lucide";
       });
     }
 
+    // Global listener so any component can trigger login
+    window.addEventListener('open-login-modal', openModal);
+
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal();
     });

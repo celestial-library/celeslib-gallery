@@ -161,19 +161,19 @@ export default function BatchChapterManager({
   };
 
   const handleParseRawText = () => {
-    if (!rawText.trim()) return alert('Teks belum diisi.');
+    if (!rawText.trim()) { window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Teks belum diisi.', type: 'error' } })); return; }
 
     let delimiterRegex;
     if (delimiterPreset === 'markdown-heading') delimiterRegex = /(?=^#{1,3}\s*(?:Chapter|Bab)?\s*\d+)/gmi;
     else if (delimiterPreset === 'triple-dash') delimiterRegex = /(?=^---\s*$)/gm;
     else if (delimiterPreset === 'triple-equal') delimiterRegex = /(?=^===\s*(?:Chapter|Bab)?\s*.*===\s*$)/gmi;
     else {
-      if (!customDelimiter.trim()) return alert('Masukkan pola regex pemisah kustom.');
+      if (!customDelimiter.trim()) { window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Masukkan pola regex pemisah kustom.', type: 'error' } })); return; }
       delimiterRegex = new RegExp(`(?=${customDelimiter})`, 'gm');
     }
 
     const chunks = rawText.split(delimiterRegex).map(c => c.trim()).filter(Boolean);
-    if (chunks.length === 0) return alert('Tidak ada bab yang terdeteksi.');
+    if (chunks.length === 0) { window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Tidak ada bab yang terdeteksi.', type: 'error' } })); return; }
 
     let currentNum = stagedChapters.length > 0 
       ? Math.max(...stagedChapters.map(c => c.chapter_number)) + 1 
@@ -214,10 +214,10 @@ export default function BatchChapterManager({
   };
 
   const handleParseJson = () => {
-    if (!rawJson.trim()) return alert('JSON belum diisi.');
+    if (!rawJson.trim()) { window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'JSON belum diisi.', type: 'error' } })); return; }
     try {
       const parsed = JSON.parse(rawJson);
-      if (!Array.isArray(parsed)) return alert('Format JSON harus berupa Array.');
+      if (!Array.isArray(parsed)) { window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Format JSON harus berupa Array.', type: 'error' } })); return; }
 
       const newChapters: StagedChapter[] = parsed.map((item, idx) => {
         const num = item.chapter_number !== undefined ? parseFloat(item.chapter_number) : (existingLatestChapter + idx + 1);
@@ -235,7 +235,7 @@ export default function BatchChapterManager({
       setStagedChapters(prev => [...prev, ...newChapters]);
       setRawJson('');
     } catch (err: any) {
-      alert('JSON tidak valid: ' + err.message);
+      window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'JSON tidak valid: ' + err.message, type: 'error' } }));
     }
   };
 
@@ -249,44 +249,50 @@ export default function BatchChapterManager({
 
   const submitBatch = async () => {
     if (stagedChapters.length === 0) return;
-    if (!window.confirm(`Konfirmasi: Apakah Anda yakin ingin mengimpor ${stagedChapters.length} bab ke database?`)) return;
+    window.dispatchEvent(new CustomEvent('show-confirm', {
+      detail: {
+        title: "Konfirmasi Impor",
+        message: `Apakah Anda yakin ingin mengimpor ${stagedChapters.length} bab ke database?`,
+        onConfirm: async () => {
+          setIsUploading(true);
+          setUploadProgress({ percent: 0, label: `Menyiapkan ${stagedChapters.length} bab...` });
 
-    setIsUploading(true);
-    setUploadProgress({ percent: 0, label: `Menyiapkan ${stagedChapters.length} bab...` });
+          const CHUNK_SIZE = 50;
+          const total = stagedChapters.length;
+          let processed = 0;
 
-    const CHUNK_SIZE = 50;
-    const total = stagedChapters.length;
-    let processed = 0;
+          // Must sort chapters correctly before saving
+          const sortedChapters = [...stagedChapters].sort((a, b) => a.chapter_number - b.chapter_number);
 
-    // Must sort chapters correctly before saving
-    const sortedChapters = [...stagedChapters].sort((a, b) => a.chapter_number - b.chapter_number);
+          try {
+            for (let i = 0; i < total; i += CHUNK_SIZE) {
+              const chunk = sortedChapters.slice(i, i + CHUNK_SIZE);
+              setUploadProgress({ percent: Math.round((processed / total) * 100), label: `Mengirim bab ${i + 1} - ${Math.min(i + CHUNK_SIZE, total)} dari ${total}...` });
 
-    try {
-      for (let i = 0; i < total; i += CHUNK_SIZE) {
-        const chunk = sortedChapters.slice(i, i + CHUNK_SIZE);
-        setUploadProgress({ percent: Math.round((processed / total) * 100), label: `Mengirim bab ${i + 1} - ${Math.min(i + CHUNK_SIZE, total)} dari ${total}...` });
+              const response = await fetch('/api/admin/chapters/batch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ novel_id: novel.id, chapters: chunk })
+              });
 
-        const response = await fetch('/api/admin/chapters/batch', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ novel_id: novel.id, chapters: chunk })
-        });
+              const result = (await response.json()) as { error?: string };
+              if (!response.ok) throw new Error(result.error || 'Terjadi kesalahan saat mengunggah batch.');
 
-        const result = (await response.json()) as { error?: string };
-        if (!response.ok) throw new Error(result.error || 'Terjadi kesalahan saat mengunggah batch.');
+              processed += chunk.length;
+              setUploadProgress({ percent: Math.round((processed / total) * 100), label: `Mengirim bab...` });
+            }
 
-        processed += chunk.length;
-        setUploadProgress({ percent: Math.round((processed / total) * 100), label: `Mengirim bab...` });
+            setUploadProgress({ percent: 100, label: 'Berhasil! Mengalihkan ke halaman daftar bab...' });
+            setTimeout(() => {
+              window.location.href = backUrl;
+            }, 800);
+          } catch (err: any) {
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Gagal mengimpor batch: ' + err.message, type: 'error' } }));
+            setIsUploading(false);
+          }
+        }
       }
-
-      setUploadProgress({ percent: 100, label: 'Berhasil! Mengalihkan ke halaman daftar bab...' });
-      setTimeout(() => {
-        window.location.href = backUrl;
-      }, 800);
-    } catch (err: any) {
-      alert('Gagal mengimpor batch: ' + err.message);
-      setIsUploading(false);
-    }
+    }));
   };
 
   const sortedStagedChapters = [...stagedChapters].sort((a, b) => a.chapter_number - b.chapter_number);
@@ -477,7 +483,7 @@ export default function BatchChapterManager({
                     Urutkan Nomor
                   </button>
                 </div>
-                <button type="button" onClick={() => { if(window.confirm('Kosongkan semua bab dari daftar impor?')) setStagedChapters([]) }} className="p-1 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded transition ml-1">
+                <button type="button" onClick={() => { window.dispatchEvent(new CustomEvent('show-confirm', { detail: { title: 'Kosongkan Daftar', message: 'Kosongkan semua bab dari daftar impor?', onConfirm: () => setStagedChapters([]) } })); }} className="p-1 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded transition ml-1">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>

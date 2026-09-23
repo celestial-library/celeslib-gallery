@@ -456,7 +456,7 @@ const tagsString = tagsList.join(', ');
 
       window.location.href = '/admin/novels';
     } catch (err: any) {
-      alert('Error: ' + err.message);
+      window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Error: ' + err.message, type: 'error' } }));
       confirmDeleteNovelBtn.disabled = false;
       if (confirmDeleteNovelBtnText) confirmDeleteNovelBtnText.textContent = 'Hapus Novel';
     }

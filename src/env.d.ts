@@ -3,6 +3,7 @@
 
 interface Window {
   _celeslibScrollHandler?: (e: Event) => void;
+  Clerk?: any;
 }
 
 interface Env {

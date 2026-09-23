@@ -1,0 +1,238 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout title="Celeslib Premium" description="Tingkatkan Pengalaman Membaca Anda ke level berikutnya. Bebas iklan, highlighter warna-warni, dan support prioritas.">
+  <style>
+    .aurora-gradient {
+      background: radial-gradient(circle at 90% 20%, rgba(187, 247, 208, 0.55) 0%, rgba(254, 240, 138, 0.5) 25%, rgba(244, 114, 182, 0.35) 50%, rgba(192, 132, 252, 0.35) 75%, transparent 100%);
+      background-size: 150% 150%;
+      animation: auroraShift 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraShift {
+      0% {
+        background-position: 80% 15%;
+        opacity: 0.75;
+      }
+      50% {
+        background-position: 95% 35%;
+        opacity: 0.95;
+      }
+      100% {
+        background-position: 70% 25%;
+        opacity: 0.8;
+      }
+    }
+
+    /* Entrance Keyframes */
+    @keyframes heroFadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes cardFadeSlide {
+      0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-hero-1 {
+      animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+    .animate-hero-2 {
+      animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+    }
+    .animate-hero-3 {
+      animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
+    }
+
+    .animate-card-1 {
+      animation: cardFadeSlide 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+    }
+    .animate-card-2 {
+      animation: cardFadeSlide 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+    }
+    .animate-card-3 {
+      animation: cardFadeSlide 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+    }
+
+    .ripple-surface {
+      position: relative;
+      overflow: hidden;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-hero-1, .animate-hero-2, .animate-hero-3,
+      .animate-card-1, .animate-card-2, .animate-card-3,
+      .aurora-gradient {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+
+  <main class="flex-grow w-full max-w-7xl mx-auto px-6 lg:px-12 py-12 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center min-h-[80vh]">
+    <!-- Left Hero Column -->
+    <div class="lg:col-span-6 xl:col-span-5 flex flex-col justify-center max-w-xl">
+      <p class="animate-hero-1 text-slate-600 dark:text-slate-400 text-sm md:text-base leading-relaxed font-normal mb-8 max-w-xs sm:max-w-sm">
+        Tingkatkan <strong class="font-semibold text-slate-900 dark:text-white">Pengalaman Membaca</strong> Anda ke level berikutnya.<br class="hidden sm:inline"/>
+        Hanya Rp 30.000 / Bulan
+      </p>
+      
+      <h1 class="animate-hero-2 text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.04] mb-12 select-none">
+        Celesl<span class="inline-block relative">ı<span class="absolute -top-3 left-[1px] text-lg font-bold text-slate-900 dark:text-white hover:scale-125 transition-transform cursor-pointer" title="Premium">✦</span></span>b<br/>
+        Premium.
+      </h1>
+
+      <div class="animate-hero-3 flex items-center gap-4">
+        <button id="btnBuyPremium" class="ripple-surface px-9 py-3.5 bg-[#18181A] dark:bg-white hover:bg-black dark:hover:bg-slate-200 text-white dark:text-black text-xs md:text-sm font-bold tracking-wider uppercase rounded-md transition-all duration-200 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white">
+          Langganan Sekarang
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Hero Column -->
+    <div class="lg:col-span-6 xl:col-span-7 relative flex flex-col items-center lg:items-end justify-center pt-4 lg:pt-0">
+      <div class="relative w-full max-w-[420px] sm:max-w-[440px] flex flex-col gap-4">
+        
+        <!-- Card 1: Bebas Iklan -->
+        <div class="animate-card-1 relative w-full bg-white dark:bg-zinc-900 rounded-2xl p-6 shadow-xl border border-black/[0.04] dark:border-white/10 overflow-hidden z-10 transition-all duration-300 hover:-translate-y-1 hover:scale-[1.01]">
+          <div aria-hidden="true" class="absolute inset-0 aurora-gradient pointer-events-none opacity-80 transition-opacity duration-500"></div>
+          <div class="relative flex items-center justify-between select-none">
+            <div class="flex items-center gap-3.5">
+              <div class="w-9 h-9 rounded-full bg-slate-50 dark:bg-zinc-800 border border-slate-100 dark:border-zinc-700 flex items-center justify-center text-black dark:text-white">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 4.5l6.5 13h-13L12 6.5z"/></svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 dark:text-white text-base leading-tight">Bebas Iklan</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Nikmati katalog tanpa jeda iklan atau popup.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Highlighter -->
+        <div class="animate-card-2 relative w-full bg-gradient-to-br from-[#6D52F8] to-[#6042F6] rounded-2xl p-6 shadow-2xl text-white z-20 transition-all duration-300 hover:-translate-y-1 hover:scale-[1.01] ring-2 ring-transparent">
+          <div class="flex items-center justify-between select-none">
+            <div class="flex items-center gap-3.5">
+              <div class="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center font-bold text-lg text-white">
+                H
+              </div>
+              <div>
+                <h3 class="font-bold text-white text-base leading-tight">Highlighter Warna Warni</h3>
+                <p class="text-xs text-white/70 font-normal mt-0.5">Tandai quote favorit eksklusif dengan warna.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Prioritas -->
+        <div class="animate-card-3 relative w-full bg-[#18181A] dark:bg-zinc-950 rounded-2xl p-6 shadow-2xl text-white z-0 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:scale-[1.01] ring-2 ring-transparent">
+          <div class="flex items-center justify-between select-none">
+            <div class="flex items-center gap-3.5">
+              <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-white text-base leading-tight">Support Prioritas</h3>
+                <p class="text-xs text-white/50 font-normal mt-0.5">Dukung langsung penerjemah webnovel.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function initPremiumCheckout() {
+      // Ripple effect
+      const joinBtn = document.getElementById('btnBuyPremium') as HTMLButtonElement;
+      if (joinBtn) {
+        joinBtn.addEventListener('click', async function(e) {
+          // Visual Ripple
+          const rect = this.getBoundingClientRect();
+          const ripple = document.createElement('span');
+          const size = Math.max(rect.width, rect.height);
+          const x = e.clientX - rect.left - size / 2;
+          const y = e.clientY - rect.top - size / 2;
+
+          ripple.className = 'ripple-wave';
+          ripple.style.width = ripple.style.height = `${size}px`;
+          ripple.style.left = `${x}px`;
+          ripple.style.top = `${y}px`;
+          this.appendChild(ripple);
+
+          setTimeout(() => ripple.remove(), 600);
+
+          // Payment Logic
+          const originalText = joinBtn.innerText;
+          joinBtn.innerText = 'Memproses...';
+          joinBtn.disabled = true;
+
+          try {
+            const res = await fetch('/api/bayar/create-invoice', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ type: 'premium', amount: 30000 })
+            });
+
+            if (res.status === 401) {
+              window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Anda harus login terlebih dahulu.', type: 'error' } }));
+              joinBtn.innerText = originalText;
+              joinBtn.disabled = false;
+              // Open login modal globally or redirect
+              const authBtn = document.getElementById('btn-login-header');
+              if(authBtn) authBtn.click();
+              return;
+            }
+
+            const data = await res.json();
+            if (data.payment_url) {
+              window.location.href = data.payment_url;
+            } else {
+              window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Gagal memproses pembayaran: ' + (data.error || 'Unknown error'), type: 'error' } }));
+              joinBtn.innerText = originalText;
+              joinBtn.disabled = false;
+            }
+          } catch (err) {
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Kesalahan jaringan saat memproses pembayaran.', type: 'error' } }));
+            joinBtn.innerText = originalText;
+            joinBtn.disabled = false;
+          }
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initPremiumCheckout);
+    document.addEventListener('astro:page-load', initPremiumCheckout);
+  </script>
+</MainLayout>

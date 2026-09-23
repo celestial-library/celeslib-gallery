@@ -334,7 +334,7 @@ const allChapters = chapters || [];
         </form>
 
         <!-- Reset/Disable Volumes Form -->
-        <form method="POST" class="border-t border-gray-100 dark:border-zinc-800 pt-4" onsubmit="return confirm('Apakah Anda yakin ingin mereset/menonaktifkan semua pengelompokan Volume pada novel ini?')">
+        <form method="POST" class="border-t border-gray-100 dark:border-zinc-800 pt-4" id="resetVolumeForm">
           <input type="hidden" name="action" value="reset_volume" />
           <button type="submit" class="w-full bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20 rounded-md py-2 text-sm font-bold transition">Nonaktifkan / Reset Semua Volume</button>
         </form>
@@ -365,6 +365,20 @@ const allChapters = chapters || [];
       const deleteModalDesc = document.getElementById('deleteChapterModalDesc');
 
       let chaptersToDelete = [];
+
+      const resetVolumeForm = document.getElementById('resetVolumeForm');
+      if (resetVolumeForm) {
+        resetVolumeForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          window.dispatchEvent(new CustomEvent('show-confirm', {
+            detail: {
+              title: "Reset Volume",
+              message: "Apakah Anda yakin ingin mereset/menonaktifkan semua pengelompokan Volume pada novel ini?",
+              onConfirm: () => resetVolumeForm.submit()
+            }
+          }));
+        });
+      }
 
       // Local Search
       if (searchInput) {

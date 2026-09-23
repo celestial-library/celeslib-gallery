@@ -3,7 +3,6 @@ import { Show, UserButton } from "@clerk/astro/components";
 import MorphIcon from "morphicons/astro";
 import { Search, X, User } from "lucide";
 import UserProfileMenu from "../navbar/UserProfileMenu.astro";
-import LoginModal from "../auth/LoginModal.astro";
 
 interface Props {
   user: any;
@@ -158,4 +157,3 @@ const { user, userRole, isSearchPage } = Astro.props;
   </div>
 </nav>
 
-<LoginModal />

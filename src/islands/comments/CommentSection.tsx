@@ -31,12 +31,8 @@ export default function CommentSection({
       .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
 
   const handleLogin = () => {
-    // @ts-ignore
-    if (typeof window !== 'undefined' && window.Clerk) {
-      // @ts-ignore
-      window.Clerk.openSignIn();
-    } else {
-      window.location.href = '/';
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('open-login-modal'));
     }
   };
 
@@ -123,8 +119,15 @@ export default function CommentSection({
   };
 
   const handleDelete = async (commentId: string) => {
-    if (!confirm('Hapus komentar ini?')) return;
-    await postAction({ action: 'delete_comment', comment_id: commentId });
+    window.dispatchEvent(new CustomEvent('show-confirm', {
+      detail: {
+        title: "Hapus Komentar",
+        message: "Apakah Anda yakin ingin menghapus komentar ini?",
+        onConfirm: async () => {
+          await postAction({ action: 'delete_comment', comment_id: commentId });
+        }
+      }
+    }));
   };
 
   const handleToggleLike = async (commentId: string, isCurrentlyLiked: boolean) => {

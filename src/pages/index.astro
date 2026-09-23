@@ -37,7 +37,7 @@ const [ { data: allNovels, error }, { data: popularNovelsData } ] = await Promis
   supabase
     .from('novels')
     .select(`
-      id, title, slug, cover_url, banner_url, status, description, updated_at, views, chapter_count, latest_chapter_number, author_id, author_name_override,
+      id, title, slug, cover_url, banner_url, status, description, updated_at, views, vote_count, chapter_count, latest_chapter_number, author_id, author_name_override,
       novel_tags(tags(name, slug))
     `)
     .neq('status', 'pending')
@@ -47,13 +47,13 @@ const [ { data: allNovels, error }, { data: popularNovelsData } ] = await Promis
   supabase
     .from('novels')
     .select(`
-      id, title, slug, cover_url, banner_url, status, description, updated_at, views, chapter_count, latest_chapter_number, author_id, author_name_override,
+      id, title, slug, cover_url, banner_url, status, description, updated_at, views, vote_count, chapter_count, latest_chapter_number, author_id, author_name_override,
       novel_tags(tags(name, slug))
     `)
     .neq('status', 'pending')
     .neq('status', 'rejected')
-    .order('views', { ascending: false })
-    .limit(10)
+    .order('vote_count', { ascending: false })
+    .limit(18)
 ]);
 
 const novels = (allNovels || []) as Novel[];

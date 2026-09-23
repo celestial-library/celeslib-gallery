@@ -1,30 +1,7 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../../../lib/supabase';
 
-async function syncNovelStats(novelId: string) {
-  try {
-    const { data: chapters } = await supabaseAdmin
-      .from('chapters')
-      .select('chapter_number')
-      .eq('novel_id', novelId)
-      .eq('status', 'published')
-      .order('chapter_number', { ascending: false });
-
-    const count = chapters?.length || 0;
-    const latestNumber = chapters?.[0]?.chapter_number || 0;
-
-    await supabaseAdmin
-      .from('novels')
-      .update({
-        chapter_count: count,
-        latest_chapter_number: latestNumber,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', novelId);
-  } catch (err: unknown) {
-    console.error('Failed to sync novel stats after chapter deletion:', err);
-  }
-}
+import { syncNovelStats } from '../../../../lib/db/novels';
 
 async function handleDelete({ request, locals }: { request: Request; locals: App.Locals }) {
   const auth = locals.auth();

@@ -257,8 +257,8 @@ const allNovels = novels || [];
             window.location.reload();
           }
           closeModal();
-        } catch (err) {
-          alert('Error: ' + err.message);
+        } catch (err: any) {
+          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Error: ' + err.message, type: 'error' } }));
         } finally {
           confirmDeleteBtn.disabled = false;
           if (confirmDeleteBtnText) confirmDeleteBtnText.textContent = 'Hapus Novel';

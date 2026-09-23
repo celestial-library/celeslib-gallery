@@ -44,3 +44,4 @@ public/uploads/*/*
 
 # AI Agents
 .agents/plan/
+.agents/archive/

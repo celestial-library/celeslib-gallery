@@ -1,0 +1,87 @@
+---
+---
+
+<div id="global-confirm-modal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="confirmModalBackdrop"></div>
+  <div class="relative bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4 transform scale-95 transition-transform duration-300 border border-zinc-200 dark:border-zinc-800" id="confirmModalContent">
+    <div class="flex items-center gap-4 mb-4">
+      <div class="flex items-center justify-center w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-500 shrink-0">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-lg font-black text-zinc-900 dark:text-white" id="confirmModalTitle">Konfirmasi</h3>
+    </div>
+    
+    <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-6" id="confirmModalMessage">
+      Apakah Anda yakin ingin melanjutkan tindakan ini?
+    </p>
+    
+    <div class="flex items-center justify-end gap-3">
+      <button id="btnConfirmCancel" class="px-4 py-2 text-sm font-bold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors">
+        Batal
+      </button>
+      <button id="btnConfirmProceed" class="px-4 py-2 text-sm font-bold bg-red-600 hover:bg-red-700 text-white rounded-lg shadow-sm transition-colors">
+        Yakin
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let confirmCallback: (() => void) | null = null;
+  let cancelCallback: (() => void) | null = null;
+
+  function initConfirmModal() {
+    const modal = document.getElementById('global-confirm-modal');
+    const backdrop = document.getElementById('confirmModalBackdrop');
+    const content = document.getElementById('confirmModalContent');
+    const messageEl = document.getElementById('confirmModalMessage');
+    const titleEl = document.getElementById('confirmModalTitle');
+    const btnCancel = document.getElementById('btnConfirmCancel');
+    const btnProceed = document.getElementById('btnConfirmProceed');
+
+    if (!modal) return;
+
+    const closeModal = () => {
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      if(content) content.classList.add('scale-95');
+    };
+
+    const handleProceed = () => {
+      closeModal();
+      if (confirmCallback) {
+        confirmCallback();
+        confirmCallback = null;
+        cancelCallback = null;
+      }
+    };
+
+    const handleCancel = () => {
+      closeModal();
+      if (cancelCallback) {
+        cancelCallback();
+      }
+      confirmCallback = null;
+      cancelCallback = null;
+    };
+
+    if(btnCancel) btnCancel.addEventListener('click', handleCancel);
+    if(backdrop) backdrop.addEventListener('click', handleCancel);
+    if(btnProceed) btnProceed.addEventListener('click', handleProceed);
+
+    window.addEventListener('show-confirm', ((e: CustomEvent) => {
+      const { message, onConfirm, onCancel, title = "Konfirmasi" } = e.detail;
+      
+      if (messageEl) messageEl.textContent = message;
+      if (titleEl) titleEl.textContent = title;
+      
+      confirmCallback = onConfirm;
+      cancelCallback = onCancel;
+
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      if(content) content.classList.remove('scale-95');
+    }) as EventListener);
+  }
+
+  document.addEventListener('DOMContentLoaded', initConfirmModal);
+  document.addEventListener('astro:page-load', initConfirmModal);
+</script>

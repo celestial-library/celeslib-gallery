@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import AdminSidebar from '../components/admin/AdminSidebar.astro';
 import CommandPalette from '../components/admin/CommandPalette.tsx';
+import Toast from '../components/ui/Toast.astro';
+import ConfirmModal from '../components/ui/ConfirmModal.astro';
 
 interface Props {
   title: string;
@@ -205,5 +207,7 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
       // Initialize active buttons on load
       document.addEventListener('DOMContentLoaded', highlightActiveAdminButtons);
     </script>
+    <Toast />
+    <ConfirmModal />
   </body>
 </html>

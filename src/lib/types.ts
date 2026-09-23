@@ -47,6 +47,7 @@ export interface Novel {
   }[];
   tags?: string[] | null;
   views: number;
+  vote_count?: number;
   author_id: string;
   author_name_override: string | null;
   chapter_count: number;

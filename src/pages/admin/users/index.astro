@@ -203,13 +203,19 @@ const allUsersList = (allUsersData || []) as unknown as Profile[];
       document.getElementById('formNewRole').value = role;
       document.getElementById('actionForm').submit();
     } else if (role) {
-      alert('Role tidak valid atau tidak ada perubahan.');
+      window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Role tidak valid atau tidak ada perubahan.', type: 'error' } }));
     }
   };
   window.deleteUser = function(userId) {
-    if(confirm('Aksi ini akan menghapus user dari Supabase (Tidak memengaruhi auth Clerk). Lanjutkan?')) {
-      alert('Fitur hapus user belum diimplementasikan di sisi server. Silakan buat endpoint penghapusan terlebih dahulu.');
-    }
+    window.dispatchEvent(new CustomEvent('show-confirm', {
+      detail: {
+        title: "Konfirmasi Hapus",
+        message: "Aksi ini akan menghapus user dari Supabase (Tidak memengaruhi auth Clerk). Lanjutkan?",
+        onConfirm: () => {
+          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Fitur hapus user belum diimplementasikan di sisi server. Silakan buat endpoint penghapusan terlebih dahulu.', type: 'error' } }));
+        }
+      }
+    }));
   };
 </script>
 
