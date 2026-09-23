@@ -31,6 +31,24 @@ const canonicalUrl = canonical || Astro.url.href;
 const siteName = "Celeslib";
 
 const auth = Astro.locals.auth();
+if (auth?.userId) {
+  const { data: profile } = await supabaseAdmin.from('profiles').select('id').eq('id', auth.userId).single();
+  if (!profile) {
+    try {
+      const clerkUser = await Astro.locals.currentUser();
+      if (clerkUser) {
+        await supabaseAdmin.from('profiles').insert({
+          id: clerkUser.id,
+          username: clerkUser.username || clerkUser.firstName || 'Reader',
+          avatar_url: clerkUser.imageUrl,
+          updated_at: new Date()
+        });
+      }
+    } catch (err) {
+      console.warn('Failed to sync missing user profile:', err);
+    }
+  }
+}
 const isReadPage = Astro.url.pathname.startsWith('/read/');
 const isSeriesPage = Astro.url.pathname.startsWith('/series/');
 const useBottomSheet = isReadPage;

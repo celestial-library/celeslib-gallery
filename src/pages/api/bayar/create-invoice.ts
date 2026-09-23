@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../../lib/supabase';
+// @ts-ignore
+import { env } from 'cloudflare:workers';
 
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
@@ -15,7 +17,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Minimum amount is Rp 5.000' }), { status: 400 });
     }
 
-    const apiKey = import.meta.env.BAYAR_API_KEY;
+    const apiKey = (typeof env !== 'undefined' && (env as Record<string, string>)?.['BAYAR_API_KEY']) || import.meta.env.BAYAR_API_KEY;
     if (!apiKey) {
       console.warn("BAYAR_API_KEY not set. Returning mock URL.");
       // Create a mock transaction

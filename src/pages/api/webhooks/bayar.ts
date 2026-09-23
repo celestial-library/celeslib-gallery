@@ -1,12 +1,14 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../../lib/supabase';
 import crypto from 'crypto';
+// @ts-ignore
+import { env } from 'cloudflare:workers';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
     const signature = request.headers.get('x-webhook-signature') || '';
     const timestamp = request.headers.get('x-webhook-timestamp') || '';
-    const secret = import.meta.env.BAYAR_WEBHOOK_SECRET;
+    const secret = (typeof env !== 'undefined' && (env as Record<string, string>)?.['BAYAR_WEBHOOK_SECRET']) || import.meta.env.BAYAR_WEBHOOK_SECRET;
 
     const bodyText = await request.text();
     const payload = JSON.parse(bodyText);
