@@ -202,7 +202,7 @@ const seriesComments = (commentsResult.data || []) as Comment[];
             </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
               {recommendations.map((rec, index) => (
-                <a href={`/series/${rec.slug}`} class={`group relative rounded-lg overflow-hidden aspect-3/4.2 bg-zinc-900 transition-all shadow-md hover:-translate-y-1 ${index >= 2 ? 'hidden md:block' : ''}`}>
+                <a href={`/series/${rec.slug}`} class={`group relative rounded-lg overflow-hidden aspect-[3/4.2] bg-zinc-900 transition-all shadow-md hover:-translate-y-1 ${index >= 2 ? 'hidden md:block' : ''}`}>
                   {rec.cover_url ? (
                     <img src={rec.cover_url} alt={rec.title} class="w-full h-full object-cover" loading="lazy" />
                   ) : (

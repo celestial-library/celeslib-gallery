@@ -4,30 +4,35 @@ import { supabaseAdmin } from '../../../lib/supabase';
 export const GET: APIRoute = async ({ request, locals }) => {
   try {
     const { userId } = locals.auth();
-    if (!userId) {
-      return new Response(JSON.stringify({ hasVoted: false }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
+    const ipAddress = request.headers.get('x-forwarded-for') || request.headers.get('cf-connecting-ip') || 'unknown';
 
     const url = new URL(request.url);
     const chapter_id = url.searchParams.get('chapter_id');
+    const novel_id = url.searchParams.get('novel_id');
 
-    if (!chapter_id) {
-      return new Response(JSON.stringify({ error: 'chapter_id is required' }), {
+    if (!chapter_id && !novel_id) {
+      return new Response(JSON.stringify({ error: 'chapter_id or novel_id is required' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    const { data: vote } = await supabaseAdmin
+    const identifierCol = userId ? 'user_id' : 'ip_address';
+    const identifierVal = userId || ipAddress;
+
+    let query = supabaseAdmin
       .from('novel_votes')
       .select('id')
-      .eq('user_id', userId)
-      .eq('chapter_id', chapter_id)
-      .limit(1)
-      .maybeSingle();
+      .eq(identifierCol, identifierVal)
+      .limit(1);
+      
+    if (chapter_id) {
+      query = query.eq('chapter_id', chapter_id);
+    } else if (novel_id) {
+      query = query.eq('novel_id', novel_id).is('chapter_id', null);
+    }
+
+    const { data: vote } = await query.maybeSingle();
 
     return new Response(JSON.stringify({ hasVoted: !!vote }), {
       status: 200,

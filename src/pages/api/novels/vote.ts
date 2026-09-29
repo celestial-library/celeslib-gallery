@@ -4,26 +4,29 @@ import { supabaseAdmin } from '../../../lib/supabase';
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
     const { userId } = locals.auth();
-    if (!userId) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
+    const ipAddress = request.headers.get('x-forwarded-for') || request.headers.get('cf-connecting-ip') || 'unknown';
 
-    const { novel_id, chapter_id } = await request.json() as any;
-    if (!novel_id || !chapter_id) {
-      return new Response(JSON.stringify({ error: 'novel_id and chapter_id are required' }), {
+    const body = await request.json() as any;
+    const novel_id = body.novel_id;
+    const chapter_id = body.chapter_id || null;
+
+    if (!novel_id) {
+      return new Response(JSON.stringify({ error: 'novel_id is required' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
+    const identifierCol = userId ? 'user_id' : 'ip_address';
+    const identifierVal = userId || ipAddress;
+
     // 1. Cek Lockout (Spam block)
     const { data: lockData } = await supabaseAdmin
       .from('vote_locks')
       .select('locked_until')
-      .eq('user_id', userId)
+      .eq(identifierCol, identifierVal)
+      .order('locked_until', { ascending: false })
+      .limit(1)
       .maybeSingle();
 
     if (lockData) {
@@ -38,22 +41,28 @@ export const POST: APIRoute = async ({ request, locals }) => {
       }
     }
 
-    // 2. Cek apakah sudah vote di CHAPTER ini
-    const { data: existingVote } = await supabaseAdmin
+    // 2. Cek apakah sudah vote
+    let query = supabaseAdmin
       .from('novel_votes')
       .select('id')
-      .eq('user_id', userId)
-      .eq('chapter_id', chapter_id)
-      .limit(1)
-      .maybeSingle();
+      .eq(identifierCol, identifierVal)
+      .eq('novel_id', novel_id);
+      
+    if (chapter_id) {
+      query = query.eq('chapter_id', chapter_id);
+    } else {
+      query = query.is('chapter_id', null);
+    }
+
+    const { data: existingVote } = await query.limit(1).maybeSingle();
 
     if (existingVote) {
       // LOGIKA UNVOTE
       await supabaseAdmin.from('novel_votes').delete().eq('id', existingVote.id);
       await supabaseAdmin.rpc('decrement_novel_vote', { target_novel_id: novel_id });
-      await supabaseAdmin.from('vote_logs').insert([{ user_id: userId, novel_id, chapter_id, action: 'unvoted' }]);
+      await supabaseAdmin.from('vote_logs').insert([{ user_id: userId || null, ip_address: ipAddress, novel_id, chapter_id, action: 'unvoted' }]);
 
-      await checkSpamAndLock(userId);
+      await checkSpamAndLock(identifierCol, identifierVal);
 
       return new Response(JSON.stringify({ success: true, action: 'unvoted' }), {
         status: 200,
@@ -61,11 +70,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
       });
     } else {
       // LOGIKA VOTE
-      // Cek apakah ada vote di chapter APAPUN dalam 1 menit terakhir
+      // Cek apakah ada vote di mana saja dalam 1 menit terakhir untuk identifier ini
       const { data: lastVote } = await supabaseAdmin
         .from('novel_votes')
         .select('created_at')
-        .eq('user_id', userId)
+        .eq(identifierCol, identifierVal)
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -74,7 +83,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         const lastVoteTime = new Date(lastVote.created_at).getTime();
         const diffInMinutes = (Date.now() - lastVoteTime) / 60000;
         if (diffInMinutes < 1) {
-          return new Response(JSON.stringify({ error: 'Terlalu cepat. Harap tunggu 1 menit sebelum voting di chapter lain.' }), {
+          return new Response(JSON.stringify({ error: 'Terlalu cepat. Harap tunggu 1 menit sebelum voting.' }), {
             status: 429,
             headers: { 'Content-Type': 'application/json' },
           });
@@ -82,11 +91,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
       }
 
       // Insert vote
-      await supabaseAdmin.from('novel_votes').insert([{ user_id: userId, novel_id, chapter_id }]);
+      await supabaseAdmin.from('novel_votes').insert([{ user_id: userId || null, ip_address: ipAddress, novel_id, chapter_id }]);
       await supabaseAdmin.rpc('increment_novel_vote', { target_novel_id: novel_id });
-      await supabaseAdmin.from('vote_logs').insert([{ user_id: userId, novel_id, chapter_id, action: 'voted' }]);
+      await supabaseAdmin.from('vote_logs').insert([{ user_id: userId || null, ip_address: ipAddress, novel_id, chapter_id, action: 'voted' }]);
 
-      await checkSpamAndLock(userId);
+      await checkSpamAndLock(identifierCol, identifierVal);
 
       return new Response(JSON.stringify({ success: true, action: 'voted' }), {
         status: 200,
@@ -102,18 +111,17 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 };
 
-async function checkSpamAndLock(userId: string) {
-  // Cek apakah user melakukan >= 10 aksi dalam 1 menit terakhir
+async function checkSpamAndLock(identifierCol: string, identifierVal: string) {
   const oneMinuteAgo = new Date(Date.now() - 60000).toISOString();
   const { count } = await supabaseAdmin
     .from('vote_logs')
     .select('*', { count: 'exact', head: true })
-    .eq('user_id', userId)
+    .eq(identifierCol, identifierVal)
     .gte('created_at', oneMinuteAgo);
 
   if (count && count >= 10) {
-    // Kunci selama 5 menit
     const lockedUntil = new Date(Date.now() + 5 * 60000).toISOString();
-    await supabaseAdmin.from('vote_locks').upsert({ user_id: userId, locked_until: lockedUntil });
+    // Using insert, we might get duplicate locks for the same user, but we'll order by locked_until DESC when selecting.
+    await supabaseAdmin.from('vote_locks').insert([{ [identifierCol]: identifierVal, locked_until: lockedUntil }]);
   }
 }

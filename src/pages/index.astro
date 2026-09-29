@@ -33,31 +33,84 @@ if (userId) {
 // ──────────────────────────────────────────
 // 2. FETCH ALL NOVELS (Optimized: No N+1 join)
 // ──────────────────────────────────────────
-const [ { data: allNovels, error }, { data: popularNovelsData } ] = await Promise.all([
-  supabase
+const popPeriod = Astro.url.searchParams.get('popular') || 'all';
+const page = parseInt(Astro.url.searchParams.get('page') || '1');
+const updateLimit = 24;
+const from = (page - 1) * updateLimit;
+const to = from + updateLimit - 1;
+
+const commonSelect = `
+  id, title, slug, cover_url, banner_url, status, description, updated_at, views, vote_count, chapter_count, latest_chapter_number, author_id, author_name_override,
+  novel_tags(tags(name, slug))
+`;
+
+const allNovelsPromise = supabase
+  .from('novels')
+  .select(commonSelect)
+  .neq('status', 'pending')
+  .neq('status', 'rejected')
+  .order('updated_at', { ascending: false })
+  .limit(30);
+
+const updateNovelsPromise = supabase
+  .from('novels')
+  .select(commonSelect, { count: 'exact' })
+  .neq('status', 'pending')
+  .neq('status', 'rejected')
+  .order('updated_at', { ascending: false })
+  .range(from, to);
+
+let popularNovelsPromise;
+if (popPeriod === 'weekly' || popPeriod === 'monthly') {
+  const days = popPeriod === 'weekly' ? 7 : 30;
+  const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+  popularNovelsPromise = supabaseAdmin
+    .from('novel_votes')
+    .select('novel_id')
+    .gte('created_at', cutoff)
+    .then(async (res) => {
+      if (res.error || !res.data || res.data.length === 0) return { data: [] };
+      const counts: Record<string, number> = {};
+      res.data.forEach((v: any) => counts[v.novel_id] = (counts[v.novel_id] || 0) + 1);
+      const topNovelIds = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 18)
+        .map(x => x[0]);
+      
+      const popData = await supabase
+        .from('novels')
+        .select(commonSelect)
+        .in('id', topNovelIds);
+        
+      if (popData.data) {
+        popData.data.sort((a, b) => topNovelIds.indexOf(a.id) - topNovelIds.indexOf(b.id));
+      }
+      return popData;
+    });
+} else {
+  popularNovelsPromise = supabase
     .from('novels')
-    .select(`
-      id, title, slug, cover_url, banner_url, status, description, updated_at, views, vote_count, chapter_count, latest_chapter_number, author_id, author_name_override,
-      novel_tags(tags(name, slug))
-    `)
-    .neq('status', 'pending')
-    .neq('status', 'rejected')
-    .order('updated_at', { ascending: false })
-    .limit(30),
-  supabase
-    .from('novels')
-    .select(`
-      id, title, slug, cover_url, banner_url, status, description, updated_at, views, vote_count, chapter_count, latest_chapter_number, author_id, author_name_override,
-      novel_tags(tags(name, slug))
-    `)
+    .select(commonSelect)
     .neq('status', 'pending')
     .neq('status', 'rejected')
     .order('vote_count', { ascending: false })
-    .limit(18)
+    .limit(18);
+}
+
+const [ 
+  { data: allNovels, error: allNovelsError }, 
+  { data: updateNovelsData, error: updateError, count: totalUpdates },
+  { data: popularNovelsData }
+] = await Promise.all([
+  allNovelsPromise,
+  updateNovelsPromise,
+  popularNovelsPromise
 ]);
 
 const novels = (allNovels || []) as Novel[];
 const popularNovels = (popularNovelsData || []) as Novel[];
+const updateNovels = (updateNovelsData || []) as Novel[];
+const totalPages = Math.ceil((totalUpdates || 0) / updateLimit);
 
 // ──────────────────────────────────────────
 // 3. HELPERS
@@ -67,7 +120,6 @@ const popularNovels = (popularNovelsData || []) as Novel[];
 const heroNovels = novels.slice(0, 5);
 const recentlyUpdated = novels.slice(1, 4);
 const recommendedNovels = novels;
-const updateNovels = novels;
 
 ---
 
@@ -116,21 +168,6 @@ const updateNovels = novels;
       </section>
     );
   })()}
-  <!-- ═══════════════ RECOMMENDED (Bento Layout) ═══════════════ -->
-  {recommendedNovels.length > 0 && (
-    <section class="mb-10" id="recommended">
-      <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Recommended</h2>
-
-      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-x-2 gap-y-4 md:gap-x-3 md:gap-y-6">
-        {recommendedNovels.slice(0, 12).map((novel, index) => (
-          <div class={index >= 10 ? 'hidden lg:block' : index >= 8 ? 'hidden md:block' : index >= 6 ? 'hidden sm:block' : ''}>
-            <NovelCard novel={novel} variant="detailed" />
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
-
   <!-- ═══════════════ POPULAR (Tab + Grid) ═══════════════ -->
   {popularNovels.length > 0 && (
     <section class="mb-10" id="popular">
@@ -138,9 +175,9 @@ const updateNovels = novels;
 
       <!-- Tabs -->
       <div class="flex gap-1.5 flex-wrap mb-4" id="pop-tabs">
-        <button class="text-xs text-white font-medium px-3.5 py-1.5 rounded-sm bg-indigo-600 border border-indigo-600 cursor-pointer transition-all sh-tab-active" data-period="all">All</button>
-        <button class="text-xs text-zinc-600 dark:text-zinc-400 font-medium px-3.5 py-1.5 rounded-sm bg-transparent border border-black/10 dark:border-white/8 cursor-pointer transition-all hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5" data-period="weekly">Weekly</button>
-        <button class="text-xs text-zinc-600 dark:text-zinc-400 font-medium px-3.5 py-1.5 rounded-sm bg-transparent border border-black/10 dark:border-white/8 cursor-pointer transition-all hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5" data-period="monthly">Monthly</button>
+        <a href="?popular=all#popular" class={`text-xs font-medium px-3.5 py-1.5 rounded-sm cursor-pointer transition-all ${popPeriod === 'all' ? 'text-white bg-indigo-600 border border-indigo-600' : 'text-zinc-600 dark:text-zinc-400 bg-transparent border border-black/10 dark:border-white/8 hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5'}`}>All</a>
+        <a href="?popular=weekly#popular" class={`text-xs font-medium px-3.5 py-1.5 rounded-sm cursor-pointer transition-all ${popPeriod === 'weekly' ? 'text-white bg-indigo-600 border border-indigo-600' : 'text-zinc-600 dark:text-zinc-400 bg-transparent border border-black/10 dark:border-white/8 hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5'}`}>Weekly</a>
+        <a href="?popular=monthly#popular" class={`text-xs font-medium px-3.5 py-1.5 rounded-sm cursor-pointer transition-all ${popPeriod === 'monthly' ? 'text-white bg-indigo-600 border border-indigo-600' : 'text-zinc-600 dark:text-zinc-400 bg-transparent border border-black/10 dark:border-white/8 hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5'}`}>Monthly</a>
       </div>
 
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-x-2 gap-y-4 md:gap-x-3 md:gap-y-6">
@@ -153,18 +190,61 @@ const updateNovels = novels;
     </section>
   )}
 
+  <!-- ═══════════════ RECOMMENDED (Slider) ═══════════════ -->
+  {recommendedNovels.length > 0 && (
+    <section class="mb-10" id="recommended">
+      <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Recommended</h2>
+
+      <div class="flex items-start overflow-x-auto gap-2 md:gap-3 pb-4 scroll-smooth cursor-grab custom-scrollbar">
+        {recommendedNovels.slice(0, 20).map((novel) => (
+          <div class="shrink-0 w-[calc(33.33%-0.35rem)] sm:w-[calc(25%-0.5rem)] md:w-[calc(20%-0.6rem)] lg:w-[calc(16.666%-0.65rem)] snap-start">
+            <NovelCard novel={novel} variant="detailed" />
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
   <!-- ═══════════════ UPDATE (Grid Utama) ═══════════════ -->
   {updateNovels.length > 0 && (
     <section class="mb-10" id="update">
       <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Update</h2>
-      {error && <p class="text-red-500 text-sm mb-4">Gagal memuat data: {error.message}</p>}
+      {updateError && <p class="text-red-500 text-sm mb-4">Gagal memuat data: {updateError.message}</p>}
       <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-x-2 gap-y-4 md:gap-x-3 md:gap-y-6">
-        {updateNovels.slice(0, 24).map((novel, index) => (
+        {updateNovels.map((novel, index) => (
           <div class={index >= 20 ? 'md:hidden lg:block' : ''}>
             <NovelCard novel={novel} variant="detailed" />
           </div>
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <div class="mt-8 flex justify-center gap-2">
+          {page > 1 && (
+            <a href={`?page=${page - 1}${popPeriod !== 'all' ? '&popular=' + popPeriod : ''}#update`} class="px-3 py-1.5 rounded-sm bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-600 transition-colors flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </a>
+          )}
+          {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+            let p = page;
+            if (5 >= totalPages) p = i + 1;
+            else if (3 > page) p = i + 1;
+            else if (page > totalPages - 2) p = totalPages - 4 + i;
+            else p = page - 2 + i;
+            
+            if (1 > p || p > totalPages) return null;
+            
+            return (
+              <a href={`?page=${p}${popPeriod !== 'all' ? '&popular=' + popPeriod : ''}#update`} class={`px-3 py-1.5 rounded-sm transition-colors ${page === p ? 'bg-indigo-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-600'}`}>{p}</a>
+            );
+          })}
+          {page < totalPages && (
+            <a href={`?page=${page + 1}${popPeriod !== 'all' ? '&popular=' + popPeriod : ''}#update`} class="px-3 py-1.5 rounded-sm bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-600 transition-colors flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          )}
+        </div>
+      )}
     </section>
   )}
 
@@ -174,24 +254,89 @@ const updateNovels = novels;
 <script>
 
 
-  function initPopularTabs() {
-    const popTabs = document.querySelectorAll('#pop-tabs button');
-    popTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        popTabs.forEach((t) => {
-          t.classList.remove('bg-indigo-600', 'border-indigo-600', 'text-white');
-          t.classList.add('bg-transparent', 'border-black/10', 'dark:border-white/8', 'text-zinc-600', 'dark:text-zinc-400');
-        });
-        tab.classList.remove('bg-transparent', 'border-black/10', 'dark:border-white/8', 'text-zinc-600', 'dark:text-zinc-400');
-        tab.classList.add('bg-indigo-600', 'border-indigo-600', 'text-white');
-      });
+  function initDragScroll() {
+    const slider = document.querySelector('#recommended .overflow-x-auto') as HTMLElement;
+    if (!slider) return;
+
+    let isDown = false;
+    let startX: number;
+    let scrollLeft: number;
+
+    slider.addEventListener('mousedown', (e: MouseEvent) => {
+      isDown = true;
+      slider.classList.add('cursor-grabbing');
+      slider.classList.remove('cursor-grab', 'scroll-smooth');
+      startX = e.pageX - slider.offsetLeft;
+      scrollLeft = slider.scrollLeft;
+    });
+
+    slider.addEventListener('mouseleave', () => {
+      isDown = false;
+      slider.classList.remove('cursor-grabbing');
+      slider.classList.add('cursor-grab', 'scroll-smooth');
+    });
+
+    slider.addEventListener('mouseup', () => {
+      isDown = false;
+      slider.classList.remove('cursor-grabbing');
+      slider.classList.add('cursor-grab', 'scroll-smooth');
+    });
+
+    slider.addEventListener('mousemove', (e: MouseEvent) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - slider.offsetLeft;
+      const walk = (x - startX) * 1.5;
+      slider.scrollLeft = scrollLeft - walk;
     });
   }
 
+  function initUpdatePagination() {
+    const updateSection = document.getElementById('update');
+    if (!updateSection) return;
+    
+    updateSection.removeEventListener('click', handlePaginationClick);
+    updateSection.addEventListener('click', handlePaginationClick);
+  }
+
+  async function handlePaginationClick(e: Event) {
+    const target = (e.target as HTMLElement).closest('a');
+    if (!target) return;
+    
+    const href = target.getAttribute('href');
+    if (href && href.includes('?page=')) {
+      e.preventDefault();
+      
+      const grid = document.querySelector('#update .grid') as HTMLElement;
+      if (grid) grid.style.opacity = '0.5';
+      
+      try {
+        const url = new URL(target.href, window.location.origin);
+        const res = await fetch(url.toString());
+        const html = await res.text();
+        
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        
+        const newUpdateSection = doc.getElementById('update');
+        const currentUpdateSection = document.getElementById('update');
+        
+        if (newUpdateSection && currentUpdateSection) {
+          currentUpdateSection.innerHTML = newUpdateSection.innerHTML;
+        }
+      } catch (err) {
+        console.error('Pagination failed', err);
+        window.location.href = href;
+      }
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
-    initPopularTabs();
+    initDragScroll();
+    initUpdatePagination();
   });
   document.addEventListener('astro:after-swap', () => {
-    initPopularTabs();
+    initDragScroll();
+    initUpdatePagination();
   });
 </script>

@@ -188,7 +188,7 @@ if (sortBy === 'recently_updated') {
             <div class="flex gap-4 md:gap-5 group relative py-3 md:py-4 transition-colors border-b lg:border-transparent border-black/5 dark:border-white/5 last:border-transparent">
               <a href={continueLink} class="absolute inset-0 z-10" aria-label={`View ${novel.title}`}></a>
               
-              <div class="relative w-26.25 md:w-32.5 shrink-0 self-start aspect-3/4.2 rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
+              <div class="relative w-26.25 md:w-32.5 shrink-0 self-start aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
                 {novel.cover_url ? (
                   <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (

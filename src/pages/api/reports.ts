@@ -5,14 +5,8 @@ const DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/155200817231377614
 
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
-    // 1. Validasi Autentikasi (Strict Client Segregation)
     const { userId } = locals.auth();
-    if (!userId) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
+    const ipAddress = request.headers.get('x-forwarded-for') || request.headers.get('cf-connecting-ip') || 'unknown';
 
     // 2. Parsing Body
     const body = await request.json() as any;
@@ -25,13 +19,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
       );
     }
 
-    // 3. Insert ke Supabase menggunakan supabaseAdmin (Server-Side Bypassing RLS for robust inserting if needed, though user_id should be logged)
-    // Walaupun RLS biasanya memungkinkan user untuk insert, pemakaian supabaseAdmin di API memastikan proses stabil dan tervalidasi.
+    // 3. Insert ke Supabase menggunakan supabaseAdmin
     const { data: reportData, error: dbError } = await supabaseAdmin
       .from('reports')
       .insert([
         {
-          user_id: userId,
+          user_id: userId || null,
+          ip_address: ipAddress,
           target_id,
           category,
           subject,
@@ -65,8 +59,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
                 inline: true,
               },
               {
-                name: 'Pelapor (User ID)',
-                value: userId,
+                name: 'Pelapor (User ID / IP)',
+                value: userId || ipAddress,
                 inline: true,
               },
               {
@@ -96,7 +90,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
       if (!webhookResponse.ok) {
         console.warn('Discord Webhook gagal dikirim:', await webhookResponse.text());
-        // Kita tidak mereturn error 500 jika discord gagal, karena data sudah tersimpan di DB
       }
     } catch (discordError) {
       console.error('Discord Webhook Exception:', discordError);
