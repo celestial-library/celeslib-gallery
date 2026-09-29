@@ -75,12 +75,25 @@ const prevChapter = prevResult.data || null;
 const nextChapter = nextResult.data || null;
 
 let isPremium = false;
+let lastParagraphId = null;
+
 if (userId) {
   try {
     const { data: profile } = await supabaseAdmin.from('profiles').select('is_premium').eq('id', userId).single();
     isPremium = !!profile?.is_premium;
+
+    const { data: history } = await supabaseAdmin
+      .from('reading_history')
+      .select('last_paragraph_id')
+      .eq('user_id', userId)
+      .eq('novel_id', chapter.novels?.id || "")
+      .single();
+    
+    if (history?.last_paragraph_id) {
+      lastParagraphId = history.last_paragraph_id;
+    }
   } catch (e) {
-    console.error("Failed fetching premium status", e);
+    console.error("Failed fetching user specific info", e);
   }
 }
 
@@ -321,6 +334,7 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
     data-chapter-id={id}
     data-is-logged-in={userId ? "true" : "false"}
     data-is-premium={isPremium ? "true" : "false"}
+    data-last-paragraph-id={lastParagraphId || ""}
     class="max-w-3xl mx-auto reader-text-muted text-zinc-800 dark:text-zinc-300 px-5 md:px-0 transition-colors duration-300 leading-relaxed font-serif"
   >
     {
@@ -1003,6 +1017,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const chapterId = article.dataset.chapterId;
     const isLoggedIn = article.dataset.isLoggedIn === "true";
     const isPremium = article.dataset.isPremium === "true";
+    const lastPId = article.dataset.lastParagraphId;
+
+    if (lastPId) {
+      const targetP = document.getElementById(lastPId);
+      if (targetP) {
+        targetP.classList.add('bookmark-highlight', 'border-l-4', 'border-indigo-500', 'pl-4', 'bg-indigo-50/50', 'dark:bg-indigo-500/10', 'rounded-r-lg');
+      }
+    }
 
     if (window.location.hash) {
       const target = document.getElementById(window.location.hash.substring(1));
@@ -1134,6 +1156,17 @@ document.addEventListener("DOMContentLoaded", () => {
               body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId, last_paragraph_id: pId })
             });
             if (res.ok) {
+              // Hapus class highlight dari paragraf sebelumnya
+              document.querySelectorAll('.bookmark-highlight').forEach(el => {
+                el.classList.remove('bookmark-highlight', 'border-l-4', 'border-indigo-500', 'pl-4', 'bg-indigo-50/50', 'dark:bg-indigo-500/10', 'rounded-r-lg');
+              });
+              
+              // Tambah class highlight ke paragraf terpilih
+              const targetP = document.getElementById(pId);
+              if (targetP) {
+                targetP.classList.add('bookmark-highlight', 'border-l-4', 'border-indigo-500', 'pl-4', 'bg-indigo-50/50', 'dark:bg-indigo-500/10', 'rounded-r-lg');
+              }
+              
               window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Berhasil ditandai sebagai bacaan terakhir.', type: 'success' } }));
             } else {
               window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Gagal menandai progress.', type: 'error' } }));
