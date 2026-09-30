@@ -147,36 +147,43 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
     <CommandPalette client:only="react" />
 
     <script is:inline>
-      function initIcons() {
-        if (typeof lucide !== 'undefined') {
-          lucide.createIcons();
-        } else {
-          setTimeout(initIcons, 50); // Retry until the CDN script finishes downloading
-        }
-      }
-      
-      // Hook into all possible lifecycle events
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initIcons);
-      } else {
-        initIcons();
-      }
-      document.addEventListener('astro:page-load', initIcons);
-      document.addEventListener('astro:after-swap', initIcons);
+      // Hindari duplikasi event listener akibat ViewTransitions (astro:page-load) yang memicu eksekusi ulang
+      if (!window.__adminScriptsInitialized) {
+        window.__adminScriptsInitialized = true;
 
-      // Theme Modal Logic
-      function openAdminThemeModal() {
+        window.initAdminIcons = function() {
+          if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+          } else {
+            setTimeout(window.initAdminIcons, 50);
+          }
+        };
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', window.initAdminIcons);
+        } else {
+          window.initAdminIcons();
+        }
+        document.addEventListener('astro:page-load', window.initAdminIcons);
+        document.addEventListener('astro:after-swap', window.initAdminIcons);
+      } else {
+        // Jika skrip dieksekusi ulang, cukup panggil fungsi yang sudah ada
+        window.initAdminIcons();
+      }
+
+      // Theme Modal Logic diletakkan secara global agar bisa dipanggil via HTML onclick
+      window.openAdminThemeModal = function() {
         const modal = document.getElementById('adminThemeModal');
         const gear = document.getElementById('adminThemeGear');
         if(!modal) return;
-        highlightActiveAdminButtons();
+        window.highlightActiveAdminButtons();
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         if (gear) gear.classList.add('rotate-45', 'text-indigo-600', 'dark:text-indigo-400');
         setTimeout(() => modal.classList.remove('opacity-0'), 10);
       }
 
-      function closeAdminThemeModal() {
+      window.closeAdminThemeModal = function() {
         const modal = document.getElementById('adminThemeModal');
         const gear = document.getElementById('adminThemeGear');
         if(!modal) return;
@@ -188,7 +195,7 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
         }, 200);
       }
 
-      function highlightActiveAdminButtons() {
+      window.highlightActiveAdminButtons = function() {
         const currentTheme = localStorage.getItem('global_theme') || 'theme-dark';
         document.querySelectorAll('.admin-theme-btn').forEach(btn => {
           const isActive = btn.dataset.theme === currentTheme;
@@ -201,10 +208,8 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
         });
       }
 
-      window.highlightActiveAdminButtons = highlightActiveAdminButtons;
-
-      // Initialize active buttons on load
-      document.addEventListener('DOMContentLoaded', highlightActiveAdminButtons);
+      // Initialize active buttons on load (selalu panggil saat script tereksekusi)
+      window.highlightActiveAdminButtons();
     </script>
     <Toast />
     <ConfirmModal />
