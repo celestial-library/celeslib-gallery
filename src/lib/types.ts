@@ -62,6 +62,16 @@ export interface Novel {
   user_library?: { count: number }[] | null;
 }
 
+// ─── Novel Votes ─────────────────────────────────────────────
+export interface NovelVote {
+  id: string;
+  user_id: string | null;
+  ip_address?: string | null;
+  novel_id: string;
+  chapter_id?: string | null;
+  created_at: string;
+}
+
 // ─── Chapters ────────────────────────────────────────────────
 export interface Chapter {
   id: string;
