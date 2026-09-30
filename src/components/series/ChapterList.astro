@@ -46,12 +46,7 @@ const showVolumeHeader = volumesMap.size > 1;
       <span class="text-zinc-600 dark:text-zinc-500 text-xs font-bold uppercase tracking-widest hidden md:block transition-colors">Chapter 1/{chapterCount}</span>
     </div>
     <div class="flex items-center gap-2 md:gap-4">
-      <button id="scrollToTopBtn" class="text-zinc-600 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors flex items-center justify-center p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5" title="Scroll ke Atas" aria-label="Scroll ke Atas">
-        <MorphIcon icon={ArrowUp} size={18} />
-      </button>
-      <button id="scrollToBottomBtn" class="text-zinc-600 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors flex items-center justify-center p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5" title="Scroll ke Bawah" aria-label="Scroll ke Bawah">
-        <MorphIcon icon={ArrowDown} size={18} />
-      </button>
+
       <!-- Search Input (Hidden by default) -->
       <div id="chapterSearchContainer" class="hidden items-center relative">
         <input type="text" id="chapterSearchInput" placeholder="Cari chapter..." class="bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/5 rounded-sm px-3 py-1.5 text-xs text-black dark:text-white focus:outline-none focus:border-indigo-500 w-24 md:w-32 transition-colors" />
@@ -112,9 +107,7 @@ const showVolumeHeader = volumesMap.size > 1;
     const searchBtn = document.getElementById("searchChaptersBtn");
     const sortBtn = document.getElementById("sortChaptersBtn");
     const searchContainer = document.getElementById("chapterSearchContainer");
-    const scrollToTopBtn = document.getElementById("scrollToTopBtn");
-    const scrollToBottomBtn = document.getElementById("scrollToBottomBtn");
-    
+
     if (!container) return;
 
     const novelId = container.getAttribute('data-novel-id');
@@ -257,17 +250,6 @@ const showVolumeHeader = volumesMap.size > 1;
       });
     }
 
-    if (scrollToTopBtn && container) {
-      scrollToTopBtn.addEventListener("click", () => {
-        container.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    }
-
-    if (scrollToBottomBtn && container) {
-      scrollToBottomBtn.addEventListener("click", () => {
-        container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
-      });
-    }
   }
 
   // Run on initial load and view transitions

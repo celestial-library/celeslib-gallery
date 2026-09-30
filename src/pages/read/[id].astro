@@ -3,7 +3,7 @@ import MainLayout from "../../layouts/MainLayout.astro";
 import { supabase, supabaseAdmin } from "../../lib/supabase";
 import MorphIcon from "morphicons/astro";
 import TocModal from "../../components/reader/TocModal.astro";
-import { List, ThumbsUp, Flag } from "lucide";
+import { List, ThumbsUp, Flag, ArrowUp, ArrowDown } from "lucide";
 import type { Comment } from "../../lib/types";
 import CommentSection from "../../components/comments/CommentSection.astro";
 import ChapterNav from "../../components/reader/ChapterNav.astro";
@@ -210,6 +210,18 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   </div>
 
   <Fragment slot="floating-buttons">
+    <button id="readerScrollToTopBtn" class="text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white p-3 rounded-md hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center justify-center group relative cursor-pointer" title="Scroll ke Atas">
+      <MorphIcon icon={ArrowUp} size={20} />
+    </button>
+    
+    <div class="h-6 w-px bg-zinc-200 dark:bg-zinc-700 mx-1"></div>
+
+    <button id="readerScrollToBottomBtn" class="text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white p-3 rounded-md hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center justify-center group relative cursor-pointer" title="Scroll ke Bawah">
+      <MorphIcon icon={ArrowDown} size={20} />
+    </button>
+
+    <div class="h-6 w-px bg-zinc-200 dark:bg-zinc-700 mx-1"></div>
+
     {
       prevChapter ? (
         <a
@@ -860,6 +872,22 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
 
       window._celeslibScrollHandler = handleScroll;
       window.addEventListener("scroll", handleScroll, { passive: true });
+    }
+
+    // SCROLL TO TOP / BOTTOM
+    const btnTop = document.getElementById("readerScrollToTopBtn");
+    const btnBottom = document.getElementById("readerScrollToBottomBtn");
+    if (btnTop) {
+      btnTop.addEventListener("click", (e) => {
+        e.stopPropagation();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    if (btnBottom) {
+      btnBottom.addEventListener("click", (e) => {
+        e.stopPropagation();
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+      });
     }
   }
 
