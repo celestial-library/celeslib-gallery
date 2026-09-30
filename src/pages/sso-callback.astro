@@ -1,6 +1,5 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { AuthenticateWithRedirectCallback } from '@clerk/astro/components';
 ---
 
 <MainLayout title="Authenticating... - Celeslib" description="Processing authentication">
@@ -10,6 +9,25 @@ import { AuthenticateWithRedirectCallback } from '@clerk/astro/components';
       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
     </svg>
     <p class="text-zinc-500 dark:text-zinc-400 font-medium">Memproses login, mohon tunggu...</p>
-    <AuthenticateWithRedirectCallback />
   </div>
 </MainLayout>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get('error');
+
+    if (error) {
+      sessionStorage.setItem('pending_toast', JSON.stringify({ message: "Login dibatalkan.", type: "info" }));
+      window.location.href = '/';
+      return;
+    }
+
+    try {
+      window.Clerk.handleRedirectCallback({ redirectUrl: '/' });
+    } catch (e) {
+      sessionStorage.setItem('pending_toast', JSON.stringify({ message: "Gagal memproses login.", type: "error" }));
+      window.location.href = '/';
+    }
+  });
+</script>

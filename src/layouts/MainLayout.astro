@@ -269,6 +269,25 @@ if (auth?.userId) {
       document.addEventListener('DOMContentLoaded', initScrollHideHeader);
       document.addEventListener('astro:page-load', initScrollHideHeader);
     </script>
+    
+    <script>
+      function checkPendingToast() {
+        const pending = sessionStorage.getItem('pending_toast');
+        if (pending) {
+          try {
+            const parsed = JSON.parse(pending);
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: parsed.message, type: parsed.type } }));
+          } catch (e) {
+            console.error(e);
+          }
+          sessionStorage.removeItem('pending_toast');
+        }
+      }
+      
+      document.addEventListener('DOMContentLoaded', checkPendingToast);
+      document.addEventListener('astro:page-load', checkPendingToast);
+    </script>
+
     <LoginModal />
   </body>
 </html>
