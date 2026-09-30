@@ -46,11 +46,13 @@ let allNovelsPromise: any = Promise.resolve({ data: null, error: null });
 let recommendedNovelsPromise: any = Promise.resolve({ data: null, error: null });
 let popularNovelsPromise: any = Promise.resolve({ data: null, error: null });
 let updateNovelsPromise: any = Promise.resolve({ data: null, count: 0, error: null });
+let heroNovelsPromise: any = Promise.resolve({ data: null, error: null });
 
 if (!targetAjax) {
   allNovelsPromise = supabase.from('novels').select(commonSelect).neq('status', 'pending').neq('status', 'rejected').order('updated_at', { ascending: false }).limit(30);
   // Recommended murni dari gabungan vote_count tertinggi
   recommendedNovelsPromise = supabase.from('novels').select(commonSelect).neq('status', 'pending').neq('status', 'rejected').order('vote_count', { ascending: false }).limit(20);
+  heroNovelsPromise = supabase.from('novels').select(commonSelect).eq('is_featured', true).neq('status', 'pending').neq('status', 'rejected').order('created_at', { ascending: false }).limit(10);
 }
 
 if (!targetAjax || targetAjax === 'popular') {
@@ -72,7 +74,7 @@ if (!targetAjax || targetAjax === 'update') {
   updateNovelsPromise = supabase.from('novels').select(commonSelect, { count: 'exact' }).neq('status', 'pending').neq('status', 'rejected').order('updated_at', { ascending: false }).range(from, to);
 }
 
-const [ { data: allNovels }, { data: updateNovelsData, count: totalUpdates, error: updateError }, { data: popularNovelsData }, { data: recommendedNovelsData } ] = await Promise.all([ allNovelsPromise, updateNovelsPromise, popularNovelsPromise, recommendedNovelsPromise ]);
+const [ { data: allNovels }, { data: updateNovelsData, count: totalUpdates, error: updateError }, { data: popularNovelsData }, { data: recommendedNovelsData }, { data: heroNovelsData } ] = await Promise.all([ allNovelsPromise, updateNovelsPromise, popularNovelsPromise, recommendedNovelsPromise, heroNovelsPromise ]);
 
 const novels = (allNovels || []) as Novel[];
 const popularNovels = (popularNovelsData || []) as Novel[];
@@ -85,7 +87,7 @@ const totalPages = Math.ceil((totalUpdates || 0) / updateLimit);
 // ──────────────────────────────────────────
 // 4. DISTRIBUTE DATA
 // ──────────────────────────────────────────
-const heroNovels = novels.slice(0, 10);
+const heroNovels = heroNovelsData && heroNovelsData.length > 0 ? (heroNovelsData as Novel[]) : novels.slice(0, 10);
 const recentlyUpdated = novels.slice(1, 4);
 
 ---
