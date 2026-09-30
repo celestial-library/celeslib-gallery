@@ -13,7 +13,10 @@ const auth = Astro.locals.auth();
 const userId = auth?.userId;
 
 // Edge Caching
-Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+Astro.response.headers.set(
+  "Cache-Control",
+  "public, s-maxage=60, stale-while-revalidate=300",
+);
 // (Comment POST handlers removed — now handled by /api/comments)
 
 // 2. Fetch isi chapter dan data novel induknya
@@ -28,45 +31,49 @@ const { data: rawChapter, error } = await supabase
   .eq("id", id)
   .single();
 
-const chapter = rawChapter as unknown as import('../../lib/types').ChapterWithNovel;
+const chapter =
+  rawChapter as unknown as import("../../lib/types").ChapterWithNovel;
 
-if (error || !chapter) return Astro.redirect(new URL("/404", Astro.url).toString());
+if (error || !chapter)
+  return Astro.redirect(new URL("/404", Astro.url).toString());
 
 // 3. PARALLEL FETCH: Prev/Next Chapters (LIMIT 1) + Comments
-const [prevResult, nextResult, commentsResult, notesResult] = await Promise.all([
-  // Previous chapter (1 row only)
-  supabase
-    .from("chapters")
-    .select("id, chapter_number, title, volume")
-    .eq("novel_id", chapter.novels?.id || "")
-    .eq("status", "published")
-    .lt("chapter_number", chapter.chapter_number)
-    .order("chapter_number", { ascending: false })
-    .limit(1)
-    .single(),
-  // Next chapter (1 row only)
-  supabase
-    .from("chapters")
-    .select("id, chapter_number, title, volume")
-    .eq("novel_id", chapter.novels?.id || "")
-    .eq("status", "published")
-    .gt("chapter_number", chapter.chapter_number)
-    .order("chapter_number", { ascending: true })
-    .limit(1)
-    .single(),
-  // Comments
-  supabase
-    .from("comments")
-    .select("*, profiles(username, avatar_url), comment_likes(user_id)")
-    .eq("chapter_id", id)
-    .order("created_at", { ascending: false })
-    .limit(100),
-  // Translator Notes
-  supabase
-    .from("translator_notes")
-    .select("ref_id, note_text")
-    .eq("chapter_id", id)
-]);
+const [prevResult, nextResult, commentsResult, notesResult] = await Promise.all(
+  [
+    // Previous chapter (1 row only)
+    supabase
+      .from("chapters")
+      .select("id, chapter_number, title, volume")
+      .eq("novel_id", chapter.novels?.id || "")
+      .eq("status", "published")
+      .lt("chapter_number", chapter.chapter_number)
+      .order("chapter_number", { ascending: false })
+      .limit(1)
+      .single(),
+    // Next chapter (1 row only)
+    supabase
+      .from("chapters")
+      .select("id, chapter_number, title, volume")
+      .eq("novel_id", chapter.novels?.id || "")
+      .eq("status", "published")
+      .gt("chapter_number", chapter.chapter_number)
+      .order("chapter_number", { ascending: true })
+      .limit(1)
+      .single(),
+    // Comments
+    supabase
+      .from("comments")
+      .select("*, profiles(username, avatar_url), comment_likes(user_id)")
+      .eq("chapter_id", id)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    // Translator Notes
+    supabase
+      .from("translator_notes")
+      .select("ref_id, note_text")
+      .eq("chapter_id", id),
+  ],
+);
 
 const chapterComments = (commentsResult.data || []) as Comment[];
 const translatorNotes = notesResult.data || [];
@@ -79,16 +86,20 @@ let lastParagraphId = null;
 
 if (userId) {
   try {
-    const { data: profile } = await supabaseAdmin.from('profiles').select('is_premium').eq('id', userId).single();
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("is_premium")
+      .eq("id", userId)
+      .single();
     isPremium = !!profile?.is_premium;
 
     const { data: history } = await supabaseAdmin
-      .from('reading_history')
-      .select('last_paragraph_id')
-      .eq('user_id', userId)
-      .eq('novel_id', chapter.novels?.id || "")
+      .from("reading_history")
+      .select("last_paragraph_id")
+      .eq("user_id", userId)
+      .eq("novel_id", chapter.novels?.id || "")
       .single();
-    
+
     if (history?.last_paragraph_id) {
       lastParagraphId = history.last_paragraph_id;
     }
@@ -100,31 +111,37 @@ if (userId) {
 let processedContent = chapter.content || "";
 if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   let pIndex = 0;
-  processedContent = processedContent.replace(/<p\b([^>]*)>/gi, (match, attrs) => {
-    pIndex++;
-    if (attrs.includes('id=')) return match;
-    return `<p id="p-${pIndex}"${attrs}>`;
-  });
+  processedContent = processedContent.replace(
+    /<p\b([^>]*)>/gi,
+    (match, attrs) => {
+      pIndex++;
+      if (attrs.includes("id=")) return match;
+      return `<p id="p-${pIndex}"${attrs}>`;
+    },
+  );
 }
 ---
 
 <MainLayout
-  title={`${chapter.title || `Bab ${chapter.chapter_number}`} — ${chapter.novels?.title || 'Celeslib'}`}
+  title={`${chapter.title || `Bab ${chapter.chapter_number}`} — ${chapter.novels?.title || "Celeslib"}`}
   description={`Baca ${chapter.title || `Bab ${chapter.chapter_number}`} dari novel ${chapter.novels?.title} di Celeslib.`}
   canonical={`https://celeslib.cloud/read/${chapter.id}`}
 >
   <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Chapter",
-      "name": chapter.title || `Bab ${chapter.chapter_number}`,
-      "isPartOf": {
-        "@type": "Book",
-        "name": chapter.novels?.title
-      },
-      "url": `https://celeslib.cloud/read/${chapter.id}`,
-      "datePublished": chapter.created_at
-    })} />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Chapter",
+        name: chapter.title || `Bab ${chapter.chapter_number}`,
+        isPartOf: {
+          "@type": "Book",
+          name: chapter.novels?.title,
+        },
+        url: `https://celeslib.cloud/read/${chapter.id}`,
+        datePublished: chapter.created_at,
+      })}
+    />
   </Fragment>
   <!-- FLOATING NAVBAR -->
   <div
@@ -302,15 +319,36 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
     }
   </Fragment>
 
-  <TocModal currentChapterId={id || ""} novelTitle={chapter.novels?.title || ""} novelId={chapter.novels?.id || ""} />
+  <TocModal
+    currentChapterId={id || ""}
+    novelTitle={chapter.novels?.title || ""}
+    novelId={chapter.novels?.id || ""}
+  />
 
   <!-- Highlighter Toolbar -->
-  <div id="highlighter-toolbar" class="absolute z-[120] bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border border-black/10 dark:border-white/10 rounded-lg shadow-xl px-3 py-2 flex gap-3 items-center transition-all duration-200 opacity-0 pointer-events-none" style="transform: translate(-50%, -150%);">
-    <button class="color-btn w-6 h-6 rounded-full bg-red-400 hover:scale-110 transition-transform shadow-inner" data-color="red" title="Merah"></button>
-    <button class="color-btn w-6 h-6 rounded-full bg-yellow-400 hover:scale-110 transition-transform shadow-inner" data-color="yellow" title="Kuning"></button>
-    <button class="color-btn w-6 h-6 rounded-full bg-green-400 hover:scale-110 transition-transform shadow-inner" data-color="green" title="Hijau"></button>
+  <div
+    id="highlighter-toolbar"
+    class="absolute z-[120] bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border border-black/10 dark:border-white/10 rounded-lg shadow-xl px-3 py-2 flex gap-3 items-center transition-all duration-200 opacity-0 pointer-events-none"
+    style="transform: translate(-50%, -150%);"
+  >
+    <button
+      class="color-btn w-6 h-6 rounded-full bg-red-400 hover:scale-110 transition-transform shadow-inner"
+      data-color="red"
+      title="Merah"></button>
+    <button
+      class="color-btn w-6 h-6 rounded-full bg-yellow-400 hover:scale-110 transition-transform shadow-inner"
+      data-color="yellow"
+      title="Kuning"></button>
+    <button
+      class="color-btn w-6 h-6 rounded-full bg-green-400 hover:scale-110 transition-transform shadow-inner"
+      data-color="green"
+      title="Hijau"></button>
     <div class="h-4 w-px bg-black/20 dark:bg-white/20 mx-1"></div>
-    <button id="btn-mark-progress" class="text-xs text-zinc-600 dark:text-zinc-300 font-bold uppercase tracking-wider hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors cursor-pointer focus:outline-none">Tandai</button>
+    <button
+      id="btn-mark-progress"
+      class="text-xs text-zinc-600 dark:text-zinc-300 font-bold uppercase tracking-wider hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors cursor-pointer focus:outline-none"
+      >Tandai</button
+    >
   </div>
 
   <div
@@ -348,11 +386,13 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
         />
       ) : (
         <div id="chapter-content-block" class="select-auto">
-          {
-            (chapter.content || "")
-              .split("\n")
-              .map((paragraph: string, index: number) => <p id={`p-${index+1}`} class="mb-6 md:mb-8">{paragraph}</p>)
-          }
+          {(chapter.content || "")
+            .split("\n")
+            .map((paragraph: string, index: number) => (
+              <p id={`p-${index + 1}`} class="mb-6 md:mb-8">
+                {paragraph}
+              </p>
+            ))}
         </div>
       )
     }
@@ -361,93 +401,171 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   <ChapterNav prevChapter={prevChapter} nextChapter={nextChapter} />
 
   <!-- Actions Section: Report & Vote -->
-  <div class="max-w-3xl mx-auto mt-12 mb-6 px-5 md:px-0 flex flex-wrap gap-4 items-center justify-center">
-    <button id="btnReportTypo" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors" title="Lapor Error">
+  <div
+    class="max-w-3xl mx-auto mt-12 mb-6 px-5 md:px-0 flex flex-wrap gap-4 items-center justify-center"
+  >
+    <button
+      id="btnReportTypo"
+      class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
+      title="Lapor Error"
+    >
       <MorphIcon icon={Flag} size={18} />
       <span>Report</span>
     </button>
-    <button id="btnVoteNovel" class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors group" title="Vote Novel">
-      <MorphIcon icon={ThumbsUp} size={18} class="vote-icon transition-all group-[.voted]:fill-indigo-500 group-[.voted]:text-indigo-500" />
-      <span class="vote-text group-[.voted]:text-indigo-500 group-[.voted]:font-bold">Vote</span>
+    <button
+      id="btnVoteNovel"
+      class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors group"
+      title="Vote Novel"
+    >
+      <MorphIcon
+        icon={ThumbsUp}
+        size={18}
+        class="vote-icon transition-all group-[.voted]:fill-indigo-500 group-[.voted]:text-indigo-500"
+      />
+      <span
+        class="vote-text group-[.voted]:text-indigo-500 group-[.voted]:font-bold"
+        >Vote</span
+      >
     </button>
   </div>
 
   <!-- Report Modal -->
-  <div id="reportModal" class="fixed inset-0 z-[100] flex items-end md:items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 [&.opacity-0>#reportModalContent]:translate-y-full md:[&.opacity-0>#reportModalContent]:translate-y-0 md:[&.opacity-0>#reportModalContent]:scale-95">
+  <div
+    id="reportModal"
+    class="fixed inset-0 z-[100] flex items-end md:items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 [&.opacity-0>#reportModalContent]:translate-y-full md:[&.opacity-0>#reportModalContent]:translate-y-0 md:[&.opacity-0>#reportModalContent]:scale-95"
+  >
     <div class="absolute inset-0 bg-black/20" id="reportModalBackdrop"></div>
-    <div class="relative bg-white dark:bg-zinc-900 rounded-t-lg md:rounded-lg shadow-2xl p-6 w-full md:max-w-md md:mx-4 transform transition-all duration-300 border-t md:border border-zinc-200 dark:border-zinc-800" id="reportModalContent">
-      <h3 class="text-xl font-black text-zinc-900 dark:text-white mb-4">Lapor Error</h3>
+    <div
+      class="relative bg-white dark:bg-zinc-900 rounded-t-lg md:rounded-lg shadow-2xl p-6 w-full md:max-w-md md:mx-4 transform transition-all duration-300 border-t md:border border-zinc-200 dark:border-zinc-800"
+      id="reportModalContent"
+    >
+      <h3 class="text-xl font-black text-zinc-900 dark:text-white mb-4">
+        Lapor Error
+      </h3>
       <div class="space-y-4">
         <div>
-          <label class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Subjek</label>
-          <select id="reportSubject" class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none">
+          <label
+            class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1"
+            >Subjek</label
+          >
+          <select
+            id="reportSubject"
+            class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none"
+          >
             <option value="Typo / Salah Ketik">Typo / Salah Ketik</option>
-            <option value="Paragraf Terpotong / Hilang">Paragraf Terpotong / Hilang</option>
+            <option value="Paragraf Terpotong / Hilang"
+              >Paragraf Terpotong / Hilang</option
+            >
             <option value="Masalah Gambar">Masalah Gambar</option>
             <option value="Lainnya">Lainnya</option>
           </select>
         </div>
         <div>
-          <label class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1">Deskripsi</label>
-          <textarea id="reportDescription" rows="4" class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none placeholder-zinc-400" placeholder="Jelaskan di paragraf mana typo/error terjadi..."></textarea>
+          <label
+            class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1"
+            >Deskripsi</label
+          >
+          <textarea
+            id="reportDescription"
+            rows="4"
+            class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none placeholder-zinc-400"
+            placeholder="Jelaskan di paragraf mana typo/error terjadi..."
+          ></textarea>
         </div>
         <div class="flex items-center justify-end gap-3 pt-2">
-          <button id="btnCancelReport" class="px-5 py-2 text-zinc-600 dark:text-zinc-400 font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition">Batal</button>
-          <button id="btnSubmitReport" class="px-5 py-2 bg-red-500 hover:bg-red-600 text-white font-bold rounded-lg shadow-lg transition flex items-center justify-center min-w-[100px]">Kirim</button>
+          <button
+            id="btnCancelReport"
+            class="px-5 py-2 text-zinc-600 dark:text-zinc-400 font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition"
+            >Batal</button
+          >
+          <button
+            id="btnSubmitReport"
+            class="px-5 py-2 bg-red-500 hover:bg-red-600 text-white font-bold rounded-lg shadow-lg transition flex items-center justify-center min-w-[100px]"
+            >Kirim</button
+          >
         </div>
       </div>
     </div>
   </div>
 
   <!-- Premium Modal -->
-  <div id="premiumModal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
-    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="premiumModalBackdrop"></div>
-    <div class="relative bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl p-6 w-full max-w-md mx-4 transform scale-95 transition-transform duration-300 border border-zinc-200 dark:border-zinc-800" id="premiumModalContent">
-      <div class="flex items-center justify-center w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 rounded-full mb-4">
-        <span class="text-2xl">✨</span>
-      </div>
-      <h3 class="text-xl font-black text-zinc-900 dark:text-white mb-2">Fitur Khusus Premium</h3>
+  <div
+    id="premiumModal"
+    class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300"
+  >
+    <div
+      class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+      id="premiumModalBackdrop"
+    >
+    </div>
+    <div
+      class="relative bg-white dark:bg-zinc-900 rounded-lg shadow-2xl p-6 w-full max-w-md mx-4 transform scale-95 transition-transform duration-300 border border-zinc-200 dark:border-zinc-800"
+      id="premiumModalContent"
+    >
+      <h3 class="text-xl font-black text-zinc-900 dark:text-white mb-2">
+        Fitur Khusus Premium
+      </h3>
       <p class="text-zinc-600 dark:text-zinc-400 mb-6 leading-relaxed">
-        Fitur stabilo warna-warni hanya tersedia untuk pelanggan Premium. Tingkatkan pengalaman membaca Anda sekarang!
+        Fitur stabilo warna-warni dan penanda teks hanya tersedia untuk pelanggan Premium.
+        Tingkatkan pengalaman membaca Anda sekarang!
       </p>
       <div class="flex items-center justify-end gap-3 pt-2">
-        <button id="btnCancelPremium" class="px-5 py-2 text-zinc-600 dark:text-zinc-400 font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition">Batal</button>
-        <button id="btnGoPremium" class="px-5 py-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center min-w-[140px]">Beli Premium</button>
+        <button
+          id="btnCancelPremium"
+          class="px-5 py-2 text-zinc-600 dark:text-zinc-400 font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-md transition"
+          >Batal</button
+        >
+        <button
+          id="btnGoPremium"
+          class="px-5 py-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold rounded-md shadow-lg transition flex items-center justify-center min-w-[140px]"
+          >Beli Premium</button
+        >
       </div>
     </div>
   </div>
 
   <div class="max-w-3xl mx-auto mt-8 mb-32 px-5 md:px-0 transition-colors">
-    <CommentSection comments={chapterComments} userId={userId} chapterId={id} novelId={chapter.novel_id} emptyMessage="Be the first to comment on this chapter!" />
+    <CommentSection
+      comments={chapterComments}
+      userId={userId}
+      chapterId={id}
+      novelId={chapter.novel_id}
+      emptyMessage="Be the first to comment on this chapter!"
+    />
   </div>
 
-  <div id="translator-notes-data" data-notes={JSON.stringify(translatorNotes)} style="display: none;"></div>
+  <div
+    id="translator-notes-data"
+    data-notes={JSON.stringify(translatorNotes)}
+    style="display: none;"
+  >
+  </div>
 
   <script>
     const initializedLinks = new WeakSet();
-    
+
     async function initTippy() {
       const article = document.getElementById("reader-article");
       if (!article) return;
-      
+
       const notesDataElement = document.getElementById("translator-notes-data");
       if (!notesDataElement) return;
-      
+
       const links = article.querySelectorAll("a[href^='#']");
       if (links.length === 0) return; // Tidak ada footnote, jangan load tippy
 
       try {
         // Dynamic imports HANYA jika ada elemen footnote
-        const tippyModule = await import('tippy.js');
+        const tippyModule = await import("tippy.js");
         const tippy = tippyModule.default || tippyModule;
-        await import('tippy.js/dist/tippy.css');
-        await import('tippy.js/animations/scale.css');
-        await import('tippy.js/themes/light.css');
+        await import("tippy.js/dist/tippy.css");
+        await import("tippy.js/animations/scale.css");
+        await import("tippy.js/themes/light.css");
 
         let translatorNotes = [];
         try {
           translatorNotes = JSON.parse(notesDataElement.dataset.notes || "[]");
-        } catch(e) {
+        } catch (e) {
           console.error("Failed to parse translator notes", e);
         }
 
@@ -460,33 +578,36 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
           const hrefVal = link.getAttribute("href");
           if (!hrefVal) return;
           const refId = hrefVal.substring(1);
-          
+
           // Find matching note
           const note = translatorNotes.find((n: any) => n.ref_id === refId);
           if (note) {
             // Add Tailwind classes for styling (fallback if global CSS is overriden)
             link.classList.add("footnote-link");
-            
+
             tippy(link, {
               content: note.note_text,
-              animation: 'scale',
-              placement: 'top',
-              theme: 'light',
+              animation: "scale",
+              placement: "top",
+              theme: "light",
               arrow: true,
               interactive: true,
               allowHTML: true,
               maxWidth: 350,
               offset: [0, 8], // Jauhkan bubble 8px dari teks cite
-              trigger: 'mouseenter click focus', // trigger on hover or click (mobile)
-              hideOnClick: 'toggle', // allows tapping on mobile to hide it
+              trigger: "mouseenter click focus", // trigger on hover or click (mobile)
+              hideOnClick: "toggle", // allows tapping on mobile to hide it
               onShow() {
-                document.body.setAttribute('data-tippy-active', 'true');
+                document.body.setAttribute("data-tippy-active", "true");
               },
               onHidden() {
-                setTimeout(() => document.body.removeAttribute('data-tippy-active'), 50);
-              }
+                setTimeout(
+                  () => document.body.removeAttribute("data-tippy-active"),
+                  50,
+                );
+              },
             });
-            link.addEventListener('click', (e) => {
+            link.addEventListener("click", (e) => {
               e.preventDefault();
               e.stopPropagation();
             });
@@ -506,7 +627,8 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
 
 <style is:global>
   /* FOOTNOTE STYLES */
-  #reader-article a[href^="#"], .footnote-link {
+  #reader-article a[href^="#"],
+  .footnote-link {
     color: #4f46e5; /* indigo-600 */
     cursor: pointer;
     font-weight: 700;
@@ -519,17 +641,20 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
     line-height: 0;
     display: inline-block;
   }
-  
-  .dark #reader-article a[href^="#"], .dark .footnote-link {
+
+  .dark #reader-article a[href^="#"],
+  .dark .footnote-link {
     color: #818cf8; /* indigo-400 */
   }
-  
-  #reader-article a[href^="#"]:hover, .footnote-link:hover {
+
+  #reader-article a[href^="#"]:hover,
+  .footnote-link:hover {
     text-decoration: underline;
     background-color: rgba(79, 70, 229, 0.1);
   }
-  
-  .dark #reader-article a[href^="#"]:hover, .dark .footnote-link:hover {
+
+  .dark #reader-article a[href^="#"]:hover,
+  .dark .footnote-link:hover {
     background-color: rgba(129, 140, 248, 0.15);
   }
 
@@ -546,12 +671,12 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
     box-shadow: none !important;
     border: 1px solid #e4e4e7; /* zinc-200 border for light mode */
   }
-  
+
   .tippy-content {
     padding: 10px 14px !important;
   }
-  
-  .dark .tippy-box[data-theme~='light'] {
+
+  .dark .tippy-box[data-theme~="light"] {
     background-color: #27272a;
     color: #e4e4e7;
     border: 1px solid #3f3f46;
@@ -603,8 +728,6 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
       sans-serif !important;
   }
 </style>
-
-
 
 <script>
   function initReaderControls() {
@@ -662,7 +785,7 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
         target.closest("#globalSettingsModal") ||
         target.closest("#highlighter-toolbar") ||
         target.closest("[data-tippy-root]") ||
-        document.body.getAttribute('data-tippy-active') === 'true' ||
+        document.body.getAttribute("data-tippy-active") === "true" ||
         (window.getSelection()?.toString().trim().length || 0) > 0
       ) {
         return;
@@ -727,7 +850,8 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
       const handleScroll = () => {
         if (timeoutId) clearTimeout(timeoutId);
         timeoutId = setTimeout(() => {
-          const scrollPos = window.scrollY || document.documentElement.scrollTop;
+          const scrollPos =
+            window.scrollY || document.documentElement.scrollTop;
           localStorage.setItem(scrollKey, scrollPos.toString());
         }, 500);
       };
@@ -742,8 +866,7 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
 </script>
 
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-
+  document.addEventListener("DOMContentLoaded", () => {
     const article = document.getElementById("reader-article");
     if (!article) return;
     const novelId = article.dataset.novelId;
@@ -751,103 +874,119 @@ document.addEventListener("DOMContentLoaded", () => {
     const isLoggedIn = article.dataset.isLoggedIn === "true";
     const isPremium = article.dataset.isPremium === "true";
 
-  // Simpan riwayat baca ke localStorage (untuk checkmark di halaman daftar isi)
-  try {
-    if (novelId && chapterId) {
-      let history = JSON.parse(localStorage.getItem('celeslib_read_chapters') || '{}');
-      if (!history[novelId]) history[novelId] = [];
-      if (!history[novelId].includes(chapterId)) {
-        history[novelId].push(chapterId);
-        localStorage.setItem('celeslib_read_chapters', JSON.stringify(history));
-      }
-    }
-  } catch (e) {
-    console.error("Gagal menyimpan local history:", e);
-  }
-
-  // Simpan riwayat baca secara asinkron di latar belakang (dengan dedup)
-  if (isLoggedIn && novelId && chapterId) {
+    // Simpan riwayat baca ke localStorage (untuk checkmark di halaman daftar isi)
     try {
-      const historyKey = 'celeslib_last_synced_chapter';
-      const lastSynced = JSON.parse(localStorage.getItem(historyKey) || '{}');
+      if (novelId && chapterId) {
+        let history = JSON.parse(
+          localStorage.getItem("celeslib_read_chapters") || "{}",
+        );
+        if (!history[novelId]) history[novelId] = [];
+        if (!history[novelId].includes(chapterId)) {
+          history[novelId].push(chapterId);
+          localStorage.setItem(
+            "celeslib_read_chapters",
+            JSON.stringify(history),
+          );
+        }
+      }
+    } catch (e) {
+      console.error("Gagal menyimpan local history:", e);
+    }
 
-      // Hanya panggil API jika chapter ini berbeda dari yang terakhir disimpan
-      if (lastSynced[novelId] !== chapterId) {
+    // Simpan riwayat baca secara asinkron di latar belakang (dengan dedup)
+    if (isLoggedIn && novelId && chapterId) {
+      try {
+        const historyKey = "celeslib_last_synced_chapter";
+        const lastSynced = JSON.parse(localStorage.getItem(historyKey) || "{}");
+
+        // Hanya panggil API jika chapter ini berbeda dari yang terakhir disimpan
+        if (lastSynced[novelId] !== chapterId) {
+          fetch("/api/history", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId }),
+          })
+            .then(() => {
+              lastSynced[novelId] = chapterId;
+              localStorage.setItem(historyKey, JSON.stringify(lastSynced));
+            })
+            .catch((err) => console.error("Gagal mencatat riwayat baca:", err));
+        }
+      } catch (e) {
+        // Fallback jika localStorage tidak tersedia
         fetch("/api/history", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId }),
-        }).then(() => {
-          lastSynced[novelId] = chapterId;
-          localStorage.setItem(historyKey, JSON.stringify(lastSynced));
         }).catch((err) => console.error("Gagal mencatat riwayat baca:", err));
       }
-    } catch (e) {
-      // Fallback jika localStorage tidak tersedia
-      fetch("/api/history", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId }),
-      }).catch((err) => console.error("Gagal mencatat riwayat baca:", err));
     }
-  }
-});
+  });
 </script>
 
 <script>
   function initAntiCopy() {
     const contentBlock = document.getElementById("chapter-content-block");
     if (!contentBlock) return;
-    
+
     // 1. Disable right-click (Context Menu)
     contentBlock.addEventListener("contextmenu", (e) => e.preventDefault());
-    
+
     // 2. Hijack the Copy event
     contentBlock.addEventListener("copy", (e) => {
       e.preventDefault();
       if (e.clipboardData) {
-        e.clipboardData.setData('text/plain', 'Tindakan menyalin tidak diizinkan. Dukung penulis dengan membaca langsung di Celeslib!');
+        e.clipboardData.setData(
+          "text/plain",
+          "Tindakan menyalin tidak diizinkan. Dukung penulis dengan membaca langsung di Celeslib!",
+        );
       }
     });
-    
+
     // 3. Disable keyboard shortcuts (Ctrl+C, Ctrl+A, Ctrl+X, Ctrl+P, Ctrl+S)
     contentBlock.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey) {
-        if (['c', 'a', 'x', 'p', 's'].includes(e.key.toLowerCase())) {
+        if (["c", "a", "x", "p", "s"].includes(e.key.toLowerCase())) {
           e.preventDefault();
         }
       }
     });
-    
+
     // Attach Premium Modal Listeners ONCE
-    const pModal = document.getElementById('premiumModal');
-    const pModalContent = document.getElementById('premiumModalContent');
+    const pModal = document.getElementById("premiumModal");
+    const pModalContent = document.getElementById("premiumModalContent");
     const closePModal = () => {
-      if(pModal && pModalContent) {
-        pModal.classList.add('opacity-0', 'pointer-events-none');
-        pModalContent.classList.add('scale-95');
+      if (pModal && pModalContent) {
+        pModal.classList.add("opacity-0", "pointer-events-none");
+        pModalContent.classList.add("scale-95");
       }
     };
-    
-    const btnCancelPremium = document.getElementById('btnCancelPremium');
-    if(btnCancelPremium) {
+
+    const btnCancelPremium = document.getElementById("btnCancelPremium");
+    if (btnCancelPremium) {
       const newBtn = btnCancelPremium.cloneNode(true) as HTMLElement;
-      if (btnCancelPremium.parentNode) btnCancelPremium.parentNode.replaceChild(newBtn, btnCancelPremium);
-      newBtn.addEventListener('click', closePModal);
+      if (btnCancelPremium.parentNode)
+        btnCancelPremium.parentNode.replaceChild(newBtn, btnCancelPremium);
+      newBtn.addEventListener("click", closePModal);
     }
-    
-    const pModalBackdrop = document.getElementById('premiumModalBackdrop');
-    if(pModalBackdrop) {
+
+    const pModalBackdrop = document.getElementById("premiumModalBackdrop");
+    if (pModalBackdrop) {
       const newBackdrop = pModalBackdrop.cloneNode(true) as HTMLElement;
-      if (pModalBackdrop.parentNode) pModalBackdrop.parentNode.replaceChild(newBackdrop, pModalBackdrop);
-      newBackdrop.addEventListener('click', closePModal);
+      if (pModalBackdrop.parentNode)
+        pModalBackdrop.parentNode.replaceChild(newBackdrop, pModalBackdrop);
+      newBackdrop.addEventListener("click", closePModal);
     }
-    
-    const btnGoPremium = document.getElementById('btnGoPremium');
-    if(btnGoPremium) {
+
+    const btnGoPremium = document.getElementById("btnGoPremium");
+    if (btnGoPremium) {
       const newGo = btnGoPremium.cloneNode(true) as HTMLElement;
-      if (btnGoPremium.parentNode) btnGoPremium.parentNode.replaceChild(newGo, btnGoPremium);
-      newGo.addEventListener('click', () => window.location.href = '/premium');
+      if (btnGoPremium.parentNode)
+        btnGoPremium.parentNode.replaceChild(newGo, btnGoPremium);
+      newGo.addEventListener(
+        "click",
+        () => (window.location.href = "/premium"),
+      );
     }
   }
 
@@ -863,138 +1002,204 @@ document.addEventListener("DOMContentLoaded", () => {
     const novelId = article.dataset.novelId;
     const chapterId = article.dataset.chapterId;
 
-    const btnVote = document.getElementById('btnVoteNovel');
-    const btnReport = document.getElementById('btnReportTypo');
-    const reportModal = document.getElementById('reportModal');
-    const btnCancelReport = document.getElementById('btnCancelReport');
-    const btnSubmitReport = document.getElementById('btnSubmitReport');
-    const reportModalBackdrop = document.getElementById('reportModalBackdrop');
-    const subjectEl = document.getElementById('reportSubject') as HTMLInputElement | null;
-    const descriptionEl = document.getElementById('reportDescription') as HTMLTextAreaElement | null;
+    const btnVote = document.getElementById("btnVoteNovel");
+    const btnReport = document.getElementById("btnReportTypo");
+    const reportModal = document.getElementById("reportModal");
+    const btnCancelReport = document.getElementById("btnCancelReport");
+    const btnSubmitReport = document.getElementById("btnSubmitReport");
+    const reportModalBackdrop = document.getElementById("reportModalBackdrop");
+    const subjectEl = document.getElementById(
+      "reportSubject",
+    ) as HTMLInputElement | null;
+    const descriptionEl = document.getElementById(
+      "reportDescription",
+    ) as HTMLTextAreaElement | null;
 
     if (btnVote) {
       // Anti-duplicate listener logic for ViewTransitions
       const newBtnVote = btnVote.cloneNode(true) as HTMLElement;
-      if (btnVote.parentNode) btnVote.parentNode.replaceChild(newBtnVote, btnVote);
-      const textSpan = newBtnVote.querySelector('.vote-text');
-      
+      if (btnVote.parentNode)
+        btnVote.parentNode.replaceChild(newBtnVote, btnVote);
+      const textSpan = newBtnVote.querySelector(".vote-text");
+
       // Initial fetch to get vote status
-      fetch(`/api/novels/vote_status?chapter_id=${chapterId}&novel_id=${novelId}`)
-        .then(res => res.json())
+      fetch(
+        `/api/novels/vote_status?chapter_id=${chapterId}&novel_id=${novelId}`,
+      )
+        .then((res) => res.json())
         .then((data: any) => {
           if (data.hasVoted) {
-            newBtnVote.classList.add('voted');
-            if (textSpan) textSpan.innerHTML = 'Voted';
+            newBtnVote.classList.add("voted");
+            if (textSpan) textSpan.innerHTML = "Voted";
           }
         })
-        .catch(e => console.error('Failed to fetch vote status', e));
+        .catch((e) => console.error("Failed to fetch vote status", e));
 
-      newBtnVote.addEventListener('click', async () => {
-        
-        newBtnVote.classList.add('opacity-50', 'pointer-events-none');
-        if (textSpan) textSpan.innerHTML = 'Voting...';
-        
+      newBtnVote.addEventListener("click", async () => {
+        newBtnVote.classList.add("opacity-50", "pointer-events-none");
+        if (textSpan) textSpan.innerHTML = "Voting...";
+
         try {
-          const res = await fetch('/api/novels/vote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId })
-
+          const res = await fetch("/api/novels/vote", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId }),
           });
-          const data = await res.json() as any;
-          
+          const data = (await res.json()) as any;
+
           if (!res.ok) {
-            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data.error || 'Gagal memproses vote', type: 'error' } }));
-            newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
-            if (textSpan) textSpan.innerHTML = newBtnVote.classList.contains('voted') ? 'Voted' : 'Vote';
+            window.dispatchEvent(
+              new CustomEvent("show-toast", {
+                detail: {
+                  message: data.error || "Gagal memproses vote",
+                  type: "error",
+                },
+              }),
+            );
+            newBtnVote.classList.remove("opacity-50", "pointer-events-none");
+            if (textSpan)
+              textSpan.innerHTML = newBtnVote.classList.contains("voted")
+                ? "Voted"
+                : "Vote";
           } else {
-            newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
-            if (data.action === 'unvoted') {
-              window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Vote berhasil dibatalkan.', type: 'info' } }));
-              newBtnVote.classList.remove('voted');
-              if (textSpan) textSpan.innerHTML = 'Vote';
+            newBtnVote.classList.remove("opacity-50", "pointer-events-none");
+            if (data.action === "unvoted") {
+              window.dispatchEvent(
+                new CustomEvent("show-toast", {
+                  detail: {
+                    message: "Vote berhasil dibatalkan.",
+                    type: "info",
+                  },
+                }),
+              );
+              newBtnVote.classList.remove("voted");
+              if (textSpan) textSpan.innerHTML = "Vote";
             } else {
-              window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terima kasih! Vote Anda telah dicatat.', type: 'success' } }));
-              newBtnVote.classList.add('voted');
-              if (textSpan) textSpan.innerHTML = 'Voted';
+              window.dispatchEvent(
+                new CustomEvent("show-toast", {
+                  detail: {
+                    message: "Terima kasih! Vote Anda telah dicatat.",
+                    type: "success",
+                  },
+                }),
+              );
+              newBtnVote.classList.add("voted");
+              if (textSpan) textSpan.innerHTML = "Voted";
             }
           }
         } catch (e) {
           console.error("API Fetch Error:", e);
-          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terjadi kesalahan jaringan.', type: 'error' } }));
-          newBtnVote.classList.remove('opacity-50', 'pointer-events-none');
-          if (textSpan) textSpan.innerHTML = newBtnVote.classList.contains('voted') ? 'Voted' : 'Vote';
+          window.dispatchEvent(
+            new CustomEvent("show-toast", {
+              detail: { message: "Terjadi kesalahan jaringan.", type: "error" },
+            }),
+          );
+          newBtnVote.classList.remove("opacity-50", "pointer-events-none");
+          if (textSpan)
+            textSpan.innerHTML = newBtnVote.classList.contains("voted")
+              ? "Voted"
+              : "Vote";
         }
       });
     }
 
     // Modal Logic
     const openModal = () => {
-      if (reportModal) reportModal.classList.remove('opacity-0', 'pointer-events-none');
+      if (reportModal)
+        reportModal.classList.remove("opacity-0", "pointer-events-none");
     };
-    
+
     const closeModal = () => {
-      if (reportModal) reportModal.classList.add('opacity-0', 'pointer-events-none');
-      if (descriptionEl) descriptionEl.value = '';
+      if (reportModal)
+        reportModal.classList.add("opacity-0", "pointer-events-none");
+      if (descriptionEl) descriptionEl.value = "";
     };
 
     if (btnReport) {
       const newBtnReport = btnReport.cloneNode(true) as HTMLElement;
-      if (btnReport.parentNode) btnReport.parentNode.replaceChild(newBtnReport, btnReport);
-      newBtnReport.addEventListener('click', openModal);
+      if (btnReport.parentNode)
+        btnReport.parentNode.replaceChild(newBtnReport, btnReport);
+      newBtnReport.addEventListener("click", openModal);
     }
-    
-    if (btnCancelReport) btnCancelReport.addEventListener('click', closeModal);
-    if (reportModalBackdrop) reportModalBackdrop.addEventListener('click', closeModal);
+
+    if (btnCancelReport) btnCancelReport.addEventListener("click", closeModal);
+    if (reportModalBackdrop)
+      reportModalBackdrop.addEventListener("click", closeModal);
 
     if (btnSubmitReport) {
       const newBtnSubmit = btnSubmitReport.cloneNode(true) as HTMLElement;
-      if (btnSubmitReport.parentNode) btnSubmitReport.parentNode.replaceChild(newBtnSubmit, btnSubmitReport);
-      
-      newBtnSubmit.addEventListener('click', async () => {
+      if (btnSubmitReport.parentNode)
+        btnSubmitReport.parentNode.replaceChild(newBtnSubmit, btnSubmitReport);
+
+      newBtnSubmit.addEventListener("click", async () => {
         const subject = subjectEl?.value;
         const description = descriptionEl?.value;
-        
-        if (!description || description.trim() === '') {
-          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Deskripsi tidak boleh kosong', type: 'error' } }));
+
+        if (!description || description.trim() === "") {
+          window.dispatchEvent(
+            new CustomEvent("show-toast", {
+              detail: {
+                message: "Deskripsi tidak boleh kosong",
+                type: "error",
+              },
+            }),
+          );
           return;
         }
 
-        newBtnSubmit.classList.add('opacity-50', 'pointer-events-none');
-        newBtnSubmit.innerHTML = 'Mengirim...';
+        newBtnSubmit.classList.add("opacity-50", "pointer-events-none");
+        newBtnSubmit.innerHTML = "Mengirim...";
 
         try {
-          const res = await fetch('/api/reports', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+          const res = await fetch("/api/reports", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               target_id: chapterId,
-              category: 'chapter_error',
+              category: "chapter_error",
               subject,
-              description
-            })
+              description,
+            }),
           });
-          const data = await res.json() as any;
-          
+          const data = (await res.json()) as any;
+
           if (!res.ok) {
-            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: data.error || 'Gagal mengirim laporan', type: 'error' } }));
+            window.dispatchEvent(
+              new CustomEvent("show-toast", {
+                detail: {
+                  message: data.error || "Gagal mengirim laporan",
+                  type: "error",
+                },
+              }),
+            );
           } else {
-            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Laporan berhasil dikirim. Terima kasih!', type: 'success' } }));
+            window.dispatchEvent(
+              new CustomEvent("show-toast", {
+                detail: {
+                  message: "Laporan berhasil dikirim. Terima kasih!",
+                  type: "success",
+                },
+              }),
+            );
             closeModal();
           }
         } catch (e) {
           console.error("API Fetch Error:", e);
-          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terjadi kesalahan jaringan.', type: 'error' } }));
+          window.dispatchEvent(
+            new CustomEvent("show-toast", {
+              detail: { message: "Terjadi kesalahan jaringan.", type: "error" },
+            }),
+          );
         } finally {
-          newBtnSubmit.classList.remove('opacity-50', 'pointer-events-none');
-          newBtnSubmit.innerHTML = 'Kirim';
+          newBtnSubmit.classList.remove("opacity-50", "pointer-events-none");
+          newBtnSubmit.innerHTML = "Kirim";
         }
       });
     }
   }
 
-  document.addEventListener('DOMContentLoaded', initActionButtons);
-  document.addEventListener('astro:page-load', initActionButtons);
+  document.addEventListener("DOMContentLoaded", initActionButtons);
+  document.addEventListener("astro:page-load", initActionButtons);
 
   // HIGHLIGHTER LOGIC
   function initHighlighter() {
@@ -1009,165 +1214,280 @@ document.addEventListener("DOMContentLoaded", () => {
     if (lastPId) {
       const targetP = document.getElementById(lastPId);
       if (targetP) {
-        targetP.classList.add('bookmark-highlight', 'border-l-4', 'border-indigo-500', 'pl-4', 'bg-indigo-50/50', 'dark:bg-indigo-500/10', 'rounded-r-lg');
+        targetP.classList.add(
+          "bookmark-highlight",
+          "border-l-4",
+          "border-indigo-500",
+          "pl-4",
+          "bg-indigo-50/50",
+          "dark:bg-indigo-500/10",
+          "rounded-r-lg",
+        );
       }
     }
 
     if (window.location.hash) {
       const target = document.getElementById(window.location.hash.substring(1));
       if (target) {
-        setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 500);
+        setTimeout(
+          () => target.scrollIntoView({ behavior: "smooth", block: "center" }),
+          500,
+        );
       }
     }
 
     // Load saved highlights
     if (isLoggedIn) {
       fetch(`/api/highlights?chapter_id=${chapterId}`)
-        .then(res => res.json())
-        .then(highlights => {
-           if(Array.isArray(highlights)) {
-             highlights.forEach(h => applyHighlightToDOM(h.paragraph_id, h.start_offset, h.end_offset, h.color));
-           }
+        .then((res) => res.json())
+        .then((highlights) => {
+          if (Array.isArray(highlights)) {
+            highlights.forEach((h) =>
+              applyHighlightToDOM(
+                h.paragraph_id,
+                h.start_offset,
+                h.end_offset,
+                h.color,
+              ),
+            );
+          }
         })
-        .catch(e => console.error("Failed loading highlights", e));
+        .catch((e) => console.error("Failed loading highlights", e));
     }
 
-    const toolbar = document.getElementById('highlighter-toolbar');
-    let currentSelection: { paragraph_id: string, start_offset: number, end_offset: number, text_content: string, range: Range } | null = null;
+    const toolbar = document.getElementById("highlighter-toolbar");
+    let currentSelection: {
+      paragraph_id: string;
+      start_offset: number;
+      end_offset: number;
+      text_content: string;
+      range: Range;
+    } | null = null;
 
-    document.addEventListener('mouseup', (e) => {
+    document.addEventListener("mouseup", (e) => {
       if (!toolbar) return;
       if (toolbar.contains(e.target as Node)) return;
-      
+
       const sel = window.getSelection();
-      if (sel && sel.toString().trim().length > 0 && article.contains(sel.anchorNode)) {
+      if (
+        sel &&
+        sel.toString().trim().length > 0 &&
+        article.contains(sel.anchorNode)
+      ) {
         const range = sel.getRangeAt(0);
         const rect = range.getBoundingClientRect();
-        
+
         if (rect.width === 0 && rect.height === 0) return;
-        
+
         toolbar.style.left = `${window.scrollX + rect.left + rect.width / 2}px`;
         toolbar.style.top = `${window.scrollY + rect.top}px`;
-        toolbar.classList.remove('opacity-0', 'pointer-events-none');
-        
+        toolbar.classList.remove("opacity-0", "pointer-events-none");
+
         // Hide navbars if they are currently visible
         const readingNavbar = document.getElementById("readingNavbar");
-        const floatingNavContainer = document.getElementById("floatingNavContainer");
-        if (readingNavbar) readingNavbar.classList.add("opacity-0", "pointer-events-none", "-translate-y-4");
-        if (floatingNavContainer) floatingNavContainer.classList.add("opacity-0", "pointer-events-none", "translate-y-4");
-        
+        const floatingNavContainer = document.getElementById(
+          "floatingNavContainer",
+        );
+        if (readingNavbar)
+          readingNavbar.classList.add(
+            "opacity-0",
+            "pointer-events-none",
+            "-translate-y-4",
+          );
+        if (floatingNavContainer)
+          floatingNavContainer.classList.add(
+            "opacity-0",
+            "pointer-events-none",
+            "translate-y-4",
+          );
+
         let pNode = sel.anchorNode as HTMLElement | null;
-        while (pNode && pNode.nodeName !== 'P') pNode = pNode.parentNode as HTMLElement | null;
-        
+        while (pNode && pNode.nodeName !== "P")
+          pNode = pNode.parentNode as HTMLElement | null;
+
         if (pNode && pNode.id) {
           const preCaretRange = range.cloneRange();
           preCaretRange.selectNodeContents(pNode);
           preCaretRange.setEnd(range.startContainer, range.startOffset);
           const startOffset = preCaretRange.toString().length;
-          
+
           currentSelection = {
             paragraph_id: pNode.id,
             start_offset: startOffset,
             end_offset: startOffset + sel.toString().length,
             text_content: sel.toString().trim(),
-            range: range.cloneRange()
+            range: range.cloneRange(),
           };
         } else {
           currentSelection = null;
         }
       } else {
-        if(toolbar) toolbar.classList.add('opacity-0', 'pointer-events-none');
+        if (toolbar) toolbar.classList.add("opacity-0", "pointer-events-none");
         currentSelection = null;
       }
     });
 
-    document.querySelectorAll('.color-btn').forEach(btn => {
+    document.querySelectorAll(".color-btn").forEach((btn) => {
       const newBtn = btn.cloneNode(true) as HTMLElement;
       if (btn.parentNode) btn.parentNode.replaceChild(newBtn, btn);
-      
-      newBtn.addEventListener('click', async (e) => {
+
+      newBtn.addEventListener("click", async (e) => {
         if (!isPremium) {
-          const pModal = document.getElementById('premiumModal');
-          const pModalContent = document.getElementById('premiumModalContent');
-          if(pModal && pModalContent) {
-            pModal.classList.remove('opacity-0', 'pointer-events-none');
-            pModalContent.classList.remove('scale-95');
+          const pModal = document.getElementById("premiumModal");
+          const pModalContent = document.getElementById("premiumModalContent");
+          if (pModal && pModalContent) {
+            pModal.classList.remove("opacity-0", "pointer-events-none");
+            pModalContent.classList.remove("scale-95");
           }
           return;
         }
-        
+
         if (currentSelection) {
           const color = (e.target as HTMLElement).dataset.color;
-          applyHighlightToDOM(currentSelection.paragraph_id, currentSelection.start_offset, currentSelection.end_offset, color || 'yellow', currentSelection.range);
-          
-          toolbar?.classList.add('opacity-0', 'pointer-events-none');
+          applyHighlightToDOM(
+            currentSelection.paragraph_id,
+            currentSelection.start_offset,
+            currentSelection.end_offset,
+            color || "yellow",
+            currentSelection.range,
+          );
+
+          toolbar?.classList.add("opacity-0", "pointer-events-none");
           window.getSelection()?.removeAllRanges();
-          
-          const highlightData = { ...currentSelection, chapter_id: chapterId, color };
+
+          const highlightData = {
+            ...currentSelection,
+            chapter_id: chapterId,
+            color,
+          };
           currentSelection = null;
-          
+
           try {
-            await fetch('/api/highlights', {
-              method: 'POST',
-              headers: {'Content-Type': 'application/json'},
-              body: JSON.stringify(highlightData)
+            await fetch("/api/highlights", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(highlightData),
             });
-          } catch(err) {
-            console.error('Gagal simpan highlight ke server', err);
+          } catch (err) {
+            console.error("Gagal simpan highlight ke server", err);
           }
         }
       });
     });
 
-    const btnMark = document.getElementById('btn-mark-progress');
+    const btnMark = document.getElementById("btn-mark-progress");
     if (btnMark) {
       const newBtnMark = btnMark.cloneNode(true) as HTMLElement;
-      if (btnMark.parentNode) btnMark.parentNode.replaceChild(newBtnMark, btnMark);
-      newBtnMark.addEventListener('click', async () => {
-        if (!isLoggedIn) {
-          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Anda harus login untuk menandai progress.', type: 'error' } }));
+      if (btnMark.parentNode)
+        btnMark.parentNode.replaceChild(newBtnMark, btnMark);
+      newBtnMark.addEventListener("click", async () => {
+        if (!isPremium) {
+          const pModal = document.getElementById("premiumModal");
+          const pModalContent = document.getElementById("premiumModalContent");
+          if (pModal && pModalContent) {
+            pModal.classList.remove("opacity-0", "pointer-events-none");
+            pModalContent.classList.remove("scale-95");
+            pModalContent.classList.add("scale-100");
+          }
           return;
         }
-        
+
+        if (!isLoggedIn) {
+          window.dispatchEvent(
+            new CustomEvent("show-toast", {
+              detail: {
+                message: "Anda harus login untuk menandai progress.",
+                type: "error",
+              },
+            }),
+          );
+          return;
+        }
+
         if (currentSelection) {
-          const toolbar = document.getElementById('highlighter-toolbar');
-          if (toolbar) toolbar.classList.add('opacity-0', 'pointer-events-none');
+          const toolbar = document.getElementById("highlighter-toolbar");
+          if (toolbar)
+            toolbar.classList.add("opacity-0", "pointer-events-none");
           window.getSelection()?.removeAllRanges();
           const pId = currentSelection.paragraph_id;
           currentSelection = null;
-          
+
           try {
-            const res = await fetch('/api/history', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId, last_paragraph_id: pId })
+            const res = await fetch("/api/history", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                novel_id: novelId,
+                chapter_id: chapterId,
+                last_paragraph_id: pId,
+              }),
             });
             if (res.ok) {
               // Hapus class highlight dari paragraf sebelumnya
-              document.querySelectorAll('.bookmark-highlight').forEach(el => {
-                el.classList.remove('bookmark-highlight', 'border-l-4', 'border-indigo-500', 'pl-4', 'bg-indigo-50/50', 'dark:bg-indigo-500/10', 'rounded-r-lg');
+              document.querySelectorAll(".bookmark-highlight").forEach((el) => {
+                el.classList.remove(
+                  "bookmark-highlight",
+                  "border-l-4",
+                  "border-indigo-500",
+                  "pl-4",
+                  "bg-indigo-50/50",
+                  "dark:bg-indigo-500/10",
+                  "rounded-r-lg",
+                );
               });
-              
+
               // Tambah class highlight ke paragraf terpilih
               const targetP = document.getElementById(pId);
               if (targetP) {
-                targetP.classList.add('bookmark-highlight', 'border-l-4', 'border-indigo-500', 'pl-4', 'bg-indigo-50/50', 'dark:bg-indigo-500/10', 'rounded-r-lg');
+                targetP.classList.add(
+                  "bookmark-highlight",
+                  "border-l-4",
+                  "border-indigo-500",
+                  "pl-4",
+                  "bg-indigo-50/50",
+                  "dark:bg-indigo-500/10",
+                  "rounded-r-lg",
+                );
               }
-              
-              window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Berhasil ditandai sebagai bacaan terakhir.', type: 'success' } }));
+
+              window.dispatchEvent(
+                new CustomEvent("show-toast", {
+                  detail: {
+                    message: "Berhasil ditandai sebagai bacaan terakhir.",
+                    type: "success",
+                  },
+                }),
+              );
             } else {
-              window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Gagal menandai progress.', type: 'error' } }));
+              window.dispatchEvent(
+                new CustomEvent("show-toast", {
+                  detail: {
+                    message: "Gagal menandai progress.",
+                    type: "error",
+                  },
+                }),
+              );
             }
-          } catch(e) {
+          } catch (e) {
             console.error(e);
-            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Terjadi kesalahan.', type: 'error' } }));
+            window.dispatchEvent(
+              new CustomEvent("show-toast", {
+                detail: { message: "Terjadi kesalahan.", type: "error" },
+              }),
+            );
           }
         }
       });
     }
   }
 
-  function applyHighlightToDOM(paragraphId: string, start: number, end: number, color: string, existingRange: Range | null = null) {
+  function applyHighlightToDOM(
+    paragraphId: string,
+    start: number,
+    end: number,
+    color: string,
+    existingRange: Range | null = null,
+  ) {
     const p = document.getElementById(paragraphId);
     if (!p) return;
 
@@ -1177,11 +1497,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (existingRange) {
       try {
-        const mark = document.createElement('mark');
+        const mark = document.createElement("mark");
         mark.className = `${bgClass} rounded-sm text-inherit mix-blend-multiply dark:mix-blend-lighten transition-colors`;
         existingRange.surroundContents(mark);
-      } catch(e) {
-        console.warn('Gagal menyorot node kompleks', e);
+      } catch (e) {
+        console.warn("Gagal menyorot node kompleks", e);
       }
     } else {
       const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null);
@@ -1211,15 +1531,14 @@ document.addEventListener("DOMContentLoaded", () => {
           const range = document.createRange();
           range.setStart(startNode, nodeStartOffset);
           range.setEnd(endNode, nodeEndOffset);
-          const mark = document.createElement('mark');
+          const mark = document.createElement("mark");
           mark.className = `${bgClass} rounded-sm text-inherit mix-blend-multiply dark:mix-blend-lighten transition-colors`;
           range.surroundContents(mark);
-        } catch(e) {}
+        } catch (e) {}
       }
     }
-
   }
 
-  document.addEventListener('DOMContentLoaded', initHighlighter);
-  document.addEventListener('astro:page-load', initHighlighter);
+  document.addEventListener("DOMContentLoaded", initHighlighter);
+  document.addEventListener("astro:page-load", initHighlighter);
 </script>

@@ -119,7 +119,15 @@ export interface LibraryNovel {
   title: string;
   slug: string;
   cover_url: string | null;
+  banner_url: string | null;
   status: string;
+  views: number;
+  vote_count: number;
+  chapter_count: number;
+  latest_chapter_number: number;
+  updated_at: string;
+  author_id: string;
+  author_name_override: string | null;
   novel_tags?: {
     tags: {
       name: string;

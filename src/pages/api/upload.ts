@@ -53,7 +53,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     // 5. Akses Cloudflare R2 Binding via locals atau env
     let bucket: any;
     try {
-      bucket = (typeof env !== 'undefined' && (env as any)?.ASSETS_BUCKET) || locals.runtime?.env?.ASSETS_BUCKET;
+      bucket = (typeof env !== 'undefined' && (env as any)?.ASSETS_BUCKET) || (locals as any).runtime?.env?.ASSETS_BUCKET;
     } catch {
       bucket = undefined;
     }

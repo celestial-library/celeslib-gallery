@@ -14,9 +14,10 @@ interface Props {
   showChapterBadge?: boolean;
   showTimeAgo?: boolean;
   variant?: 'default' | 'detailed';
+  rank?: number;
 }
 
-const { novel, showChapterBadge = true, showTimeAgo = true, variant = 'default' } = Astro.props;
+const { novel, showChapterBadge = true, showTimeAgo = true, variant = 'default', rank } = Astro.props;
 const latestCh = novel.latest_chapter_number || 0;
 ---
 <article class="flex flex-col h-full group transition-transform hover:-translate-y-1 relative">
@@ -27,6 +28,11 @@ const latestCh = novel.latest_chapter_number || 0;
       <img src={novel.cover_url || ''} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
     ) : (
       <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-xs font-bold">No Cover</div>
+    )}
+    {rank !== undefined && (
+      <div class="absolute top-0 left-0 bg-indigo-600 dark:bg-indigo-500 text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:py-1 rounded-br-lg shadow-sm z-20 min-w-[24px] sm:min-w-[28px] text-center">
+        {rank}
+      </div>
     )}
     {variant === 'default' && showChapterBadge && latestCh > 0 && (
       <span class="absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-white/80 dark:bg-black/80 text-black dark:text-zinc-200 text-[9px] font-semibold px-1.5 py-0.5 rounded-sm backdrop-blur-sm transition-colors z-20">

@@ -48,11 +48,7 @@ const { novelId, isBookmarked, userId } = Astro.props;
         e.preventDefault();
         
         if (bookmarkForm.dataset.loggedIn !== "true") {
-          if (window.Clerk) {
-            window.Clerk.openSignIn();
-          } else {
-            window.location.href = '/';
-          }
+          window.dispatchEvent(new CustomEvent('open-login-modal'));
           return;
         }
 
