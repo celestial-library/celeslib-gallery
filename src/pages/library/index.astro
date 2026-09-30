@@ -138,11 +138,31 @@ if (sortBy === 'recently_updated') {
         <input type="hidden" name="tab" value={activeTab} />
         
         <div class="flex items-center gap-3">
-          <select name="sort" class="bg-zinc-200 dark:bg-zinc-950 border border-black/10 dark:border-white/5 rounded-lg px-4 py-2.5 text-sm font-bold text-black dark:text-white focus:outline-none focus:border-indigo-500 transition cursor-pointer min-w-45" onchange="document.getElementById('libraryFilterForm').submit()">
-            <option value="recently_added" selected={sortBy === 'recently_added'}>{activeTab === 'history' ? 'Recently Read' : 'Recently Added'}</option>
-            <option value="recently_updated" selected={sortBy === 'recently_updated'}>Recently Updated</option>
-            <option value="alphabetical" selected={sortBy === 'alphabetical'}>Alphabetical (A-Z)</option>
-          </select>
+          <div class="relative group z-40" id="librarySortDropdown">
+            <button type="button" id="librarySortDropdownBtn" class="bg-zinc-200 dark:bg-zinc-950 border border-black/10 dark:border-white/5 rounded-lg px-4 py-2.5 text-sm font-bold text-black dark:text-white focus:outline-none focus:border-indigo-500 transition flex items-center justify-between min-w-45 gap-2 cursor-pointer">
+              <span id="librarySortDropdownLabel">
+                {sortBy === 'recently_updated' ? 'Recently Updated' : (sortBy === 'alphabetical' ? 'Alphabetical (A-Z)' : (activeTab === 'history' ? 'Recently Read' : 'Recently Added'))}
+              </span>
+              <svg class="w-4 h-4 transition-transform duration-300" id="librarySortDropdownIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            
+            <div id="librarySortDropdownMenu" class="absolute top-full right-0 md:left-0 mt-2 w-full min-w-45 bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-sm shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible -translate-y-2.5 transition-all duration-300">
+              <label class="cursor-pointer block">
+                <input type="radio" name="sort" value="recently_added" checked={sortBy === 'recently_added'} class="hidden peer" onchange="document.getElementById('libraryFilterForm').submit()" />
+                <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">
+                  {activeTab === 'history' ? 'Recently Read' : 'Recently Added'}
+                </div>
+              </label>
+              <label class="cursor-pointer block">
+                <input type="radio" name="sort" value="recently_updated" checked={sortBy === 'recently_updated'} class="hidden peer" onchange="document.getElementById('libraryFilterForm').submit()" />
+                <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">Recently Updated</div>
+              </label>
+              <label class="cursor-pointer block">
+                <input type="radio" name="sort" value="alphabetical" checked={sortBy === 'alphabetical'} class="hidden peer" onchange="document.getElementById('libraryFilterForm').submit()" />
+                <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">Alphabetical (A-Z)</div>
+              </label>
+            </div>
+          </div>
         </div>
       </form>
     </section>
@@ -248,3 +268,43 @@ if (sortBy === 'recently_updated') {
 
   </div>
 </MainLayout>
+
+<script>
+  function initLibraryDropdown() {
+    const btn = document.getElementById('librarySortDropdownBtn');
+    const menu = document.getElementById('librarySortDropdownMenu');
+    const icon = document.getElementById('librarySortDropdownIcon');
+
+    if (btn && menu && icon) {
+      if (btn.dataset.bound !== 'true') {
+        btn.dataset.bound = 'true';
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const isExpanded = menu.classList.contains('opacity-100');
+          
+          if (isExpanded) {
+            menu.classList.remove('opacity-100', 'visible', 'translate-y-0');
+            menu.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
+            icon.classList.remove('rotate-180');
+          } else {
+            menu.classList.remove('opacity-0', 'invisible', '-translate-y-2.5');
+            menu.classList.add('opacity-100', 'visible', 'translate-y-0');
+            icon.classList.add('rotate-180');
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!btn.contains(e.target as Node) && !menu.contains(e.target as Node)) {
+            menu.classList.remove('opacity-100', 'visible', 'translate-y-0');
+            menu.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
+            icon.classList.remove('rotate-180');
+          }
+        });
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', initLibraryDropdown);
+  document.addEventListener('astro:page-load', initLibraryDropdown);
+</script>
