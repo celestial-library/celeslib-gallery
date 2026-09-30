@@ -23,11 +23,27 @@ import MainLayout from '../layouts/MainLayout.astro';
       return;
     }
 
-    try {
-      window.Clerk.handleRedirectCallback({ redirectUrl: '/' });
-    } catch (e) {
-      sessionStorage.setItem('pending_toast', JSON.stringify({ message: "Gagal memproses login.", type: "error" }));
-      window.location.href = '/';
-    }
+    // Tunggu Clerk siap menggunakan setInterval
+    const checkClerk = setInterval(() => {
+      if (window.Clerk) {
+        clearInterval(checkClerk);
+        
+        window.Clerk.handleRedirectCallback({ redirectUrl: '/' })
+          .catch((e: any) => {
+            console.error("Clerk Callback Error:", e);
+            sessionStorage.setItem('pending_toast', JSON.stringify({ message: "Gagal memproses login.", type: "error" }));
+            window.location.href = '/';
+          });
+      }
+    }, 50);
+
+    // Timeout pengaman (fallback) jika Clerk gagal dimuat setelah 5 detik
+    setTimeout(() => {
+      clearInterval(checkClerk);
+      if (!window.Clerk) {
+         sessionStorage.setItem('pending_toast', JSON.stringify({ message: "Sistem login sedang sibuk. Coba lagi.", type: "error" }));
+         window.location.href = '/';
+      }
+    }, 5000);
   });
 </script>
