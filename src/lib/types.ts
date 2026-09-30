@@ -72,6 +72,24 @@ export interface NovelVote {
   created_at: string;
 }
 
+export interface VoteLog {
+  id: string;
+  user_id: string | null;
+  ip_address?: string | null;
+  novel_id: string;
+  chapter_id?: string | null;
+  action: string;
+  created_at: string;
+}
+
+export interface VoteLock {
+  id: string;
+  user_id?: string | null;
+  ip_address?: string | null;
+  locked_until: string;
+  created_at: string;
+}
+
 // ─── Chapters ────────────────────────────────────────────────
 export interface Chapter {
   id: string;
