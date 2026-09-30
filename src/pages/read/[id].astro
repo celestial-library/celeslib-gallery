@@ -166,10 +166,10 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
           d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
       </svg>
     </a>
-    <div class="flex-1 flex items-center justify-center gap-2 truncate px-4">
+    <div class="flex-1 flex items-center justify-center gap-2 truncate px-1">
       <a
         href={`/series/${chapter.novels?.slug || ""}`}
-        class="text-sm font-bold text-zinc-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors truncate max-w-[45%] md:max-w-xs"
+        class="text-sm font-bold text-zinc-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors truncate max-w-[70%] md:max-w-xs"
         >{chapter.novels?.title || "Novel"}</a
       >
       <svg
@@ -448,17 +448,19 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
             class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1"
             >Subjek</label
           >
-          <select
-            id="reportSubject"
-            class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none"
-          >
-            <option value="Typo / Salah Ketik">Typo / Salah Ketik</option>
-            <option value="Paragraf Terpotong / Hilang"
-              >Paragraf Terpotong / Hilang</option
-            >
-            <option value="Masalah Gambar">Masalah Gambar</option>
-            <option value="Lainnya">Lainnya</option>
-          </select>
+          <div class="relative w-full" id="customSelectContainer">
+            <input type="hidden" id="reportSubject" value="Typo / Salah Ketik" />
+            <button type="button" id="customSelectTrigger" class="w-full flex items-center justify-between px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none transition-colors">
+              <span id="customSelectLabel">Typo / Salah Ketik</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-zinc-500 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+            </button>
+            <ul id="customSelectMenu" class="absolute z-10 w-full mt-1 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg shadow-lg overflow-hidden hidden flex-col">
+              <li class="px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-700 cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-200 transition-colors" data-value="Typo / Salah Ketik">Typo / Salah Ketik</li>
+              <li class="px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-700 cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-200 transition-colors" data-value="Paragraf Terpotong / Hilang">Paragraf Terpotong / Hilang</li>
+              <li class="px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-700 cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-200 transition-colors" data-value="Masalah Gambar">Masalah Gambar</li>
+              <li class="px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-700 cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-200 transition-colors" data-value="Lainnya">Lainnya</li>
+            </ul>
+          </div>
         </div>
         <div>
           <label
@@ -1015,6 +1017,38 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
       "reportDescription",
     ) as HTMLTextAreaElement | null;
 
+    // Custom Select Logic
+    const customSelectContainer = document.getElementById("customSelectContainer");
+    const customSelectTrigger = document.getElementById("customSelectTrigger");
+    const customSelectMenu = document.getElementById("customSelectMenu");
+    const customSelectLabel = document.getElementById("customSelectLabel");
+    
+    if (customSelectTrigger && customSelectMenu && subjectEl && customSelectLabel) {
+      customSelectTrigger.addEventListener("click", () => {
+        customSelectMenu.classList.toggle("hidden");
+        customSelectMenu.classList.toggle("flex");
+      });
+      
+      customSelectMenu.querySelectorAll("li").forEach(li => {
+        li.addEventListener("click", () => {
+          const value = (li as HTMLElement).dataset.value;
+          if (value && subjectEl) {
+            subjectEl.value = value;
+            customSelectLabel.innerText = value;
+          }
+          customSelectMenu.classList.add("hidden");
+          customSelectMenu.classList.remove("flex");
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (customSelectContainer && !customSelectContainer.contains(e.target as Node)) {
+          customSelectMenu.classList.add("hidden");
+          customSelectMenu.classList.remove("flex");
+        }
+      });
+    }
+
     if (btnVote) {
       // Anti-duplicate listener logic for ViewTransitions
       const newBtnVote = btnVote.cloneNode(true) as HTMLElement;
@@ -1264,67 +1298,67 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
       range: Range;
     } | null = null;
 
-    document.addEventListener("mouseup", (e) => {
-      if (!toolbar) return;
-      if (toolbar.contains(e.target as Node)) return;
+    let selectionTimeout: any;
 
-      const sel = window.getSelection();
-      if (
-        sel &&
-        sel.toString().trim().length > 0 &&
-        article.contains(sel.anchorNode)
-      ) {
-        const range = sel.getRangeAt(0);
-        const rect = range.getBoundingClientRect();
+    if (toolbar) {
+      toolbar.addEventListener('mousedown', (e) => e.preventDefault());
+      toolbar.addEventListener('touchstart', (e) => e.preventDefault());
+    }
 
-        if (rect.width === 0 && rect.height === 0) return;
+    document.addEventListener("selectionchange", () => {
+      clearTimeout(selectionTimeout);
+      selectionTimeout = setTimeout(() => {
+        if (!toolbar) return;
+        
+        const sel = window.getSelection();
+        if (
+          sel &&
+          sel.toString().trim().length > 0 &&
+          article.contains(sel.anchorNode)
+        ) {
+          const range = sel.getRangeAt(0);
+          const rect = range.getBoundingClientRect();
 
-        toolbar.style.left = `${window.scrollX + rect.left + rect.width / 2}px`;
-        toolbar.style.top = `${window.scrollY + rect.top}px`;
-        toolbar.classList.remove("opacity-0", "pointer-events-none");
+          if (rect.width === 0 && rect.height === 0) return;
 
-        // Hide navbars if they are currently visible
-        const readingNavbar = document.getElementById("readingNavbar");
-        const floatingNavContainer = document.getElementById(
-          "floatingNavContainer",
-        );
-        if (readingNavbar)
-          readingNavbar.classList.add(
-            "opacity-0",
-            "pointer-events-none",
-            "-translate-y-4",
-          );
-        if (floatingNavContainer)
-          floatingNavContainer.classList.add(
-            "opacity-0",
-            "pointer-events-none",
-            "translate-y-4",
-          );
+          toolbar.style.left = `${window.scrollX + rect.left + rect.width / 2}px`;
+          // Slightly higher on mobile
+          toolbar.style.top = `${window.scrollY + rect.top - 45}px`;
+          toolbar.classList.remove("opacity-0", "pointer-events-none");
 
-        let pNode = sel.anchorNode as HTMLElement | null;
-        while (pNode && pNode.nodeName !== "P")
-          pNode = pNode.parentNode as HTMLElement | null;
+          // Hide navbars if they are currently visible
+          const readingNavbar = document.getElementById("readingNavbar");
+          const floatingNavContainer = document.getElementById("floatingNavContainer");
+          if (readingNavbar)
+            readingNavbar.classList.add("opacity-0", "pointer-events-none", "-translate-y-4");
+          if (floatingNavContainer)
+            floatingNavContainer.classList.add("opacity-0", "pointer-events-none", "translate-y-4");
 
-        if (pNode && pNode.id) {
-          const preCaretRange = range.cloneRange();
-          preCaretRange.selectNodeContents(pNode);
-          preCaretRange.setEnd(range.startContainer, range.startOffset);
-          const startOffset = preCaretRange.toString().length;
+          let pNode = sel.anchorNode as HTMLElement | null;
+          while (pNode && pNode.nodeName !== "P")
+            pNode = pNode.parentNode as HTMLElement | null;
 
-          currentSelection = {
-            paragraph_id: pNode.id,
-            start_offset: startOffset,
-            end_offset: startOffset + sel.toString().length,
-            text_content: sel.toString().trim(),
-            range: range.cloneRange(),
-          };
+          if (pNode && pNode.id) {
+            const preCaretRange = range.cloneRange();
+            preCaretRange.selectNodeContents(pNode);
+            preCaretRange.setEnd(range.startContainer, range.startOffset);
+            const startOffset = preCaretRange.toString().length;
+
+            currentSelection = {
+              paragraph_id: pNode.id,
+              start_offset: startOffset,
+              end_offset: startOffset + sel.toString().length,
+              text_content: sel.toString().trim(),
+              range: range.cloneRange(),
+            };
+          } else {
+            currentSelection = null;
+          }
         } else {
+          if (toolbar) toolbar.classList.add("opacity-0", "pointer-events-none");
           currentSelection = null;
         }
-      } else {
-        if (toolbar) toolbar.classList.add("opacity-0", "pointer-events-none");
-        currentSelection = null;
-      }
+      }, 300);
     });
 
     document.querySelectorAll(".color-btn").forEach((btn) => {

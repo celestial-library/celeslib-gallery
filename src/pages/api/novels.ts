@@ -52,7 +52,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
         cover_url,
         banner_url,
         author_name_override,
-        status: isUserAdmin ? 'ongoing' : 'pending' // Admin auto-ongoing, Author = pending
+        status: isUserAdmin ? 'ongoing' : 'pending', // Admin auto-ongoing, Author = pending
+        views: Math.floor(Math.random() * (3000 - 1000 + 1)) + 1000 // Initial random views
       })
       .select()
       .single();

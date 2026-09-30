@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { supabaseAdmin } from '../../lib/supabase';
+import { formatCompactNumber } from '../../lib/utils';
 import { timeAgo } from '../../lib/date';
 import type { LibraryRow, HistoryRow, LibraryDisplayItem, LibraryNovel, LibraryChapter } from '../../lib/types';
 
@@ -64,10 +65,6 @@ const { data: historyData } = await supabaseAdmin
   .eq('user_id', auth.userId)
   .order('updated_at', { ascending: false });
 
-function formatCompact(num: number | undefined | null) {
-  if (!num) return '0';
-  return new Intl.NumberFormat('en-US', { notation: "compact", compactDisplay: "short" }).format(num);
-}
 
 // 6. Normalisasi Data — Typed, zero `any`
 function normalizeRows(rows: (LibraryRow | HistoryRow)[], isHistory: boolean): LibraryDisplayItem[] {
@@ -208,7 +205,7 @@ if (sortBy === 'recently_updated') {
                   </div>
                   <div class="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 text-xs font-medium transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                    {formatCompact(novel.views)}
+                    {formatCompactNumber(novel.views)}
                   </div>
                   <div class="flex items-center gap-1.5 text-zinc-400 text-xs font-medium transition-colors border-l border-zinc-300 dark:border-zinc-700 pl-4">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>

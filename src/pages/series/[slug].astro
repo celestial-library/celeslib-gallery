@@ -2,6 +2,7 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import { supabase, supabaseAdmin } from '../../lib/supabase';
 import type { Comment, Novel } from '../../lib/types';
+import { formatCompactNumber } from '../../lib/utils';
 import CommentSection from '../../components/comments/CommentSection.astro';
 import NovelHero from '../../components/series/NovelHero.astro';
 import NovelStats from '../../components/series/NovelStats.astro';
@@ -32,7 +33,7 @@ const dbGenres = (novelData.novel_genres || []).map((ng: any) => ng.genres).filt
 
 // 1.5 Format Views (Optimis +1 untuk tampilan)
 const currentViews = (novel.views || 0) + 1;
-const formattedViews = Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(currentViews).toLowerCase();
+const formattedViews = formatCompactNumber(currentViews).toLowerCase();
 
 
 const [savesResult, bookmarkResult, recsResult, historyResult, commentsResult] = await Promise.all([
