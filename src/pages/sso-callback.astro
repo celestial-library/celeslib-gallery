@@ -12,38 +12,37 @@ import MainLayout from '../layouts/MainLayout.astro';
   </div>
 </MainLayout>
 
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const params = new URLSearchParams(window.location.search);
-    const error = params.get('error');
+<script is:inline>
+  // Script ini dieksekusi langsung tanpa menunggu DOMContentLoaded 
+  // karena DOMContentLoaded mungkin sudah berlalu saat script ini di-load.
+  const searchParams = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.substring(1));
+  const error = searchParams.get('error') || hashParams.get('error') || searchParams.get('error_code');
 
-    if (error) {
-      sessionStorage.setItem('pending_toast', JSON.stringify({ message: "Login dibatalkan.", type: "info" }));
-      window.location.href = '/';
-      return;
-    }
+  if (error) {
+    sessionStorage.setItem('pending_toast', JSON.stringify({ message: "Proses login/taut akun dibatalkan.", type: "info" }));
+    window.location.href = '/';
+  } else {
+    let attempts = 0;
+    const maxAttempts = 100; // 5 detik max
 
-    // Tunggu Clerk siap menggunakan setInterval
     const checkClerk = setInterval(() => {
-      if (window.Clerk) {
+      attempts++;
+      // Pastikan Clerk ada dan sudah siap digunakan
+      if (window.Clerk && typeof window.Clerk.handleRedirectCallback === 'function') {
         clearInterval(checkClerk);
         
         window.Clerk.handleRedirectCallback({ redirectUrl: '/' })
-          .catch((e: any) => {
+          .catch((e) => {
             console.error("Clerk Callback Error:", e);
-            sessionStorage.setItem('pending_toast', JSON.stringify({ message: "Gagal memproses login.", type: "error" }));
+            sessionStorage.setItem('pending_toast', JSON.stringify({ message: "Gagal memproses login: " + (e.message || ''), type: "error" }));
             window.location.href = '/';
           });
+      } else if (attempts >= maxAttempts) {
+        clearInterval(checkClerk);
+        sessionStorage.setItem('pending_toast', JSON.stringify({ message: "Sistem login timeout. Coba lagi.", type: "error" }));
+        window.location.href = '/';
       }
     }, 50);
-
-    // Timeout pengaman (fallback) jika Clerk gagal dimuat setelah 5 detik
-    setTimeout(() => {
-      clearInterval(checkClerk);
-      if (!window.Clerk) {
-         sessionStorage.setItem('pending_toast', JSON.stringify({ message: "Sistem login sedang sibuk. Coba lagi.", type: "error" }));
-         window.location.href = '/';
-      }
-    }, 5000);
-  });
+  }
 </script>
