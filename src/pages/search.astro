@@ -127,7 +127,11 @@ const allStatuses = ['Ongoing', 'Completed', 'Hiatus', 'Dropped'];
 
 ---
 
-<MainLayout>
+<MainLayout 
+  title="Pencarian Novel - Celeslib" 
+  description="Cari dan temukan ribuan web novel seru dari berbagai genre di Celeslib. Jelajahi katalog lengkap kami."
+  canonical="https://celeslib.cloud/search"
+>
   <div class="max-w-6xl mx-auto mt-8 mb-24 px-4 md:px-0">
     
     <form method="GET" action="/search" id="filterForm">
@@ -297,7 +301,7 @@ const allStatuses = ['Ongoing', 'Completed', 'Hiatus', 'Dropped'];
               
               <div class="relative w-26.25 md:w-32.5 shrink-0 self-start aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
                 {novel.cover_url ? (
-                  <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
+                  <img decoding="async" src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
                   <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-700 font-bold text-xs uppercase text-center p-4">No Cover</div>
                 )}
@@ -336,7 +340,7 @@ const allStatuses = ['Ongoing', 'Completed', 'Hiatus', 'Dropped'];
                 <div class="mt-auto pt-3 relative z-20">
                   <a href={`/series/${novel.slug}?latest=true`} class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 rounded px-3 py-2 transition-colors group/chapter">
                     <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300 group-hover/chapter:text-indigo-600 dark:group-hover/chapter:text-indigo-400 transition-colors">Chapter {latestChapterNum}</span>
-                    <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider">{timeAgo(latestDate)}</span>
+                    <time datetime={latestDate} class="text-xs font-medium text-zinc-500 uppercase tracking-wider">{timeAgo(latestDate)}</time>
                   </a>
                 </div>
               </div>

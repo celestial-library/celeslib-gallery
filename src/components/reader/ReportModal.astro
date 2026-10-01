@@ -1,0 +1,62 @@
+---
+// src/components/reader/ReportModal.astro
+---
+<div
+  id="reportModal"
+  class="fixed inset-0 z-[100] flex items-end md:items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 [&.opacity-0>#reportModalContent]:translate-y-full md:[&.opacity-0>#reportModalContent]:translate-y-0 md:[&.opacity-0>#reportModalContent]:scale-95"
+>
+  <div class="absolute inset-0 bg-black/20" id="reportModalBackdrop"></div>
+  <div
+    class="relative bg-white dark:bg-zinc-900 rounded-t-lg md:rounded-lg shadow-2xl p-6 w-full md:max-w-md md:mx-4 transform transition-all duration-300 border-t md:border border-zinc-200 dark:border-zinc-800"
+    id="reportModalContent"
+  >
+    <h3 class="text-xl font-black text-zinc-900 dark:text-white mb-4">
+      Lapor Error
+    </h3>
+    <div class="space-y-4">
+      <div>
+        <label
+          class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1"
+          >Subjek</label
+        >
+        <div class="relative w-full" id="customSelectContainer">
+          <input type="hidden" id="reportSubject" value="Typo / Salah Ketik" />
+          <button type="button" id="customSelectTrigger" class="w-full flex items-center justify-between px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none transition-colors">
+            <span id="customSelectLabel">Typo / Salah Ketik</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-zinc-500 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+          <ul id="customSelectMenu" class="absolute z-10 w-full mt-1 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg shadow-lg overflow-hidden hidden flex-col">
+            <li class="px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-700 cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-200 transition-colors" data-value="Typo / Salah Ketik">Typo / Salah Ketik</li>
+            <li class="px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-700 cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-200 transition-colors" data-value="Paragraf Terpotong / Hilang">Paragraf Terpotong / Hilang</li>
+            <li class="px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-700 cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-200 transition-colors" data-value="Masalah Gambar">Masalah Gambar</li>
+            <li class="px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-700 cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-200 transition-colors" data-value="Lainnya">Lainnya</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <label
+          class="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1"
+          >Deskripsi</label
+        >
+        <textarea
+          id="reportDescription"
+          rows="4"
+          class="w-full px-4 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg focus:ring-2 focus:ring-indigo-500 dark:text-white outline-none placeholder-zinc-400"
+          placeholder="Jelaskan di paragraf mana typo/error terjadi..."
+        ></textarea>
+      </div>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button
+          id="btnCancelReport"
+          class="px-5 py-2 text-zinc-600 dark:text-zinc-400 font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition"
+          >Batal</button
+        >
+        <button
+          id="btnSubmitReport"
+          class="px-5 py-2 bg-red-500 hover:bg-red-600 text-white font-bold rounded-lg shadow-lg transition flex items-center justify-center min-w-[100px]"
+          >Kirim</button
+        >
+      </div>
+    </div>
+  </div>
+</div>

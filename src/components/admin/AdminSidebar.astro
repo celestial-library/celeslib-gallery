@@ -5,9 +5,10 @@ const { activePage = 'admin' } = Astro.props;
 const user = await Astro.locals.currentUser();
 
 let roleDisplay = 'Admin';
-if (user) {
-  const { data } = await supabaseAdmin.from('profiles').select('role').eq('id', user.id).single();
-  if (data?.role) roleDisplay = data.role.charAt(0).toUpperCase() + data.role.slice(1);
+const auth = Astro.locals.auth();
+if (auth?.userId) {
+  const role = (auth.sessionClaims?.metadata as any)?.role;
+  if (role) roleDisplay = role.charAt(0).toUpperCase() + role.slice(1);
 }
 
 const name = user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.username || 'Admin Console';
@@ -96,7 +97,7 @@ const menus = [
     <div class="flex items-center border-t border-gray-200 dark:border-zinc-800 pt-3 mx-2 group/item">
       <div class="flex items-center justify-center shrink-0 w-10 h-10">
         {avatarUrl ? (
-          <img src={avatarUrl} alt={roleDisplay} class="w-8 h-8 rounded-full object-cover border border-gray-200 dark:border-zinc-700 shadow-sm" />
+          <img decoding="async" src={avatarUrl} alt={roleDisplay} class="w-8 h-8 rounded-full object-cover border border-gray-200 dark:border-zinc-700 shadow-sm" />
         ) : (
           <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 flex items-center justify-center shadow-sm">
             <span class="text-xs font-bold text-gray-600 dark:text-zinc-300">{initials}</span>

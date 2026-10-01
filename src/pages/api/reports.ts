@@ -1,12 +1,27 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../lib/supabase';
-
-const DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1552008172313776149/VSul5COW8MOY--jZHLqz0_7StawqAtpYBaioJ4GRPyUxbfq7VWP18bwHF3gAW7h5YRmj';
+// @ts-ignore
+import { env } from 'cloudflare:workers';
 
 export const POST: APIRoute = async ({ request, locals }) => {
   try {
     const { userId } = locals.auth();
     const ipAddress = request.headers.get('x-forwarded-for') || request.headers.get('cf-connecting-ip') || 'unknown';
+
+    const recentReport = await supabaseAdmin
+      .from('reports')
+      .select('created_at')
+      .eq('ip_address', ipAddress)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (recentReport.data) {
+      const elapsed = Date.now() - new Date(recentReport.data.created_at).getTime();
+      if (elapsed < 60_000) {
+        return new Response(JSON.stringify({ error: 'Terlalu banyak laporan. Tunggu 1 menit.' }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+      }
+    }
 
     // 2. Parsing Body
     const body = await request.json() as any;
@@ -82,14 +97,19 @@ export const POST: APIRoute = async ({ request, locals }) => {
         ],
       };
 
-      const webhookResponse = await fetch(DISCORD_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(discordPayload),
-      });
+      const DISCORD_WEBHOOK_URL = (env as any)?.DISCORD_WEBHOOK_URL || '';
+      if (!DISCORD_WEBHOOK_URL) {
+        console.error('DISCORD_WEBHOOK_URL not configured');
+      } else {
+        const webhookResponse = await fetch(DISCORD_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(discordPayload),
+        });
 
-      if (!webhookResponse.ok) {
-        console.warn('Discord Webhook gagal dikirim:', await webhookResponse.text());
+        if (!webhookResponse.ok) {
+          console.warn('Discord Webhook gagal dikirim:', await webhookResponse.text());
+        }
       }
     } catch (discordError) {
       console.error('Discord Webhook Exception:', discordError);

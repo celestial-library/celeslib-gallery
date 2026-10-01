@@ -98,6 +98,8 @@ export interface Chapter {
   title: string | null;
   volume: string | null;
   content: string | null;
+  word_count?: number;
+  published_at?: string;
   created_at: string;
   status: ChapterStatus;
 }

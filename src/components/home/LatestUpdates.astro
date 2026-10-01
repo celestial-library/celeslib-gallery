@@ -26,7 +26,7 @@ if (error) {
   <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
     {novels?.map((novel) => (
       <div class="novel-card">
-        <img src={novel.cover_url} alt={novel.title} class="rounded-lg aspect-3/4 object-cover" />
+        <img decoding="async" src={novel.cover_url} alt={novel.title} class="rounded-lg aspect-3/4 object-cover" />
         <h3 class="mt-2 font-semibold text-sm line-clamp-1">{novel.title}</h3>
         <p class="text-xs text-gray-400">
           Chapter {novel.chapters[0]?.chapter_number || '0'}

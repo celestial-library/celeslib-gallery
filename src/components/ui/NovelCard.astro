@@ -25,7 +25,7 @@ const latestCh = novel.latest_chapter_number || 0;
   
   <div class="relative aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 mb-1.5 transition-colors">
     {novel.cover_url ? (
-      <img src={novel.cover_url || ''} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
+      <img decoding="async" src={novel.cover_url || ''} alt={novel.title} class="w-full h-full object-cover transition-transform duration-400" loading="lazy" />
     ) : (
       <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-600 text-xs font-bold">No Cover</div>
     )}
@@ -52,7 +52,7 @@ const latestCh = novel.latest_chapter_number || 0;
     </h3>
     
     {variant === 'default' && showTimeAgo && (
-      <span class="text-zinc-600 text-[9px] font-medium">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span>
+      <time datetime={novel.updated_at} class="text-zinc-600 text-[9px] font-medium">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</time>
     )}
     
     {variant === 'detailed' && (
@@ -63,7 +63,7 @@ const latestCh = novel.latest_chapter_number || 0;
           ) : (
             <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300 group-hover/chapter:text-indigo-600 dark:group-hover/chapter:text-indigo-400 transition-colors">New</span>
           )}
-          {showTimeAgo && <span class="text-[9px] font-medium text-zinc-500 uppercase tracking-wider">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</span>}
+          {showTimeAgo && <time datetime={novel.updated_at} class="text-[9px] font-medium text-zinc-500 uppercase tracking-wider">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</time>}
         </a>
       </div>
     )}

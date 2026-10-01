@@ -5,13 +5,8 @@ import { supabaseAdmin } from '../../../../lib/supabase';
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect(new URL('/', Astro.url).toString());
 
-const { data: profile } = await supabaseAdmin
-  .from('profiles')
-  .select('role')
-  .eq('id', auth.userId)
-  .single();
-
-if (profile?.role !== 'admin') {
+const userRole = (auth.sessionClaims?.metadata as any)?.role;
+if (userRole !== 'admin') {
   return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
@@ -22,31 +17,7 @@ const novelId = url.searchParams.get('novel_id');
 // Jika tidak ada novel_id, tendang balik ke daftar novel
 if (!novelId) return Astro.redirect(new URL('/admin/novels', Astro.url).toString());
 
-if (Astro.request.method === 'POST') {
-  const formData = await Astro.request.formData();
-  const action = formData.get('action');
-  
-  if (action === 'set_volume') {
-    const volName = formData.get('volume_name')?.toString();
-    const startCh = parseFloat(formData.get('start_ch')?.toString() || '0');
-    const endCh = parseFloat(formData.get('end_ch')?.toString() || '0');
-    
-    if (volName && startCh > 0 && endCh >= startCh) {
-      await supabaseAdmin
-        .from('chapters')
-        .update({ volume: volName })
-        .eq('novel_id', novelId)
-        .gte('chapter_number', startCh)
-        .lte('chapter_number', endCh);
-    }
-  } else if (action === 'reset_volume') {
-    // Menyatukan seluruh chapter ke default state agar seolah tidak ada volume
-    await supabaseAdmin
-      .from('chapters')
-      .update({ volume: 'Volume 01' })
-      .eq('novel_id', novelId);
-  }
-}
+
 
 // 2. Ambil data Novel (untuk Judul) dan daftar Chapter
 const { data: novel, error: novelError } = await supabaseAdmin
@@ -304,8 +275,9 @@ const allChapters = chapters || [];
         </div>
 
         <!-- Set Volume Range Form -->
-        <form method="POST" class="space-y-4 mb-6">
+        <form method="POST" action="/api/admin/chapters/volume" class="space-y-4 mb-6">
           <input type="hidden" name="action" value="set_volume" />
+          <input type="hidden" name="novel_id" value={novelId} />
           <div>
             <label class="block text-xs font-semibold text-gray-700 dark:text-zinc-300 mb-1">Nama Volume</label>
             <input type="text" name="volume_name" placeholder="Contoh: Volume 01" required class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-md px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
@@ -334,8 +306,9 @@ const allChapters = chapters || [];
         </form>
 
         <!-- Reset/Disable Volumes Form -->
-        <form method="POST" class="border-t border-gray-100 dark:border-zinc-800 pt-4" id="resetVolumeForm">
+        <form method="POST" action="/api/admin/chapters/volume" class="border-t border-gray-100 dark:border-zinc-800 pt-4" id="resetVolumeForm">
           <input type="hidden" name="action" value="reset_volume" />
+          <input type="hidden" name="novel_id" value={novelId} />
           <button type="submit" class="w-full bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20 rounded-md py-2 text-sm font-bold transition">Nonaktifkan / Reset Semua Volume</button>
         </form>
       </div>

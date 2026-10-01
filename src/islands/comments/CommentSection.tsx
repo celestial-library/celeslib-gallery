@@ -206,7 +206,7 @@ export default function CommentSection({
                   {/* Avatar */}
                   <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
                     {comment.profiles?.avatar_url ? (
-                      <img src={comment.profiles.avatar_url} className="w-full h-full object-cover" loading="lazy" alt="Avatar" />
+                      <img decoding="async" src={comment.profiles.avatar_url} className="w-full h-full object-cover" loading="lazy" alt="Avatar" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <span className="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase transition-colors">
@@ -297,7 +297,7 @@ export default function CommentSection({
                           <div key={reply.id} className="flex gap-2">
                             <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
                               {reply.profiles?.avatar_url ? (
-                                <img src={reply.profiles.avatar_url} className="w-full h-full object-cover" loading="lazy" alt="Avatar" />
+                                <img decoding="async" src={reply.profiles.avatar_url} className="w-full h-full object-cover" loading="lazy" alt="Avatar" />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center">
                                   <span className="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase transition-colors">

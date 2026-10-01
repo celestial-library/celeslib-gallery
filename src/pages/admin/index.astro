@@ -6,32 +6,11 @@ import { supabaseAdmin } from "../../lib/supabase";
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect(new URL("/", Astro.url).toString());
 
-const { data: profile } = await supabaseAdmin
-  .from("profiles")
-  .select("role, username")
-  .eq("id", auth.userId)
-  .single();
-
-if (profile?.role !== "admin") {
-  return Astro.redirect(new URL("/", Astro.url).toString());
+const userRole = (auth.sessionClaims?.metadata as any)?.role;
+if (userRole !== 'admin') {
+  return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
-// 2. MESIN PEMROSES DATA
-if (Astro.request.method === "POST") {
-  const formData = await Astro.request.formData();
-  const action = formData.get("action");
-
-  if (action === "change_role") {
-    const targetUserId = formData.get("user_id");
-    const newRole = formData.get("new_role");
-    if (targetUserId && newRole) {
-      await supabaseAdmin
-        .from("profiles")
-        .update({ role: newRole })
-        .eq("id", targetUserId);
-    }
-  }
-}
 
 // 3. PENGAMBILAN DATA STATISTIK & AKTIVITAS
 const [
@@ -52,7 +31,7 @@ const [
   <header class="sm:flex sm:items-center sm:justify-between mb-8">
     <div>
       <h1 class="text-2xl font-semibold text-gray-900 dark:text-white transition-colors duration-300">Overview</h1>
-      <p class="mt-2 text-sm text-gray-500 dark:text-zinc-400 transition-colors duration-300">Welcome back, {profile?.username || "Admin"}. Here's what's happening today.</p>
+      <p class="mt-2 text-sm text-gray-500 dark:text-zinc-400 transition-colors duration-300">Welcome back, Admin. Here's what's happening today.</p>
     </div>
     <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex sm:gap-3">
       <a href="/admin/novels" class="inline-flex items-center justify-center px-4 py-2.5 border border-gray-300 dark:border-zinc-700 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-zinc-900 transition-all">

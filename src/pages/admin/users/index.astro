@@ -7,32 +7,11 @@ import type { Profile } from "../../../lib/types";
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect(new URL("/", Astro.url).toString());
 
-const { data: profile } = await supabaseAdmin
-  .from("profiles")
-  .select("role, username")
-  .eq("id", auth.userId)
-  .single();
-
-if (profile?.role !== "admin") {
-  return Astro.redirect(new URL("/", Astro.url).toString());
+const userRole = (auth.sessionClaims?.metadata as any)?.role;
+if (userRole !== 'admin') {
+  return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
-// 2. MESIN PEMROSES DATA
-if (Astro.request.method === "POST") {
-  const formData = await Astro.request.formData();
-  const action = formData.get("action");
-
-  if (action === "change_role") {
-    const targetUserId = formData.get("user_id");
-    const newRole = formData.get("new_role");
-    if (targetUserId && newRole) {
-      await supabaseAdmin
-        .from("profiles")
-        .update({ role: newRole })
-        .eq("id", targetUserId);
-    }
-  }
-}
 
 // 3. PENGAMBILAN DATA
 const { count: totalUsers } = await supabaseAdmin.from("profiles").select("*", { count: "exact", head: true });
@@ -109,7 +88,7 @@ const allUsersList = (allUsersData || []) as unknown as Profile[];
                 <div class="flex items-center gap-3">
                   <div class="h-10 w-10 shrink-0 rounded-full overflow-hidden bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 flex items-center justify-center transition-colors">
                     {u.avatar_url ? (
-                      <img class="h-10 w-10 object-cover" src={u.avatar_url} alt="" />
+                      <img class="h-10 w-10 object-cover" src={u.avatar_url} alt="" loading="lazy" decoding="async" />
                     ) : (
                       <span class="text-sm font-semibold text-gray-500 dark:text-zinc-400 uppercase">
                         {(u.username || 'U').substring(0,2)}
@@ -189,7 +168,7 @@ const allUsersList = (allUsersData || []) as unknown as Profile[];
     </div>
   </div>
 
-<form id="actionForm" method="POST" style="display: none;">
+<form id="actionForm" method="POST" action="/api/admin/users/role" style="display: none;">
   <input type="hidden" name="action" id="formAction" />
   <input type="hidden" name="user_id" id="formUserId" />
   <input type="hidden" name="new_role" id="formNewRole" />

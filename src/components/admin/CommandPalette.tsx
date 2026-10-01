@@ -154,7 +154,7 @@ export default function CommandPalette() {
                         >
                           <div className="w-8 h-8 rounded bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                             {novel.cover_url ? (
-                              <img src={novel.cover_url} alt={novel.title} className="w-full h-full object-cover rounded" />
+                              <img decoding="async" src={novel.cover_url} alt={novel.title} className="w-full h-full object-cover rounded" />
                             ) : (
                               <Book className="w-4 h-4" />
                             )}
@@ -185,7 +185,7 @@ export default function CommandPalette() {
                         >
                           <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-zinc-800 overflow-hidden shrink-0">
                             {user.avatar_url ? (
-                               <img src={user.avatar_url} alt={user.username} className="w-full h-full object-cover" />
+                               <img decoding="async" src={user.avatar_url} alt={user.username} className="w-full h-full object-cover" />
                             ) : (
                                <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-zinc-500">
                                  <Users className="w-4 h-4" />

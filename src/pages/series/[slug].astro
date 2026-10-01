@@ -91,18 +91,31 @@ const seriesComments = (commentsResult.data || []) as Comment[];
   description={novel.description?.slice(0, 160) || `Baca ${novel.title} di Celeslib`}
   ogImage={novel.cover_url || undefined}
   canonical={`https://celeslib.cloud/series/${novel.slug}`}
+  ogType="book"
 >
   <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Book",
-      "name": novel.title,
-      "author": { "@type": "Person", "name": novel.author_name_override || (Array.isArray(novel.profiles) ? novel.profiles[0]?.username : novel.profiles?.username) || 'Anonim' },
-      "image": novel.cover_url,
-      "url": `https://celeslib.cloud/series/${novel.slug}`,
-      "genre": dbGenres.map((g: any) => g.name),
-      "numberOfPages": novel.chapter_count || 0
-    })} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify([
+      {
+        "@context": "https://schema.org",
+        "@type": "Book",
+        "name": novel.title,
+        "author": { "@type": "Person", "name": novel.author_name_override || (Array.isArray(novel.profiles) ? novel.profiles[0]?.username : novel.profiles?.username) || 'Anonim' },
+        "image": novel.cover_url?.startsWith('http') ? novel.cover_url : `https://celeslib.cloud${novel.cover_url || ''}`,
+        "description": novel.description,
+        "url": `https://celeslib.cloud/series/${novel.slug}`,
+        "genre": dbGenres.map((g: any) => g.name),
+        "inLanguage": "id",
+        "numberOfPages": novel.chapter_count || 0
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Beranda", "item": "https://celeslib.cloud/" },
+          { "@type": "ListItem", "position": 2, "name": novel.title, "item": `https://celeslib.cloud/series/${novel.slug}` }
+        ]
+      }
+    ])} />
   </Fragment>
   <!-- Floating Nav Buttons -->
   <div class="fixed top-4 left-0 right-0 z-50 pointer-events-none">
@@ -205,7 +218,7 @@ const seriesComments = (commentsResult.data || []) as Comment[];
               {recommendations.map((rec, index) => (
                 <a href={`/series/${rec.slug}`} class={`group relative rounded-lg overflow-hidden aspect-[3/4.2] bg-zinc-900 transition-all shadow-md hover:-translate-y-1 ${index >= 2 ? 'hidden md:block' : ''}`}>
                   {rec.cover_url ? (
-                    <img src={rec.cover_url} alt={rec.title} class="w-full h-full object-cover" loading="lazy" />
+                    <img decoding="async" src={rec.cover_url} alt={rec.title} class="w-full h-full object-cover" loading="lazy" />
                   ) : (
                     <div class="w-full h-full flex items-center justify-center text-zinc-500 text-xs font-bold uppercase">No Cover</div>
                   )}

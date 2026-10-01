@@ -4,13 +4,8 @@ import { supabaseAdmin } from '../../../../lib/supabase';
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect(new URL('/', Astro.url).toString());
 
-const { data: profile } = await supabaseAdmin
-  .from('profiles')
-  .select('role')
-  .eq('id', auth.userId)
-  .single();
-
-if (profile?.role !== 'admin') {
+const userRole = (auth.sessionClaims?.metadata as any)?.role;
+if (userRole !== 'admin') {
   return Astro.redirect(new URL('/', Astro.url).toString());
 }
 

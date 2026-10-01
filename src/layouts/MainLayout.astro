@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
-import { supabaseAdmin } from '../lib/supabase';
+
 import Toast from '../components/ui/Toast.astro';
 import ConfirmModal from '../components/ui/ConfirmModal.astro';
 import SettingsModal from '../components/reader/SettingsModal.astro';
@@ -15,38 +15,29 @@ interface Props {
   hideNav?: boolean;
   hideFooter?: boolean;
   fullWidth?: boolean;
+  ogType?: 'website' | 'book' | 'article';
 }
 
 const { 
   title = "Celeslib",
   description = "Baca novel web terbaik di Celeslib. Temukan ribuan cerita dari penulis berbakat.",
-  ogImage = "/web-app-manifest-512x512.png",
+  ogImage = "https://celeslib.cloud/web-app-manifest-512x512.png",
   canonical,
   hideNav = false, 
   hideFooter = false, 
-  fullWidth = false 
+  fullWidth = false,
+  ogType = "website"
 } = Astro.props;
 
 const canonicalUrl = canonical || Astro.url.href;
 const siteName = "Celeslib";
 
 const auth = Astro.locals.auth();
+let userRole = 'reader';
+
 if (auth?.userId) {
-  const { data: profile } = await supabaseAdmin.from('profiles').select('id').eq('id', auth.userId).single();
-  if (!profile) {
-    try {
-      const clerkUser = await Astro.locals.currentUser();
-      if (clerkUser) {
-        await supabaseAdmin.from('profiles').insert({
-          id: clerkUser.id,
-          username: clerkUser.username || clerkUser.firstName || 'Reader',
-          avatar_url: clerkUser.imageUrl
-        });
-      }
-    } catch (err) {
-      console.warn('Failed to sync missing user profile:', err);
-    }
-  }
+  // Ambil role murni dari JWT Claims (tanpa hit database)
+  userRole = (auth.sessionClaims?.metadata as any)?.role || 'reader';
 }
 const isReadPage = Astro.url.pathname.startsWith('/read/');
 const isSeriesPage = Astro.url.pathname.startsWith('/series/');
@@ -58,16 +49,7 @@ const isFullWidth = fullWidth || isSeriesPage || isStudioPage;
 const isSearchPage = Astro.url.pathname.startsWith('/search');
 const user = await Astro.locals.currentUser();
 
-let userRole = 'reader';
-
-if (auth?.userId) {
-  const { data: profile } = await supabaseAdmin
-    .from('profiles')
-    .select('role')
-    .eq('id', auth.userId)
-    .single();
-  if (profile?.role === 'admin') userRole = 'admin';
-}
+// User role is now handled in the single query block above.
 
 ---
 <html lang="id">
@@ -79,12 +61,12 @@ if (auth?.userId) {
     <link rel="canonical" href={canonicalUrl} />
 
     <!-- Open Graph / Facebook / WhatsApp -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={ogImage.startsWith('http') ? ogImage : `https://celeslib.cloud${ogImage}`} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
@@ -92,7 +74,7 @@ if (auth?.userId) {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image" content={ogImage.startsWith('http') ? ogImage : `https://celeslib.cloud${ogImage}`} />
 
     <link rel="apple-touch-icon" sizes="192x192" href="/web-app-manifest-192x192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="/web-app-manifest-512x512.png">
@@ -101,6 +83,10 @@ if (auth?.userId) {
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="manifest" href="/site.webmanifest">
     
+    <!-- Preconnect Hints -->
+    <link rel="preconnect" href="https://clerk.celeslib.cloud" crossorigin>
+    <link rel="preconnect" href="https://cdn.celeslib.cloud" crossorigin>
+
     <script src="../scripts/theme.ts"></script>
     <script is:inline>
       // ==========================================

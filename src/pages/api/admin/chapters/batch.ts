@@ -19,13 +19,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    const { data: profile, error: profileErr } = await supabaseAdmin
-      .from('profiles')
-      .select('role')
-      .eq('id', auth.userId)
-      .single();
-
-    if (profileErr || profile?.role !== 'admin') {
+    const userRole = (auth.sessionClaims?.metadata as any)?.role;
+    if (userRole !== 'admin') {
       return new Response(JSON.stringify({ error: 'Akses ditolak. Hanya admin yang diizinkan.' }), { status: 403 });
     }
 

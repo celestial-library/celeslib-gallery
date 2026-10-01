@@ -8,7 +8,6 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import clerk from '@clerk/astro';
 import cloudflare from '@astrojs/cloudflare';
-import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
@@ -46,7 +45,7 @@ export default defineConfig({
     allowedHosts: true
   },
 
-  integrations: [react(), mdx(), clerk(), sitemap()],
+  integrations: [react(), mdx(), clerk()],
   output: 'server',
   adapter: cloudflare(),
   image: {

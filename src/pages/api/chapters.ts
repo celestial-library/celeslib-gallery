@@ -2,13 +2,10 @@ import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../lib/supabase';
 import { syncNovelStats } from '../../lib/db/novels';
 
-async function verifyAccess(userId: string, novelId: string) {
-  const [ { data: profile }, { data: novel } ] = await Promise.all([
-    supabaseAdmin.from('profiles').select('role').eq('id', userId).single(),
-    supabaseAdmin.from('novels').select('author_id').eq('id', novelId).single()
-  ]);
+async function verifyAccess(userId: string, userRole: string, novelId: string) {
+  const { data: novel } = await supabaseAdmin.from('novels').select('author_id').eq('id', novelId).single();
 
-  if (profile?.role === 'admin') return true;
+  if (userRole === 'admin') return true;
   return novel?.author_id === userId;
 }
 
@@ -62,7 +59,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Judul dan isi bab wajib diisi!' }), { status: 400 });
     }
 
-    const hasAccess = await verifyAccess(auth.userId, novel_id);
+    const userRole = (auth.sessionClaims?.metadata as any)?.role;
+    const hasAccess = await verifyAccess(auth.userId, userRole, novel_id);
     if (!hasAccess) {
       return new Response(JSON.stringify({ error: 'Anda tidak memiliki hak akses pada novel ini.' }), { status: 403 });
     }
@@ -129,7 +127,8 @@ export const PUT: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Bab tidak ditemukan.' }), { status: 404 });
     }
 
-    const hasAccess = await verifyAccess(auth.userId, existingChapter.novel_id);
+    const userRole = (auth.sessionClaims?.metadata as any)?.role;
+    const hasAccess = await verifyAccess(auth.userId, userRole, existingChapter.novel_id);
     if (!hasAccess) {
       return new Response(JSON.stringify({ error: 'Anda tidak memiliki hak akses pada bab ini.' }), { status: 403 });
     }
@@ -187,7 +186,8 @@ export const DELETE: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Bab tidak ditemukan.' }), { status: 404 });
     }
 
-    const hasAccess = await verifyAccess(auth.userId, existingChapter.novel_id);
+    const userRole = (auth.sessionClaims?.metadata as any)?.role;
+    const hasAccess = await verifyAccess(auth.userId, userRole, existingChapter.novel_id);
     if (!hasAccess) {
       return new Response(JSON.stringify({ error: 'Anda tidak memiliki hak akses menghapus bab ini.' }), { status: 403 });
     }

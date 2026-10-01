@@ -1,11 +1,12 @@
 ---
 import { Show, UserButton } from "@clerk/astro/components";
+import type { User } from "@clerk/backend";
 import MorphIcon from "morphicons/astro";
-import { Search, X, User } from "lucide";
+import { Search, X, User as UserIcon } from "lucide";
 import UserProfileMenu from "../navbar/UserProfileMenu.astro";
 
 interface Props {
-  user: any;
+  user: User | null;
   userRole: string;
   isSearchPage: boolean;
 }
@@ -21,7 +22,7 @@ const { user, userRole, isSearchPage } = Astro.props;
     href="/"
     class="flex items-center gap-1.5 md:gap-3 shrink min-w-0 max-w-[50%] sm:max-w-none"
   >
-    <img
+    <img decoding="async"
       src="/Logo.webp"
       alt="Celeslib Logo"
       class="w-7 h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 object-contain drop-shadow-md shrink-0"
@@ -47,7 +48,7 @@ const { user, userRole, isSearchPage } = Astro.props;
         aria-label="Masuk"
         class="relative flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition shadow-sm outline-none border border-black/5 dark:border-white/5 cursor-pointer shrink-0"
       >
-        <MorphIcon icon={User} size={22} />
+        <MorphIcon icon={UserIcon} size={22} />
       </button>
     </Show>
 

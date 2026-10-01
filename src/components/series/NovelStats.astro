@@ -1,9 +1,10 @@
 ---
+import type { Novel } from '../../lib/types';
 interface Props {
-  novel: any;
+  novel: Novel;
   formattedViews: string;
   totalBookmarks: number;
-  dbGenres: any[];
+  dbGenres: { name: string; slug?: string }[];
 }
 
 const { novel, formattedViews, totalBookmarks, dbGenres } = Astro.props;
@@ -126,14 +127,14 @@ const { novel, formattedViews, totalBookmarks, dbGenres } = Astro.props;
     {novel.status}
   </span>
   {
-    dbGenres.map((genre: any) => (
+    dbGenres.map((genre) => (
       <span class="grow text-center bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 text-xs font-bold px-3 py-1.5 rounded uppercase tracking-widest transition-colors">
         {genre.name}
       </span>
     ))
   }
   {
-    novel.novel_tags?.map((nt: any) => (
+    novel.novel_tags?.map((nt) => (
       <a
         href={`/search?q=${nt.tags.slug}`}
         class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors capitalize"

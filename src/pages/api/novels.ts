@@ -8,6 +8,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return new Response(JSON.stringify({ error: 'Anda harus login' }), { status: 401 });
   }
 
+  const userRole = (auth.sessionClaims?.metadata as any)?.role || 'reader';
+  if (userRole !== 'admin') {
+    return new Response(JSON.stringify({ error: 'Hanya admin yang dapat membuat novel.' }), { status: 403 });
+  }
+
   try {
     // 2. Tangkap data dari form buatan Jusuf
     const formData = await request.formData();
@@ -34,12 +39,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const slug = rawSlug || `novel-${Date.now()}`;
 
     // Cek role user
-    const { data: profile } = await supabaseAdmin
-      .from('profiles')
-      .select('role')
-      .eq('id', auth.userId)
-      .single();
-    const isUserAdmin = profile?.role === 'admin';
+    const userRole = (auth.sessionClaims?.metadata as any)?.role;
+    const isUserAdmin = userRole === 'admin';
 
     // 4. Injeksi Data ke Supabase
     const { data, error } = await supabaseAdmin
@@ -52,7 +53,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         cover_url,
         banner_url,
         author_name_override,
-        status: isUserAdmin ? 'ongoing' : 'pending', // Admin auto-ongoing, Author = pending
+        status: 'ongoing', // Karena hanya admin yang bisa post
         views: Math.floor(Math.random() * (3000 - 1000 + 1)) + 1000 // Initial random views
       })
       .select()
@@ -110,16 +111,14 @@ export const PUT: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Judul novel wajib diisi!' }), { status: 400 });
     }
 
-    const [ { data: profile }, { data: existingNovel } ] = await Promise.all([
-      supabaseAdmin.from('profiles').select('role').eq('id', auth.userId).single(),
-      supabaseAdmin.from('novels').select('id, author_id').eq('id', novelId).single()
-    ]);
+    const userRole = (auth.sessionClaims?.metadata as any)?.role;
+    const { data: existingNovel } = await supabaseAdmin.from('novels').select('id, author_id').eq('id', novelId).single();
 
     if (!existingNovel) {
       return new Response(JSON.stringify({ error: 'Novel tidak ditemukan' }), { status: 404 });
     }
 
-    if (profile?.role !== 'admin' && existingNovel.author_id !== auth.userId) {
+    if (userRole !== 'admin' && existingNovel.author_id !== auth.userId) {
       return new Response(JSON.stringify({ error: 'Akses ditolak' }), { status: 403 });
     }
 
@@ -133,7 +132,7 @@ export const PUT: APIRoute = async ({ request, locals }) => {
     };
     
     // Hanya admin yang boleh mengupdate status secara bebas
-    if (profile?.role === 'admin') {
+    if (userRole === 'admin') {
       updatePayload.status = status;
     }
 

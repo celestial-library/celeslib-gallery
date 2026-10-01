@@ -5,13 +5,8 @@ import { supabaseAdmin } from '../../../lib/supabase';
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect(new URL('/', Astro.url).toString());
 
-const { data: profile } = await supabaseAdmin
-  .from('profiles')
-  .select('role')
-  .eq('id', auth.userId)
-  .single();
-
-if (profile?.role !== 'admin') {
+const userRole = (auth.sessionClaims?.metadata as any)?.role;
+if (userRole !== 'admin') {
   return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
@@ -76,7 +71,7 @@ const allNovels = novels || [];
                 <div class="flex items-center gap-4">
                   <div class="w-10 h-14 rounded bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-800 overflow-hidden shrink-0 flex items-center justify-center">
                     {n.cover_url ? (
-                      <img src={n.cover_url} class="w-full h-full object-cover" alt={n.title} />
+                      <img src={n.cover_url} class="w-full h-full object-cover" alt={n.title} loading="lazy" decoding="async" />
                     ) : (
                       <i data-lucide="image" class="w-5 h-5 text-gray-500 dark:text-zinc-400"></i>
                     )}

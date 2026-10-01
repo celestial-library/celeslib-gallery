@@ -11,24 +11,7 @@ if (!auth?.userId) {
   return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
-// 2. ACTION HANDLER: Hapus Bookmark Langsung dari Halaman Ini
-if (Astro.request.method === "POST") {
-  const formData = await Astro.request.formData();
-  const action = formData.get("action");
-  const novelId = formData.get("novel_id");
 
-  if (action === "remove_bookmark" && novelId) {
-    await supabaseAdmin
-      .from('user_library')
-      .delete()
-      .eq('user_id', auth.userId)
-      .eq('novel_id', novelId);
-    
-    // Redirect untuk merefresh halaman di tab saat ini
-    const currentTab = Astro.url.searchParams.get('tab') || 'bookmarks';
-    return Astro.redirect(new URL(`/library?tab=${currentTab}`, Astro.url).toString());
-  }
-}
 
 // 3. Tangkap Parameter URL (Tab & Filter)
 const activeTab = Astro.url.searchParams.get('tab') || 'bookmarks';
@@ -207,7 +190,7 @@ if (sortBy === 'recently_updated') {
               
               <div class="relative w-26.25 md:w-32.5 shrink-0 self-start aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
                 {novel.cover_url ? (
-                  <img src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
+                  <img decoding="async" src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
                 ) : (
                   <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-700 font-bold text-xs uppercase text-center p-4">No Cover</div>
                 )}
@@ -246,7 +229,7 @@ if (sortBy === 'recently_updated') {
                 <div class="mt-auto pt-3 relative z-20 flex justify-between items-center gap-2">
                   <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400 border-b border-zinc-300 dark:border-zinc-700 pb-0.5 transition-colors">{chapterText}</span>
                   {!item.isHistory && (
-                     <form method="POST" action={`/library?tab=bookmarks`} class="relative z-30" onclick="event.stopPropagation();">
+                     <form method="POST" action="/api/library/bookmark" class="relative z-30" onclick="event.stopPropagation();">
                         <input type="hidden" name="action" value="remove_bookmark" />
                         <input type="hidden" name="novel_id" value={novel.id} />
                         <button type="submit" class="w-8 h-8 rounded-full bg-zinc-200 hover:bg-red-500 dark:bg-zinc-800 dark:hover:bg-red-600 transition-colors text-zinc-500 hover:text-white flex items-center justify-center tooltip-trigger" title="Hapus Bookmark">

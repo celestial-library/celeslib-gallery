@@ -11,7 +11,11 @@ const auth = Astro.locals.auth();
 const userId = auth?.userId;
 
 // Edge Caching Disabled for Personalized Content
-Astro.response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+if (!userId) {
+  Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+} else {
+  Astro.response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+}
 // ──────────────────────────────────────────
 // 1. CONTINUE READING (logged-in users only)
 // ──────────────────────────────────────────
@@ -42,11 +46,12 @@ const to = from + updateLimit - 1;
 
 const commonSelect = `id, title, slug, cover_url, banner_url, status, description, updated_at, views, vote_count, chapter_count, latest_chapter_number, author_id, author_name_override, novel_tags(tags(name, slug))`;
 
-let allNovelsPromise: any = Promise.resolve({ data: null, error: null });
-let recommendedNovelsPromise: any = Promise.resolve({ data: null, error: null });
-let popularNovelsPromise: any = Promise.resolve({ data: null, error: null });
-let updateNovelsPromise: any = Promise.resolve({ data: null, count: 0, error: null });
-let heroNovelsPromise: any = Promise.resolve({ data: null, error: null });
+type SupabaseResponse = Promise<{ data: Novel[] | null, count?: number | null, error: any }>;
+let allNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
+let recommendedNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
+let popularNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
+let updateNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, count: 0, error: null });
+let heroNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
 
 if (!targetAjax) {
   allNovelsPromise = supabase.from('novels').select(commonSelect).neq('status', 'pending').neq('status', 'rejected').order('updated_at', { ascending: false }).limit(30);
@@ -60,7 +65,7 @@ if (!targetAjax || targetAjax === 'popular') {
     const rpcName = popPeriod === 'weekly' ? 'get_popular_novels_weekly' : 'get_popular_novels_monthly';
     popularNovelsPromise = supabase.rpc(rpcName).then(async (res) => {
       if (res.error || !res.data || res.data.length === 0) return { data: [] };
-      const ids = res.data.map((r: any) => r.novel_id);
+      const ids = res.data.map((r: { novel_id: string }) => r.novel_id);
       const popData = await supabase.from('novels').select(commonSelect).in('id', ids);
       if (popData.data) popData.data.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
       return popData;
@@ -92,8 +97,35 @@ const recentlyUpdated = novels.slice(1, 4);
 
 ---
 
-<MainLayout>
+<MainLayout
+  title="Celeslib — Baca Web Novel Terbaik"
+  description="Baca novel web terbaik di Celeslib. Temukan ribuan cerita dari penulis berbakat dengan pengalaman membaca premium."
+  canonical="https://celeslib.cloud/"
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify([
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "url": "https://celeslib.cloud/",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://celeslib.cloud/search?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Celeslib",
+        "url": "https://celeslib.cloud/",
+        "logo": "https://celeslib.cloud/web-app-manifest-512x512.png"
+      }
+    ])} />
+  </Fragment>
+
   <!-- ═══════════════ HERO CAROUSEL (NOVELPIA STYLE) ═══════════════ -->
+  <h1 class="sr-only">Celeslib — Baca Web Novel Terbaik</h1>
   <HeroCarousel heroNovels={heroNovels} />
 
   <!-- ═══════════════ CONTINUE READING / RECENTLY UPDATED ═══════════════ -->
@@ -128,9 +160,9 @@ const recentlyUpdated = novels.slice(1, 4);
               topLabel="Recently Updated"
               topLabelClass="text-zinc-400"
             >
-              <p slot="subtext" class="text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">
+              <time datetime={novel.updated_at} slot="subtext" class="block text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">
                 {novel.updated_at ? timeAgo(novel.updated_at) : ''}
-              </p>
+              </time>
             </HorizontalNovelCard>
           ))
         )}
