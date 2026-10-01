@@ -136,10 +136,10 @@ const { novel, formattedViews, totalBookmarks, dbGenres } = Astro.props;
   {
     novel.novel_tags?.map((nt) => (
       <a
-        href={`/search?q=${nt.tags.slug}`}
+        href={`/search?q=${(nt.tags as any).slug}`}
         class="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors capitalize"
       >
-        {nt.tags.name}
+        {(nt.tags as any).name}
       </a>
     ))
   }

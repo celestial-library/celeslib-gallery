@@ -172,7 +172,7 @@ export function initLoginModal() {
         });
         
         if (res.status === "complete") {
-          window.Clerk.setActive({ session: res.createdSessionId });
+          await window.Clerk.setActive({ session: res.createdSessionId });
           window.location.reload();
         } else {
           console.log("SignIn status not complete", res);
@@ -240,7 +240,7 @@ export function initLoginModal() {
         });
         
         if (attempt.status === "complete") {
-          window.Clerk.setActive({ session: attempt.createdSessionId });
+          await window.Clerk.setActive({ session: attempt.createdSessionId });
           window.location.reload();
         } else {
           console.log("Verification not complete", attempt);
