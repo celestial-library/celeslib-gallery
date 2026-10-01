@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Search, Book, Users, Loader2 } from 'lucide-react';
 
 interface NovelResult {

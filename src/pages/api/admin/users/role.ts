@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin } from '../../../../lib/supabase';
+
 import { clerkClient } from '@clerk/astro/server';
 
 export const POST: APIRoute = async (context) => {

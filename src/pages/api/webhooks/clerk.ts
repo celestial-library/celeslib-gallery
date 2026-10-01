@@ -5,7 +5,7 @@ import type { ClerkUser } from '../../../lib/auth';
 // @ts-ignore
 import { env } from 'cloudflare:workers';
 
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request }) => {
   const CLERK_WEBHOOK_SECRET = 
     (typeof env !== 'undefined' && (env as Record<string, string>)?.['CLERK_WEBHOOK_SECRET']) ||
     import.meta.env.CLERK_WEBHOOK_SECRET;

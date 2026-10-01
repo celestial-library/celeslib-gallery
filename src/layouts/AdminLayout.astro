@@ -123,7 +123,7 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
       </div>
 
       <!-- Theme Modal -->
-      <div id="adminThemeModal" onclick="if(event.target === this) closeAdminThemeModal()" class="fixed inset-0 z-50 bg-black/40 dark:bg-black/60 md:bg-transparent md:backdrop-blur-none backdrop-blur-sm hidden items-center justify-center md:items-end md:justify-end p-4 md:p-10 opacity-0 transition-opacity duration-200">
+      <div id="adminThemeModal" onclick="if(arguments[0].target === this) closeAdminThemeModal()" class="fixed inset-0 z-50 bg-black/40 dark:bg-black/60 md:bg-transparent md:backdrop-blur-none backdrop-blur-sm hidden items-center justify-center md:items-end md:justify-end p-4 md:p-10 opacity-0 transition-opacity duration-200">
         <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-md w-full max-w-sm flex flex-col shadow-2xl transform transition-all duration-200 origin-bottom-right" id="adminThemeModalContent">
 
           

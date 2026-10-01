@@ -229,7 +229,7 @@ if (sortBy === 'recently_updated') {
                 <div class="mt-auto pt-3 relative z-20 flex justify-between items-center gap-2">
                   <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400 border-b border-zinc-300 dark:border-zinc-700 pb-0.5 transition-colors">{chapterText}</span>
                   {!item.isHistory && (
-                     <form method="POST" action="/api/library/bookmark" class="relative z-30" onclick="event.stopPropagation();">
+                     <form method="POST" action="/api/library/bookmark" class="relative z-30" onclick="arguments[0].stopPropagation();">
                         <input type="hidden" name="action" value="remove_bookmark" />
                         <input type="hidden" name="novel_id" value={novel.id} />
                         <button type="submit" class="w-8 h-8 rounded-full bg-zinc-200 hover:bg-red-500 dark:bg-zinc-800 dark:hover:bg-red-600 transition-colors text-zinc-500 hover:text-white flex items-center justify-center tooltip-trigger" title="Hapus Bookmark">

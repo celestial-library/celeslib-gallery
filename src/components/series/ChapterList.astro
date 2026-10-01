@@ -1,6 +1,5 @@
 ---
-import MorphIcon from 'morphicons/astro';
-import { Search, ArrowDownWideNarrow, ChevronRight, ArrowUp, ArrowDown } from 'lucide';
+import { Search, ArrowDownWideNarrow, ChevronRight } from '@lucide/astro';
 import { supabase } from '../../lib/supabase';
 
 interface Props {
@@ -53,11 +52,11 @@ const showVolumeHeader = volumesMap.size > 1;
       </div>
       
       <button id="searchChaptersBtn" class="text-zinc-600 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors flex items-center justify-center p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5" title="Search Chapter" aria-label="Search Chapter">
-        <MorphIcon icon={Search} size={18} id="chapterSearchMorphIcon" />
+        <Search size={18} id="chapterSearchMorphIcon" />
       </button>
       <button id="sortChaptersBtn" class="text-zinc-600 dark:text-zinc-500 text-sm font-bold hover:text-black dark:hover:text-white flex items-center gap-1.5 transition-colors" title="Urutkan Chapter" aria-label="Urutkan Chapter">
         <div class="sort-icon-wrapper transition-transform duration-300">
-          <MorphIcon icon={ArrowDownWideNarrow} size={16} id="chapterSortMorphIcon" />
+          <ArrowDownWideNarrow size={16} id="chapterSortMorphIcon" />
         </div>
         <span>Sort</span>
       </button>
@@ -75,7 +74,7 @@ const showVolumeHeader = volumesMap.size > 1;
             <button type="button" class="volume-header flex items-center justify-between p-4 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-transparent hover:border-black/10 dark:hover:border-white/10 transition-colors cursor-pointer group">
               <span class="font-black text-lg text-zinc-800 dark:text-zinc-200 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 group-[.is-read]:text-zinc-400 dark:group-[.is-read]:text-zinc-600">{volTitle}</span>
               <div class="text-zinc-400 dark:text-zinc-600 group-hover:text-black dark:group-hover:text-white">
-                <MorphIcon icon={ChevronRight} size={20} class="volume-icon transition-transform" />
+                <ChevronRight size={20} class="volume-icon transition-transform" />
               </div>
             </button>
           )}
@@ -123,7 +122,7 @@ const showVolumeHeader = volumesMap.size > 1;
 
     const chapterItems = container.querySelectorAll('.chapter-item');
     let firstChapterId: string | null = null;
-    let volumeReadStatus = new Map();
+
 
     chapterItems.forEach(el => {
       const id = el.getAttribute('data-chapter-id');

@@ -1,8 +1,7 @@
 ---
 import { Show, UserButton } from "@clerk/astro/components";
 import type { User } from "@clerk/backend";
-import MorphIcon from "morphicons/astro";
-import { Search, X, User as UserIcon } from "lucide";
+import { Search, X, User as UserIcon } from "@lucide/astro";
 import UserProfileMenu from "../navbar/UserProfileMenu.astro";
 
 interface Props {
@@ -38,7 +37,7 @@ const { user, userRole, isSearchPage } = Astro.props;
       class={`md:hidden text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer ${isSearchPage ? "hidden" : ""}`}
       aria-label="Open search"
     >
-      <MorphIcon icon={Search} size={20} id="mobileSearchMorphIcon" />
+      <Search size={20} id="mobileSearchMorphIcon" />
     </button>
 
     <Show when="signed-out">
@@ -48,7 +47,7 @@ const { user, userRole, isSearchPage } = Astro.props;
         aria-label="Masuk"
         class="relative flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition shadow-sm outline-none border border-black/5 dark:border-white/5 cursor-pointer shrink-0"
       >
-        <MorphIcon icon={UserIcon} size={22} />
+        <UserIcon size={22} />
       </button>
     </Show>
 
@@ -149,7 +148,7 @@ const { user, userRole, isSearchPage } = Astro.props;
       class="md:hidden ml-4 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition shrink-0 flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5"
       aria-label="Close search"
     >
-      <MorphIcon icon={X} size={20} id="mobileSearchCloseMorphIcon" />
+      <X size={20} id="mobileSearchCloseMorphIcon" />
     </button>
   </div>
 </nav>

@@ -27,7 +27,7 @@ interface StagedChapter {
 export default function BatchChapterManager({
   novel,
   existingLatestChapter = 0,
-  existingVolumes = [],
+
   backUrl = `/admin/novels/chapters?novel_id=${novel?.id}`
 }: BatchChapterManagerProps) {
   const [activeTab, setActiveTab] = useState<'files' | 'text' | 'json'>('files');

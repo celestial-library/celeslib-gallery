@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Send, ChevronDown } from 'lucide-react';
 import { timeAgo } from '../../lib/date';
 import type { Comment } from '../../lib/types';

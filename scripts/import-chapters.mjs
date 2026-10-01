@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, existsSync } from 'fs';
-import { resolve, join, basename } from 'path';
+import { join } from 'path';
 import { createClient } from '@supabase/supabase-js';
 
 // Pastikan environment variable Supabase tersedia

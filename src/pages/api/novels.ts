@@ -39,8 +39,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const slug = rawSlug || `novel-${Date.now()}`;
 
     // Cek role user
-    const userRole = (auth.sessionClaims?.metadata as any)?.role;
-    const isUserAdmin = userRole === 'admin';
 
     // 4. Injeksi Data ke Supabase
     const { data, error } = await supabaseAdmin

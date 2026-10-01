@@ -170,7 +170,7 @@ const { heroNovels } = Astro.props;
       }
     });
 
-    window.addEventListener('mouseup', (e) => {
+    window.addEventListener('mouseup', () => {
       if (!isMouseDown) return;
       isMouseDown = false;
       carousel.classList.remove('cursor-grabbing');

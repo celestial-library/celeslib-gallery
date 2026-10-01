@@ -46,7 +46,7 @@ const to = from + updateLimit - 1;
 
 const commonSelect = `id, title, slug, cover_url, banner_url, status, description, updated_at, views, vote_count, chapter_count, latest_chapter_number, author_id, author_name_override, novel_tags(tags(name, slug))`;
 
-type SupabaseResponse = Promise<{ data: Novel[] | null, count?: number | null, error: any }>;
+type SupabaseResponse = PromiseLike<{ data: Novel[] | null, count?: number | null, error: any }>;
 let allNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
 let recommendedNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
 let popularNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
@@ -64,7 +64,7 @@ if (!targetAjax || targetAjax === 'popular') {
   if (popPeriod === 'weekly' || popPeriod === 'monthly') {
     const rpcName = popPeriod === 'weekly' ? 'get_popular_novels_weekly' : 'get_popular_novels_monthly';
     popularNovelsPromise = supabase.rpc(rpcName).then(async (res) => {
-      if (res.error || !res.data || res.data.length === 0) return { data: [] };
+      if (res.error || !res.data || res.data.length === 0) return { data: [], error: null };
       const ids = res.data.map((r: { novel_id: string }) => r.novel_id);
       const popData = await supabase.from('novels').select(commonSelect).in('id', ids);
       if (popData.data) popData.data.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));

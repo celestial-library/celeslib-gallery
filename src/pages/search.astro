@@ -4,8 +4,7 @@ import { supabase } from '../lib/supabase';
 import { timeAgo } from '../lib/date';
 import type { Novel } from '../lib/types';
 import { formatCompactNumber } from '../lib/utils';
-import MorphIcon from 'morphicons/astro';
-import { SlidersHorizontal, X } from 'lucide';
+import { SlidersHorizontal } from '@lucide/astro';
 
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
@@ -25,7 +24,7 @@ const typeFilter = Astro.url.searchParams.get('type') || 'all';
 const statusFilter = Astro.url.searchParams.get('status') || 'all';
 const includeGenres = Astro.url.searchParams.getAll('include_genre');
 const excludeGenres = Astro.url.searchParams.getAll('exclude_genre');
-const isFilterOpen = (typeFilter !== 'all' || statusFilter !== 'all' || includeGenres.length > 0 || excludeGenres.length > 0 || orderBy !== 'latest');
+
 
 // 2. Batas Item Per Halaman
 const ITEMS_PER_PAGE = 20;
@@ -163,7 +162,7 @@ const allStatuses = ['Ongoing', 'Completed', 'Hiatus', 'Dropped'];
           title="Filter" 
           aria-label="Toggle Filter"
         >
-          <MorphIcon icon={isFilterOpen ? X : SlidersHorizontal} size={20} id="filterToggleMorphIcon" />
+          <SlidersHorizontal size={20} id="filterToggleMorphIcon" />
         </button>
       </div>
 

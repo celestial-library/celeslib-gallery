@@ -1,6 +1,6 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import { supabaseAdmin } from '../../../lib/supabase';
+
 
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect(new URL('/', Astro.url).toString());
