@@ -268,7 +268,7 @@ export function initLoginModal() {
       try {
         await window.Clerk.client.signIn.authenticateWithRedirect({
           strategy: 'oauth_google',
-          redirectUrl: '/sso-callback',
+          redirectUrl: '/auth-callback',
           redirectUrlComplete: window.location.href,
         });
       } catch (err) {

@@ -137,7 +137,7 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
 ---
 
 <MainLayout
-  title={`${chapter.title || `Bab ${chapter.chapter_number}`} — ${chapter.novels?.title || "Celeslib"}`}
+  title={`${chapter.title || `Bab ${chapter.chapter_number}`} | ${chapter.novels?.title || "Celeslib"}`}
   description={`Baca ${chapter.title || `Bab ${chapter.chapter_number}`} dari novel ${chapter.novels?.title} di Celeslib.`}
   canonical={`https://celeslib.cloud/read/${chapter.id}`}
   ogType="article"
@@ -291,7 +291,7 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   <!-- Highlighter Toolbar -->
   <div
     id="highlighter-toolbar"
-    class="absolute z-[120] bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border border-black/10 dark:border-white/10 rounded-lg shadow-xl px-3 py-2 flex gap-3 items-center transition-all duration-200 opacity-0 pointer-events-none"
+    class="absolute z-120 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border border-black/10 dark:border-white/10 rounded-lg shadow-xl px-3 py-2 flex gap-3 items-center transition-all duration-200 opacity-0 pointer-events-none"
     style="transform: translate(-50%, -150%);"
   >
     <button

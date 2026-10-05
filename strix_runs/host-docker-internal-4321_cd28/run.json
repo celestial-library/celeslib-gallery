@@ -1,0 +1,59 @@
+{
+  "run_id": "host-docker-internal-4321_cd28",
+  "run_name": "host-docker-internal-4321_cd28",
+  "start_time": "2026-10-03T18:06:20.090063+00:00",
+  "end_time": "2026-10-03T18:06:41.576432+00:00",
+  "status": "interrupted",
+  "auth_mode": "api_key",
+  "targets_info": [
+    {
+      "type": "web_application",
+      "details": {
+        "target_url": "http://host.docker.internal:4321"
+      },
+      "original": "http://localhost:4321"
+    }
+  ],
+  "llm_usage": {
+    "requests": 0,
+    "input_tokens": 0,
+    "input_tokens_details": [
+      {
+        "cache_write_tokens": 0,
+        "cached_tokens": 0
+      }
+    ],
+    "output_tokens": 0,
+    "output_tokens_details": [
+      {
+        "reasoning_tokens": 0
+      }
+    ],
+    "total_tokens": 0,
+    "request_usage_entries": [],
+    "cost": 0.0,
+    "agents": []
+  },
+  "scan_mode": "deep",
+  "instruction": "eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MTAzLCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkxNjMsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkxMDMsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTA5Mywic2lkIjoic2Vzc18zS0M2Rld2ZlluMlg1QUwyd3BVRUZjZEtQcnYiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzV5OEJzT2dHVTBGaGRRVkVvakNSY0dPciIsInYiOjJ9.3NqOyG74BcZVISRwiem4YVx-_EqERkwVet_TbKl7nZJIxY4jx8VyeimlpyytYd1HXZP6FT3nbWjo7604yRbEwoNPfnQm1RvFGAb7a5I8f2NlKqWGvgL7khvqDoGZUR1krZ8vGdrwAGo5s6av3_BNY1TzFCtWlz403ZZ_RYwuiXtx6z3_6PxRAEIfgtWrX7xGa5miwN3vPLGvrGseyvnQ7CpbssIw0jsyP5_6AzlFgVu7PcCgvPlIzWLOpamxS3Xs9hfiHkS3r2mpeUHKttHewZkUBeg5djGicysb6Wjcdy35_FJel3p_XCq5Dr_-GrFeMChL2F3CU5gO_WnJDYGs_Q | Token User: eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MDE1LCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkwNzUsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkwMTUsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTAwNSwic2lkIjoic2Vzc18zS0M2NGc3Q1lVMUlKeHFybFhHT0RCMDJMR3MiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzY0ZWc2RHhVS1ZXd09RbjRNMHB1NTZLbyIsInYiOjJ9.p4gINUYRAmuPhp2sOeLzSLCgP8MZ362tCjNPmNdDVxrcFP5ApgY6VCbv0nat5C9f_RwprO45pKgfAlRSq6rOBXefEf5kWKOAnvjnjvjdTZF8SjQstVGVY4kx0eOORepw3u483Va201gPSGTDPfB1cZ6IHeAjJMfYpXx8mRyJUKCQraWH2bhsX1ZlbOnuz61K1-Dr-JKFcRuJCQnhrDTFAqEbNQkvceIXHkHXDkMtUFObLbpOVZVIY_bL44wv6h16h3Tczo_qQQ65EmiaIve24xeo35xThqdaMLxnL11Hu3gcWMaUX2TRrJ6BJ9zN-_eaS4NF2FuVQUd2Fr1i61B7fQ | Panduan serangan dan endpoint ada di workspace file.",
+  "user_instruction": "eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MTAzLCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkxNjMsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkxMDMsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTA5Mywic2lkIjoic2Vzc18zS0M2Rld2ZlluMlg1QUwyd3BVRUZjZEtQcnYiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzV5OEJzT2dHVTBGaGRRVkVvakNSY0dPciIsInYiOjJ9.3NqOyG74BcZVISRwiem4YVx-_EqERkwVet_TbKl7nZJIxY4jx8VyeimlpyytYd1HXZP6FT3nbWjo7604yRbEwoNPfnQm1RvFGAb7a5I8f2NlKqWGvgL7khvqDoGZUR1krZ8vGdrwAGo5s6av3_BNY1TzFCtWlz403ZZ_RYwuiXtx6z3_6PxRAEIfgtWrX7xGa5miwN3vPLGvrGseyvnQ7CpbssIw0jsyP5_6AzlFgVu7PcCgvPlIzWLOpamxS3Xs9hfiHkS3r2mpeUHKttHewZkUBeg5djGicysb6Wjcdy35_FJel3p_XCq5Dr_-GrFeMChL2F3CU5gO_WnJDYGs_Q | Token User: eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MDE1LCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkwNzUsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkwMTUsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTAwNSwic2lkIjoic2Vzc18zS0M2NGc3Q1lVMUlKeHFybFhHT0RCMDJMR3MiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzY0ZWc2RHhVS1ZXd09RbjRNMHB1NTZLbyIsInYiOjJ9.p4gINUYRAmuPhp2sOeLzSLCgP8MZ362tCjNPmNdDVxrcFP5ApgY6VCbv0nat5C9f_RwprO45pKgfAlRSq6rOBXefEf5kWKOAnvjnjvjdTZF8SjQstVGVY4kx0eOORepw3u483Va201gPSGTDPfB1cZ6IHeAjJMfYpXx8mRyJUKCQraWH2bhsX1ZlbOnuz61K1-Dr-JKFcRuJCQnhrDTFAqEbNQkvceIXHkHXDkMtUFObLbpOVZVIY_bL44wv6h16h3Tczo_qQQ65EmiaIve24xeo35xThqdaMLxnL11Hu3gcWMaUX2TRrJ6BJ9zN-_eaS4NF2FuVQUd2Fr1i61B7fQ | Panduan serangan dan endpoint ada di workspace file.",
+  "non_interactive": true,
+  "local_sources": [],
+  "workspace_files": [
+    {
+      "source_path": "/home/whise/project/project-pribadi/celeslib-webnovel/.agents/strix-target/strix-api-doc-celeslib.md",
+      "workspace_path": "/workspace/strix-api-doc-celeslib.md"
+    },
+    {
+      "source_path": "/home/whise/project/project-pribadi/celeslib-webnovel/.agents/strix-target/strix-instruction.md",
+      "workspace_path": "/workspace/strix-instruction.md"
+    }
+  ],
+  "workspace_mount": null,
+  "diff_scope": {
+    "active": false,
+    "mode": "auto"
+  },
+  "scope_mode": "auto",
+  "diff_base": null
+}

@@ -52,7 +52,15 @@ export const POST: APIRoute = async ({ request }) => {
     };
 
     try {
-      await syncUserToSupabase(clerkUser);
+      const SUPABASE_URL = 
+        (typeof env !== 'undefined' && (env as Record<string, string>)?.['PUBLIC_SUPABASE_URL']) ||
+        import.meta.env.PUBLIC_SUPABASE_URL;
+        
+      const SUPABASE_SERVICE_ROLE_KEY = 
+        (typeof env !== 'undefined' && (env as Record<string, string>)?.['SUPABASE_SERVICE_ROLE_KEY']) ||
+        import.meta.env.SUPABASE_SERVICE_ROLE_KEY;
+
+      await syncUserToSupabase(clerkUser, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_URL);
       console.log(`User ${id} successfully synced to Supabase`);
     } catch (err) {
       console.error('Error syncing user to Supabase:', err);

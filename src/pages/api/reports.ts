@@ -3,10 +3,16 @@ import { supabaseAdmin } from '../../lib/supabase';
 // @ts-ignore
 import { env } from 'cloudflare:workers';
 
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request, locals, clientAddress }) => {
   try {
     const { userId } = locals.auth();
-    const ipAddress = request.headers.get('x-forwarded-for') || request.headers.get('cf-connecting-ip') || 'unknown';
+    let ipAddress = clientAddress || '127.0.0.1';
+    if (ipAddress.includes(',')) {
+      ipAddress = ipAddress.split(',')[0].trim();
+    }
+    if (ipAddress === 'unknown' || ipAddress === '::1' || !ipAddress) {
+      ipAddress = '127.0.0.1';
+    }
 
     const recentReport = await supabaseAdmin
       .from('reports')

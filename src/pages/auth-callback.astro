@@ -1,0 +1,67 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout title="Memproses Login..." description="Memproses autentikasi SSO...">
+  <div class="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500"></div>
+    <p class="text-zinc-500 dark:text-zinc-400 font-medium">Memproses login, mohon tunggu...</p>
+    <p id="sso-error-text" class="text-rose-500 text-sm hidden font-medium mt-2">Terjadi kesalahan, mengalihkan...</p>
+  </div>
+  
+  <script is:inline>
+    function finalizeAuth() {
+      if (typeof window === 'undefined') return;
+      
+      const checkClerk = setInterval(() => {
+        if (window.Clerk && window.Clerk.loaded) {
+          clearInterval(checkClerk);
+          
+          // Check for error in URL params
+          const urlParams = new URLSearchParams(window.location.search);
+          const error = urlParams.get('error');
+          if (error) {
+            console.error('SSO OAuth Error:', error);
+            sessionStorage.setItem('pending_toast', JSON.stringify({ message: `Login gagal: ${error}`, type: 'error' }));
+            window.location.href = '/';
+            return;
+          }
+
+          try {
+            window.Clerk.handleRedirectCallback({
+              signInUrl: '/',
+              signUpUrl: '/',
+              signInForceRedirectUrl: '/',
+              signUpForceRedirectUrl: '/',
+            }).catch(err => {
+              console.error('handleRedirectCallback error:', err);
+              document.getElementById('sso-error-text').classList.remove('hidden');
+              sessionStorage.setItem('pending_toast', JSON.stringify({ message: 'Gagal memproses login SSO.', type: 'error' }));
+              setTimeout(() => { window.location.href = '/'; }, 2000);
+            });
+          } catch (err) {
+            console.error('Synchronous error in handleRedirectCallback:', err);
+            window.location.href = '/';
+          }
+        }
+      }, 50);
+
+      // Timeout fallback (10 seconds)
+      setTimeout(() => {
+        clearInterval(checkClerk);
+        if (!window.Clerk || !window.Clerk.loaded) {
+          console.error('Clerk failed to load within timeout');
+          document.getElementById('sso-error-text').classList.remove('hidden');
+          document.getElementById('sso-error-text').innerText = 'Koneksi lambat, coba muat ulang.';
+        }
+      }, 10000);
+    }
+
+    // Run on both DOMContentLoaded and Astro page load
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', finalizeAuth);
+    } else {
+      finalizeAuth();
+    }
+  </script>
+</MainLayout>

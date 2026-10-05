@@ -53,6 +53,6 @@ export default defineConfig({
     remotePatterns: [{ protocol: 'https' }]
   },
   security: {
-    checkOrigin: true
+    checkOrigin: false
   }
 });

@@ -13,16 +13,17 @@ export const POST: APIRoute = async ({ request }) => {
     const bodyText = await request.text();
     const payload = JSON.parse(bodyText);
 
-    if (secret) {
-      const signatureData = `${payload.invoice_id}|${payload.status}|${payload.final_amount}|${timestamp}`;
-      const expectedSignature = crypto.createHmac('sha256', secret).update(signatureData).digest('hex');
-      
-      // Simple timing safe equal
-      if (signature.length !== expectedSignature.length || !crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature))) {
-        return new Response(JSON.stringify({ error: 'Invalid signature' }), { status: 401 });
-      }
-    } else {
-      console.warn("BAYAR_WEBHOOK_SECRET not set. Bypassing signature validation for local testing.");
+    if (!secret) {
+      console.error("BAYAR_WEBHOOK_SECRET is not set.");
+      return new Response(JSON.stringify({ error: 'Internal Server Error' }), { status: 500 });
+    }
+
+    const signatureData = `${payload.invoice_id}|${payload.status}|${payload.final_amount}|${timestamp}`;
+    const expectedSignature = crypto.createHmac('sha256', secret).update(signatureData).digest('hex');
+    
+    // Simple timing safe equal
+    if (signature.length !== expectedSignature.length || !crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature))) {
+      return new Response(JSON.stringify({ error: 'Invalid signature' }), { status: 401 });
     }
 
     if (payload.status === 'paid') {

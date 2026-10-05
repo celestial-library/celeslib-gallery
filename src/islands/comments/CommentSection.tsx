@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { Send, ChevronDown } from 'lucide-react';
 import { timeAgo } from '../../lib/date';
 import type { Comment } from '../../lib/types';
@@ -82,7 +82,7 @@ export default function CommentSection({
     return false;
   };
 
-  const handleAddComment = async (e: React.FormEvent) => {
+  const handleAddComment = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!newComment.trim() || isSubmitting) return;
 
@@ -99,7 +99,7 @@ export default function CommentSection({
     setIsSubmitting(false);
   };
 
-  const handleReply = async (e: React.FormEvent, parentId: string) => {
+  const handleReply = async (e: React.FormEvent<HTMLFormElement>, parentId: string) => {
     e.preventDefault();
     const text = replyText[parentId]?.trim();
     if (!text || isSubmitting) return;

@@ -1,0 +1,2755 @@
+{
+  "run_id": "host-docker-internal-4321_80ac",
+  "run_name": "host-docker-internal-4321_80ac",
+  "start_time": "2026-10-03T18:24:09.164639+00:00",
+  "end_time": "2026-10-03T18:44:01.027197+00:00",
+  "status": "completed",
+  "auth_mode": "api_key",
+  "targets_info": [
+    {
+      "type": "web_application",
+      "details": {
+        "target_url": "http://host.docker.internal:4321"
+      },
+      "original": "http://localhost:4321"
+    }
+  ],
+  "llm_usage": {
+    "requests": 110,
+    "input_tokens": 18263261,
+    "input_tokens_details": [
+      {
+        "cache_write_tokens": 0,
+        "cached_tokens": 16025695
+      }
+    ],
+    "output_tokens": 44519,
+    "output_tokens_details": [
+      {
+        "reasoning_tokens": 29116
+      }
+    ],
+    "total_tokens": 18307780,
+    "request_usage_entries": [
+      {
+        "input_tokens": 56211,
+        "output_tokens": 1243,
+        "total_tokens": 57454,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 1213
+        }
+      },
+      {
+        "input_tokens": 58252,
+        "output_tokens": 109,
+        "total_tokens": 58361,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 84
+        }
+      },
+      {
+        "input_tokens": 59091,
+        "output_tokens": 210,
+        "total_tokens": 59301,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 190
+        }
+      },
+      {
+        "input_tokens": 59515,
+        "output_tokens": 95,
+        "total_tokens": 59610,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 52960
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 59
+        }
+      },
+      {
+        "input_tokens": 59656,
+        "output_tokens": 86,
+        "total_tokens": 59742,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 52952
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 56
+        }
+      },
+      {
+        "input_tokens": 73331,
+        "output_tokens": 1329,
+        "total_tokens": 74660,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 53001
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 122
+        }
+      },
+      {
+        "input_tokens": 75171,
+        "output_tokens": 317,
+        "total_tokens": 75488,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 57077
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 281
+        }
+      },
+      {
+        "input_tokens": 75783,
+        "output_tokens": 620,
+        "total_tokens": 76403,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 57071
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 26
+        }
+      },
+      {
+        "input_tokens": 76853,
+        "output_tokens": 297,
+        "total_tokens": 77150,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 57068
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 191
+        }
+      },
+      {
+        "input_tokens": 84687,
+        "output_tokens": 1179,
+        "total_tokens": 85866,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 69320
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 369
+        }
+      },
+      {
+        "input_tokens": 86173,
+        "output_tokens": 313,
+        "total_tokens": 86486,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 69317
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 13
+        }
+      },
+      {
+        "input_tokens": 86881,
+        "output_tokens": 877,
+        "total_tokens": 87758,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 73389
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 18
+        }
+      },
+      {
+        "input_tokens": 88117,
+        "output_tokens": 153,
+        "total_tokens": 88270,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 73385
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 117
+        }
+      },
+      {
+        "input_tokens": 88579,
+        "output_tokens": 203,
+        "total_tokens": 88782,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 81532
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 166
+        }
+      },
+      {
+        "input_tokens": 92377,
+        "output_tokens": 140,
+        "total_tokens": 92517,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 81539
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 91
+        }
+      },
+      {
+        "input_tokens": 92564,
+        "output_tokens": 79,
+        "total_tokens": 92643,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 81531
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 30
+        }
+      },
+      {
+        "input_tokens": 92688,
+        "output_tokens": 71,
+        "total_tokens": 92759,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 85598
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 20
+        }
+      },
+      {
+        "input_tokens": 93522,
+        "output_tokens": 85,
+        "total_tokens": 93607,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 85593
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 16
+        }
+      },
+      {
+        "input_tokens": 93653,
+        "output_tokens": 108,
+        "total_tokens": 93761,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 85584
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 41
+        }
+      },
+      {
+        "input_tokens": 93809,
+        "output_tokens": 137,
+        "total_tokens": 93946,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 89651
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 13
+        }
+      },
+      {
+        "input_tokens": 94330,
+        "output_tokens": 169,
+        "total_tokens": 94499,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 89644
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 95
+        }
+      },
+      {
+        "input_tokens": 105830,
+        "output_tokens": 542,
+        "total_tokens": 106372,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 89687
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 417
+        }
+      },
+      {
+        "input_tokens": 106525,
+        "output_tokens": 452,
+        "total_tokens": 106977,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 89681
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 329
+        }
+      },
+      {
+        "input_tokens": 117447,
+        "output_tokens": 340,
+        "total_tokens": 117787,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 89714
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 223
+        }
+      },
+      {
+        "input_tokens": 117924,
+        "output_tokens": 78,
+        "total_tokens": 118002,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 89708
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 37
+        }
+      },
+      {
+        "input_tokens": 118264,
+        "output_tokens": 76,
+        "total_tokens": 118340,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 101933
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 20
+        }
+      },
+      {
+        "input_tokens": 118609,
+        "output_tokens": 389,
+        "total_tokens": 118998,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 101926
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 349
+        }
+      },
+      {
+        "input_tokens": 119046,
+        "output_tokens": 64,
+        "total_tokens": 119110,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 114149
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 15
+        }
+      },
+      {
+        "input_tokens": 119191,
+        "output_tokens": 287,
+        "total_tokens": 119478,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 114140
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 174
+        }
+      },
+      {
+        "input_tokens": 119737,
+        "output_tokens": 695,
+        "total_tokens": 120432,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 114133
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 595
+        }
+      },
+      {
+        "input_tokens": 120820,
+        "output_tokens": 758,
+        "total_tokens": 121578,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 114128
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 154
+        }
+      },
+      {
+        "input_tokens": 121967,
+        "output_tokens": 144,
+        "total_tokens": 122111,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 114124
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 105
+        }
+      },
+      {
+        "input_tokens": 122411,
+        "output_tokens": 440,
+        "total_tokens": 122851,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 114117
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 399
+        }
+      },
+      {
+        "input_tokens": 126067,
+        "output_tokens": 530,
+        "total_tokens": 126597,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 114125
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 277
+        }
+      },
+      {
+        "input_tokens": 126778,
+        "output_tokens": 207,
+        "total_tokens": 126985,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 118194
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 139
+        }
+      },
+      {
+        "input_tokens": 127254,
+        "output_tokens": 84,
+        "total_tokens": 127338,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 118187
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 19
+        }
+      },
+      {
+        "input_tokens": 127607,
+        "output_tokens": 276,
+        "total_tokens": 127883,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 118179
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 235
+        }
+      },
+      {
+        "input_tokens": 128146,
+        "output_tokens": 604,
+        "total_tokens": 128750,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 122248
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 565
+        }
+      },
+      {
+        "input_tokens": 129060,
+        "output_tokens": 61,
+        "total_tokens": 129121,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 122243
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 20
+        }
+      },
+      {
+        "input_tokens": 129498,
+        "output_tokens": 279,
+        "total_tokens": 129777,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 122235
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 225
+        }
+      },
+      {
+        "input_tokens": 129824,
+        "output_tokens": 71,
+        "total_tokens": 129895,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 122227
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 18
+        }
+      },
+      {
+        "input_tokens": 130242,
+        "output_tokens": 207,
+        "total_tokens": 130449,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 122220
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 139
+        }
+      },
+      {
+        "input_tokens": 130497,
+        "output_tokens": 92,
+        "total_tokens": 130589,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 126286
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 18
+        }
+      },
+      {
+        "input_tokens": 130802,
+        "output_tokens": 97,
+        "total_tokens": 130899,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 126277
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 30
+        }
+      },
+      {
+        "input_tokens": 131737,
+        "output_tokens": 157,
+        "total_tokens": 131894,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 126273
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 108
+        }
+      },
+      {
+        "input_tokens": 132175,
+        "output_tokens": 190,
+        "total_tokens": 132365,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 126265
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 103
+        }
+      },
+      {
+        "input_tokens": 136414,
+        "output_tokens": 812,
+        "total_tokens": 137226,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 765
+        }
+      },
+      {
+        "input_tokens": 137526,
+        "output_tokens": 693,
+        "total_tokens": 138219,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 647
+        }
+      },
+      {
+        "input_tokens": 143755,
+        "output_tokens": 1429,
+        "total_tokens": 145184,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 1383
+        }
+      },
+      {
+        "input_tokens": 149684,
+        "output_tokens": 940,
+        "total_tokens": 150624,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 798
+        }
+      },
+      {
+        "input_tokens": 150670,
+        "output_tokens": 95,
+        "total_tokens": 150765,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 130386
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 57
+        }
+      },
+      {
+        "input_tokens": 156547,
+        "output_tokens": 57,
+        "total_tokens": 156604,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 130403
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 28
+        }
+      },
+      {
+        "input_tokens": 162178,
+        "output_tokens": 134,
+        "total_tokens": 162312,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 138570
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 102
+        }
+      },
+      {
+        "input_tokens": 167890,
+        "output_tokens": 120,
+        "total_tokens": 168010,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 146737
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 80
+        }
+      },
+      {
+        "input_tokens": 168076,
+        "output_tokens": 141,
+        "total_tokens": 168217,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 146729
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 90
+        }
+      },
+      {
+        "input_tokens": 168270,
+        "output_tokens": 53,
+        "total_tokens": 168323,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 146721
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 30
+        }
+      },
+      {
+        "input_tokens": 168375,
+        "output_tokens": 53,
+        "total_tokens": 168428,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 154864
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 34
+        }
+      },
+      {
+        "input_tokens": 168892,
+        "output_tokens": 630,
+        "total_tokens": 169522,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 163007
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 588
+        }
+      },
+      {
+        "input_tokens": 171703,
+        "output_tokens": 382,
+        "total_tokens": 172085,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 163011
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 161
+        }
+      },
+      {
+        "input_tokens": 172189,
+        "output_tokens": 188,
+        "total_tokens": 172377,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 163004
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 146
+        }
+      },
+      {
+        "input_tokens": 185637,
+        "output_tokens": 887,
+        "total_tokens": 186524,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 163056
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 865
+        }
+      },
+      {
+        "input_tokens": 190731,
+        "output_tokens": 345,
+        "total_tokens": 191076,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 163069
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 216
+        }
+      },
+      {
+        "input_tokens": 191150,
+        "output_tokens": 158,
+        "total_tokens": 191308,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 163062
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 30
+        }
+      },
+      {
+        "input_tokens": 191773,
+        "output_tokens": 174,
+        "total_tokens": 191947,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 163056
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 40
+        }
+      },
+      {
+        "input_tokens": 191994,
+        "output_tokens": 187,
+        "total_tokens": 192181,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 179353
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 52
+        }
+      },
+      {
+        "input_tokens": 192230,
+        "output_tokens": 155,
+        "total_tokens": 192385,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 187497
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 26
+        }
+      },
+      {
+        "input_tokens": 192864,
+        "output_tokens": 154,
+        "total_tokens": 193018,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 187490
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 19
+        }
+      },
+      {
+        "input_tokens": 193108,
+        "output_tokens": 1707,
+        "total_tokens": 194815,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 187482
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 1665
+        }
+      },
+      {
+        "input_tokens": 201833,
+        "output_tokens": 536,
+        "total_tokens": 202369,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 187513
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 493
+        }
+      },
+      {
+        "input_tokens": 212579,
+        "output_tokens": 752,
+        "total_tokens": 213331,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 187550
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 620
+        }
+      },
+      {
+        "input_tokens": 213380,
+        "output_tokens": 176,
+        "total_tokens": 213556,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 187544
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 40
+        }
+      },
+      {
+        "input_tokens": 213603,
+        "output_tokens": 150,
+        "total_tokens": 213753,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 187536
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 101
+        }
+      },
+      {
+        "input_tokens": 213799,
+        "output_tokens": 90,
+        "total_tokens": 213889,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 195682
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 42
+        }
+      },
+      {
+        "input_tokens": 214348,
+        "output_tokens": 212,
+        "total_tokens": 214560,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 203828
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 145
+        }
+      },
+      {
+        "input_tokens": 214607,
+        "output_tokens": 86,
+        "total_tokens": 214693,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 203820
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 33
+        }
+      },
+      {
+        "input_tokens": 226233,
+        "output_tokens": 151,
+        "total_tokens": 226384,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 203861
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 99
+        }
+      },
+      {
+        "input_tokens": 226431,
+        "output_tokens": 65,
+        "total_tokens": 226496,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 203853
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 12
+        }
+      },
+      {
+        "input_tokens": 226544,
+        "output_tokens": 69,
+        "total_tokens": 226613,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 211998
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 19
+        }
+      },
+      {
+        "input_tokens": 228817,
+        "output_tokens": 204,
+        "total_tokens": 229021,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 211999
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 160
+        }
+      },
+      {
+        "input_tokens": 229069,
+        "output_tokens": 65,
+        "total_tokens": 229134,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 220144
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 17
+        }
+      },
+      {
+        "input_tokens": 232448,
+        "output_tokens": 517,
+        "total_tokens": 232965,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 220150
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 458
+        }
+      },
+      {
+        "input_tokens": 233012,
+        "output_tokens": 77,
+        "total_tokens": 233089,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 220143
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 25
+        }
+      },
+      {
+        "input_tokens": 233134,
+        "output_tokens": 64,
+        "total_tokens": 233198,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 220134
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 10
+        }
+      },
+      {
+        "input_tokens": 233245,
+        "output_tokens": 65,
+        "total_tokens": 233310,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 220125
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 15
+        }
+      },
+      {
+        "input_tokens": 233358,
+        "output_tokens": 64,
+        "total_tokens": 233422,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 228268
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 29
+        }
+      },
+      {
+        "input_tokens": 243943,
+        "output_tokens": 656,
+        "total_tokens": 244599,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 228307
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 614
+        }
+      },
+      {
+        "input_tokens": 247501,
+        "output_tokens": 111,
+        "total_tokens": 247612,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 228313
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 58
+        }
+      },
+      {
+        "input_tokens": 247690,
+        "output_tokens": 433,
+        "total_tokens": 248123,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 228305
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 380
+        }
+      },
+      {
+        "input_tokens": 250344,
+        "output_tokens": 411,
+        "total_tokens": 250755,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 228307
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 330
+        }
+      },
+      {
+        "input_tokens": 262312,
+        "output_tokens": 86,
+        "total_tokens": 262398,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 236503
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 28
+        }
+      },
+      {
+        "input_tokens": 262446,
+        "output_tokens": 1362,
+        "total_tokens": 263808,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 244649
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 1311
+        }
+      },
+      {
+        "input_tokens": 269596,
+        "output_tokens": 1471,
+        "total_tokens": 271067,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 244670
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 1414
+        }
+      },
+      {
+        "input_tokens": 274519,
+        "output_tokens": 1061,
+        "total_tokens": 275580,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 244680
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 1019
+        }
+      },
+      {
+        "input_tokens": 284427,
+        "output_tokens": 551,
+        "total_tokens": 284978,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 252866
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 505
+        }
+      },
+      {
+        "input_tokens": 288907,
+        "output_tokens": 1210,
+        "total_tokens": 290117,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 252874
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 346
+        }
+      },
+      {
+        "input_tokens": 290233,
+        "output_tokens": 711,
+        "total_tokens": 290944,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 261028
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 29
+        }
+      },
+      {
+        "input_tokens": 291016,
+        "output_tokens": 826,
+        "total_tokens": 291842,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 269179
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 15
+        }
+      },
+      {
+        "input_tokens": 3790,
+        "output_tokens": 84,
+        "total_tokens": 3874,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 535
+        }
+      },
+      {
+        "input_tokens": 291906,
+        "output_tokens": 715,
+        "total_tokens": 292621,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 285487
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 19
+        }
+      },
+      {
+        "input_tokens": 4013,
+        "output_tokens": 74,
+        "total_tokens": 4087,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 476
+        }
+      },
+      {
+        "input_tokens": 292691,
+        "output_tokens": 213,
+        "total_tokens": 292904,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 285480
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 166
+        }
+      },
+      {
+        "input_tokens": 295753,
+        "output_tokens": 79,
+        "total_tokens": 295832,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 277327
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 37
+        }
+      },
+      {
+        "input_tokens": 300867,
+        "output_tokens": 1464,
+        "total_tokens": 302331,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 285495
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 547
+        }
+      },
+      {
+        "input_tokens": 4289,
+        "output_tokens": 96,
+        "total_tokens": 4385,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 407
+        }
+      },
+      {
+        "input_tokens": 302398,
+        "output_tokens": 425,
+        "total_tokens": 302823,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 285492
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 290
+        }
+      },
+      {
+        "input_tokens": 302871,
+        "output_tokens": 1259,
+        "total_tokens": 304130,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 293641
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 251
+        }
+      },
+      {
+        "input_tokens": 4568,
+        "output_tokens": 81,
+        "total_tokens": 4649,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 330
+        }
+      },
+      {
+        "input_tokens": 304200,
+        "output_tokens": 675,
+        "total_tokens": 304875,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 285480
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 629
+        }
+      },
+      {
+        "input_tokens": 310703,
+        "output_tokens": 1188,
+        "total_tokens": 311891,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 293654
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 1154
+        }
+      },
+      {
+        "input_tokens": 325481,
+        "output_tokens": 1500,
+        "total_tokens": 326981,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 293702
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 162
+        }
+      }
+    ],
+    "cost": 0.0,
+    "agents": [
+      {
+        "requests": 106,
+        "input_tokens": 18246601,
+        "input_tokens_details": [
+          {
+            "cache_write_tokens": 0,
+            "cached_tokens": 16025695
+          }
+        ],
+        "output_tokens": 44184,
+        "output_tokens_details": [
+          {
+            "reasoning_tokens": 27368
+          }
+        ],
+        "total_tokens": 18290785,
+        "request_usage_entries": [
+          {
+            "input_tokens": 56211,
+            "output_tokens": 1243,
+            "total_tokens": 57454,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 1213
+            }
+          },
+          {
+            "input_tokens": 58252,
+            "output_tokens": 109,
+            "total_tokens": 58361,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 84
+            }
+          },
+          {
+            "input_tokens": 59091,
+            "output_tokens": 210,
+            "total_tokens": 59301,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 190
+            }
+          },
+          {
+            "input_tokens": 59515,
+            "output_tokens": 95,
+            "total_tokens": 59610,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 52960
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 59
+            }
+          },
+          {
+            "input_tokens": 59656,
+            "output_tokens": 86,
+            "total_tokens": 59742,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 52952
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 56
+            }
+          },
+          {
+            "input_tokens": 73331,
+            "output_tokens": 1329,
+            "total_tokens": 74660,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 53001
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 122
+            }
+          },
+          {
+            "input_tokens": 75171,
+            "output_tokens": 317,
+            "total_tokens": 75488,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 57077
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 281
+            }
+          },
+          {
+            "input_tokens": 75783,
+            "output_tokens": 620,
+            "total_tokens": 76403,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 57071
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 26
+            }
+          },
+          {
+            "input_tokens": 76853,
+            "output_tokens": 297,
+            "total_tokens": 77150,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 57068
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 191
+            }
+          },
+          {
+            "input_tokens": 84687,
+            "output_tokens": 1179,
+            "total_tokens": 85866,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 69320
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 369
+            }
+          },
+          {
+            "input_tokens": 86173,
+            "output_tokens": 313,
+            "total_tokens": 86486,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 69317
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 13
+            }
+          },
+          {
+            "input_tokens": 86881,
+            "output_tokens": 877,
+            "total_tokens": 87758,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 73389
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 18
+            }
+          },
+          {
+            "input_tokens": 88117,
+            "output_tokens": 153,
+            "total_tokens": 88270,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 73385
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 117
+            }
+          },
+          {
+            "input_tokens": 88579,
+            "output_tokens": 203,
+            "total_tokens": 88782,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 81532
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 166
+            }
+          },
+          {
+            "input_tokens": 92377,
+            "output_tokens": 140,
+            "total_tokens": 92517,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 81539
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 91
+            }
+          },
+          {
+            "input_tokens": 92564,
+            "output_tokens": 79,
+            "total_tokens": 92643,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 81531
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 30
+            }
+          },
+          {
+            "input_tokens": 92688,
+            "output_tokens": 71,
+            "total_tokens": 92759,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 85598
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 20
+            }
+          },
+          {
+            "input_tokens": 93522,
+            "output_tokens": 85,
+            "total_tokens": 93607,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 85593
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 16
+            }
+          },
+          {
+            "input_tokens": 93653,
+            "output_tokens": 108,
+            "total_tokens": 93761,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 85584
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 41
+            }
+          },
+          {
+            "input_tokens": 93809,
+            "output_tokens": 137,
+            "total_tokens": 93946,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 89651
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 13
+            }
+          },
+          {
+            "input_tokens": 94330,
+            "output_tokens": 169,
+            "total_tokens": 94499,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 89644
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 95
+            }
+          },
+          {
+            "input_tokens": 105830,
+            "output_tokens": 542,
+            "total_tokens": 106372,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 89687
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 417
+            }
+          },
+          {
+            "input_tokens": 106525,
+            "output_tokens": 452,
+            "total_tokens": 106977,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 89681
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 329
+            }
+          },
+          {
+            "input_tokens": 117447,
+            "output_tokens": 340,
+            "total_tokens": 117787,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 89714
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 223
+            }
+          },
+          {
+            "input_tokens": 117924,
+            "output_tokens": 78,
+            "total_tokens": 118002,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 89708
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 37
+            }
+          },
+          {
+            "input_tokens": 118264,
+            "output_tokens": 76,
+            "total_tokens": 118340,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 101933
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 20
+            }
+          },
+          {
+            "input_tokens": 118609,
+            "output_tokens": 389,
+            "total_tokens": 118998,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 101926
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 349
+            }
+          },
+          {
+            "input_tokens": 119046,
+            "output_tokens": 64,
+            "total_tokens": 119110,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 114149
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 15
+            }
+          },
+          {
+            "input_tokens": 119191,
+            "output_tokens": 287,
+            "total_tokens": 119478,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 114140
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 174
+            }
+          },
+          {
+            "input_tokens": 119737,
+            "output_tokens": 695,
+            "total_tokens": 120432,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 114133
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 595
+            }
+          },
+          {
+            "input_tokens": 120820,
+            "output_tokens": 758,
+            "total_tokens": 121578,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 114128
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 154
+            }
+          },
+          {
+            "input_tokens": 121967,
+            "output_tokens": 144,
+            "total_tokens": 122111,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 114124
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 105
+            }
+          },
+          {
+            "input_tokens": 122411,
+            "output_tokens": 440,
+            "total_tokens": 122851,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 114117
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 399
+            }
+          },
+          {
+            "input_tokens": 126067,
+            "output_tokens": 530,
+            "total_tokens": 126597,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 114125
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 277
+            }
+          },
+          {
+            "input_tokens": 126778,
+            "output_tokens": 207,
+            "total_tokens": 126985,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 118194
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 139
+            }
+          },
+          {
+            "input_tokens": 127254,
+            "output_tokens": 84,
+            "total_tokens": 127338,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 118187
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 19
+            }
+          },
+          {
+            "input_tokens": 127607,
+            "output_tokens": 276,
+            "total_tokens": 127883,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 118179
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 235
+            }
+          },
+          {
+            "input_tokens": 128146,
+            "output_tokens": 604,
+            "total_tokens": 128750,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 122248
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 565
+            }
+          },
+          {
+            "input_tokens": 129060,
+            "output_tokens": 61,
+            "total_tokens": 129121,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 122243
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 20
+            }
+          },
+          {
+            "input_tokens": 129498,
+            "output_tokens": 279,
+            "total_tokens": 129777,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 122235
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 225
+            }
+          },
+          {
+            "input_tokens": 129824,
+            "output_tokens": 71,
+            "total_tokens": 129895,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 122227
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 18
+            }
+          },
+          {
+            "input_tokens": 130242,
+            "output_tokens": 207,
+            "total_tokens": 130449,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 122220
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 139
+            }
+          },
+          {
+            "input_tokens": 130497,
+            "output_tokens": 92,
+            "total_tokens": 130589,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 126286
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 18
+            }
+          },
+          {
+            "input_tokens": 130802,
+            "output_tokens": 97,
+            "total_tokens": 130899,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 126277
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 30
+            }
+          },
+          {
+            "input_tokens": 131737,
+            "output_tokens": 157,
+            "total_tokens": 131894,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 126273
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 108
+            }
+          },
+          {
+            "input_tokens": 132175,
+            "output_tokens": 190,
+            "total_tokens": 132365,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 126265
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 103
+            }
+          },
+          {
+            "input_tokens": 136414,
+            "output_tokens": 812,
+            "total_tokens": 137226,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 765
+            }
+          },
+          {
+            "input_tokens": 137526,
+            "output_tokens": 693,
+            "total_tokens": 138219,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 647
+            }
+          },
+          {
+            "input_tokens": 143755,
+            "output_tokens": 1429,
+            "total_tokens": 145184,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 1383
+            }
+          },
+          {
+            "input_tokens": 149684,
+            "output_tokens": 940,
+            "total_tokens": 150624,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 798
+            }
+          },
+          {
+            "input_tokens": 150670,
+            "output_tokens": 95,
+            "total_tokens": 150765,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 130386
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 57
+            }
+          },
+          {
+            "input_tokens": 156547,
+            "output_tokens": 57,
+            "total_tokens": 156604,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 130403
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 28
+            }
+          },
+          {
+            "input_tokens": 162178,
+            "output_tokens": 134,
+            "total_tokens": 162312,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 138570
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 102
+            }
+          },
+          {
+            "input_tokens": 167890,
+            "output_tokens": 120,
+            "total_tokens": 168010,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 146737
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 80
+            }
+          },
+          {
+            "input_tokens": 168076,
+            "output_tokens": 141,
+            "total_tokens": 168217,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 146729
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 90
+            }
+          },
+          {
+            "input_tokens": 168270,
+            "output_tokens": 53,
+            "total_tokens": 168323,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 146721
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 30
+            }
+          },
+          {
+            "input_tokens": 168375,
+            "output_tokens": 53,
+            "total_tokens": 168428,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 154864
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 34
+            }
+          },
+          {
+            "input_tokens": 168892,
+            "output_tokens": 630,
+            "total_tokens": 169522,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 163007
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 588
+            }
+          },
+          {
+            "input_tokens": 171703,
+            "output_tokens": 382,
+            "total_tokens": 172085,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 163011
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 161
+            }
+          },
+          {
+            "input_tokens": 172189,
+            "output_tokens": 188,
+            "total_tokens": 172377,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 163004
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 146
+            }
+          },
+          {
+            "input_tokens": 185637,
+            "output_tokens": 887,
+            "total_tokens": 186524,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 163056
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 865
+            }
+          },
+          {
+            "input_tokens": 190731,
+            "output_tokens": 345,
+            "total_tokens": 191076,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 163069
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 216
+            }
+          },
+          {
+            "input_tokens": 191150,
+            "output_tokens": 158,
+            "total_tokens": 191308,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 163062
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 30
+            }
+          },
+          {
+            "input_tokens": 191773,
+            "output_tokens": 174,
+            "total_tokens": 191947,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 163056
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 40
+            }
+          },
+          {
+            "input_tokens": 191994,
+            "output_tokens": 187,
+            "total_tokens": 192181,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 179353
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 52
+            }
+          },
+          {
+            "input_tokens": 192230,
+            "output_tokens": 155,
+            "total_tokens": 192385,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 187497
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 26
+            }
+          },
+          {
+            "input_tokens": 192864,
+            "output_tokens": 154,
+            "total_tokens": 193018,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 187490
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 19
+            }
+          },
+          {
+            "input_tokens": 193108,
+            "output_tokens": 1707,
+            "total_tokens": 194815,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 187482
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 1665
+            }
+          },
+          {
+            "input_tokens": 201833,
+            "output_tokens": 536,
+            "total_tokens": 202369,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 187513
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 493
+            }
+          },
+          {
+            "input_tokens": 212579,
+            "output_tokens": 752,
+            "total_tokens": 213331,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 187550
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 620
+            }
+          },
+          {
+            "input_tokens": 213380,
+            "output_tokens": 176,
+            "total_tokens": 213556,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 187544
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 40
+            }
+          },
+          {
+            "input_tokens": 213603,
+            "output_tokens": 150,
+            "total_tokens": 213753,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 187536
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 101
+            }
+          },
+          {
+            "input_tokens": 213799,
+            "output_tokens": 90,
+            "total_tokens": 213889,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 195682
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 42
+            }
+          },
+          {
+            "input_tokens": 214348,
+            "output_tokens": 212,
+            "total_tokens": 214560,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 203828
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 145
+            }
+          },
+          {
+            "input_tokens": 214607,
+            "output_tokens": 86,
+            "total_tokens": 214693,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 203820
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 33
+            }
+          },
+          {
+            "input_tokens": 226233,
+            "output_tokens": 151,
+            "total_tokens": 226384,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 203861
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 99
+            }
+          },
+          {
+            "input_tokens": 226431,
+            "output_tokens": 65,
+            "total_tokens": 226496,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 203853
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 12
+            }
+          },
+          {
+            "input_tokens": 226544,
+            "output_tokens": 69,
+            "total_tokens": 226613,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 211998
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 19
+            }
+          },
+          {
+            "input_tokens": 228817,
+            "output_tokens": 204,
+            "total_tokens": 229021,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 211999
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 160
+            }
+          },
+          {
+            "input_tokens": 229069,
+            "output_tokens": 65,
+            "total_tokens": 229134,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 220144
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 17
+            }
+          },
+          {
+            "input_tokens": 232448,
+            "output_tokens": 517,
+            "total_tokens": 232965,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 220150
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 458
+            }
+          },
+          {
+            "input_tokens": 233012,
+            "output_tokens": 77,
+            "total_tokens": 233089,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 220143
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 25
+            }
+          },
+          {
+            "input_tokens": 233134,
+            "output_tokens": 64,
+            "total_tokens": 233198,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 220134
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 10
+            }
+          },
+          {
+            "input_tokens": 233245,
+            "output_tokens": 65,
+            "total_tokens": 233310,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 220125
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 15
+            }
+          },
+          {
+            "input_tokens": 233358,
+            "output_tokens": 64,
+            "total_tokens": 233422,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 228268
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 29
+            }
+          },
+          {
+            "input_tokens": 243943,
+            "output_tokens": 656,
+            "total_tokens": 244599,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 228307
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 614
+            }
+          },
+          {
+            "input_tokens": 247501,
+            "output_tokens": 111,
+            "total_tokens": 247612,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 228313
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 58
+            }
+          },
+          {
+            "input_tokens": 247690,
+            "output_tokens": 433,
+            "total_tokens": 248123,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 228305
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 380
+            }
+          },
+          {
+            "input_tokens": 250344,
+            "output_tokens": 411,
+            "total_tokens": 250755,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 228307
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 330
+            }
+          },
+          {
+            "input_tokens": 262312,
+            "output_tokens": 86,
+            "total_tokens": 262398,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 236503
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 28
+            }
+          },
+          {
+            "input_tokens": 262446,
+            "output_tokens": 1362,
+            "total_tokens": 263808,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 244649
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 1311
+            }
+          },
+          {
+            "input_tokens": 269596,
+            "output_tokens": 1471,
+            "total_tokens": 271067,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 244670
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 1414
+            }
+          },
+          {
+            "input_tokens": 274519,
+            "output_tokens": 1061,
+            "total_tokens": 275580,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 244680
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 1019
+            }
+          },
+          {
+            "input_tokens": 284427,
+            "output_tokens": 551,
+            "total_tokens": 284978,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 252866
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 505
+            }
+          },
+          {
+            "input_tokens": 288907,
+            "output_tokens": 1210,
+            "total_tokens": 290117,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 252874
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 346
+            }
+          },
+          {
+            "input_tokens": 290233,
+            "output_tokens": 711,
+            "total_tokens": 290944,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 261028
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 29
+            }
+          },
+          {
+            "input_tokens": 291016,
+            "output_tokens": 826,
+            "total_tokens": 291842,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 269179
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 15
+            }
+          },
+          {
+            "input_tokens": 291906,
+            "output_tokens": 715,
+            "total_tokens": 292621,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 285487
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 19
+            }
+          },
+          {
+            "input_tokens": 292691,
+            "output_tokens": 213,
+            "total_tokens": 292904,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 285480
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 166
+            }
+          },
+          {
+            "input_tokens": 295753,
+            "output_tokens": 79,
+            "total_tokens": 295832,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 277327
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 37
+            }
+          },
+          {
+            "input_tokens": 300867,
+            "output_tokens": 1464,
+            "total_tokens": 302331,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 285495
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 547
+            }
+          },
+          {
+            "input_tokens": 302398,
+            "output_tokens": 425,
+            "total_tokens": 302823,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 285492
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 290
+            }
+          },
+          {
+            "input_tokens": 302871,
+            "output_tokens": 1259,
+            "total_tokens": 304130,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 293641
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 251
+            }
+          },
+          {
+            "input_tokens": 304200,
+            "output_tokens": 675,
+            "total_tokens": 304875,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 285480
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 629
+            }
+          },
+          {
+            "input_tokens": 310703,
+            "output_tokens": 1188,
+            "total_tokens": 311891,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 293654
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 1154
+            }
+          },
+          {
+            "input_tokens": 325481,
+            "output_tokens": 1500,
+            "total_tokens": 326981,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 293702
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 162
+            }
+          }
+        ],
+        "agent_id": "0d076d0b",
+        "agent_name": "Root Agent",
+        "model": "celeslib-glm",
+        "cost": 0.0
+      },
+      {
+        "requests": 4,
+        "input_tokens": 16660,
+        "input_tokens_details": [
+          {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          }
+        ],
+        "output_tokens": 335,
+        "output_tokens_details": [
+          {
+            "reasoning_tokens": 1748
+          }
+        ],
+        "total_tokens": 16995,
+        "request_usage_entries": [
+          {
+            "input_tokens": 3790,
+            "output_tokens": 84,
+            "total_tokens": 3874,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 535
+            }
+          },
+          {
+            "input_tokens": 4013,
+            "output_tokens": 74,
+            "total_tokens": 4087,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 476
+            }
+          },
+          {
+            "input_tokens": 4289,
+            "output_tokens": 96,
+            "total_tokens": 4385,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 407
+            }
+          },
+          {
+            "input_tokens": 4568,
+            "output_tokens": 81,
+            "total_tokens": 4649,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 330
+            }
+          }
+        ],
+        "agent_id": "dedupe",
+        "agent_name": "dedupe",
+        "model": "celeslib-glm",
+        "cost": 0.0
+      }
+    ]
+  },
+  "scan_mode": "deep",
+  "instruction": "eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MTAzLCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkxNjMsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkxMDMsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTA5Mywic2lkIjoic2Vzc18zS0M2Rld2ZlluMlg1QUwyd3BVRUZjZEtQcnYiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzV5OEJzT2dHVTBGaGRRVkVvakNSY0dPciIsInYiOjJ9.3NqOyG74BcZVISRwiem4YVx-_EqERkwVet_TbKl7nZJIxY4jx8VyeimlpyytYd1HXZP6FT3nbWjo7604yRbEwoNPfnQm1RvFGAb7a5I8f2NlKqWGvgL7khvqDoGZUR1krZ8vGdrwAGo5s6av3_BNY1TzFCtWlz403ZZ_RYwuiXtx6z3_6PxRAEIfgtWrX7xGa5miwN3vPLGvrGseyvnQ7CpbssIw0jsyP5_6AzlFgVu7PcCgvPlIzWLOpamxS3Xs9hfiHkS3r2mpeUHKttHewZkUBeg5djGicysb6Wjcdy35_FJel3p_XCq5Dr_-GrFeMChL2F3CU5gO_WnJDYGs_Q | Token User: eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MDE1LCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkwNzUsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkwMTUsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTAwNSwic2lkIjoic2Vzc18zS0M2NGc3Q1lVMUlKeHFybFhHT0RCMDJMR3MiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzY0ZWc2RHhVS1ZXd09RbjRNMHB1NTZLbyIsInYiOjJ9.p4gINUYRAmuPhp2sOeLzSLCgP8MZ362tCjNPmNdDVxrcFP5ApgY6VCbv0nat5C9f_RwprO45pKgfAlRSq6rOBXefEf5kWKOAnvjnjvjdTZF8SjQstVGVY4kx0eOORepw3u483Va201gPSGTDPfB1cZ6IHeAjJMfYpXx8mRyJUKCQraWH2bhsX1ZlbOnuz61K1-Dr-JKFcRuJCQnhrDTFAqEbNQkvceIXHkHXDkMtUFObLbpOVZVIY_bL44wv6h16h3Tczo_qQQ65EmiaIve24xeo35xThqdaMLxnL11Hu3gcWMaUX2TRrJ6BJ9zN-_eaS4NF2FuVQUd2Fr1i61B7fQ | Panduan serangan dan endpoint ada di workspace file.",
+  "user_instruction": "eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MTAzLCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkxNjMsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkxMDMsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTA5Mywic2lkIjoic2Vzc18zS0M2Rld2ZlluMlg1QUwyd3BVRUZjZEtQcnYiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzV5OEJzT2dHVTBGaGRRVkVvakNSY0dPciIsInYiOjJ9.3NqOyG74BcZVISRwiem4YVx-_EqERkwVet_TbKl7nZJIxY4jx8VyeimlpyytYd1HXZP6FT3nbWjo7604yRbEwoNPfnQm1RvFGAb7a5I8f2NlKqWGvgL7khvqDoGZUR1krZ8vGdrwAGo5s6av3_BNY1TzFCtWlz403ZZ_RYwuiXtx6z3_6PxRAEIfgtWrX7xGa5miwN3vPLGvrGseyvnQ7CpbssIw0jsyP5_6AzlFgVu7PcCgvPlIzWLOpamxS3Xs9hfiHkS3r2mpeUHKttHewZkUBeg5djGicysb6Wjcdy35_FJel3p_XCq5Dr_-GrFeMChL2F3CU5gO_WnJDYGs_Q | Token User: eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MDE1LCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkwNzUsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkwMTUsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTAwNSwic2lkIjoic2Vzc18zS0M2NGc3Q1lVMUlKeHFybFhHT0RCMDJMR3MiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzY0ZWc2RHhVS1ZXd09RbjRNMHB1NTZLbyIsInYiOjJ9.p4gINUYRAmuPhp2sOeLzSLCgP8MZ362tCjNPmNdDVxrcFP5ApgY6VCbv0nat5C9f_RwprO45pKgfAlRSq6rOBXefEf5kWKOAnvjnjvjdTZF8SjQstVGVY4kx0eOORepw3u483Va201gPSGTDPfB1cZ6IHeAjJMfYpXx8mRyJUKCQraWH2bhsX1ZlbOnuz61K1-Dr-JKFcRuJCQnhrDTFAqEbNQkvceIXHkHXDkMtUFObLbpOVZVIY_bL44wv6h16h3Tczo_qQQ65EmiaIve24xeo35xThqdaMLxnL11Hu3gcWMaUX2TRrJ6BJ9zN-_eaS4NF2FuVQUd2Fr1i61B7fQ | Panduan serangan dan endpoint ada di workspace file.",
+  "non_interactive": true,
+  "local_sources": [],
+  "workspace_files": [
+    {
+      "source_path": "/home/whise/project/project-pribadi/celeslib-webnovel/.agents/strix-target/strix-api-doc-celeslib.md",
+      "workspace_path": "/workspace/strix-api-doc-celeslib.md"
+    },
+    {
+      "source_path": "/home/whise/project/project-pribadi/celeslib-webnovel/.agents/strix-target/strix-instruction.md",
+      "workspace_path": "/workspace/strix-instruction.md"
+    }
+  ],
+  "workspace_mount": null,
+  "diff_scope": {
+    "active": false,
+    "mode": "auto"
+  },
+  "scope_mode": "auto",
+  "diff_base": null,
+  "scan_results": {
+    "scan_completed": true,
+    "executive_summary": "# Executive Summary\n\nAn external security assessment of the Celeslib webnovel platform identified several critical and high-severity vulnerabilities. \n\n**Overall Risk Posture:** Elevated\n\n**Key Findings:**\n1. **Webhook Validation Failure (Fail-Open):** The Bayar.gg payment webhook silently bypassed signature checks when the webhook secret was missing in the environment, allowing an unauthenticated attacker to forge payment events and elevate their account to Premium status.\n2. **Access Control (IDOR & RLS Bypass):** Due to a lack of authorization checks during server-side rendering, an attacker could directly access unpublished (draft) chapters by UUID. Furthermore, the Supabase Row-Level Security (RLS) policy on the `novels` table was misconfigured to allow public `SELECT` queries across all novels, including those that are pending or rejected.\n3. **Rate Limiting Evasion:** The rate limiter relied on a client-controlled `cf-connecting-ip` HTTP header as a fallback mechanism, allowing attackers to effortlessly bypass API rate limits on endpoints such as the public view counter.\n4. **Stored XSS:** The application did not sanitize input when adding comments, enabling attackers to inject malicious JavaScript.\n\n**Business Impact:**\nThese issues could lead to unauthorized free premium access, the leakage of confidential author drafts, defacement of the platform, and manipulation of novel popularity metrics.",
+    "methodology": "# Methodology\n\nThis assessment was conducted using a gray-box methodology encompassing both dynamic testing against the live application and static code review of the available application source code (Astro endpoints, middleware, and integrations). \n\n**Scope:**\n- `http://host.docker.internal:4321`\n- Target components included the Clerk authentication middleware, Supabase integration, Webhook handlers, and core novel/chapter management API endpoints.\n\n**Activities:**\n- **Reconnaissance & Mapping:** Analyzed the application routing, middleware logic, and database interactions using the exposed Vite development server files.\n- **Authorization Testing:** Tested admin and author routes for IDOR, privilege escalation, and RLS misconfigurations.\n- **Input Validation:** Tested API inputs for injection and Cross-Site Scripting (XSS).\n- **Business Logic & Rate Limiting:** Evaluated webhook signature validation logic and Cloudflare rate limiting fallback implementations.",
+    "technical_analysis": "# Technical Analysis\n\nThe application leverages Astro SSR, Clerk for authentication, and Supabase for database operations. Several vulnerabilities arose from a mix of local-development fallbacks, unsanitized inputs, and improperly configured access controls.\n\n**1. Fail Open in Webhook Validation**\nThe Bayar.gg webhook endpoint (`src/pages/api/webhooks/bayar.ts`) checks if the secret environment variable is present. If it is undefined, the application logs a warning and continues processing the payload rather than rejecting it. This local-development bypass, deployed to production, allows unauthenticated actors to completely forge payment payloads and set `is_premium: true` on their accounts if the environment variable is ever accidentally omitted.\n\n**2. Access Control Flaws (IDOR and RLS Bypass)**\nThere are two distinct access control failures:\n- **IDOR on Chapters:** `src/pages/read/[id].astro` uses `supabaseAdmin` (the service_role key) to fetch chapter content. By doing so, it circumvents Supabase RLS. The component subsequently fails to verify if the chapter's `status` is `published` before rendering it, allowing any user who knows the UUID to read unpublished drafts.\n- **RLS Bypass on Novels:** The anonymous Supabase client can be used to directly query the Supabase REST API for the `novels` table. Because the RLS policy does not explicitly restrict `SELECT` operations to `status = 'ongoing'`, pending and rejected novels are leaked to the public.\n\n**3. Rate Limiter Evasion**\nIn `src/middleware.ts`, the rate limiter relies on `context.clientAddress || context.request.headers.get('cf-connecting-ip')`. If the runtime adapter fails to correctly populate `context.clientAddress`, the application falls back to `cf-connecting-ip`. Because this header is client-controlled, attackers can spoof it by passing a unique IP for every request, completely bypassing the 30 requests / 60 seconds limit on endpoints like `/api/views`.\n\n**4. Stored XSS**\nThe `/api/comments` endpoint accepts the `content` field and trims it without any HTML sanitization before saving it to the database. When rendered on the frontend, this leads to Stored XSS if the frontend fails to strictly escape HTML entities.",
+    "recommendations": "# Recommendations\n\n**Immediate**\n1. **Secure Webhook Validation:** Modify `src/pages/api/webhooks/bayar.ts` to strictly fail closed. If `BAYAR_WEBHOOK_SECRET` is unset, the application must return a `500 Internal Server Error` instead of bypassing the signature check.\n2. **Enforce Chapter Status Checks:** In the SSR code for `src/pages/read/[id].astro`, explicitly check that the chapter's `status` is `published` before rendering the content. If unpublished, require the requesting user to be the novel's author or an administrator.\n3. **Restrict Supabase RLS:** Update the RLS policy on the `novels` table for `SELECT` operations to `USING (status = 'ongoing');` to prevent the anonymous client from fetching pending or rejected novels.\n\n**Short-term**\n4. **Fix Rate Limiting:** Remove the `cf-connecting-ip` fallback in `src/middleware.ts` or explicitly validate that the request originated from a trusted Cloudflare IP address before trusting the header.\n5. **Sanitize Comments:** Implement server-side HTML sanitization (e.g., using `DOMPurify` or `xss`) for the `content` field in `src/pages/api/comments.ts` prior to database insertion.\n\n**Retest & Validation:**\nAfter applying the fixes, re-test the payment webhooks with missing secrets, attempt to access known unpublished UUIDs, and attempt a rate-limit bypass to verify closure of these attack vectors.",
+    "success": true
+  }
+}

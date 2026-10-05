@@ -4,8 +4,13 @@ import { supabaseAdmin } from '../../../lib/supabase';
 export const POST: APIRoute = async ({ request, locals, clientAddress }) => {
   try {
     const { userId } = locals.auth();
-    // Fallback ke 127.0.0.1 agar tidak error di tipe 'inet' postgres
-    const ipAddress = request.headers.get('x-forwarded-for') || request.headers.get('cf-connecting-ip') || clientAddress || '127.0.0.1';
+    let ipAddress = clientAddress || '127.0.0.1';
+    if (ipAddress.includes(',')) {
+      ipAddress = ipAddress.split(',')[0].trim();
+    }
+    if (ipAddress === 'unknown' || ipAddress === '::1' || !ipAddress) {
+      ipAddress = '127.0.0.1';
+    }
 
     const body = await request.json() as any;
     const novel_id = body.novel_id;

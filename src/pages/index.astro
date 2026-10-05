@@ -7,32 +7,9 @@ import NovelCard from '../components/ui/NovelCard.astro';
 import HorizontalNovelCard from '../components/ui/HorizontalNovelCard.astro';
 import HeroCarousel from '../components/home/HeroCarousel.astro';
 
-const auth = Astro.locals.auth();
-const userId = auth?.userId;
+// Edge Caching Enabled Globally
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
 
-// Edge Caching Disabled for Personalized Content
-if (!userId) {
-  Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
-} else {
-  Astro.response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
-}
-// ──────────────────────────────────────────
-// 1. CONTINUE READING (logged-in users only)
-// ──────────────────────────────────────────
-let continueReading: ReadingHistoryItem[] = [];
-if (userId) {
-  const { data: history } = await supabaseAdmin
-    .from('reading_history')
-    .select(`
-      updated_at,
-      novels ( title, slug, cover_url, banner_url ),
-      chapters ( id, chapter_number, title )
-    `)
-    .eq('user_id', userId)
-    .order('updated_at', { ascending: false })
-    .limit(3);
-  if (history) continueReading = history as unknown as ReadingHistoryItem[];
-}
 
 // ──────────────────────────────────────────
 // 2. FETCH ALL NOVELS (Optimized: No N+1 join)
@@ -98,7 +75,7 @@ const recentlyUpdated = novels.slice(1, 4);
 ---
 
 <MainLayout
-  title="Celeslib — Baca Web Novel Terbaik"
+  title="Celeslib | Baca Web Novel Terbaik"
   description="Baca novel web terbaik di Celeslib. Temukan ribuan cerita dari penulis berbakat dengan pengalaman membaca premium."
   canonical="https://celeslib.cloud/"
 >
@@ -125,50 +102,60 @@ const recentlyUpdated = novels.slice(1, 4);
   </Fragment>
 
   <!-- ═══════════════ HERO CAROUSEL (NOVELPIA STYLE) ═══════════════ -->
-  <h1 class="sr-only">Celeslib — Baca Web Novel Terbaik</h1>
+  <h1 class="sr-only">Celeslib | Baca Web Novel Terbaik</h1>
   <HeroCarousel heroNovels={heroNovels} />
 
   <!-- ═══════════════ CONTINUE READING / RECENTLY UPDATED ═══════════════ -->
-  {(() => {
-    const cards = userId && continueReading.length > 0 ? continueReading : null;
-    const updatedCards = recentlyUpdated.length > 0 ? recentlyUpdated : null;
-    const displayCards = cards || updatedCards;
-    if (!displayCards || displayCards.length === 0) return null;
+  <section id="top-cards-container" class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-8">
+    {recentlyUpdated.length > 0 ? recentlyUpdated.map((novel) => (
+      <HorizontalNovelCard
+        href={`/series/${novel.slug}`}
+        coverUrl={novel.cover_url}
+        bannerUrl={novel.banner_url}
+        title={novel.title}
+        topLabel="Recently Updated"
+        topLabelClass="text-zinc-400"
+      >
+        <time datetime={novel.updated_at} slot="subtext" class="block text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">
+          {novel.updated_at ? timeAgo(novel.updated_at) : ''}
+        </time>
+      </HorizontalNovelCard>
+    )) : null}
+  </section>
 
-    return (
-      <section class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-8">
-        {cards ? (
-          cards.map((item) => (
-            <HorizontalNovelCard
-              href={`/read/${item.chapters?.id}`}
-              coverUrl={item.novels?.cover_url}
-              bannerUrl={item.novels?.banner_url}
-              title={item.novels?.title}
-              topLabel="Lanjutkan Membaca"
-              topLabelClass="text-indigo-400"
-            >
-              <p slot="subtext" class="text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">Lanjutkan: <span class="text-indigo-300 font-bold">Bab {item.chapters?.chapter_number}</span></p>
-            </HorizontalNovelCard>
-          ))
-        ) : (
-          updatedCards!.map((novel) => (
-            <HorizontalNovelCard
-              href={`/series/${novel.slug}`}
-              coverUrl={novel.cover_url}
-              bannerUrl={novel.banner_url}
-              title={novel.title}
-              topLabel="Recently Updated"
-              topLabelClass="text-zinc-400"
-            >
-              <time datetime={novel.updated_at} slot="subtext" class="block text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">
-                {novel.updated_at ? timeAgo(novel.updated_at) : ''}
-              </time>
-            </HorizontalNovelCard>
-          ))
-        )}
-      </section>
-    );
-  })()}
+  <script>
+    document.addEventListener('astro:page-load', async () => {
+      try {
+        const res = await fetch('/api/home-history');
+        if (!res.ok) return;
+        const { data } = (await res.json()) as { data: any[] };
+        
+        if (data && data.length > 0) {
+          const container = document.getElementById('top-cards-container');
+          if (!container) return;
+          
+          let html = '';
+          data.forEach((item: any) => {
+            const cover = item.novels?.banner_url || item.novels?.cover_url || '';
+            html += `
+              <a href="/read/${item.chapters?.id}" class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end bg-zinc-900 no-underline group transition-all shadow-md hover:-translate-y-0.5 border border-transparent hover:border-indigo-500/50">
+                <div class="absolute inset-0 z-0">
+                  <img decoding="async" src="${cover}" alt="" class="w-full h-full object-cover object-[center_25%] opacity-55 group-hover:opacity-70 transition-opacity duration-300" loading="lazy" />
+                  <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-black/20"></div>
+                </div>
+                <div class="relative z-10 p-3 md:p-4 w-full">
+                  <span class="text-xs font-bold uppercase tracking-wider mb-0.5 block drop-shadow-sm text-indigo-400">Lanjutkan Membaca</span>
+                  <h3 class="font-bold text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">${item.novels?.title}</h3>
+                  <p class="text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">Lanjutkan: <span class="text-indigo-300 font-bold">Bab ${item.chapters?.chapter_number}</span></p>
+                </div>
+              </a>
+            `;
+          });
+          container.innerHTML = html;
+        }
+      } catch (err) {}
+    });
+  </script>
   <!-- ═══════════════ POPULAR (Tab + Grid) ═══════════════ -->
   <section class="mb-10" id="popular">
     <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Popular</h2>

@@ -1,10 +1,16 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../../lib/supabase';
 
-export const GET: APIRoute = async ({ request, locals }) => {
+export const GET: APIRoute = async ({ request, locals, clientAddress }) => {
   try {
     const { userId } = locals.auth();
-    const ipAddress = request.headers.get('x-forwarded-for') || request.headers.get('cf-connecting-ip') || 'unknown';
+    let ipAddress = clientAddress || '127.0.0.1';
+    if (ipAddress.includes(',')) {
+      ipAddress = ipAddress.split(',')[0].trim();
+    }
+    if (ipAddress === 'unknown' || ipAddress === '::1' || !ipAddress) {
+      ipAddress = '127.0.0.1';
+    }
 
     const url = new URL(request.url);
     const chapter_id = url.searchParams.get('chapter_id');

@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../lib/supabase';
+import DOMPurify from 'isomorphic-dompurify';
 
 /**
  * /api/comments — Unified comment API endpoint
@@ -44,7 +45,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
       const novel_id = body.novel_id as string | undefined;
       const chapter_id = body.chapter_id as string | undefined;
       const parent_id = body.parent_id as string | undefined;
-      const trimmed = typeof content === 'string' ? content.trim() : '';
+      const rawContent = typeof content === 'string' ? content.trim() : '';
+      const trimmed = DOMPurify.sanitize(rawContent, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
 
       if (!trimmed) {
         return new Response(JSON.stringify({ error: 'Content is required' }), {

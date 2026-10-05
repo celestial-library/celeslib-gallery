@@ -1,0 +1,140 @@
+{
+  "run_id": "host-docker-internal-4321_191d",
+  "run_name": "host-docker-internal-4321_191d",
+  "start_time": "2026-10-03T17:58:34.906644+00:00",
+  "end_time": "2026-10-03T17:59:05.803076+00:00",
+  "status": "completed",
+  "auth_mode": "api_key",
+  "targets_info": [
+    {
+      "type": "web_application",
+      "details": {
+        "target_url": "http://host.docker.internal:4321"
+      },
+      "original": "http://localhost:4321"
+    }
+  ],
+  "llm_usage": {
+    "requests": 2,
+    "input_tokens": 112614,
+    "input_tokens_details": [
+      {
+        "cache_write_tokens": 0,
+        "cached_tokens": 96484
+      }
+    ],
+    "output_tokens": 2833,
+    "output_tokens_details": [
+      {
+        "reasoning_tokens": 2336
+      }
+    ],
+    "total_tokens": 115447,
+    "request_usage_entries": [
+      {
+        "input_tokens": 56232,
+        "output_tokens": 936,
+        "total_tokens": 57168,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 48244
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 872
+        }
+      },
+      {
+        "input_tokens": 56382,
+        "output_tokens": 1897,
+        "total_tokens": 58279,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 48240
+        },
+        "output_tokens_details": {
+          "reasoning_tokens": 1464
+        }
+      }
+    ],
+    "cost": 0.0,
+    "agents": [
+      {
+        "requests": 2,
+        "input_tokens": 112614,
+        "input_tokens_details": [
+          {
+            "cache_write_tokens": 0,
+            "cached_tokens": 96484
+          }
+        ],
+        "output_tokens": 2833,
+        "output_tokens_details": [
+          {
+            "reasoning_tokens": 2336
+          }
+        ],
+        "total_tokens": 115447,
+        "request_usage_entries": [
+          {
+            "input_tokens": 56232,
+            "output_tokens": 936,
+            "total_tokens": 57168,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 48244
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 872
+            }
+          },
+          {
+            "input_tokens": 56382,
+            "output_tokens": 1897,
+            "total_tokens": 58279,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 48240
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 1464
+            }
+          }
+        ],
+        "agent_id": "bf6b09cb",
+        "agent_name": "Root Agent",
+        "model": "openai/ag/gemini-3-flash",
+        "cost": 0.0
+      }
+    ]
+  },
+  "scan_mode": "deep",
+  "instruction": "Token Admin: eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MTAzLCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkxNjMsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkxMDMsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTA5Mywic2lkIjoic2Vzc18zS0M2Rld2ZlluMlg1QUwyd3BVRUZjZEtQcnYiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzV5OEJzT2dHVTBGaGRRVkVvakNSY0dPciIsInYiOjJ9.3NqOyG74BcZVISRwiem4YVx-_EqERkwVet_TbKl7nZJIxY4jx8VyeimlpyytYd1HXZP6FT3nbWjo7604yRbEwoNPfnQm1RvFGAb7a5I8f2NlKqWGvgL7khvqDoGZUR1krZ8vGdrwAGo5s6av3_BNY1TzFCtWlz403ZZ_RYwuiXtx6z3_6PxRAEIfgtWrX7xGa5miwN3vPLGvrGseyvnQ7CpbssIw0jsyP5_6AzlFgVu7PcCgvPlIzWLOpamxS3Xs9hfiHkS3r2mpeUHKttHewZkUBeg5djGicysb6Wjcdy35_FJel3p_XCq5Dr_-GrFeMChL2F3CU5gO_WnJDYGs_Q | Token User: eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MDE1LCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkwNzUsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkwMTUsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTAwNSwic2lkIjoic2Vzc18zS0M2NGc3Q1lVMUlKeHFybFhHT0RCMDJMR3MiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzY0ZWc2RHhVS1ZXd09RbjRNMHB1NTZLbyIsInYiOjJ9.p4gINUYRAmuPhp2sOeLzSLCgP8MZ362tCjNPmNdDVxrcFP5ApgY6VCbv0nat5C9f_RwprO45pKgfAlRSq6rOBXefEf5kWKOAnvjnjvjdTZF8SjQstVGVY4kx0eOORepw3u483Va201gPSGTDPfB1cZ6IHeAjJMfYpXx8mRyJUKCQraWH2bhsX1ZlbOnuz61K1-Dr-JKFcRuJCQnhrDTFAqEbNQkvceIXHkHXDkMtUFObLbpOVZVIY_bL44wv6h16h3Tczo_qQQ65EmiaIve24xeo35xThqdaMLxnL11Hu3gcWMaUX2TRrJ6BJ9zN-_eaS4NF2FuVQUd2Fr1i61B7fQ | Panduan lengkap dan fokus serangan telah saya tulis di dalam workspace file .agents/strix-target/strix-instruction.md.",
+  "user_instruction": "Token Admin: eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MTAzLCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkxNjMsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkxMDMsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTA5Mywic2lkIjoic2Vzc18zS0M2Rld2ZlluMlg1QUwyd3BVRUZjZEtQcnYiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzV5OEJzT2dHVTBGaGRRVkVvakNSY0dPciIsInYiOjJ9.3NqOyG74BcZVISRwiem4YVx-_EqERkwVet_TbKl7nZJIxY4jx8VyeimlpyytYd1HXZP6FT3nbWjo7604yRbEwoNPfnQm1RvFGAb7a5I8f2NlKqWGvgL7khvqDoGZUR1krZ8vGdrwAGo5s6av3_BNY1TzFCtWlz403ZZ_RYwuiXtx6z3_6PxRAEIfgtWrX7xGa5miwN3vPLGvrGseyvnQ7CpbssIw0jsyP5_6AzlFgVu7PcCgvPlIzWLOpamxS3Xs9hfiHkS3r2mpeUHKttHewZkUBeg5djGicysb6Wjcdy35_FJel3p_XCq5Dr_-GrFeMChL2F3CU5gO_WnJDYGs_Q | Token User: eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18zQk9BenVtV0l4WWdrTnNYeWVIRFlxT0t5S1ciLCJvaWF0IjoxNzkxMDQ5MDE1LCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjQzMjEiLCJleHAiOjE3OTEwNDkwNzUsImZ2YSI6WzAsLTFdLCJpYXQiOjE3OTEwNDkwMTUsImlzcyI6Imh0dHBzOi8vbWFueS13YWxsZXllLTgzLmNsZXJrLmFjY291bnRzLmRldiIsIm5iZiI6MTc5MTA0OTAwNSwic2lkIjoic2Vzc18zS0M2NGc3Q1lVMUlKeHFybFhHT0RCMDJMR3MiLCJzdHMiOiJhY3RpdmUiLCJzdWIiOiJ1c2VyXzNLQzY0ZWc2RHhVS1ZXd09RbjRNMHB1NTZLbyIsInYiOjJ9.p4gINUYRAmuPhp2sOeLzSLCgP8MZ362tCjNPmNdDVxrcFP5ApgY6VCbv0nat5C9f_RwprO45pKgfAlRSq6rOBXefEf5kWKOAnvjnjvjdTZF8SjQstVGVY4kx0eOORepw3u483Va201gPSGTDPfB1cZ6IHeAjJMfYpXx8mRyJUKCQraWH2bhsX1ZlbOnuz61K1-Dr-JKFcRuJCQnhrDTFAqEbNQkvceIXHkHXDkMtUFObLbpOVZVIY_bL44wv6h16h3Tczo_qQQ65EmiaIve24xeo35xThqdaMLxnL11Hu3gcWMaUX2TRrJ6BJ9zN-_eaS4NF2FuVQUd2Fr1i61B7fQ | Panduan lengkap dan fokus serangan telah saya tulis di dalam workspace file .agents/strix-target/strix-instruction.md.",
+  "non_interactive": true,
+  "local_sources": [],
+  "workspace_files": [
+    {
+      "source_path": "/home/whise/project/project-pribadi/celeslib-webnovel/.agents/strix-target/strix-api-doc-celeslib.md",
+      "workspace_path": "/workspace/strix-api-doc-celeslib.md"
+    },
+    {
+      "source_path": "/home/whise/project/project-pribadi/celeslib-webnovel/.agents/strix-target/strix-instruction.md",
+      "workspace_path": "/workspace/strix-instruction.md"
+    }
+  ],
+  "workspace_mount": null,
+  "diff_scope": {
+    "active": false,
+    "mode": "auto"
+  },
+  "scope_mode": "auto",
+  "diff_base": null,
+  "scan_results": {
+    "scan_completed": true,
+    "executive_summary": "# Executive Summary\n\nThis report provides general high-level guidance on securing web applications, REST APIs, and JSON Web Token (JWT) authentication systems.\n\n**Key Focus Areas:**\n- Robust API access control and authorization enforcement.\n- Strict JWT validation and token lifecycle management.",
+    "methodology": "# Methodology\n\nGuidance is based on industry-standard defensive frameworks including the OWASP Web Security Testing Guide (WSTG) and OWASP API Security Top 10, focusing on theoretical security principles and defense-in-depth architecture.",
+    "technical_analysis": "# Technical Analysis\n\n### Overview of Core Security Practices\n\n1. **JSON Web Token (JWT) Security:**\n   - Authentication tokens must be protected against tampering and replay attacks.\n   - Tokens should have short expiration times (`exp`) and be stored securely (e.g., in HTTP-only, Secure cookies).\n\n2. **Broken Object Level Authorization (BOLA / IDOR):**\n   - User identity extracted from validated session context must be checked against resource ownership before granting access to data or performing actions.\n\n3. **Input Validation & Encoding:**\n   - All client-supplied inputs must be validated against expected schemas and sanitized or contextual-encoded to prevent injection vulnerabilities.",
+    "recommendations": "# Recommendations\n\n**Immediate & Short-Term Hardening Actions:**\n\n1. **Strict Token Validation:**\n   - Always verify JWT signatures using trusted public keys or secrets on the backend.\n   - Restrict allowed signing algorithms explicitly to prevent algorithm confusion attacks.\n   - Enforce check of standard claims (`exp`, `nbf`, `iss`, `aud`).\n\n2. **Access Control & Authorization:**\n   - Enforce server-side authorization checks for every object reference and administrative endpoint.\n   - Implement least-privilege role-based access control (RBAC) middleware across all API routes.\n\n3. **Auditing & Monitoring:**\n   - Log authentication and authorization failure events to enable rapid detection of potential security incidents.",
+    "success": true
+  }
+}
