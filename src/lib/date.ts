@@ -1,7 +1,7 @@
 /**
  * Format relative time ago helper.
  * Aturan format:
- * - < 1 jam: "Baru saja"
+ * - < 1 jam: "Baru"
  * - 1~24 jam: "X jam"
  * - 1~30 hari: "X hari"
  * - 1~12 bulan: "X bulan"
@@ -13,7 +13,7 @@ export function timeAgo(dateStr?: string | null): string {
   const now = new Date();
   const date = new Date(dateStr);
   const diffMs = now.getTime() - date.getTime();
-  if (isNaN(diffMs) || diffMs < 0) return 'Baru saja';
+  if (isNaN(diffMs) || diffMs < 0) return 'Baru';
 
   const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
   const diffDays = Math.floor(diffHours / 24);
@@ -21,7 +21,7 @@ export function timeAgo(dateStr?: string | null): string {
   const diffYears = Math.floor(diffDays / 365);
 
   if (diffHours < 1) {
-    return 'Baru saja';
+    return 'Baru';
   }
   if (diffHours < 24) {
     return `${diffHours} jam`;

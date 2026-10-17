@@ -1,10 +1,11 @@
 ---
-import { supabase } from '../../lib/supabase';
+import { supabase } from "../../lib/supabase";
 
 // Fetching data dari tabel 'novels' yang baru saja kita buat
 const { data: novels, error } = await supabase
-  .from('novels')
-  .select(`
+  .from("novels")
+  .select(
+    `
     title,
     slug,
     cover_url,
@@ -12,8 +13,9 @@ const { data: novels, error } = await supabase
       chapter_number,
       created_at
     )
-  `)
-  .order('updated_at', { ascending: false })
+  `,
+  )
+  .order("updated_at", { ascending: false })
   .limit(10);
 
 if (error) {
@@ -24,14 +26,21 @@ if (error) {
 <section>
   <h2 class="text-2xl font-bold mb-4">Update Terbaru</h2>
   <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-    {novels?.map((novel) => (
-      <div class="novel-card">
-        <img decoding="async" src={novel.cover_url} alt={novel.title} class="rounded-lg aspect-3/4 object-cover" />
-        <h3 class="mt-2 font-semibold text-sm line-clamp-1">{novel.title}</h3>
-        <p class="text-xs text-gray-400">
-          Chapter {novel.chapters[0]?.chapter_number || '0'}
-        </p>
-      </div>
-    ))}
+    {
+      novels?.map((novel) => (
+        <div class="novel-card">
+          <img
+            decoding="async"
+            src={novel.cover_url}
+            alt={novel.title}
+            class="rounded-lg aspect-3/4 object-cover"
+          />
+          <h3 class="mt-2 font-semibold text-sm line-clamp-1">{novel.title}</h3>
+          <p class="text-xs text-gray-400">
+            Chapter {novel.chapters[0]?.chapter_number || "0"}
+          </p>
+        </div>
+      ))
+    }
   </div>
 </section>

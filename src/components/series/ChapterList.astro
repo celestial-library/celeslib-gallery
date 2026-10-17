@@ -1,10 +1,10 @@
 ---
-import { Search, ArrowDownWideNarrow, ChevronRight } from '@lucide/astro';
+import { Search, ChevronRight } from '@lucide/astro';
 import { supabase } from '../../lib/supabase';
 
 interface Props {
   novelId: string;
-  chapterCount: number;
+  chapterCount?: number;
   lastReadChapterNumber: number | null;
   lastReadChapterId: string | null;
   lastReadParagraphId?: string | null;
@@ -19,6 +19,11 @@ const { data: chapters } = await supabase
   .eq('novel_id', novelId)
   .eq('status', 'published')
   .order('chapter_number', { ascending: true });
+
+// Menentukan nomor chapter terakhir (bukan sekadar hitungan row, agar bab 1.1, 1.2 tidak menggelembungkan nomor bab)
+const latestChapterNumber = chapters && chapters.length > 0
+  ? chapters[chapters.length - 1].chapter_number
+  : (chapterCount || 0);
 
 // Group by volume
 const volumesMap = new Map<string, any[]>();
@@ -41,8 +46,7 @@ const showVolumeHeader = volumesMap.size > 1;
 <div class="bg-white dark:bg-zinc-900 border border-black/5 dark:border-white/5 rounded-md p-4 md:p-6 shadow-lg transition-colors">
   <div class="flex items-center justify-between mb-4 border-b border-black/5 dark:border-white/5 pb-3 transition-colors">
     <div class="flex items-center gap-4">
-      <h2 class="text-xl md:text-2xl font-black text-black dark:text-white transition-colors">{chapterCount} Chapters</h2>
-      <span class="text-zinc-600 dark:text-zinc-500 text-xs font-bold uppercase tracking-widest hidden md:block transition-colors">Chapter 1/{chapterCount}</span>
+      <h2 class="text-xl md:text-2xl font-black text-black dark:text-white transition-colors">{latestChapterNumber} Chapters</h2>
     </div>
     <div class="flex items-center gap-2 md:gap-4">
 
@@ -53,12 +57,6 @@ const showVolumeHeader = volumesMap.size > 1;
       
       <button id="searchChaptersBtn" class="text-zinc-600 dark:text-zinc-500 hover:text-black dark:hover:text-white transition-colors flex items-center justify-center p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/5" title="Search Chapter" aria-label="Search Chapter">
         <Search size={18} id="chapterSearchMorphIcon" />
-      </button>
-      <button id="sortChaptersBtn" class="text-zinc-600 dark:text-zinc-500 text-sm font-bold hover:text-black dark:hover:text-white flex items-center gap-1.5 transition-colors" title="Urutkan Chapter" aria-label="Urutkan Chapter">
-        <div class="sort-icon-wrapper transition-transform duration-300">
-          <ArrowDownWideNarrow size={16} id="chapterSortMorphIcon" />
-        </div>
-        <span>Sort</span>
       </button>
     </div>
   </div>
@@ -104,7 +102,6 @@ const showVolumeHeader = volumesMap.size > 1;
     const container = document.getElementById("chaptersContainer");
     const searchInput = document.getElementById("chapterSearchInput") as HTMLInputElement;
     const searchBtn = document.getElementById("searchChaptersBtn");
-    const sortBtn = document.getElementById("sortChaptersBtn");
     const searchContainer = document.getElementById("chapterSearchContainer");
 
     if (!container) return;
@@ -225,27 +222,6 @@ const showVolumeHeader = volumesMap.size > 1;
         searchContainer.classList.toggle("hidden");
         searchContainer.classList.toggle("flex");
         if (!searchContainer.classList.contains("hidden")) searchInput?.focus();
-      });
-    }
-
-    // 4. Sort (CSS Only)
-    if (sortBtn) {
-      let sortAscending = true;
-      sortBtn.addEventListener("click", () => {
-        sortAscending = !sortAscending;
-        
-        // Reverse volumes and chapter order via CSS flex-direction
-        container.style.flexDirection = sortAscending ? 'column' : 'column-reverse';
-        
-        container.querySelectorAll('.volume-content').forEach((volContent: any) => {
-           volContent.style.flexDirection = sortAscending ? 'column' : 'column-reverse';
-        });
-
-        // Rotate the sort icon 180deg
-        const iconWrapper = sortBtn.querySelector('.sort-icon-wrapper') as HTMLElement;
-        if (iconWrapper) {
-          iconWrapper.style.transform = sortAscending ? 'rotate(0deg)' : 'rotate(180deg)';
-        }
       });
     }
 

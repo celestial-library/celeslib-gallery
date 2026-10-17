@@ -9,6 +9,7 @@ dist-ssr/
 .wrangler/
 /graft/
 /strix/
+strix_runs/
 
 # Logs
 logs/
@@ -46,3 +47,5 @@ public/uploads/*/*
 # AI Agents
 .agents/*
 !.agents/skills/
+.agents/skills/strix/
+.agents/skills/graft/
