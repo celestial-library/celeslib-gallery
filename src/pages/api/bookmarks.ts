@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../lib/supabase';
+import { clerkClient } from '@clerk/astro/server';
 
 /**
  * /api/bookmarks — Bookmark toggle API endpoint
@@ -11,7 +12,8 @@ import { supabaseAdmin } from '../../lib/supabase';
  *   action: 'add_bookmark' | 'remove_bookmark'
  *   novel_id: string
  */
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async (context) => {
+  const { request, locals } = context;
   const auth = locals.auth();
   if (!auth?.userId) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
@@ -34,6 +36,28 @@ export const POST: APIRoute = async ({ request, locals }) => {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
+    }
+
+    // Pastikan user ada di tabel profiles untuk memenuhi foreign key constraint
+    const { data: profile } = await supabaseAdmin
+      .from('profiles')
+      .select('id')
+      .eq('id', auth.userId)
+      .maybeSingle();
+
+    if (!profile) {
+      let username = 'Reader';
+      let avatarUrl: string | null = null;
+      try {
+        const user = await clerkClient(context).users.getUser(auth.userId);
+        username = user.username || user.firstName || 'Reader';
+        avatarUrl = user.imageUrl || null;
+      } catch {}
+      await supabaseAdmin.from('profiles').upsert({
+        id: auth.userId,
+        username,
+        avatar_url: avatarUrl,
+      }, { onConflict: 'id' });
     }
 
     if (action === 'add_bookmark') {

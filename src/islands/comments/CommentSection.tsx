@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Send, ChevronDown } from 'lucide-react';
 import { timeAgo } from '../../lib/date';
 import type { Comment } from '../../lib/types';
@@ -18,11 +18,32 @@ export default function CommentSection({
   chapterId,
   emptyMessage = 'Be the first to comment!'
 }: CommentSectionProps) {
-  const [comments, setComments] = useState<Comment[]>(initialComments);
+  const [comments, setComments] = useState<Comment[]>(initialComments || []);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(userId || null);
   const [newComment, setNewComment] = useState('');
   const [replyText, setReplyText] = useState<{ [key: string]: string }>({});
   const [replyOpen, setReplyOpen] = useState<{ [key: string]: boolean }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Sinkronkan currentUserId dengan client-side Clerk
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const checkClerkUser = () => {
+        const clerkUser = (window as any).Clerk?.user;
+        if (clerkUser?.id) {
+          setCurrentUserId(clerkUser.id);
+        } else if ((window as any).Clerk && !clerkUser && !userId) {
+          setCurrentUserId(null);
+        }
+      };
+
+      checkClerkUser();
+
+      if ((window as any).Clerk?.addListener) {
+        (window as any).Clerk.addListener(() => checkClerkUser());
+      }
+    }
+  }, [userId]);
 
   const topLevelComments = comments.filter((c) => !c.parent_id);
   const getReplies = (parentId: string) =>
@@ -86,6 +107,11 @@ export default function CommentSection({
     e.preventDefault();
     if (!newComment.trim() || isSubmitting) return;
 
+    if (!currentUserId) {
+      handleLogin();
+      return;
+    }
+
     setIsSubmitting(true);
     const success = await postAction({
       action: 'add_comment',
@@ -95,6 +121,7 @@ export default function CommentSection({
     });
     if (success) {
       setNewComment('');
+      showToast('Komentar berhasil dikirim!', 'success');
     }
     setIsSubmitting(false);
   };
@@ -103,6 +130,11 @@ export default function CommentSection({
     e.preventDefault();
     const text = replyText[parentId]?.trim();
     if (!text || isSubmitting) return;
+
+    if (!currentUserId) {
+      handleLogin();
+      return;
+    }
 
     setIsSubmitting(true);
     const success = await postAction({
@@ -115,6 +147,7 @@ export default function CommentSection({
     if (success) {
       setReplyText((prev) => ({ ...prev, [parentId]: '' }));
       setReplyOpen((prev) => ({ ...prev, [parentId]: false }));
+      showToast('Balasan berhasil dikirim!', 'success');
     }
     setIsSubmitting(false);
   };
@@ -125,14 +158,17 @@ export default function CommentSection({
         title: "Hapus Komentar",
         message: "Apakah Anda yakin ingin menghapus komentar ini?",
         onConfirm: async () => {
-          await postAction({ action: 'delete_comment', comment_id: commentId });
+          const success = await postAction({ action: 'delete_comment', comment_id: commentId });
+          if (success) {
+            showToast('Komentar berhasil dihapus.', 'success');
+          }
         }
       }
     }));
   };
 
   const handleToggleLike = async (commentId: string, isCurrentlyLiked: boolean) => {
-    if (!userId) {
+    if (!currentUserId) {
       handleLogin();
       return;
     }
@@ -142,9 +178,9 @@ export default function CommentSection({
       if (c.id === commentId) {
         let likes = c.comment_likes || [];
         if (isCurrentlyLiked) {
-          likes = likes.filter(like => like.user_id !== userId);
+          likes = likes.filter(like => like.user_id !== currentUserId);
         } else {
-          likes = [...likes, { id: Math.random().toString(), user_id: userId }];
+          likes = [...likes, { id: Math.random().toString(), user_id: currentUserId }];
         }
         return { ...c, comment_likes: likes };
       }
@@ -153,19 +189,17 @@ export default function CommentSection({
 
     const success = await postAction({ action: 'toggle_like', comment_id: commentId });
     if (!success) {
-      // Revert optimistic update
       await refreshComments();
     }
   };
 
   const toggleReplyForm = (commentId: string) => {
-    if (!userId) {
+    if (!currentUserId) {
       handleLogin();
       return;
     }
     setReplyOpen(prev => ({ ...prev, [commentId]: !prev[commentId] }));
   };
-
   return (
     <div id="comments" data-novel-id={novelId || ''} data-chapter-id={chapterId || ''}>
       <h2 className="text-xl md:text-2xl font-black text-black dark:text-white mb-4 transition-colors">
@@ -173,18 +207,18 @@ export default function CommentSection({
       </h2>
 
       {/* Form Komentar */}
-      <form onSubmit={handleAddComment} className="mb-8" data-logged-in={!!userId ? 'true' : 'false'}>
+      <form onSubmit={handleAddComment} className="mb-8" data-logged-in={!!currentUserId ? 'true' : 'false'}>
         <div className={`bg-zinc-100 dark:bg-black border border-black/10 dark:border-white/10 focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 rounded-md overflow-hidden transition-all duration-200 ${isSubmitting ? 'opacity-50 pointer-events-none' : ''}`}>
           <textarea 
-            required={!!userId} 
+            required={!!currentUserId} 
             rows={3} 
-            placeholder="Write a comment..." 
+            placeholder={currentUserId ? "Tulis komentar..." : "Silakan login untuk menulis komentar..."} 
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             className="w-full bg-transparent text-black dark:text-white p-4 focus:outline-none text-sm resize-none placeholder-zinc-400 dark:placeholder-zinc-500 transition-colors"
           ></textarea>
           <div className="flex items-center justify-end p-3 bg-zinc-200/50 dark:bg-zinc-900 border-t border-black/10 dark:border-white/10 transition-colors">
-            {userId ? (
+            {currentUserId ? (
               <button type="submit" disabled={isSubmitting} className="bg-indigo-600 text-white px-8 py-2 rounded-md text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">Kirim</button>
             ) : (
               <button type="button" onClick={handleLogin} className="bg-indigo-600 text-white px-8 py-2 rounded-md text-xs font-bold hover:bg-indigo-500 transition shadow-lg shadow-indigo-600/20">Log In</button>
@@ -197,20 +231,24 @@ export default function CommentSection({
       <div className="space-y-6 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
         {topLevelComments.length > 0 ? (
           topLevelComments.map((comment) => {
-            const isLiked = comment.comment_likes?.some((like) => like.user_id === userId);
+            const isLiked = comment.comment_likes?.some((like) => like.user_id === currentUserId);
             const likeCount = comment.comment_likes?.length || 0;
             const replies = getReplies(comment.id);
+            const profile = Array.isArray(comment.profiles) ? comment.profiles[0] : comment.profiles;
+            const username = profile?.username || "Anonim";
+            const avatarUrl = profile?.avatar_url;
+
             return (
               <div key={comment.id} className="flex flex-col gap-2">
                 <div className="flex gap-3">
                   {/* Avatar */}
                   <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
-                    {comment.profiles?.avatar_url ? (
-                      <img decoding="async" src={comment.profiles.avatar_url} className="w-full h-full object-cover" loading="lazy" alt="Avatar" />
+                    {avatarUrl ? (
+                      <img decoding="async" src={avatarUrl} className="w-full h-full object-cover" loading="lazy" alt="Avatar" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <span className="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase transition-colors">
-                          {comment.profiles?.username?.charAt(0) || "U"}
+                          {username.charAt(0) || "U"}
                         </span>
                       </div>
                     )}
@@ -219,7 +257,7 @@ export default function CommentSection({
                     {/* Bubble Komentar */}
                     <div className="inline-block bg-zinc-100 dark:bg-zinc-900 rounded-2xl px-4 py-2.5 transition-colors">
                       <h4 className="font-bold text-sm text-black dark:text-zinc-300 transition-colors mb-0.5">
-                        {comment.profiles?.username || "Anonim"}
+                        {username}
                       </h4>
                       <p className="text-sm text-zinc-800 dark:text-zinc-100 whitespace-pre-wrap leading-snug transition-colors">
                         {comment.content}
@@ -244,7 +282,7 @@ export default function CommentSection({
                       >
                         Reply
                       </button>
-                      {userId === comment.user_id && (
+                      {currentUserId === comment.user_id && (
                         <button 
                           type="button" 
                           onClick={() => handleDelete(comment.id)}
@@ -256,7 +294,7 @@ export default function CommentSection({
                     </div>
 
                     {/* Form Balasan */}
-                    {userId && replyOpen[comment.id] && (
+                    {currentUserId && replyOpen[comment.id] && (
                       <form onSubmit={(e) => handleReply(e, comment.id)} className={`mt-2 max-w-xl w-full ${isSubmitting ? 'opacity-50 pointer-events-none' : ''}`}>
                         <div className="flex gap-2 items-start">
                           <div className="flex-1 bg-zinc-100 dark:bg-zinc-700 rounded-2xl py-2 px-3 focus-within:ring-1 focus-within:ring-zinc-300 dark:focus-within:ring-zinc-600 transition-colors">
@@ -291,17 +329,21 @@ export default function CommentSection({
                     </summary>
                     <div className="flex flex-col gap-2">
                       {replies.map((reply) => {
-                        const replyIsLiked = reply.comment_likes?.some((like) => like.user_id === userId);
+                        const replyIsLiked = reply.comment_likes?.some((like) => like.user_id === currentUserId);
                         const replyLikeCount = reply.comment_likes?.length || 0;
+                        const replyProfile = Array.isArray(reply.profiles) ? reply.profiles[0] : reply.profiles;
+                        const replyUsername = replyProfile?.username || "Anonim";
+                        const replyAvatarUrl = replyProfile?.avatar_url;
+
                         return (
                           <div key={reply.id} className="flex gap-2">
                             <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 shrink-0 overflow-hidden shadow-sm transition-colors mt-1">
-                              {reply.profiles?.avatar_url ? (
-                                <img decoding="async" src={reply.profiles.avatar_url} className="w-full h-full object-cover" loading="lazy" alt="Avatar" />
+                              {replyAvatarUrl ? (
+                                <img decoding="async" src={replyAvatarUrl} className="w-full h-full object-cover" loading="lazy" alt="Avatar" />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center">
                                   <span className="text-xs font-bold text-zinc-600 dark:text-zinc-400 uppercase transition-colors">
-                                    {reply.profiles?.username?.charAt(0) || "U"}
+                                    {replyUsername.charAt(0) || "U"}
                                   </span>
                                 </div>
                               )}
@@ -309,7 +351,7 @@ export default function CommentSection({
                             <div className="flex-1 min-w-0">
                               <div className="inline-block bg-zinc-100 dark:bg-zinc-900 rounded-2xl px-4 py-2 transition-colors">
                                 <h4 className="font-bold text-xs text-black dark:text-zinc-300 transition-colors mb-0.5">
-                                  {reply.profiles?.username || "Anonim"}
+                                  {replyUsername}
                                 </h4>
                                 <p className="text-sm text-zinc-800 dark:text-zinc-100 whitespace-pre-wrap leading-snug transition-colors">
                                   {reply.content}
@@ -333,7 +375,7 @@ export default function CommentSection({
                                 >
                                   Reply
                                 </button>
-                                {userId === reply.user_id && (
+                                {currentUserId === reply.user_id && (
                                   <button 
                                     type="button" 
                                     onClick={() => handleDelete(reply.id)}

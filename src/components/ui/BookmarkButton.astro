@@ -11,56 +11,57 @@ const { novelId, isBookmarked, userId } = Astro.props;
 ---
 
 <form method="POST" id="bookmarkForm" class="w-full md:w-auto md:flex-none" data-logged-in={!!userId ? 'true' : 'false'} data-novel-id={novelId}>
-  {isBookmarked ? (
-    <>
-      <input type="hidden" name="action" value="remove_bookmark" />
-      <button type="submit" id="bookmarkBtn" class="w-full md:w-auto bg-zinc-800 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-zinc-700 transition flex items-center justify-center gap-2 shadow-lg text-sm group cursor-pointer">
-        <Check size={16} id="bookmarkMorphIcon" />
-        <span>Bookmarked</span>
-      </button>
-    </>
-  ) : (
-    <>
-      <input type="hidden" name="action" value="add_bookmark" />
-      <button type="submit" id="bookmarkBtn" class="w-full md:w-auto bg-zinc-800 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-zinc-700 transition flex items-center justify-center gap-2 shadow-lg text-sm group cursor-pointer">
-        <Bookmark size={16} id="bookmarkMorphIcon" />
-        <span>Bookmark</span>
-      </button>
-    </>
-  )}
+  <input type="hidden" name="action" id="bookmarkActionInput" value={isBookmarked ? "remove_bookmark" : "add_bookmark"} />
+  <button type="submit" id="bookmarkBtn" class="w-full md:w-auto bg-zinc-800 text-white px-6 py-2.5 rounded-sm font-bold hover:bg-zinc-700 transition flex items-center justify-center gap-2 shadow-lg text-sm group cursor-pointer">
+    <span id="bookmarkIconCheck" class={isBookmarked ? "inline-flex" : "hidden"}>
+      <Check size={16} />
+    </span>
+    <span id="bookmarkIconBookmark" class={isBookmarked ? "hidden" : "inline-flex"}>
+      <Bookmark size={16} />
+    </span>
+    <span id="bookmarkBtnText">{isBookmarked ? "Bookmarked" : "Bookmark"}</span>
+  </button>
 </form>
 
 <script>
-  // @ts-nocheck
-  import { Bookmark, Check } from 'lucide';
-
   function initBookmark() {
     const bookmarkForm = document.getElementById("bookmarkForm");
     const bookmarkBtn = document.getElementById("bookmarkBtn");
-    const bookmarkIcon = document.getElementById("bookmarkMorphIcon");
+    const actionInput = document.getElementById("bookmarkActionInput") as HTMLInputElement | null;
+    const btnText = document.getElementById("bookmarkBtnText");
+    const iconCheck = document.getElementById("bookmarkIconCheck");
+    const iconBookmark = document.getElementById("bookmarkIconBookmark");
 
-    if (bookmarkForm && bookmarkBtn && bookmarkIcon) {
+    if (bookmarkForm && bookmarkBtn && actionInput) {
       if (bookmarkForm.dataset.bound === "true") return;
       bookmarkForm.dataset.bound = "true";
 
       bookmarkForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         
-        if (bookmarkForm.dataset.loggedIn !== "true") {
+        // Cek login via SSR prop atau window.Clerk client
+        const isLoggedIn = bookmarkForm.dataset.loggedIn === "true" || !!(window as any).Clerk?.user;
+        if (!isLoggedIn) {
           window.dispatchEvent(new CustomEvent('open-login-modal'));
           return;
         }
 
-        const actionInput = bookmarkForm.querySelector('input[name="action"]');
-        if (!actionInput) return;
-
         const isAdding = actionInput.value === "add_bookmark";
-        const btnText = bookmarkBtn.querySelector("span");
 
-        // Morph dengan spring physics instan
-        bookmarkIcon.morphTo(isAdding ? Check : Bookmark, "bouncy");
-
-        // Update teks dan counter secara optimis
+        // Update UI optimis
+        if (iconCheck && iconBookmark) {
+          if (isAdding) {
+            iconCheck.classList.remove("hidden");
+            iconCheck.classList.add("inline-flex");
+            iconBookmark.classList.remove("inline-flex");
+            iconBookmark.classList.add("hidden");
+          } else {
+            iconCheck.classList.remove("inline-flex");
+            iconCheck.classList.add("hidden");
+            iconBookmark.classList.remove("hidden");
+            iconBookmark.classList.add("inline-flex");
+          }
+        }
         if (btnText) btnText.textContent = isAdding ? "Bookmarked" : "Bookmark";
         actionInput.value = isAdding ? "remove_bookmark" : "add_bookmark";
 
@@ -80,22 +81,49 @@ const { novelId, isBookmarked, userId } = Astro.props;
               novel_id: novelId,
             }),
           });
-          if (!res.ok) throw new Error("Gagal mengupdate bookmark");
-        } catch (err) {
+          
+          if (!res.ok) {
+            const data = (await res.json().catch(() => ({}))) as { error?: string };
+            throw new Error(data.error || "Gagal mengupdate bookmark");
+          }
+
+          window.dispatchEvent(new CustomEvent('show-toast', { 
+            detail: { 
+              message: isAdding ? "Berhasil ditambahkan ke daftar bacaan!" : "Dihapus dari daftar bacaan.", 
+              type: 'success' 
+            } 
+          }));
+        } catch (err: any) {
           console.error("Bookmark sync error:", err);
-          window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: "Gagal menyimpan bookmark", type: 'error' } }));
-          // Rollback jika error
-          bookmarkIcon.morphTo(isAdding ? Bookmark : Check, "snappy");
+          window.dispatchEvent(new CustomEvent('show-toast', { 
+            detail: { message: err.message || "Gagal menyimpan bookmark", type: 'error' } 
+          }));
+          
+          // Rollback jika terjadi kegagalan
+          if (iconCheck && iconBookmark) {
+            if (isAdding) {
+              iconCheck.classList.remove("inline-flex");
+              iconCheck.classList.add("hidden");
+              iconBookmark.classList.remove("hidden");
+              iconBookmark.classList.add("inline-flex");
+            } else {
+              iconCheck.classList.remove("hidden");
+              iconCheck.classList.add("inline-flex");
+              iconBookmark.classList.remove("inline-flex");
+              iconBookmark.classList.add("hidden");
+            }
+          }
           if (btnText) btnText.textContent = isAdding ? "Bookmark" : "Bookmarked";
           actionInput.value = isAdding ? "add_bookmark" : "remove_bookmark";
+          if (counterEl) {
+            const currentCount = parseInt(counterEl.textContent || "0", 10);
+            counterEl.textContent = String(Math.max(0, currentCount + (isAdding ? -1 : 1)));
+          }
         }
       });
     }
   }
 
-  // Initial call
   initBookmark();
-  
-  // Re-run on Astro view transitions
   document.addEventListener('astro:page-load', initBookmark);
 </script>

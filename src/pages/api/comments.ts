@@ -1,29 +1,16 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../lib/supabase';
 import DOMPurify from 'isomorphic-dompurify';
+import { clerkClient } from '@clerk/astro/server';
 
 /**
  * /api/comments — Unified comment API endpoint
  *
  * POST: Create comment/reply, delete comment, toggle like
  * All actions require Clerk authentication via locals.auth()
- *
- * Request body (JSON):
- *   action: 'add_comment' | 'delete_comment' | 'toggle_like'
- *
- * For 'add_comment':
- *   content: string (required)
- *   novel_id?: string (for series-level comments)
- *   chapter_id?: string (for chapter-level comments)
- *   parent_id?: string (for replies)
- *
- * For 'delete_comment':
- *   comment_id: string
- *
- * For 'toggle_like':
- *   comment_id: string
  */
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async (context) => {
+  const { request, locals } = context;
   const auth = locals.auth();
   if (!auth?.userId) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
@@ -40,22 +27,49 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const body = rawBody as Record<string, unknown>;
     const action = body.action as string | undefined;
 
+    // Pastikan user ada di tabel profiles untuk memenuhi foreign key constraint
+    const { data: profile } = await supabaseAdmin
+      .from('profiles')
+      .select('id')
+      .eq('id', auth.userId)
+      .maybeSingle();
+
+    if (!profile) {
+      let username = 'Reader';
+      let avatarUrl: string | null = null;
+      try {
+        const user = await clerkClient(context).users.getUser(auth.userId);
+        username = user.username || user.firstName || 'Reader';
+        avatarUrl = user.imageUrl || null;
+      } catch {}
+      await supabaseAdmin.from('profiles').upsert({
+        id: auth.userId,
+        username,
+        avatar_url: avatarUrl,
+      }, { onConflict: 'id' });
+    }
+
     if (action === 'add_comment') {
       const content = body.content as string | undefined;
-      const novel_id = body.novel_id as string | undefined;
-      const chapter_id = body.chapter_id as string | undefined;
-      const parent_id = body.parent_id as string | undefined;
+      const rawNovelId = (body.novel_id as string | undefined)?.trim();
+      const rawChapterId = (body.chapter_id as string | undefined)?.trim();
+      const rawParentId = (body.parent_id as string | undefined)?.trim();
+      
+      const novel_id = rawNovelId || null;
+      const chapter_id = rawChapterId || null;
+      const parent_id = rawParentId || null;
+
       const rawContent = typeof content === 'string' ? content.trim() : '';
       const trimmed = DOMPurify.sanitize(rawContent, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
 
       if (!trimmed) {
-        return new Response(JSON.stringify({ error: 'Content is required' }), {
+        return new Response(JSON.stringify({ error: 'Komentar tidak boleh kosong' }), {
           status: 400,
           headers: { 'Content-Type': 'application/json' },
         });
       }
 
-      // Rate limit: 1 comment per 60 seconds
+      // Rate limit: 1 comment per 10 seconds (agar tidak spam bot namun nyaman untuk user)
       const { data: lastComment } = await supabaseAdmin
         .from('comments')
         .select('created_at')
@@ -66,9 +80,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
       if (lastComment) {
         const elapsed = Date.now() - new Date(lastComment.created_at).getTime();
-        if (elapsed < 60_000) {
+        if (elapsed < 10_000) {
+          const remaining = Math.ceil((10_000 - elapsed) / 1000);
           return new Response(
-            JSON.stringify({ error: 'Tunggu 1 menit sebelum berkomentar lagi.' }),
+            JSON.stringify({ error: `Tunggu ${remaining} detik sebelum berkomentar lagi.` }),
             { status: 429, headers: { 'Content-Type': 'application/json' } },
           );
         }
@@ -77,9 +92,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
       const { error } = await supabaseAdmin.from('comments').insert({
         user_id: auth.userId,
         content: trimmed,
-        novel_id: novel_id || null,
-        chapter_id: chapter_id || null,
-        parent_id: parent_id || null,
+        novel_id,
+        chapter_id,
+        parent_id,
       });
 
       if (error) {

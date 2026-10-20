@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { supabase } from '../../../lib/supabase';
+import { supabaseAdmin } from '../../../lib/supabase';
 
 export const GET: APIRoute = async ({ request }) => {
   const url = new URL(request.url);
@@ -14,7 +14,7 @@ export const GET: APIRoute = async ({ request }) => {
   }
 
   try {
-    let query = supabase
+    let query = supabaseAdmin
       .from('comments')
       .select('*, profiles(username, avatar_url), comment_likes(user_id)')
       .order('created_at', { ascending: false })
@@ -30,9 +30,12 @@ export const GET: APIRoute = async ({ request }) => {
 
     if (error) throw error;
 
-    return new Response(JSON.stringify({ data }), {
+    return new Response(JSON.stringify({ data: data || [] }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache, no-store, must-revalidate'
+      }
     });
   } catch (error: any) {
     return new Response(JSON.stringify({ error: error.message }), { 
