@@ -1,7 +1,12 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../lib/supabase';
-import DOMPurify from 'isomorphic-dompurify';
 import { clerkClient } from '@clerk/astro/server';
+
+function sanitizeComment(text: string): string {
+  return text
+    .replace(/<[^>]*>/g, '') // Hapus tag HTML demi keamanan tanpa merusak runtime Cloudflare Worker
+    .trim();
+}
 
 /**
  * /api/comments — Unified comment API endpoint
@@ -35,18 +40,28 @@ export const POST: APIRoute = async (context) => {
       .maybeSingle();
 
     if (!profile) {
-      let username = 'Reader';
+      let username = `reader_${auth.userId.slice(-6)}`;
       let avatarUrl: string | null = null;
       try {
         const user = await clerkClient(context).users.getUser(auth.userId);
-        username = user.username || user.firstName || 'Reader';
+        username = user.username || user.firstName || `reader_${auth.userId.slice(-6)}`;
         avatarUrl = user.imageUrl || null;
       } catch {}
-      await supabaseAdmin.from('profiles').upsert({
+
+      const { error: upsertErr } = await supabaseAdmin.from('profiles').upsert({
         id: auth.userId,
         username,
         avatar_url: avatarUrl,
       }, { onConflict: 'id' });
+
+      // Fallback jika terjadi bentrok unique username
+      if (upsertErr) {
+        await supabaseAdmin.from('profiles').upsert({
+          id: auth.userId,
+          username: `reader_${auth.userId.slice(-8)}`,
+          avatar_url: avatarUrl,
+        }, { onConflict: 'id' });
+      }
     }
 
     if (action === 'add_comment') {
@@ -59,11 +74,18 @@ export const POST: APIRoute = async (context) => {
       const chapter_id = rawChapterId || null;
       const parent_id = rawParentId || null;
 
-      const rawContent = typeof content === 'string' ? content.trim() : '';
-      const trimmed = DOMPurify.sanitize(rawContent, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
+      const rawContent = typeof content === 'string' ? content : '';
+      const trimmed = sanitizeComment(rawContent);
 
       if (!trimmed) {
         return new Response(JSON.stringify({ error: 'Komentar tidak boleh kosong' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      if (trimmed.length > 2000) {
+        return new Response(JSON.stringify({ error: 'Komentar maksimal 2000 karakter' }), {
           status: 400,
           headers: { 'Content-Type': 'application/json' },
         });

@@ -46,18 +46,28 @@ export const POST: APIRoute = async (context) => {
       .maybeSingle();
 
     if (!profile) {
-      let username = 'Reader';
+      let username = `reader_${auth.userId.slice(-6)}`;
       let avatarUrl: string | null = null;
       try {
         const user = await clerkClient(context).users.getUser(auth.userId);
-        username = user.username || user.firstName || 'Reader';
+        username = user.username || user.firstName || `reader_${auth.userId.slice(-6)}`;
         avatarUrl = user.imageUrl || null;
       } catch {}
-      await supabaseAdmin.from('profiles').upsert({
+
+      const { error: upsertErr } = await supabaseAdmin.from('profiles').upsert({
         id: auth.userId,
         username,
         avatar_url: avatarUrl,
       }, { onConflict: 'id' });
+
+      // Fallback jika terjadi bentrok unique username
+      if (upsertErr) {
+        await supabaseAdmin.from('profiles').upsert({
+          id: auth.userId,
+          username: `reader_${auth.userId.slice(-8)}`,
+          avatar_url: avatarUrl,
+        }, { onConflict: 'id' });
+      }
     }
 
     if (action === 'add_bookmark') {
