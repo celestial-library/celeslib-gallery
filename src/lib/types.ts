@@ -24,8 +24,8 @@ export interface Novel {
   title: string;
   slug: string;
   cover_url: string | null;
-  banner_url: string | null;
-  description: string | null;
+  banner_url?: string | null;
+  description?: string | null;
   status: NovelStatus;
   novel_tags?: {
     tags: {
@@ -102,6 +102,7 @@ export interface Chapter {
   published_at?: string;
   created_at: string;
   status: ChapterStatus;
+  is_premium?: boolean;
 }
 
 // ─── Comments ────────────────────────────────────────────────

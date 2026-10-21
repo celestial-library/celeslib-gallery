@@ -21,9 +21,9 @@ const updateLimit = 24;
 const from = (page - 1) * updateLimit;
 const to = from + updateLimit - 1;
 
-const commonSelect = `id, title, slug, cover_url, banner_url, status, description, updated_at, views, vote_count, chapter_count, latest_chapter_number, author_id, author_name_override, novel_tags(tags(name, slug))`;
+const commonSelect = `id, title, slug, cover_url, status, updated_at, views, vote_count, chapter_count, latest_chapter_number, author_id, author_name_override, novel_tags(tags(name, slug))`;
 
-type SupabaseResponse = PromiseLike<{ data: Novel[] | null, count?: number | null, error: any }>;
+type SupabaseResponse = PromiseLike<{ data: any[] | null, count?: number | null, error: any }>;
 let allNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
 let recommendedNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
 let popularNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
@@ -34,7 +34,7 @@ if (!targetAjax) {
   allNovelsPromise = supabase.from('novels').select(commonSelect).neq('status', 'pending').neq('status', 'rejected').order('updated_at', { ascending: false }).limit(30);
   // Recommended murni dari gabungan vote_count tertinggi
   recommendedNovelsPromise = supabase.from('novels').select(commonSelect).neq('status', 'pending').neq('status', 'rejected').order('vote_count', { ascending: false }).limit(20);
-  heroNovelsPromise = supabase.from('novels').select(commonSelect).eq('is_featured', true).neq('status', 'pending').neq('status', 'rejected').order('created_at', { ascending: false }).limit(10);
+  heroNovelsPromise = supabase.from('novels').select(`${commonSelect}, banner_url, description`).eq('is_featured', true).neq('status', 'pending').neq('status', 'rejected').order('created_at', { ascending: false }).limit(10);
 }
 
 if (!targetAjax || targetAjax === 'popular') {

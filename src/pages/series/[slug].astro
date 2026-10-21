@@ -12,12 +12,9 @@ const { slug } = Astro.params;
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
 
-// Edge Caching: Hanya cache publik jika pengguna anonim
-if (!userId) {
-  Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
-} else {
-  Astro.response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
-}
+// Edge Caching: Detail novel aman di-cache di Edge CDN selama 1 jam
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+
 // 1. Fetch Data Novel Utama (Optimized: specific columns, filter published chapters)
 const { data: novelData, error } = await supabase
   .from('novels')
@@ -40,7 +37,7 @@ const currentViews = (novel.views || 0) + 1;
 const formattedViews = formatCompactNumber(currentViews).toLowerCase();
 
 
-const [savesResult, bookmarkResult, recsResult, historyResult, commentsResult] = await Promise.all([
+const [savesResult, bookmarkResult, recsResult, historyResult] = await Promise.all([
   supabase
     .from('user_library')
     .select('id', { count: 'exact', head: true })
@@ -67,14 +64,7 @@ const [savesResult, bookmarkResult, recsResult, historyResult, commentsResult] =
         .eq('user_id', userId)
         .eq('novel_id', novel.id)
         .maybeSingle()
-    : Promise.resolve({ data: null }),
-  supabase
-    .from('comments')
-    .select('*, profiles(username, avatar_url), comment_likes(user_id)')
-    .eq('novel_id', novel.id)
-    .is('chapter_id', null)
-    .order('created_at', { ascending: false })
-    .limit(100)
+    : Promise.resolve({ data: null })
 ]);
 
 const totalBookmarks = savesResult.count || 0;
@@ -83,7 +73,7 @@ const recommendations = recsResult.data || [];
 const lastReadChapterId = historyResult.data?.last_chapter_id;
 const lastReadParagraphId = historyResult.data?.last_paragraph_id;
 const lastReadChapterNumber = -1; // Placeholder for UI
-const seriesComments = (commentsResult.data || []) as Comment[];
+const seriesComments: Comment[] = [];
 
 // 4. POST handlers fully migrated to API endpoints:
 //    - Bookmarks → /api/bookmarks (client-side fetch in initBookmark())

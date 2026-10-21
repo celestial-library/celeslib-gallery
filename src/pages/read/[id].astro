@@ -19,26 +19,12 @@ const { id } = Astro.params;
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
 
-// Edge Caching
-if (!userId) {
-  Astro.response.headers.set(
-    "Cache-Control",
-    "public, s-maxage=60, stale-while-revalidate=300",
-  );
-} else {
-  Astro.response.headers.set(
-    "Cache-Control",
-    "private, no-cache, no-store, must-revalidate",
-  );
-}
-// (Comment POST handlers removed — now handled by /api/comments)
-
 // 2. Fetch isi chapter dan data novel induknya
 const { data: rawChapter, error } = await supabase
   .from("chapters")
   .select(
     `
-    id, chapter_number, title, content, created_at, status, volume, novel_id,
+    id, chapter_number, title, content, created_at, status, volume, novel_id, is_premium,
     novels ( id, title, slug )
   `,
   )
@@ -51,45 +37,49 @@ const chapter =
 if (error || !chapter)
   return Astro.redirect(new URL("/404", Astro.url).toString());
 
-// 3. PARALLEL FETCH: Prev/Next Chapters (LIMIT 1) + Comments
-const [prevResult, nextResult, commentsResult, notesResult] = await Promise.all(
-  [
-    // Previous chapter (1 row only)
-    supabase
-      .from("chapters")
-      .select("id, chapter_number, title, volume")
-      .eq("novel_id", chapter.novels?.id || "")
-      .eq("status", "published")
-      .lt("chapter_number", chapter.chapter_number)
-      .order("chapter_number", { ascending: false })
-      .limit(1)
-      .single(),
-    // Next chapter (1 row only)
-    supabase
-      .from("chapters")
-      .select("id, chapter_number, title, volume")
-      .eq("novel_id", chapter.novels?.id || "")
-      .eq("status", "published")
-      .gt("chapter_number", chapter.chapter_number)
-      .order("chapter_number", { ascending: true })
-      .limit(1)
-      .single(),
-    // Comments
-    supabase
-      .from("comments")
-      .select("*, profiles(username, avatar_url), comment_likes(user_id)")
-      .eq("chapter_id", id)
-      .order("created_at", { ascending: false })
-      .limit(100),
-    // Translator Notes
-    supabase
-      .from("translator_notes")
-      .select("ref_id, note_text")
-      .eq("chapter_id", id),
-  ],
-);
+// Edge Caching: Bab non-premium aman di-cache di Edge CDN selama 1 jam
+if (!chapter?.is_premium) {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, s-maxage=3600, stale-while-revalidate=86400",
+  );
+} else {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "private, no-cache, no-store, must-revalidate",
+  );
+}
 
-const chapterComments = (commentsResult.data || []) as Comment[];
+// 3. PARALLEL FETCH: Prev/Next Chapters (LIMIT 1) + Translator Notes
+const [prevResult, nextResult, notesResult] = await Promise.all([
+  // Previous chapter (1 row only)
+  supabase
+    .from("chapters")
+    .select("id, chapter_number, title, volume")
+    .eq("novel_id", chapter.novels?.id || "")
+    .eq("status", "published")
+    .lt("chapter_number", chapter.chapter_number)
+    .order("chapter_number", { ascending: false })
+    .limit(1)
+    .single(),
+  // Next chapter (1 row only)
+  supabase
+    .from("chapters")
+    .select("id, chapter_number, title, volume")
+    .eq("novel_id", chapter.novels?.id || "")
+    .eq("status", "published")
+    .gt("chapter_number", chapter.chapter_number)
+    .order("chapter_number", { ascending: true })
+    .limit(1)
+    .single(),
+  // Translator Notes
+  supabase
+    .from("translator_notes")
+    .select("ref_id, note_text")
+    .eq("chapter_id", id),
+]);
+
+const chapterComments: Comment[] = [];
 const translatorNotes = notesResult.data || [];
 
 const prevChapter = prevResult.data || null;
@@ -122,18 +112,7 @@ if (userId) {
   }
 }
 
-let processedContent = (chapter.content || "");
-if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
-  let pIndex = 0;
-  processedContent = processedContent.replace(
-    /<p\b([^>]*)>/gi,
-    (match, attrs) => {
-      pIndex++;
-      if (attrs.includes("id=")) return match;
-      return `<p id="p-${pIndex}"${attrs}>`;
-    },
-  );
-}
+const processedContent = chapter.content || "";
 ---
 
 <MainLayout
@@ -424,10 +403,11 @@ if (processedContent.includes("<p>") || processedContent.includes("<p ")) {
   </div>
 
   <script>
-    import { initReaderControls, initReadHistory, initAntiCopy } from "../../scripts/reader-interactions";
+    import { initReaderControls, initReadHistory, initAntiCopy, ensureParagraphIds } from "../../scripts/reader-interactions";
     import { initTippy, initActionButtons, initHighlighter } from "../../scripts/reader-tippy";
 
     const initAll = () => {
+      ensureParagraphIds();
       initReaderControls();
       initReadHistory();
       initAntiCopy();

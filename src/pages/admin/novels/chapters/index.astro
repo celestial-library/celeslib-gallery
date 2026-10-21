@@ -13,24 +13,28 @@ if (userRole !== 'admin') {
 // 1. Ambil novel_id dari URL secara aman
 const url = new URL(Astro.request.url);
 const novelId = url.searchParams.get('novel_id');
-
-// Jika tidak ada novel_id, tendang balik ke daftar novel
 if (!novelId) return Astro.redirect(new URL('/admin/novels', Astro.url).toString());
 
+const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10));
+const pageSize = 40;
+const from = (page - 1) * pageSize;
+const to = from + pageSize - 1;
 
+const [novelRes, countRes, chaptersRes] = await Promise.all([
+  supabaseAdmin.from('novels').select('title').eq('id', novelId).single(),
+  supabaseAdmin.from('chapters').select('id', { count: 'exact', head: true }).eq('novel_id', novelId),
+  supabaseAdmin.from('chapters')
+    .select('id, novel_id, title, chapter_number, volume, status, is_premium, created_at')
+    .eq('novel_id', novelId)
+    .order('chapter_number', { ascending: false })
+    .range(from, to)
+]);
 
-// 2. Ambil data Novel (untuk Judul) dan daftar Chapter
-const { data: novel, error: novelError } = await supabaseAdmin
-  .from('novels')
-  .select('title')
-  .eq('id', novelId)
-  .single();
-
-const { data: chapters } = await supabaseAdmin
-  .from('chapters')
-  .select('id, novel_id, title, chapter_number, volume, status, is_premium, created_at')
-  .eq('novel_id', novelId)
-  .order('chapter_number', { ascending: false });
+const novel = novelRes.data;
+const novelError = novelRes.error;
+const totalChapters = countRes.count || 0;
+const totalPages = Math.ceil(totalChapters / pageSize) || 1;
+const chapters = chaptersRes.data || [];
 
 // 3. Proteksi jika Novel tidak ditemukan di Database
 if (novelError || !novel) {
@@ -169,11 +173,23 @@ const allChapters = chapters || [];
         </tbody>
       </table>
     </div>
-    {allChapters.length > 0 && (
-      <div class="px-6 py-4 border-t border-gray-200 dark:border-zinc-800 flex items-center justify-between bg-gray-50 dark:bg-zinc-800">
-        <span class="text-sm text-gray-500 dark:text-zinc-400" id="totalChaptersLabel">Showing {allChapters.length} chapters</span>
+    <div class="px-6 py-4 border-t border-gray-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 bg-gray-50 dark:bg-zinc-800">
+      <span class="text-sm text-gray-500 dark:text-zinc-400">
+        Menampilkan {allChapters.length} dari total {totalChapters} bab (Halaman {page} dari {totalPages})
+      </span>
+      <div class="flex items-center gap-2">
+        {page > 1 ? (
+          <a href={`/admin/novels/chapters?novel_id=${novelId}&page=${page - 1}`} class="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md hover:bg-gray-100 dark:hover:bg-zinc-800 transition">Sebelumnya</a>
+        ) : (
+          <span class="px-3 py-1.5 text-sm font-medium text-gray-400 dark:text-zinc-600 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md opacity-50 cursor-not-allowed">Sebelumnya</span>
+        )}
+        {page < totalPages ? (
+          <a href={`/admin/novels/chapters?novel_id=${novelId}&page=${page + 1}`} class="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md hover:bg-gray-100 dark:hover:bg-zinc-800 transition">Selanjutnya</a>
+        ) : (
+          <span class="px-3 py-1.5 text-sm font-medium text-gray-400 dark:text-zinc-600 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md opacity-50 cursor-not-allowed">Selanjutnya</span>
+        )}
       </div>
-    )}
+    </div>
   </div>
 
   <!-- Floating Batch Action Bar -->

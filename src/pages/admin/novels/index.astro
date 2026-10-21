@@ -10,12 +10,23 @@ if (userRole !== 'admin') {
   return Astro.redirect(new URL('/', Astro.url).toString());
 }
 
-const { data: novels } = await supabaseAdmin
-  .from('novels')
-  .select('*, profiles(username)')
-  .order('created_at', { ascending: false });
+const url = new URL(Astro.request.url);
+const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10));
+const pageSize = 20;
+const from = (page - 1) * pageSize;
+const to = from + pageSize - 1;
 
-const allNovels = novels || [];
+const [countRes, novelsRes] = await Promise.all([
+  supabaseAdmin.from('novels').select('id', { count: 'exact', head: true }),
+  supabaseAdmin.from('novels')
+    .select('id, title, slug, cover_url, status, chapter_count, views, is_featured, author_name_override, updated_at, created_at, profiles(username)')
+    .order('created_at', { ascending: false })
+    .range(from, to)
+]);
+
+const totalNovels = countRes.count || 0;
+const totalPages = Math.ceil(totalNovels / pageSize) || 1;
+const allNovels = (novelsRes.data || []) as any[];
 ---
 
 <AdminLayout title="Novels" activePage="novels">
@@ -83,7 +94,7 @@ const allNovels = novels || [];
                 </div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-zinc-300">
-                {n.author_name_override || `@${n.profiles?.username || 'anon'}`}
+                {n.author_name_override || `@${(Array.isArray(n.profiles) ? n.profiles[0]?.username : n.profiles?.username) || 'anon'}`}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border ${
@@ -142,15 +153,23 @@ const allNovels = novels || [];
         </tbody>
       </table>
     </div>
-    {allNovels.length > 0 && (
-      <div class="px-6 py-4 border-t border-gray-200 dark:border-zinc-800 flex items-center justify-between bg-gray-50 dark:bg-zinc-800">
-        <span class="text-sm text-gray-500 dark:text-zinc-400">Showing {allNovels.length} results</span>
-        <div class="flex items-center gap-2">
-          <button class="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md opacity-50 cursor-not-allowed">Previous</button>
-          <button class="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md opacity-50 cursor-not-allowed">Next</button>
-        </div>
+    <div class="px-6 py-4 border-t border-gray-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 bg-gray-50 dark:bg-zinc-800">
+      <span class="text-sm text-gray-500 dark:text-zinc-400">
+        Menampilkan {allNovels.length} dari total {totalNovels} novel (Halaman {page} dari {totalPages})
+      </span>
+      <div class="flex items-center gap-2">
+        {page > 1 ? (
+          <a href={`/admin/novels?page=${page - 1}`} class="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md hover:bg-gray-100 dark:hover:bg-zinc-800 transition">Sebelumnya</a>
+        ) : (
+          <span class="px-3 py-1.5 text-sm font-medium text-gray-400 dark:text-zinc-600 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md opacity-50 cursor-not-allowed">Sebelumnya</span>
+        )}
+        {page < totalPages ? (
+          <a href={`/admin/novels?page=${page + 1}`} class="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md hover:bg-gray-100 dark:hover:bg-zinc-800 transition">Selanjutnya</a>
+        ) : (
+          <span class="px-3 py-1.5 text-sm font-medium text-gray-400 dark:text-zinc-600 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-md opacity-50 cursor-not-allowed">Selanjutnya</span>
+        )}
       </div>
-    )}
+    </div>
   </div>
 
   <!-- Delete Novel Confirmation Modal -->

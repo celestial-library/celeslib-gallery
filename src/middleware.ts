@@ -19,8 +19,7 @@ const clerkHandler = clerkMiddleware(async (auth, context, next) => {
 
   const isNoCachePath = isPrivatePath ||
                         url.pathname.startsWith('/api') ||
-                        url.pathname.startsWith('/auth-callback') ||
-                        !!userId;
+                        url.pathname.startsWith('/auth-callback');
 
   if (isNoCachePath) {
     response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');

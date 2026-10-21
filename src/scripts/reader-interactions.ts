@@ -1,4 +1,15 @@
 // src/scripts/reader-interactions.ts
+export function ensureParagraphIds() {
+  const article = document.querySelector('article#reader-article, #chapter-content-block, article#chapterContent, .reader-content');
+  if (!article) return;
+  const paragraphs = article.querySelectorAll('p');
+  paragraphs.forEach((p, idx) => {
+    if (!p.id) {
+      p.id = `p-${idx + 1}`;
+    }
+  });
+}
+
 export function initReaderControls() {
   // LOGIKA FLOATING NAVBAR
   // ==========================================

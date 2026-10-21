@@ -19,8 +19,16 @@ export default function CommentSection({
   emptyMessage = 'Be the first to comment!'
 }: CommentSectionProps) {
   const [comments, setComments] = useState<Comment[]>(initialComments || []);
+  const [isLoadingComments, setIsLoadingComments] = useState<boolean>(!initialComments || initialComments.length === 0);
   const [currentUserId, setCurrentUserId] = useState<string | null>(userId || null);
   const [newComment, setNewComment] = useState('');
+
+  useEffect(() => {
+    if (!initialComments || initialComments.length === 0) {
+      setIsLoadingComments(true);
+      refreshComments().finally(() => setIsLoadingComments(false));
+    }
+  }, [novelId, chapterId]);
   const [replyText, setReplyText] = useState<{ [key: string]: string }>({});
   const [replyOpen, setReplyOpen] = useState<{ [key: string]: boolean }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -395,6 +403,10 @@ export default function CommentSection({
               </div>
             );
           })
+        ) : isLoadingComments ? (
+          <div className="text-center py-10 border border-dashed border-black/10 dark:border-white/5 rounded-md transition-colors">
+            <p className="text-zinc-500 dark:text-zinc-600 text-sm font-medium transition-colors">Memuat komentar...</p>
+          </div>
         ) : (
           <div className="text-center py-10 border border-dashed border-black/10 dark:border-white/5 rounded-md transition-colors">
             <p className="text-zinc-500 dark:text-zinc-600 text-sm font-medium transition-colors">{emptyMessage}</p>
