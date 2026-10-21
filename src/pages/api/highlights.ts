@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../lib/supabase';
+import { isUserPremium } from '../../lib/auth';
 
 export const GET: APIRoute = async ({ request, locals }) => {
   try {
@@ -43,11 +44,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
     // Verifikasi premium
     const { data: profile } = await supabaseAdmin
       .from('profiles')
-      .select('is_premium')
+      .select('is_premium, premium_until')
       .eq('id', userId)
       .single();
 
-    if (!profile?.is_premium) {
+    if (!isUserPremium(profile)) {
       return new Response(JSON.stringify({ error: 'Fitur ini khusus Premium' }), { status: 403 });
     }
 

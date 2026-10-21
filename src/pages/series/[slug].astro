@@ -65,7 +65,7 @@ const seriesComments: Comment[] = [];
   title={`${novel.title} | Celeslib`}
   description={novel.description?.slice(0, 160) || `Baca ${novel.title} di Celeslib`}
   ogImage={novel.cover_url || undefined}
-  canonical={`https://celeslib.cloud/series/${novel.slug}`}
+  canonical={`https://novel.celeslib.cloud/series/${novel.slug}`}
   ogType="book"
 >
   <Fragment slot="head">
@@ -75,9 +75,9 @@ const seriesComments: Comment[] = [];
         "@type": "Book",
         "name": novel.title,
         "author": { "@type": "Person", "name": novel.author_name_override || (Array.isArray(novel.profiles) ? novel.profiles[0]?.username : novel.profiles?.username) || 'Anonim' },
-        "image": novel.cover_url?.startsWith('http') ? novel.cover_url : `https://celeslib.cloud${novel.cover_url || ''}`,
+        "image": novel.cover_url?.startsWith('http') ? novel.cover_url : `https://novel.celeslib.cloud${novel.cover_url || ''}`,
         "description": novel.description,
-        "url": `https://celeslib.cloud/series/${novel.slug}`,
+        "url": `https://novel.celeslib.cloud/series/${novel.slug}`,
         "genre": dbGenres.map((g: any) => g.name),
         "inLanguage": "id",
         "numberOfPages": novel.chapter_count || 0
@@ -86,8 +86,8 @@ const seriesComments: Comment[] = [];
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Beranda", "item": "https://celeslib.cloud/" },
-          { "@type": "ListItem", "position": 2, "name": novel.title, "item": `https://celeslib.cloud/series/${novel.slug}` }
+          { "@type": "ListItem", "position": 1, "name": "Beranda", "item": "https://novel.celeslib.cloud/" },
+          { "@type": "ListItem", "position": 2, "name": novel.title, "item": `https://novel.celeslib.cloud/series/${novel.slug}` }
         ]
       }
     ])} />

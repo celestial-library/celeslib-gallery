@@ -11,7 +11,7 @@ import cloudflare from '@astrojs/cloudflare';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://celeslib.cloud',
+  site: 'https://novel.celeslib.cloud',
   vite: {
     plugins: [tailwindcss()],
     resolve: {
@@ -53,6 +53,6 @@ export default defineConfig({
     remotePatterns: [{ protocol: 'https' }]
   },
   security: {
-    checkOrigin: false
+    checkOrigin: true
   }
 });

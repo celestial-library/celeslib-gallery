@@ -42,22 +42,40 @@ export const onRequest = async (context: any, next: any) => {
   // 2. Proteksi Rate Limiting untuk mutasi API (Cloudflare Workers Rate Limit Binding)
   if (isApi && (context.request.method !== 'GET' || isAdminSearchApi)) {
     const rateLimiter = (env as any)?.RATE_LIMITER;
-    if (rateLimiter) {
+    if (!rateLimiter) {
+      if (import.meta.env.DEV) {
+        console.warn("RATE_LIMITER binding absent in local dev, skipping.");
+      } else {
+        return new Response(
+          JSON.stringify({ error: "Security Error: Rate Limiter binding unavailable" }),
+          {
+            status: 500,
+            headers: { "Content-Type": "application/json" }
+          }
+        );
+      }
+    } else {
       const ip = context.clientAddress || 'unknown';
       try {
         const { success } = await rateLimiter.limit({ key: ip });
         if (!success) {
-          return new Response(JSON.stringify({ error: 'Terlalu banyak request. Silakan coba lagi nanti.' }), {
-            status: 429,
-            headers: { 'Content-Type': 'application/json' }
-          });
+          return new Response(
+            JSON.stringify({ error: "Terlalu banyak request. Silakan coba lagi nanti." }),
+            {
+              status: 429,
+              headers: { "Content-Type": "application/json" }
+            }
+          );
         }
       } catch (err) {
-        console.error('Rate Limiter Error:', err);
-        return new Response(JSON.stringify({ error: 'Internal Server Error pada Rate Limiter. Request diblokir.' }), {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' }
-        });
+        console.error("Rate Limiter Error:", err);
+        return new Response(
+          JSON.stringify({ error: "Internal Server Error pada Rate Limiter. Request diblokir." }),
+          {
+            status: 500,
+            headers: { "Content-Type": "application/json" }
+          }
+        );
       }
     }
   }

@@ -85,17 +85,17 @@ const recentlyUpdated = novels.slice(1, 4);
 <MainLayout
   title="Celeslib | Baca Web Novel Terbaik"
   description="Baca novel web terbaik di Celeslib. Temukan ribuan cerita dari penulis berbakat dengan pengalaman membaca premium."
-  canonical="https://celeslib.cloud/"
+  canonical="https://novel.celeslib.cloud/"
 >
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify([
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
-        "url": "https://celeslib.cloud/",
+        "url": "https://novel.celeslib.cloud/",
         "potentialAction": {
           "@type": "SearchAction",
-          "target": "https://celeslib.cloud/search?q={search_term_string}",
+          "target": "https://novel.celeslib.cloud/search?q={search_term_string}",
           "query-input": "required name=search_term_string"
         }
       },
@@ -103,8 +103,8 @@ const recentlyUpdated = novels.slice(1, 4);
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": "Celeslib",
-        "url": "https://celeslib.cloud/",
-        "logo": "https://celeslib.cloud/web-app-manifest-512x512.png"
+        "url": "https://novel.celeslib.cloud/",
+        "logo": "https://novel.celeslib.cloud/web-app-manifest-512x512.png"
       }
     ])} />
   </Fragment>
