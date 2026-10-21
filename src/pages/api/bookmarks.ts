@@ -3,15 +3,56 @@ import { supabaseAdmin } from '../../lib/supabase';
 import { clerkClient } from '@clerk/astro/server';
 
 /**
- * /api/bookmarks — Bookmark toggle API endpoint
+ * /api/bookmarks — Bookmark toggle & query API endpoint
  *
+ * GET: Check if logged-in user has bookmarked a novel (?novel_id=...)
  * POST: Add or remove a novel from user's library
  * Requires Clerk authentication via locals.auth()
- *
- * Request body (JSON):
- *   action: 'add_bookmark' | 'remove_bookmark'
- *   novel_id: string
  */
+export const GET: APIRoute = async ({ request, locals }) => {
+  const auth = locals.auth();
+  const userId = auth?.userId;
+  const url = new URL(request.url);
+  const novel_id = url.searchParams.get('novel_id');
+
+  if (!userId || !novel_id) {
+    return new Response(JSON.stringify({ isBookmarked: false }), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'private, no-cache',
+      },
+    });
+  }
+
+  try {
+    const { data } = await supabaseAdmin
+      .from('user_library')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('novel_id', novel_id)
+      .maybeSingle();
+
+    return new Response(JSON.stringify({ isBookmarked: !!data }), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'private, no-cache',
+      },
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Internal Server Error';
+    console.error('Bookmarks GET error:', message);
+    return new Response(JSON.stringify({ isBookmarked: false, error: message }), {
+      status: 500,
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'private, no-cache',
+      },
+    });
+  }
+};
+
 export const POST: APIRoute = async (context) => {
   const { request, locals } = context;
   const auth = locals.auth();

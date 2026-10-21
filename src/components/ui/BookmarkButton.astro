@@ -3,11 +3,11 @@ import { Bookmark, Check } from '@lucide/astro';
 
 interface Props {
   novelId: string;
-  isBookmarked: boolean;
-  userId: string | null | undefined;
+  isBookmarked?: boolean;
+  userId?: string | null | undefined;
 }
 
-const { novelId, isBookmarked, userId } = Astro.props;
+const { novelId, isBookmarked = false, userId = null } = Astro.props;
 ---
 
 <form method="POST" id="bookmarkForm" class="w-full md:w-auto md:flex-none" data-logged-in={!!userId ? 'true' : 'false'} data-novel-id={novelId}>
@@ -24,6 +24,12 @@ const { novelId, isBookmarked, userId } = Astro.props;
 </form>
 
 <script>
+  function isUserLoggedIn(): boolean {
+    if (typeof window === 'undefined') return false;
+    if (!!(window as any).Clerk?.user) return true;
+    return document.cookie.includes('__session=') || document.cookie.includes('__client_uat=');
+  }
+
   function initBookmark() {
     const bookmarkForm = document.getElementById("bookmarkForm");
     const bookmarkBtn = document.getElementById("bookmarkBtn");
@@ -32,19 +38,50 @@ const { novelId, isBookmarked, userId } = Astro.props;
     const iconCheck = document.getElementById("bookmarkIconCheck");
     const iconBookmark = document.getElementById("bookmarkIconBookmark");
 
-    if (bookmarkForm && bookmarkBtn && actionInput) {
-      if (bookmarkForm.dataset.bound === "true") return;
-      bookmarkForm.dataset.bound = "true";
+    if (!bookmarkForm || !bookmarkBtn || !actionInput) return;
 
-      bookmarkForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        
-        // Cek login via SSR prop atau window.Clerk client
-        const isLoggedIn = bookmarkForm.dataset.loggedIn === "true" || !!(window as any).Clerk?.user;
-        if (!isLoggedIn) {
-          window.dispatchEvent(new CustomEvent('open-login-modal'));
-          return;
-        }
+    const novelId = bookmarkForm.dataset.novelId;
+
+    // Sinkronkan status bookmark dari API jika user login
+    const checkBookmarkStatus = () => {
+      if (!novelId || !isUserLoggedIn()) return;
+
+      fetch(`/api/bookmarks?novel_id=${novelId}`)
+        .then((res) => res.json())
+        .then((data: any) => {
+          if (data?.isBookmarked) {
+            if (iconCheck && iconBookmark) {
+              iconCheck.classList.remove("hidden");
+              iconCheck.classList.add("inline-flex");
+              iconBookmark.classList.remove("inline-flex");
+              iconBookmark.classList.add("hidden");
+            }
+            if (btnText) btnText.textContent = "Bookmarked";
+            actionInput.value = "remove_bookmark";
+          }
+        })
+        .catch((err) => console.error("Failed to check bookmark status:", err));
+    };
+
+    checkBookmarkStatus();
+
+    // Re-check saat status Clerk berubah
+    if ((window as any).Clerk?.addListener) {
+      (window as any).Clerk.addListener(() => checkBookmarkStatus());
+    }
+
+    if (bookmarkForm.dataset.bound === "true") return;
+    bookmarkForm.dataset.bound = "true";
+
+    bookmarkForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      // Cek login via client Clerk user atau session cookie
+      const isLoggedIn = isUserLoggedIn() || bookmarkForm.dataset.loggedIn === "true";
+      if (!isLoggedIn) {
+        window.dispatchEvent(new CustomEvent('open-login-modal'));
+        return;
+      }
 
         const isAdding = actionInput.value === "add_bookmark";
 
@@ -121,7 +158,6 @@ const { novelId, isBookmarked, userId } = Astro.props;
           }
         }
       });
-    }
   }
 
   initBookmark();

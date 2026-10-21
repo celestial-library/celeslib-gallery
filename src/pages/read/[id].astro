@@ -1,6 +1,6 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
-import { supabase, supabaseAdmin } from "../../lib/supabase";
+import { supabase } from "../../lib/supabase";
 
 import TocModal from "../../components/reader/TocModal.astro";
 import { List, ThumbsUp, Flag, ArrowUp, ArrowDown } from "@lucide/astro";
@@ -16,8 +16,6 @@ import "../../styles/reader.css";
 
 
 const { id } = Astro.params;
-const auth = Astro.locals.auth();
-const userId = auth?.userId;
 
 // 2. Fetch isi chapter dan data novel induknya
 const { data: rawChapter, error } = await supabase
@@ -85,32 +83,8 @@ const translatorNotes = notesResult.data || [];
 const prevChapter = prevResult.data || null;
 const nextChapter = nextResult.data || null;
 
-let isPremium = false;
-let lastParagraphId = null;
-
-if (userId) {
-  try {
-    const { data: profile } = await supabaseAdmin
-      .from("profiles")
-      .select("is_premium")
-      .eq("id", userId)
-      .single();
-    isPremium = !!profile?.is_premium;
-
-    const { data: history } = await supabaseAdmin
-      .from("reading_history")
-      .select("last_paragraph_id")
-      .eq("user_id", userId)
-      .eq("novel_id", chapter.novels?.id || "")
-      .single();
-
-    if (history?.last_paragraph_id) {
-      lastParagraphId = history.last_paragraph_id;
-    }
-  } catch (e) {
-    console.error("Failed fetching user specific info", e);
-  }
-}
+const isPremium = false;
+const lastParagraphId = null;
 
 const processedContent = chapter.content || "";
 ---
@@ -312,7 +286,7 @@ const processedContent = chapter.content || "";
     id="reader-article"
     data-novel-id={chapter.novel_id || ""}
     data-chapter-id={id}
-    data-is-logged-in={userId ? "true" : "false"}
+    data-is-logged-in="false"
     data-is-premium={isPremium ? "true" : "false"}
     data-last-paragraph-id={lastParagraphId || ""}
     class="max-w-3xl mx-auto reader-text-muted text-zinc-800 dark:text-zinc-300 px-5 md:px-0 transition-colors duration-300 leading-relaxed font-serif"
@@ -377,7 +351,7 @@ const processedContent = chapter.content || "";
   <div class="max-w-3xl mx-auto mt-8 mb-32 px-5 md:px-0 transition-colors">
     <CommentSection
       comments={chapterComments}
-      userId={userId}
+      userId={null}
       chapterId={id}
       novelId={chapter.novel_id}
       emptyMessage="Be the first to comment on this chapter!"

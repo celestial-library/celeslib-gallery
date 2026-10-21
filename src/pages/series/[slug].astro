@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import { supabase, supabaseAdmin } from '../../lib/supabase';
+import { supabase } from '../../lib/supabase';
 import type { Comment, Novel } from '../../lib/types';
 import { formatCompactNumber } from '../../lib/utils';
 import CommentSection from '../../components/comments/CommentSection.astro';
@@ -9,8 +9,6 @@ import NovelStats from '../../components/series/NovelStats.astro';
 import ChapterList from '../../components/series/ChapterList.astro';
 
 const { slug } = Astro.params;
-const auth = Astro.locals.auth();
-const userId = auth?.userId;
 
 // Edge Caching: Detail novel aman di-cache di Edge CDN selama 1 jam
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
@@ -36,20 +34,11 @@ const dbGenres = (novelData.novel_genres || []).map((ng: any) => ng.genres).filt
 const currentViews = (novel.views || 0) + 1;
 const formattedViews = formatCompactNumber(currentViews).toLowerCase();
 
-
-const [savesResult, bookmarkResult, recsResult, historyResult] = await Promise.all([
+const [savesResult, recsResult] = await Promise.all([
   supabase
     .from('user_library')
     .select('id', { count: 'exact', head: true })
     .eq('novel_id', novel.id),
-  userId
-    ? supabaseAdmin
-        .from('user_library')
-        .select('id')
-        .eq('user_id', userId)
-        .eq('novel_id', novel.id)
-        .maybeSingle()
-    : Promise.resolve({ data: null }),
   supabase
     .from('novels')
     .select('id, title, slug, cover_url, novel_tags(tags(name, slug))')
@@ -57,21 +46,13 @@ const [savesResult, bookmarkResult, recsResult, historyResult] = await Promise.a
     .neq('status', 'pending')
     .neq('status', 'rejected')
     .limit(4),
-  userId
-    ? supabaseAdmin
-        .from('reading_history')
-        .select('last_chapter_id, last_paragraph_id')
-        .eq('user_id', userId)
-        .eq('novel_id', novel.id)
-        .maybeSingle()
-    : Promise.resolve({ data: null })
 ]);
 
 const totalBookmarks = savesResult.count || 0;
-const isBookmarked = !!bookmarkResult.data;
+const isBookmarked = false;
 const recommendations = recsResult.data || [];
-const lastReadChapterId = historyResult.data?.last_chapter_id;
-const lastReadParagraphId = historyResult.data?.last_paragraph_id;
+const lastReadChapterId = null;
+const lastReadParagraphId = null;
 const lastReadChapterNumber = -1; // Placeholder for UI
 const seriesComments: Comment[] = [];
 
@@ -125,7 +106,7 @@ const seriesComments: Comment[] = [];
     </div>
   </div>
 
-  <NovelHero novel={novel} isBookmarked={!!isBookmarked} userId={userId} />
+  <NovelHero novel={novel} isBookmarked={isBookmarked} userId={null} />
 
   <!-- Description -->
   <div class="max-w-6xl mx-auto w-full px-4 md:px-8 mt-8 text-left">
@@ -200,7 +181,7 @@ const seriesComments: Comment[] = [];
           lastReadParagraphId={lastReadParagraphId}
         />
 
-        <CommentSection comments={seriesComments} userId={userId} novelId={novel.id} emptyMessage="Be the first to comment on this novel!" />
+        <CommentSection comments={seriesComments} userId={null} novelId={novel.id} emptyMessage="Be the first to comment on this novel!" />
 
         {recommendations && recommendations.length > 0 && (
           <div class="mt-4">

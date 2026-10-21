@@ -313,7 +313,11 @@ export function initHighlighter() {
     if (!article) return;
     const novelId = article.dataset.novelId;
     const chapterId = article.dataset.chapterId;
-    const isLoggedIn = article.dataset.isLoggedIn === "true";
+    const isLoggedIn =
+      article.dataset.isLoggedIn === "true" ||
+      !!(window as any).Clerk?.user ||
+      document.cookie.includes("__session=") ||
+      document.cookie.includes("__client_uat=");
     const isPremium = article.dataset.isPremium === "true";
     const lastPId = article.dataset.lastParagraphId;
 
@@ -498,7 +502,13 @@ export function initHighlighter() {
           return;
         }
 
-        if (!isLoggedIn) {
+        const userLoggedIn =
+          article.dataset.isLoggedIn === "true" ||
+          !!(window as any).Clerk?.user ||
+          document.cookie.includes("__session=") ||
+          document.cookie.includes("__client_uat=");
+
+        if (!userLoggedIn) {
           window.dispatchEvent(
             new CustomEvent("show-toast", {
               detail: {

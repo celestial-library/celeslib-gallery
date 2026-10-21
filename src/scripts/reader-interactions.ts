@@ -190,7 +190,11 @@ export function initReadHistory() {
   if (!article) return;
   const novelId = article.dataset.novelId;
   const chapterId = article.dataset.chapterId;
-  const isLoggedIn = article.dataset.isLoggedIn === "true";
+  const isLoggedIn =
+    article.dataset.isLoggedIn === "true" ||
+    !!(window as any).Clerk?.user ||
+    document.cookie.includes("__session=") ||
+    document.cookie.includes("__client_uat=");
   
   try {
     if (novelId && chapterId) {
