@@ -16,7 +16,7 @@ const id = url.searchParams.get('id') || '';
 
 const { data: ch } = await supabaseAdmin
   .from('chapters')
-  .select('*, novels(id, title, slug)')
+  .select('*, novels!chapters_novel_id_fkey(id, title, slug)')
   .eq('id', id)
   .single();
 

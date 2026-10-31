@@ -30,7 +30,7 @@ const { data: rawChapter, error } = await dbClient
   .select(
     `
     id, chapter_number, title, content, created_at, status, volume, novel_id, is_premium,
-    novels ( id, title, slug, status, author_id )
+    novels!chapters_novel_id_fkey ( id, title, slug, status, author_id )
   `,
   )
   .eq("id", id)

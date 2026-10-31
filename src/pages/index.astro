@@ -216,7 +216,7 @@ const recentlyUpdated = novels.slice(0, 3);
       <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Recommended</h2>
 
       <div class="relative">
-        <div class="flex items-start overflow-x-auto gap-2 md:gap-3 pb-2 scroll-smooth cursor-grab custom-scrollbar" id="recommended-slider">
+        <div class="flex items-start overflow-x-auto gap-2 md:gap-3 pb-2 scroll-smooth cursor-grab no-scrollbar" id="recommended-slider">
           {recommendedNovels.slice(0, 20).map((novel) => (
             <div class="shrink-0 w-[calc(33.33%-0.35rem)] sm:w-[calc(25%-0.5rem)] md:w-[calc(20%-0.6rem)] lg:w-[calc(16.666%-0.65rem)] snap-start">
               <NovelCard novel={novel} variant="detailed" />

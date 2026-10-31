@@ -23,7 +23,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
       // Validate that chapter exists, is published, and belongs to a published novel (unless admin/author)
       const { data: chapter, error: chErr } = await supabaseAdmin
         .from('chapters')
-        .select('id, status, novel_id, novels(id, status, author_id)')
+        .select('id, status, novel_id, novels!chapters_novel_id_fkey(id, status, author_id)')
         .eq('id', chapterId)
         .maybeSingle();
 

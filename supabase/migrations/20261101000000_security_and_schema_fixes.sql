@@ -146,7 +146,8 @@ CREATE INDEX IF NOT EXISTS idx_novel_votes_chapter_id ON public.novel_votes(chap
 -- ====================================================================
 -- 3. latest_chapter_id & vw_novels_search View
 -- ====================================================================
-ALTER TABLE public.novels ADD COLUMN IF NOT EXISTS latest_chapter_id UUID REFERENCES public.chapters(id) ON DELETE SET NULL;
+ALTER TABLE public.novels ADD COLUMN IF NOT EXISTS latest_chapter_id UUID;
+ALTER TABLE public.novels DROP CONSTRAINT IF EXISTS novels_latest_chapter_id_fkey;
 
 UPDATE public.novels n
 SET latest_chapter_id = (
@@ -158,6 +159,45 @@ SET latest_chapter_id = (
 );
 
 CREATE INDEX IF NOT EXISTS idx_novels_latest_chapter_id ON public.novels(latest_chapter_id);
+
+CREATE OR REPLACE FUNCTION public.sync_novel_chapter_stats()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  target_novel_id uuid;
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    target_novel_id := OLD.novel_id;
+  ELSE
+    target_novel_id := NEW.novel_id;
+  END IF;
+
+  UPDATE public.novels
+  SET 
+    chapter_count = COALESCE((SELECT COUNT(*) FROM public.chapters WHERE novel_id = target_novel_id AND status = 'published'), 0),
+    latest_chapter_number = COALESCE((SELECT MAX(chapter_number) FROM public.chapters WHERE novel_id = target_novel_id AND status = 'published'), 0),
+    latest_chapter_id = (SELECT c.id FROM public.chapters c WHERE c.novel_id = target_novel_id AND c.status = 'published' ORDER BY c.chapter_number DESC LIMIT 1),
+    updated_at = now()
+  WHERE id = target_novel_id;
+
+  IF TG_OP = 'UPDATE' AND OLD.novel_id IS DISTINCT FROM NEW.novel_id THEN
+    UPDATE public.novels
+    SET 
+      chapter_count = COALESCE((SELECT COUNT(*) FROM public.chapters WHERE novel_id = OLD.novel_id AND status = 'published'), 0),
+      latest_chapter_number = COALESCE((SELECT MAX(chapter_number) FROM public.chapters WHERE novel_id = OLD.novel_id AND status = 'published'), 0),
+      latest_chapter_id = (SELECT c.id FROM public.chapters c WHERE c.novel_id = OLD.novel_id AND c.status = 'published' ORDER BY c.chapter_number DESC LIMIT 1),
+      updated_at = now()
+    WHERE id = OLD.novel_id;
+  END IF;
+
+  RETURN NULL;
+END;
+$$;
+
+NOTIFY pgrst, 'reload schema';
 
 CREATE OR REPLACE VIEW public.vw_novels_search 
 WITH (security_invoker = true) AS
