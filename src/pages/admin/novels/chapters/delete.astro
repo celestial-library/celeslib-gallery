@@ -1,5 +1,6 @@
 ---
 import { supabaseAdmin } from '../../../../lib/supabase';
+import { syncNovelStats } from '../../../../lib/db/novels';
 
 const auth = Astro.locals.auth();
 if (!auth?.userId) return Astro.redirect(new URL('/', Astro.url).toString());
@@ -22,26 +23,8 @@ if (Astro.request.method === 'POST') {
     if (error) {
       console.error("Delete Error:", error.message);
     } else if (novelId) {
-      // Sinkronisasi ulang statistik novel
       try {
-        const { data: chapters } = await supabaseAdmin
-          .from('chapters')
-          .select('chapter_number')
-          .eq('novel_id', novelId)
-          .eq('status', 'published')
-          .order('chapter_number', { ascending: false });
-
-        const count = chapters?.length || 0;
-        const latestNumber = chapters?.[0]?.chapter_number || 0;
-
-        await supabaseAdmin
-          .from('novels')
-          .update({
-            chapter_count: count,
-            latest_chapter_number: latestNumber,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', novelId);
+        await syncNovelStats(novelId);
       } catch (syncErr) {
         console.error('Failed to sync novel stats on delete:', syncErr);
       }

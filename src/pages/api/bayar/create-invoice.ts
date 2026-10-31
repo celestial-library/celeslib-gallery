@@ -13,26 +13,27 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const body = await request.json() as any;
     const { type, amount } = body; // type: 'donation' | 'premium'
 
-    if (!amount || amount < 5000) {
-      return new Response(JSON.stringify({ error: 'Minimum amount is Rp 5.000' }), { status: 400 });
+    let finalAmount: number;
+    if (type === 'premium') {
+      finalAmount = 30000; // Harga resmi langganan Premium 30 Hari dikunci mutlak Rp 30.000
+    } else if (type === 'donation') {
+      if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 5000 || amount > 50000000) {
+        return new Response(JSON.stringify({ error: 'Nominal donasi minimal Rp 5.000' }), { status: 400 });
+      }
+      finalAmount = Math.floor(amount);
+    } else {
+      return new Response(JSON.stringify({ error: 'Tipe transaksi tidak valid' }), { status: 400 });
     }
 
-    const apiKey = (typeof env !== 'undefined' && (env as Record<string, string>)?.['BAYAR_API_KEY']) || import.meta.env.BAYAR_API_KEY;
+    const apiKey = (typeof env !== 'undefined' && (env as Record<string, string>)?.['BAYAR_API_KEY']) || import.meta.env?.BAYAR_API_KEY;
     if (!apiKey) {
-      console.warn("BAYAR_API_KEY not set. Returning mock URL.");
-      // Create a mock transaction
-      const mockInvoice = `MOCK-${Date.now()}`;
-      await supabaseAdmin.from('transactions').insert([{
-        user_id: userId,
-        amount,
-        status: 'pending',
-        gateway_ref: mockInvoice,
-        type: type === 'premium' ? 'premium' : 'donation'
-      }]);
-      return new Response(JSON.stringify({ payment_url: `https://www.bayar.gg/pay?invoice=${mockInvoice}` }), { status: 200 });
+      console.error("BAYAR_API_KEY not configured.");
+      return new Response(JSON.stringify({ error: 'Gateway pembayaran belum dikonfigurasi di server.' }), { status: 500 });
     }
 
-    const origin = new URL(request.url).origin;
+    const baseUrl = import.meta.env?.DEV
+      ? new URL(request.url).origin
+      : ((typeof env !== 'undefined' && (env as Record<string, string>)?.['SITE']) || import.meta.env?.SITE || 'https://novel.celeslib.cloud');
 
     const response = await fetch('https://www.bayar.gg/api/create-payment.php', {
       method: 'POST',
@@ -41,12 +42,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
         'X-API-Key': apiKey
       },
       body: JSON.stringify({
-        amount: amount,
+        amount: finalAmount,
         description: type === 'premium' ? 'Langganan Celeslib Premium (30 Hari)' : 'Dukungan Translator / Donasi',
         payment_url: import.meta.env.BAYAR_CHECKOUT_URL || 'https://www.bayar.gg/pay',
-        // Hapus payment_method karena menyebabkan error dari API bayar.gg jika merchant belum mengaktifkan fiturnya
-        callback_url: origin.startsWith('http://localhost') ? 'https://dummy.com/webhook' : `${origin}/api/webhooks/bayar`,
-        redirect_url: `${origin}/`
+        callback_url: baseUrl.startsWith('http://localhost') ? 'https://dummy.com/webhook' : `${baseUrl}/api/webhooks/bayar`,
+        redirect_url: `${baseUrl}/`
       })
     });
 

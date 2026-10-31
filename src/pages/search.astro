@@ -52,7 +52,7 @@ const uniqueGenres = [...MASTER_GENRES].sort();
 // 4. Bangun Kueri Dinamis Supabase (Optimized: Tanpa join berat ke chapters)
 let dbQuery = supabase
   .from('vw_novels_search')
-  .select('id, title, slug, cover_url, banner_url, status, tags, description, views, chapter_count, latest_chapter_number, updated_at, author_id, author_name_override, saves_count', { count: 'exact' });
+  .select('id, title, slug, cover_url, banner_url, status, tags, description, views, chapter_count, latest_chapter_number, latest_chapter_id, updated_at, author_id, author_name_override, saves_count', { count: 'exact' });
 
 if (q) dbQuery = dbQuery.ilike('title', `%${q}%`);
 
@@ -60,8 +60,19 @@ if (typeFilter !== 'all') {
   dbQuery = dbQuery.ilike('type', typeFilter);
 }
 
+const userRole = (auth?.sessionClaims?.metadata as any)?.role;
+const isAdmin = userRole === 'admin';
+const PUBLIC_STATUS_WHITELIST = ['ongoing', 'completed', 'hiatus', 'dropped', 'published'];
+
 if (statusFilter !== 'all') {
-  dbQuery = dbQuery.eq('status', statusFilter);
+  const normalizedStatus = statusFilter.toLowerCase();
+  if (PUBLIC_STATUS_WHITELIST.includes(normalizedStatus)) {
+    dbQuery = dbQuery.eq('status', normalizedStatus);
+  } else if (isAdmin && (normalizedStatus === 'pending' || normalizedStatus === 'rejected')) {
+    dbQuery = dbQuery.eq('status', normalizedStatus);
+  } else {
+    dbQuery = dbQuery.neq('status', 'pending').neq('status', 'rejected');
+  }
 } else {
   dbQuery = dbQuery.neq('status', 'pending').neq('status', 'rejected');
 }
@@ -129,7 +140,7 @@ const allStatuses = ['Ongoing', 'Completed', 'Hiatus', 'Dropped'];
 <MainLayout 
   title="Pencarian Novel | Celeslib" 
   description="Cari dan temukan ribuan web novel seru dari berbagai genre di Celeslib. Jelajahi katalog lengkap kami."
-  canonical="https://celeslib.cloud/search"
+  canonical="https://novel.celeslib.cloud/search"
 >
   <div class="max-w-6xl mx-auto mt-8 mb-24 px-4 md:px-0">
     
@@ -337,7 +348,7 @@ const allStatuses = ['Ongoing', 'Completed', 'Hiatus', 'Dropped'];
                 </p>
 
                 <div class="mt-auto pt-3 relative z-20">
-                  <a href={`/series/${novel.slug}?latest=true`} class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 rounded px-3 py-2 transition-colors group/chapter">
+                  <a href={novel.latest_chapter_id ? `/read/${novel.latest_chapter_id}` : `/series/${novel.slug}`} class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 rounded px-3 py-2 transition-colors group/chapter">
                     <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300 group-hover/chapter:text-indigo-600 dark:group-hover/chapter:text-indigo-400 transition-colors">Chapter {latestChapterNum}</span>
                     <time datetime={latestDate} class="text-xs font-medium text-zinc-500 uppercase tracking-wider">{timeAgo(latestDate)}</time>
                   </a>

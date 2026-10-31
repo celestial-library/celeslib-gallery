@@ -209,9 +209,8 @@ import MainLayout from '../layouts/MainLayout.astro';
               window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Anda harus login terlebih dahulu.', type: 'error' } }));
               joinBtn.innerText = originalText;
               joinBtn.disabled = false;
-              // Open login modal globally or redirect
-              const authBtn = document.getElementById('btn-login-header');
-              if(authBtn) authBtn.click();
+              // Open login modal globally
+              window.dispatchEvent(new CustomEvent('open-login-modal'));
               return;
             }
 

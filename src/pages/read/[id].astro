@@ -8,7 +8,7 @@ import { List, ThumbsUp, Flag, ArrowUp, ArrowDown } from "@lucide/astro";
 import type { Comment } from "../../lib/types";
 import CommentSection from "../../components/comments/CommentSection.astro";
 import ChapterNav from "../../components/reader/ChapterNav.astro";
-// import { sanitizeChapterContent } from "../../lib/sanitize";
+import { sanitizeChapterContent, escapeHtml } from "../../lib/sanitize";
 
 import FloatingNavbar from "../../components/reader/FloatingNavbar.astro";
 import ReportModal from "../../components/reader/ReportModal.astro";
@@ -18,17 +18,23 @@ import "../../styles/reader.css";
 
 const { id } = Astro.params;
 
+const auth = Astro.locals.auth();
+const userId = auth?.userId;
+const userRole = (auth?.sessionClaims?.metadata as any)?.role;
+const isAdmin = userRole === 'admin';
+const dbClient = userId ? supabaseAdmin : supabase;
+
 // 2. Fetch isi chapter dan data novel induknya
-const { data: rawChapter, error } = await supabase
+const { data: rawChapter, error } = await dbClient
   .from("chapters")
   .select(
     `
     id, chapter_number, title, content, created_at, status, volume, novel_id, is_premium,
-    novels ( id, title, slug )
+    novels ( id, title, slug, status, author_id )
   `,
   )
   .eq("id", id)
-  .single();
+  .maybeSingle();
 
 const chapter =
   rawChapter as unknown as import("../../lib/types").ChapterWithNovel;
@@ -36,8 +42,23 @@ const chapter =
 if (error || !chapter)
   return Astro.redirect(new URL("/404", Astro.url).toString());
 
-// Edge Caching: Bab non-premium aman di-cache di Edge CDN selama 1 jam
-if (!chapter?.is_premium) {
+const novelAuthorId = (chapter.novels as any)?.author_id;
+const novelStatus = (chapter.novels as any)?.status;
+const isAuthor = Boolean(userId && novelAuthorId === userId);
+
+// Access Control:
+// Admins and authors can preview own chapters.
+// Regular readers and anonymous visitors must only access published chapters of non-pending, non-rejected novels.
+if (!isAdmin && !isAuthor) {
+  const isNovelPublic = novelStatus && novelStatus !== 'pending' && novelStatus !== 'rejected' && novelStatus !== 'draft';
+  const isChapterPublic = chapter.status === 'published';
+  if (!isNovelPublic || !isChapterPublic) {
+    return Astro.redirect(new URL("/404", Astro.url).toString());
+  }
+}
+
+// Edge Caching: Bab non-premium aman di-cache di Edge CDN selama 1 jam JIKA belum login dan novel berstatus publik
+if (!chapter?.is_premium && !userId && chapter.status === 'published' && novelStatus !== 'pending' && novelStatus !== 'rejected') {
   Astro.response.headers.set(
     "Cache-Control",
     "public, s-maxage=3600, stale-while-revalidate=86400",
@@ -50,29 +71,32 @@ if (!chapter?.is_premium) {
 }
 
 // 3. PARALLEL FETCH: Prev/Next Chapters (LIMIT 1) + Translator Notes
+let prevQuery = dbClient
+  .from("chapters")
+  .select("id, chapter_number, title, volume")
+  .eq("novel_id", chapter.novels?.id || "")
+  .lt("chapter_number", chapter.chapter_number)
+  .order("chapter_number", { ascending: false })
+  .limit(1);
+
+let nextQuery = dbClient
+  .from("chapters")
+  .select("id, chapter_number, title, volume")
+  .eq("novel_id", chapter.novels?.id || "")
+  .gt("chapter_number", chapter.chapter_number)
+  .order("chapter_number", { ascending: true })
+  .limit(1);
+
+if (!isAdmin && !isAuthor) {
+  prevQuery = prevQuery.eq("status", "published");
+  nextQuery = nextQuery.eq("status", "published");
+}
+
 const [prevResult, nextResult, notesResult] = await Promise.all([
-  // Previous chapter (1 row only)
-  supabase
-    .from("chapters")
-    .select("id, chapter_number, title, volume")
-    .eq("novel_id", chapter.novels?.id || "")
-    .eq("status", "published")
-    .lt("chapter_number", chapter.chapter_number)
-    .order("chapter_number", { ascending: false })
-    .limit(1)
-    .single(),
-  // Next chapter (1 row only)
-  supabase
-    .from("chapters")
-    .select("id, chapter_number, title, volume")
-    .eq("novel_id", chapter.novels?.id || "")
-    .eq("status", "published")
-    .gt("chapter_number", chapter.chapter_number)
-    .order("chapter_number", { ascending: true })
-    .limit(1)
-    .single(),
+  prevQuery.maybeSingle(),
+  nextQuery.maybeSingle(),
   // Translator Notes
-  supabase
+  dbClient
     .from("translator_notes")
     .select("ref_id, note_text")
     .eq("chapter_id", id),
@@ -115,9 +139,10 @@ if (isLocked) {
     }
   } else {
     const paragraphs = processedContent.split("\n").filter((p) => p.trim().length > 0);
-    processedContent = paragraphs.slice(0, 2).map((p) => `<p>${p}</p>`).join("\n");
+    processedContent = paragraphs.slice(0, 2).map((p) => `<p>${escapeHtml(p)}</p>`).join("\n");
   }
 }
+processedContent = sanitizeChapterContent(processedContent);
 
 const isPremium = userHasActivePremium;
 const lastParagraphId = null;
@@ -155,7 +180,7 @@ const lastParagraphId = null;
             { "@type": "ListItem", "position": 3, "name": chapter.title || `Bab ${chapter.chapter_number}`, "item": `https://novel.celeslib.cloud/read/${chapter.id}` }
           ]
         }
-      ])}
+      ]).replace(/</g, '\\u003c')}
     />
   </Fragment>
   <FloatingNavbar chapter={chapter} />
@@ -320,7 +345,7 @@ const lastParagraphId = null;
     id="reader-article"
     data-novel-id={chapter.novel_id || ""}
     data-chapter-id={id}
-    data-is-logged-in={userHasActivePremium ? "true" : "false"}
+    data-is-logged-in={userId ? "true" : "false"}
     data-is-premium={isPremium ? "true" : "false"}
     data-last-paragraph-id={lastParagraphId || ""}
     class="max-w-3xl mx-auto reader-text-muted text-zinc-800 dark:text-zinc-300 px-5 md:px-0 transition-colors duration-300 leading-relaxed font-serif"
@@ -354,8 +379,8 @@ const lastParagraphId = null;
     }
 
     {isLocked && (
-      <div class="mt-8 mb-12 p-8 md:p-10 rounded-2xl bg-gradient-to-b from-zinc-100/90 to-zinc-200/60 dark:from-zinc-900/90 dark:to-zinc-950/95 border border-zinc-200/80 dark:border-white/10 backdrop-blur-md shadow-2xl text-center flex flex-col items-center justify-center relative overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-t from-indigo-500/5 to-transparent pointer-events-none"></div>
+      <div class="mt-8 mb-12 p-8 md:p-10 rounded-2xl bg-linear-to-b from-zinc-100/90 to-zinc-200/60 dark:from-zinc-900/90 dark:to-zinc-950/95 border border-zinc-200/80 dark:border-white/10 backdrop-blur-md shadow-2xl text-center flex flex-col items-center justify-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-linear-to-t from-indigo-500/5 to-transparent pointer-events-none"></div>
         <div class="w-16 h-16 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4 ring-8 ring-indigo-500/5 shadow-inner">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -370,8 +395,8 @@ const lastParagraphId = null;
         <div class="flex flex-col sm:flex-row gap-3 w-full max-w-sm justify-center">
           <button
             id="paywallSubscribeBtn"
-            onclick="document.getElementById('openLoginModalBtn') ? document.getElementById('openLoginModalBtn').click() : window.location.href='/#pricing'"
-            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            onclick="if (document.getElementById('reader-article')?.dataset.isLoggedIn === 'true') { window.location.href='/premium'; } else { window.dispatchEvent(new CustomEvent('open-login-modal')); }"
+            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-linear-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
           >
             Masuk / Berlangganan Premium
           </button>

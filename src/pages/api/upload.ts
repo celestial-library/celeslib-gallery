@@ -41,6 +41,39 @@ export const POST: APIRoute = async ({ request, locals }) => {
     };
     const folder = validFolders[rawType] || 'covers';
 
+    // Access control: Folder covers, banners, illustrations hanya untuk role admin atau author
+    const userRole = (auth.sessionClaims?.metadata as { role?: string })?.role;
+    if (['covers', 'banners', 'illustrations'].includes(folder)) {
+      if (userRole !== 'admin' && userRole !== 'author') {
+        return new Response(JSON.stringify({ 
+          error: 'Akses ditolak. Hanya Admin dan Author yang diizinkan mengunggah ke folder ini.' 
+        }), { status: 403 });
+      }
+    }
+
+    // 5. Validasi Magic Bytes
+    const arrayBuffer = await file.arrayBuffer();
+    const bytes = new Uint8Array(arrayBuffer);
+
+    const isJpeg = bytes.length >= 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF;
+    const isPng = bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47;
+    const isGif = bytes.length >= 4 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38;
+    const isWebp = bytes.length >= 12 &&
+                   bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+                   bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+
+    let validMagicBytes = false;
+    if (file.type === 'image/jpeg' && isJpeg) validMagicBytes = true;
+    if (file.type === 'image/png' && isPng) validMagicBytes = true;
+    if (file.type === 'image/gif' && isGif) validMagicBytes = true;
+    if (file.type === 'image/webp' && isWebp) validMagicBytes = true;
+
+    if (!validMagicBytes) {
+      return new Response(JSON.stringify({ 
+        error: 'Validasi integritas file gagal (magic bytes tidak sesuai dengan tipe file).' 
+      }), { status: 400 });
+    }
+
     const extensionMap: Record<string, string> = {
       'image/jpeg': 'jpg',
       'image/png': 'png',
@@ -50,7 +83,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const ext = extensionMap[file.type] || 'jpg';
     const filename = `${folder}/${crypto.randomUUID()}.${ext}`;
 
-    // 5. Akses Cloudflare R2 Binding via locals atau env
+    // 6. Akses Cloudflare R2 Binding via locals atau env
     let bucket: any;
     try {
       bucket = (typeof env !== 'undefined' && (env as any)?.ASSETS_BUCKET) || (locals as any).runtime?.env?.ASSETS_BUCKET;
@@ -69,7 +102,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
         await fs.mkdir(uploadDir, { recursive: true });
         const localFileName = `${crypto.randomUUID()}.${ext}`;
         const filePath = path.join(uploadDir, localFileName);
-        const arrayBuffer = await file.arrayBuffer();
         await fs.writeFile(filePath, Buffer.from(arrayBuffer));
 
         return new Response(JSON.stringify({
@@ -85,8 +117,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       }
     }
 
-    // 6. Simpan File ke R2
-    const arrayBuffer = await file.arrayBuffer();
+    // 7. Simpan File ke R2
     await bucket.put(filename, arrayBuffer, {
       httpMetadata: {
         contentType: file.type,

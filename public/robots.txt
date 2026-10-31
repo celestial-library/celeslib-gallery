@@ -4,4 +4,4 @@ Disallow: /admin/
 Disallow: /author/
 Disallow: /api/
 Disallow: /library/
-Sitemap: https://celeslib.cloud/sitemap-index.xml
+Sitemap: https://novel.celeslib.cloud/sitemap.xml

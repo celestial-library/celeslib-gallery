@@ -52,6 +52,7 @@ export interface Novel {
   author_name_override: string | null;
   chapter_count: number;
   latest_chapter_number: number;
+  latest_chapter_id?: string | null;
   updated_at: string;
   rating?: number | null;
   type?: string | null;
@@ -121,6 +122,9 @@ export interface Comment {
   parent_id: string | null;
   profiles: Profile | null;
   comment_likes: CommentLike[];
+  likes_count?: number;
+  liked_by_me?: boolean;
+  is_my_comment?: boolean;
 }
 
 // ─── Reading History ─────────────────────────────────────────
@@ -168,7 +172,8 @@ export interface LibraryNovel {
   tags?: string[] | null;
   saves_count?: number;
   description: string | null;
-  chapters: LibraryChapter[];
+  latest_chapter_id?: string | null;
+  chapters?: LibraryChapter[];
 }
 
 /** Raw row from user_library table (with nested novels) */

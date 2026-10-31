@@ -20,16 +20,17 @@ export const GET: APIRoute = async ({ request, locals }) => {
   }
 
   const url = new URL(request.url);
-  const query = url.searchParams.get('q');
+  const rawQuery = url.searchParams.get('q') || '';
+  const sanitizedQuery = rawQuery.replace(/[%_().,]/g, '').trim();
 
-  if (!query || query.trim() === '') {
+  if (!sanitizedQuery) {
     return new Response(JSON.stringify({ novels: [], users: [] }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     });
   }
 
-  const searchTerm = `%${query}%`;
+  const searchTerm = `%${sanitizedQuery}%`;
 
   try {
     // Search novels (title)
@@ -59,7 +60,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
     });
   } catch (error: any) {
     console.error('Search error:', error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: 'Gagal melakukan pencarian' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });

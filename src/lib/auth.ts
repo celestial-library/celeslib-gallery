@@ -6,6 +6,7 @@ export interface ClerkUser {
   username?: string | null;
   firstName?: string | null;
   imageUrl?: string;
+  role?: string | null;
 }
 
 export function isUserPremium(profile: { is_premium?: boolean | null; premium_until?: string | null } | null | undefined): boolean {
@@ -27,7 +28,8 @@ export async function syncUserToSupabase(clerkUser: ClerkUser | null, serviceKey
     .upsert({
       id: clerkUser.id,
       username: clerkUser.username || clerkUser.firstName || `reader_${clerkUser.id.slice(-6)}`,
-      avatar_url: clerkUser.imageUrl
+      avatar_url: clerkUser.imageUrl,
+      role: clerkUser.role || 'reader'
     }, { onConflict: 'id' });
 
   if (error) {
@@ -38,7 +40,8 @@ export async function syncUserToSupabase(clerkUser: ClerkUser | null, serviceKey
         .upsert({
           id: clerkUser.id,
           username: fallbackUsername,
-          avatar_url: clerkUser.imageUrl
+          avatar_url: clerkUser.imageUrl,
+          role: clerkUser.role || 'reader'
         }, { onConflict: 'id' });
 
       if (retryError) {

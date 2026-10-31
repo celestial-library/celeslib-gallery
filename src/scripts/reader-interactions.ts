@@ -20,6 +20,11 @@ export function initReaderControls() {
 
   let isStaticNavVisible = false;
 
+  if ((window as any)._readerStaticNavObserver) {
+    (window as any)._readerStaticNavObserver.disconnect();
+    (window as any)._readerStaticNavObserver = null;
+  }
+
   if (staticNavButtons && floatingNavContainer) {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -62,9 +67,14 @@ export function initReaderControls() {
       { threshold: 0 },
     );
     observer.observe(staticNavButtons);
+    (window as any)._readerStaticNavObserver = observer;
   }
 
-  document.addEventListener("click", (e) => {
+  if ((window as any)._readerControlsClickHandler) {
+    document.removeEventListener("click", (window as any)._readerControlsClickHandler);
+  }
+
+  const handleReaderClick = (e: MouseEvent) => {
     const target = e.target as HTMLElement | null;
     if (!target) return;
     if (
@@ -128,7 +138,10 @@ export function initReaderControls() {
         }
       }
     }
-  });
+  };
+
+  (window as any)._readerControlsClickHandler = handleReaderClick;
+  document.addEventListener("click", handleReaderClick);
 
   // LOGIKA BOOKMARK SCROLL POSITION
   // ==========================================
@@ -142,7 +155,6 @@ export function initReaderControls() {
     if (savedScroll) {
       const pos = parseInt(savedScroll, 10);
       if (!isNaN(pos) && pos > 0) {
-        // Delay sedikit agar DOM dan styling selesai dimuat
         setTimeout(() => {
           window.scrollTo({ top: pos, behavior: "smooth" });
         }, 150);
@@ -172,13 +184,17 @@ export function initReaderControls() {
   const btnTop = document.getElementById("readerScrollToTopBtn");
   const btnBottom = document.getElementById("readerScrollToBottomBtn");
   if (btnTop) {
-    btnTop.addEventListener("click", (e) => {
+    const newTop = btnTop.cloneNode(true) as HTMLElement;
+    if (btnTop.parentNode) btnTop.parentNode.replaceChild(newTop, btnTop);
+    newTop.addEventListener("click", (e) => {
       e.stopPropagation();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
   if (btnBottom) {
-    btnBottom.addEventListener("click", (e) => {
+    const newBottom = btnBottom.cloneNode(true) as HTMLElement;
+    if (btnBottom.parentNode) btnBottom.parentNode.replaceChild(newBottom, btnBottom);
+    newBottom.addEventListener("click", (e) => {
       e.stopPropagation();
       window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
     });
@@ -194,7 +210,7 @@ export function initReadHistory() {
     article.dataset.isLoggedIn === "true" ||
     !!(window as any).Clerk?.user ||
     document.cookie.includes("__session=") ||
-    document.cookie.includes("__client_uat=");
+    /__client_uat=(?!0\b)\d+/.test(document.cookie);
   
   try {
     if (novelId && chapterId) {
@@ -224,9 +240,11 @@ export function initReadHistory() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ novel_id: novelId, chapter_id: chapterId }),
         })
-          .then(() => {
-            lastSynced[novelId] = chapterId;
-            localStorage.setItem(historyKey, JSON.stringify(lastSynced));
+          .then((res) => {
+            if (res.ok) {
+              lastSynced[novelId] = chapterId;
+              localStorage.setItem(historyKey, JSON.stringify(lastSynced));
+            }
           })
           .catch((err) => console.error("Gagal mencatat riwayat baca:", err));
       }

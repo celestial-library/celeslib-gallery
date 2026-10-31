@@ -28,6 +28,14 @@ export const DELETE: APIRoute = async (context) => {
     });
   }
 
+  // Cegah admin menghapus akunnya sendiri
+  if (userId === auth.userId) {
+    return new Response(JSON.stringify({ error: 'Admin tidak dapat menghapus akunnya sendiri.' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
   try {
     // Hapus user dari Clerk
     await clerkClient(context).users.deleteUser(userId);

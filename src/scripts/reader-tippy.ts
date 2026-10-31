@@ -1,4 +1,5 @@
 // src/scripts/reader-tippy.ts
+import { sanitizeChapterContent } from "../lib/sanitize";
 const initializedLinks = new WeakSet();
 export async function initTippy() {
       const article = document.getElementById("reader-article");
@@ -42,7 +43,7 @@ export async function initTippy() {
             link.classList.add("footnote-link");
 
             tippy(link, {
-              content: note.note_text,
+              content: sanitizeChapterContent(note.note_text || ""),
               animation: "scale",
               placement: "top",
               theme: "light",
@@ -117,12 +118,17 @@ export function initActionButtons() {
         });
       });
 
-      document.addEventListener("click", (e) => {
+      if ((window as any)._tippySelectClickHandler) {
+        document.removeEventListener("click", (window as any)._tippySelectClickHandler);
+      }
+      const selectClickHandler = (e: MouseEvent) => {
         if (customSelectContainer && !customSelectContainer.contains(e.target as Node)) {
           customSelectMenu.classList.add("hidden");
           customSelectMenu.classList.remove("flex");
         }
-      });
+      };
+      (window as any)._tippySelectClickHandler = selectClickHandler;
+      document.addEventListener("click", selectClickHandler);
     }
 
     if (btnVote) {
@@ -317,7 +323,7 @@ export function initHighlighter() {
       article.dataset.isLoggedIn === "true" ||
       !!(window as any).Clerk?.user ||
       document.cookie.includes("__session=") ||
-      document.cookie.includes("__client_uat=");
+      /__client_uat=(?!0\b)\d+/.test(document.cookie);
     const isPremium = article.dataset.isPremium === "true";
     const lastPId = article.dataset.lastParagraphId;
 
@@ -381,7 +387,11 @@ export function initHighlighter() {
       toolbar.addEventListener('touchstart', (e) => e.preventDefault());
     }
 
-    document.addEventListener("selectionchange", () => {
+    if ((window as any)._tippySelectionChangeHandler) {
+      document.removeEventListener("selectionchange", (window as any)._tippySelectionChangeHandler);
+    }
+
+    const handleSelectionChange = () => {
       clearTimeout(selectionTimeout);
       selectionTimeout = setTimeout(() => {
         if (!toolbar) return;
@@ -435,7 +445,10 @@ export function initHighlighter() {
           currentSelection = null;
         }
       }, 300);
-    });
+    };
+
+    (window as any)._tippySelectionChangeHandler = handleSelectionChange;
+    document.addEventListener("selectionchange", handleSelectionChange);
 
     document.querySelectorAll(".color-btn").forEach((btn) => {
       const newBtn = btn.cloneNode(true) as HTMLElement;
@@ -506,7 +519,7 @@ export function initHighlighter() {
           article.dataset.isLoggedIn === "true" ||
           !!(window as any).Clerk?.user ||
           document.cookie.includes("__session=") ||
-          document.cookie.includes("__client_uat=");
+          /__client_uat=(?!0\b)\d+/.test(document.cookie);
 
         if (!userLoggedIn) {
           window.dispatchEvent(

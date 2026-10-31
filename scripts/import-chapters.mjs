@@ -155,26 +155,30 @@ export function parseChapterFile(rawFileText, filename) {
 
 // Helper: Sinkronisasi statistik novel setelah batch insert
 async function syncNovelStats(novelId) {
-  const { data: chapters, error } = await supabaseAdmin
+  const { data: chapters, count, error } = await supabaseAdmin
     .from('chapters')
-    .select('chapter_number')
+    .select('id, chapter_number', { count: 'exact' })
     .eq('novel_id', novelId)
     .eq('status', 'published')
-    .order('chapter_number', { ascending: false });
+    .order('chapter_number', { ascending: false })
+    .limit(1);
 
   if (error) {
     console.error('[WARN] Failed to count chapters for novel sync:', error.message);
     return;
   }
 
-  const count = chapters?.length || 0;
-  const latestNumber = chapters?.[0]?.chapter_number || 0;
+  const exactCount = count || 0;
+  const latestChapter = chapters?.[0];
+  const latestNumber = latestChapter?.chapter_number || 0;
+  const latestChapterId = latestChapter?.id || null;
 
   const { error: updateErr } = await supabaseAdmin
     .from('novels')
     .update({
-      chapter_count: count,
+      chapter_count: exactCount,
       latest_chapter_number: latestNumber,
+      latest_chapter_id: latestChapterId,
       updated_at: new Date().toISOString()
     })
     .eq('id', novelId);
@@ -182,7 +186,7 @@ async function syncNovelStats(novelId) {
   if (updateErr) {
     console.error('[WARN] Failed to update novel stats:', updateErr.message);
   } else {
-    console.log(`[INFO] Novel stats synced: ${count} chapters, latest #${latestNumber}`);
+    console.log(`[INFO] Novel stats synced: ${exactCount} chapters, latest #${latestNumber} (${latestChapterId})`);
   }
 }
 

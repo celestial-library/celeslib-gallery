@@ -17,12 +17,15 @@ const clerkHandler = clerkMiddleware(async (auth, context, next) => {
 
   const response = await next();
 
+  const isChaptersGet = url.pathname === '/api/chapters' && context.request.method === 'GET';
   const isNoCachePath = isPrivatePath ||
-                        url.pathname.startsWith('/api') ||
+                        (url.pathname.startsWith('/api') && !isChaptersGet) ||
                         url.pathname.startsWith('/auth-callback');
 
   if (isNoCachePath) {
-    response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+    if (!response.headers.has('Cache-Control')) {
+      response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+    }
     return response;
   }
 
@@ -31,7 +34,6 @@ const clerkHandler = clerkMiddleware(async (auth, context, next) => {
 
 export const onRequest = async (context: any, next: any) => {
   const url = new URL(context.request.url);
-  const isApi = url.pathname.startsWith('/api');
   const isAdminSearchApi = url.pathname === '/api/admin/search';
 
   // 1. BYPASS CLERK MIDDLEWARE ENTIRELY UNTUK WEBHOOK AGAR TIDAK DIBLOKIR CSRF (Cross-site POST form submissions are forbidden)
@@ -39,8 +41,8 @@ export const onRequest = async (context: any, next: any) => {
     return next();
   }
 
-  // 2. Proteksi Rate Limiting untuk mutasi API (Cloudflare Workers Rate Limit Binding)
-  if (isApi && (context.request.method !== 'GET' || isAdminSearchApi)) {
+  // 2. Proteksi Rate Limiting untuk mutasi API & form submissions (Cloudflare Workers Rate Limit Binding)
+  if (context.request.method !== 'GET' || isAdminSearchApi) {
     const rateLimiter = (env as any)?.RATE_LIMITER;
     if (!rateLimiter) {
       if (import.meta.env.DEV) {

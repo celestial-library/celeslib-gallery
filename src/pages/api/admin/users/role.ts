@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
-
 import { clerkClient } from '@clerk/astro/server';
+import { supabaseAdmin } from '../../../../lib/supabase';
+
+const ALLOWED_ROLES = ['admin', 'author', 'moderator', 'reader'] as const;
 
 export const POST: APIRoute = async (context) => {
   const { request, locals } = context;
@@ -32,12 +34,54 @@ export const POST: APIRoute = async (context) => {
       });
     }
 
-    // Update role murni hanya di Clerk sebagai Single Source of Truth
+    if (!ALLOWED_ROLES.includes(newRole as any)) {
+      return new Response(JSON.stringify({ error: 'Role tidak valid' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    // Cegah admin menurunkan role dirinya sendiri
+    if (targetUserId === auth.userId) {
+      return new Response(JSON.stringify({ error: 'Admin tidak dapat mengubah role akunnya sendiri.' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    // 1. Update role di Clerk sebagai Single Source of Truth
     await clerkClient(context).users.updateUserMetadata(targetUserId, {
       publicMetadata: { role: newRole }
     });
 
-    return context.redirect(request.headers.get('referer') || '/admin/users');
+    // 2. Sinkronkan role ke Supabase profiles
+    const { error: profileError } = await supabaseAdmin
+      .from('profiles')
+      .update({ role: newRole })
+      .eq('id', targetUserId);
+
+    if (profileError) {
+      console.error('Failed syncing role to Supabase profile:', profileError);
+    }
+
+    const referer = request.headers.get('referer');
+    let redirectUrl = '/admin/users';
+    if (referer) {
+      try {
+        const refUrl = new URL(referer);
+        const reqUrl = new URL(request.url);
+        if (
+          refUrl.origin === reqUrl.origin &&
+          refUrl.pathname.startsWith('/') &&
+          !refUrl.pathname.startsWith('//') &&
+          !refUrl.pathname.startsWith('/\\')
+        ) {
+          redirectUrl = `${refUrl.pathname}${refUrl.search}${refUrl.hash}`;
+        }
+      } catch {}
+    }
+
+    return context.redirect(redirectUrl);
   } catch (error) {
     console.error('Error in role update:', error);
     return new Response(JSON.stringify({ error: 'Internal Server Error' }), {

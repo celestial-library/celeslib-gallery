@@ -3,7 +3,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import { supabaseAdmin } from '../../lib/supabase';
 import { formatCompactNumber } from '../../lib/utils';
 import { timeAgo } from '../../lib/date';
-import type { LibraryRow, HistoryRow, LibraryDisplayItem, LibraryNovel, LibraryChapter } from '../../lib/types';
+import type { LibraryRow, HistoryRow, LibraryDisplayItem, LibraryNovel } from '../../lib/types';
 
 // 1. Proteksi Halaman
 const auth = Astro.locals.auth();
@@ -17,44 +17,47 @@ if (!auth?.userId) {
 const activeTab = Astro.url.searchParams.get('tab') || 'bookmarks';
 const sortBy = Astro.url.searchParams.get('sort') || 'recently_added';
 
-// 4. Fetch Data Bookmarks (Koleksi)
-const { data: libraryData } = await supabaseAdmin
-  .from('user_library')
-  .select(`
-    id,
-    created_at,
-    novels (
-      id, title, slug, cover_url, banner_url, status, description, views, vote_count, chapter_count, latest_chapter_number, updated_at, author_id, author_name_override,
-      novel_tags(tags(name, slug)),
-      chapters ( id, chapter_number, created_at )
-    )
-  `)
-  .eq('user_id', auth.userId)
-  .order('created_at', { ascending: false });
+// 4. Fetch Data Bookmarks atau History hanya untuk tab yang aktif
+let rawRows: (LibraryRow | HistoryRow)[] = [];
 
-// 5. Fetch Data History (Riwayat Baca)
-const { data: historyData } = await supabaseAdmin
-  .from('reading_history')
-  .select(`
-    id,
-    updated_at,
-    last_chapter_id,
-    novels (
-      id, title, slug, cover_url, banner_url, status, description, views, vote_count, chapter_count, latest_chapter_number, updated_at, author_id, author_name_override,
-      novel_tags(tags(name, slug)),
-      chapters ( id, chapter_number, created_at )
-    )
-  `)
-  .eq('user_id', auth.userId)
-  .order('updated_at', { ascending: false });
+if (activeTab === 'history') {
+  const { data } = await supabaseAdmin
+    .from('reading_history')
+    .select(`
+      id,
+      updated_at,
+      last_chapter_id,
+      novels (
+        id, title, slug, cover_url, banner_url, status, description, views, vote_count, chapter_count, latest_chapter_number, latest_chapter_id, updated_at, author_id, author_name_override,
+        novel_tags(tags(name, slug))
+      )
+    `)
+    .eq('user_id', auth.userId)
+    .order('updated_at', { ascending: false });
+  rawRows = (data || []) as unknown as HistoryRow[];
+} else {
+  const { data } = await supabaseAdmin
+    .from('user_library')
+    .select(`
+      id,
+      created_at,
+      novels (
+        id, title, slug, cover_url, banner_url, status, description, views, vote_count, chapter_count, latest_chapter_number, latest_chapter_id, updated_at, author_id, author_name_override,
+        novel_tags(tags(name, slug))
+      )
+    `)
+    .eq('user_id', auth.userId)
+    .order('created_at', { ascending: false });
+  rawRows = (data || []) as unknown as LibraryRow[];
+}
 
-
-// 6. Normalisasi Data — Typed, zero `any`
+// 5. Normalisasi Data — Saring novel berstatus pending / rejected
 function normalizeRows(rows: (LibraryRow | HistoryRow)[], isHistory: boolean): LibraryDisplayItem[] {
   return rows
     .map((item) => {
       const novel: LibraryNovel | undefined = Array.isArray(item.novels) ? item.novels[0] : item.novels;
       if (!novel) return null;
+      if (novel.status === 'pending' || novel.status === 'rejected') return null;
       return {
         id: item.id,
         created_at: 'created_at' in item ? item.created_at : '',
@@ -67,21 +70,13 @@ function normalizeRows(rows: (LibraryRow | HistoryRow)[], isHistory: boolean): L
     .filter(Boolean) as LibraryDisplayItem[];
 }
 
-let displayItems: LibraryDisplayItem[];
+let displayItems: LibraryDisplayItem[] = normalizeRows(rawRows, activeTab === 'history');
 
-if (activeTab === 'history') {
-  displayItems = normalizeRows((historyData || []) as unknown as HistoryRow[], true);
-} else {
-  displayItems = normalizeRows((libraryData || []) as unknown as LibraryRow[], false);
-}
-
-// 7. Sort Logic — fully typed
+// 6. Sort Logic
 if (sortBy === 'recently_updated') {
   displayItems.sort((a: LibraryDisplayItem, b: LibraryDisplayItem) => {
-    const aChapters = a.novel.chapters || [];
-    const bChapters = b.novel.chapters || [];
-    const aDate = aChapters.length > 0 ? aChapters.reduce((max: string, c: LibraryChapter) => c.created_at > max ? c.created_at : max, '0') : '0';
-    const bDate = bChapters.length > 0 ? bChapters.reduce((max: string, c: LibraryChapter) => c.created_at > max ? c.created_at : max, '0') : '0';
+    const aDate = a.novel.updated_at || '0';
+    const bDate = b.novel.updated_at || '0';
     return new Date(bDate).getTime() - new Date(aDate).getTime();
   });
 } else if (sortBy === 'alphabetical') {
@@ -162,26 +157,14 @@ if (sortBy === 'recently_updated') {
           const novel = item.novel;
           if (!novel) return null;
 
-          // Hitung Bab
-          let latestChapterNum = 0;
-          if (novel.chapters && novel.chapters.length > 0) {
-            const sorted = [...novel.chapters].sort((a: LibraryChapter, b: LibraryChapter) => b.chapter_number - a.chapter_number);
-            latestChapterNum = sorted[0].chapter_number;
-          }
-          
-          // Logika Lanjutkan Membaca
-          let continueLink = `/series/${novel.slug}`;
+          // Hitung Bab & Logika Lanjutkan Membaca
+          const latestChapterNum = novel.latest_chapter_number || novel.chapter_count || 0;
+          let continueLink = novel.latest_chapter_id ? `/read/${novel.latest_chapter_id}` : `/series/${novel.slug}`;
           let chapterText = `${latestChapterNum} Chapters`;
           
           if (item.isHistory && item.last_chapter_id) {
              continueLink = `/read/${item.last_chapter_id}`;
-             const lastReadChapter = novel.chapters?.find((c: LibraryChapter) => c.id === item.last_chapter_id);
-             if (lastReadChapter) {
-               chapterText = `Ch ${lastReadChapter.chapter_number} / ${latestChapterNum}`;
-             }
-          } else if (novel.chapters && novel.chapters.length > 0) {
-              const sorted = [...novel.chapters].sort((a: LibraryChapter, b: LibraryChapter) => a.chapter_number - b.chapter_number);
-             continueLink = `/read/${sorted[0].id}`; 
+             chapterText = 'Lanjutkan Membaca';
           }
 
           return (

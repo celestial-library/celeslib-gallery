@@ -26,7 +26,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       const startCh = parseFloat(formData.get('start_ch')?.toString() || '0');
       const endCh = parseFloat(formData.get('end_ch')?.toString() || '0');
       
-      if (volName && startCh > 0 && endCh >= startCh) {
+      if (volName && Number.isFinite(startCh) && startCh >= 0 && Number.isFinite(endCh) && endCh >= startCh) {
         const { error } = await supabaseAdmin
           .from('chapters')
           .update({ volume: volName })
@@ -45,7 +45,24 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       if (error) throw error;
     }
 
-    return redirect(request.headers.get('referer') || `/admin/novels/chapters?novel_id=${novelId}`);
+    const referer = request.headers.get('referer');
+    let redirectUrl = `/admin/novels/chapters?novel_id=${novelId}`;
+    if (referer) {
+      try {
+        const refUrl = new URL(referer);
+        const reqUrl = new URL(request.url);
+        if (
+          refUrl.origin === reqUrl.origin &&
+          refUrl.pathname.startsWith('/') &&
+          !refUrl.pathname.startsWith('//') &&
+          !refUrl.pathname.startsWith('/\\')
+        ) {
+          redirectUrl = `${refUrl.pathname}${refUrl.search}${refUrl.hash}`;
+        }
+      } catch {}
+    }
+
+    return redirect(redirectUrl);
   } catch (error) {
     console.error('Volume update error:', error);
     return new Response(JSON.stringify({ error: 'Internal Server Error' }), { status: 500 });

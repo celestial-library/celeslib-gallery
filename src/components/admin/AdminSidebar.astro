@@ -12,7 +12,7 @@ if (auth?.userId) {
 }
 
 const name = user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.username || 'Admin Console';
-const email = user?.primaryEmailAddress?.emailAddress || 'admin@celeslib.com';
+const email = user?.primaryEmailAddress?.emailAddress || 'admin@celeslib.cloud';
 const initials = name.substring(0, 2).toUpperCase();
 const avatarUrl = user?.imageUrl;
 

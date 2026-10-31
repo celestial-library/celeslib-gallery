@@ -16,12 +16,12 @@
    GLOBAL: Sembunyikan scrollbar di semua elemen
    Fungsi scroll TETAP berjalan normal
    ============================================ */
-*,
-*::-webkit-scrollbar {
+*:not(.custom-scrollbar):not(.custom-scrollbar *),
+*:not(.custom-scrollbar):not(.custom-scrollbar *)::-webkit-scrollbar {
   scrollbar-width: none;       /* Firefox */
   -ms-overflow-style: none;    /* IE / Edge */
 }
-*::-webkit-scrollbar {
+*:not(.custom-scrollbar):not(.custom-scrollbar *)::-webkit-scrollbar {
   display: none;               /* Chrome, Safari, Opera */
 }
 
@@ -66,22 +66,6 @@
     border-color: #e4e4e7 !important;
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
   }
-  html:not(.dark):not(.theme-sepia) .bg-zinc-900 {
-    background-color: #f4f4f5 !important;
-    border-color: #e4e4e7 !important;
-  }
-  html:not(.dark):not(.theme-sepia) .bg-black {
-    background-color: #f4f4f5 !important;
-    border-color: #d4d4d8 !important;
-    color: #18181b !important;
-  }
-  html:not(.dark):not(.theme-sepia) .bg-black\/60,
-  html:not(.dark):not(.theme-sepia) .bg-black\/40,
-  html:not(.dark):not(.theme-sepia) .bg-black\/20 {
-    background-color: #f4f4f5 !important;
-    border-color: #e4e4e7 !important;
-    color: #18181b !important;
-  }
   html:not(.dark):not(.theme-sepia) .border-white\/5,
   html:not(.dark):not(.theme-sepia) .border-white\/10 {
     border-color: #e4e4e7 !important;
@@ -119,15 +103,6 @@
   .theme-sepia .bg-\[\#121214\] {
     background-color: #fdf6e3 !important;
     border-color: #d6c6a7 !important;
-  }
-  .theme-sepia .bg-zinc-900,
-  .theme-sepia .bg-black,
-  .theme-sepia .bg-black\/60,
-  .theme-sepia .bg-black\/40,
-  .theme-sepia .bg-black\/20 {
-    background-color: #eaddc5 !important;
-    border-color: #d6c6a7 !important;
-    color: #433422 !important;
   }
   .theme-sepia .border-white\/5,
   .theme-sepia .border-white\/10 {

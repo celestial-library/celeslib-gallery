@@ -55,7 +55,12 @@
   }
 
   /* SCROLLBAR TOC */
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #27272a transparent;
+  }
   .custom-scrollbar::-webkit-scrollbar {
+    display: block !important;
     width: 6px;
   }
   .custom-scrollbar::-webkit-scrollbar-track {

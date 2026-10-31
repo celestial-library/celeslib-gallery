@@ -7,8 +7,13 @@ import NovelCard from '../components/ui/NovelCard.astro';
 import HorizontalNovelCard from '../components/ui/HorizontalNovelCard.astro';
 import HeroCarousel from '../components/home/HeroCarousel.astro';
 
-// Edge Caching Enabled Globally
-Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+// Edge Caching: Hanya cache secara publik jika user belum login untuk mencegah Edge Cache Poisoning
+const { userId } = Astro.locals.auth();
+if (!userId) {
+  Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+} else {
+  Astro.response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+}
 
 
 // ──────────────────────────────────────────
@@ -21,7 +26,7 @@ const updateLimit = 24;
 const from = (page - 1) * updateLimit;
 const to = from + updateLimit - 1;
 
-const commonSelect = `id, title, slug, cover_url, status, updated_at, views, vote_count, chapter_count, latest_chapter_number, author_id, author_name_override, novel_tags(tags(name, slug))`;
+const commonSelect = `id, title, slug, cover_url, status, updated_at, views, vote_count, chapter_count, latest_chapter_number, latest_chapter_id, author_id, author_name_override, novel_tags(tags(name, slug))`;
 
 type SupabaseResponse = PromiseLike<{ data: any[] | null, count?: number | null, error: any }>;
 let recommendedNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
@@ -41,7 +46,7 @@ if (!targetAjax || targetAjax === 'popular') {
     popularNovelsPromise = supabase.rpc(rpcName).then(async (res) => {
       if (res.error || !res.data || res.data.length === 0) return { data: [], error: null };
       const ids = res.data.map((r: { novel_id: string }) => r.novel_id);
-      const popData = await supabase.from('novels').select(commonSelect).in('id', ids);
+      const popData = await supabase.from('novels').select(commonSelect).in('id', ids).neq('status', 'pending').neq('status', 'rejected');
       if (popData.data) popData.data.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
       return popData;
     });
@@ -78,7 +83,7 @@ const totalPages = Math.ceil((totalUpdates || 0) / updateLimit);
 // 4. DISTRIBUTE DATA
 // ──────────────────────────────────────────
 const heroNovels = heroNovelsData && heroNovelsData.length > 0 ? (heroNovelsData as Novel[]) : novels.slice(0, 10);
-const recentlyUpdated = novels.slice(1, 4);
+const recentlyUpdated = novels.slice(0, 3);
 
 ---
 
@@ -106,7 +111,7 @@ const recentlyUpdated = novels.slice(1, 4);
         "url": "https://novel.celeslib.cloud/",
         "logo": "https://novel.celeslib.cloud/web-app-manifest-512x512.png"
       }
-    ])} />
+    ]).replace(/</g, '\\u003c')} />
   </Fragment>
 
   <!-- ═══════════════ HERO CAROUSEL (NOVELPIA STYLE) ═══════════════ -->
@@ -132,7 +137,7 @@ const recentlyUpdated = novels.slice(1, 4);
   </section>
 
   <script>
-    document.addEventListener('astro:page-load', async () => {
+    async function loadHomeHistory() {
       try {
         const res = await fetch('/api/home-history');
         if (!res.ok) return;
@@ -142,19 +147,31 @@ const recentlyUpdated = novels.slice(1, 4);
           const container = document.getElementById('top-cards-container');
           if (!container) return;
           
+          const escape = (str: string) => String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+
           let html = '';
           data.forEach((item: any) => {
-            const cover = item.novels?.banner_url || item.novels?.cover_url || '';
+            const rawCover = item.novels?.banner_url || item.novels?.cover_url || '';
+            const safeCover = encodeURI(rawCover);
+            const safeTitle = escape(item.novels?.title);
+            const safeChapterId = encodeURIComponent(item.chapters?.id || '');
+            const safeChapterNumber = escape(String(item.chapters?.chapter_number ?? ''));
+
             html += `
-              <a href="/read/${item.chapters?.id}" class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end bg-zinc-900 no-underline group transition-all shadow-md hover:-translate-y-0.5 border border-transparent hover:border-indigo-500/50">
+              <a href="/read/${safeChapterId}" class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end bg-zinc-900 no-underline group transition-all shadow-md hover:-translate-y-0.5 border border-transparent hover:border-indigo-500/50">
                 <div class="absolute inset-0 z-0">
-                  <img decoding="async" src="${cover}" alt="" class="w-full h-full object-cover object-[center_25%] opacity-55 group-hover:opacity-70 transition-opacity duration-300" loading="lazy" />
+                  <img decoding="async" src="${safeCover}" alt="" class="w-full h-full object-cover object-[center_25%] opacity-55 group-hover:opacity-70 transition-opacity duration-300" loading="lazy" />
                   <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-black/20"></div>
                 </div>
                 <div class="relative z-10 p-3 md:p-4 w-full">
                   <span class="text-xs font-bold uppercase tracking-wider mb-0.5 block drop-shadow-sm text-indigo-400">Lanjutkan Membaca</span>
-                  <h3 class="font-bold text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">${item.novels?.title}</h3>
-                  <p class="text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">Lanjutkan: <span class="text-indigo-300 font-bold">Bab ${item.chapters?.chapter_number}</span></p>
+                  <h3 class="font-bold text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">${safeTitle}</h3>
+                  <p class="text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">Lanjutkan: <span class="text-indigo-300 font-bold">Bab ${safeChapterNumber}</span></p>
                 </div>
               </a>
             `;
@@ -162,7 +179,10 @@ const recentlyUpdated = novels.slice(1, 4);
           container.innerHTML = html;
         }
       } catch (err) {}
-    });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadHomeHistory);
+    document.addEventListener('astro:page-load', loadHomeHistory);
   </script>
   <!-- ═══════════════ POPULAR (Tab + Grid) ═══════════════ -->
   <section class="mb-10" id="popular">

@@ -21,7 +21,7 @@ interface Props {
 const { 
   title = "Celeslib",
   description = "Baca novel web terbaik di Celeslib. Temukan ribuan cerita dari penulis berbakat.",
-  ogImage = "https://celeslib.cloud/web-app-manifest-512x512.png",
+  ogImage = "https://novel.celeslib.cloud/web-app-manifest-512x512.png",
   canonical,
   hideNav = false, 
   hideFooter = false, 
@@ -41,13 +41,14 @@ if (auth?.userId) {
 }
 const isReadPage = Astro.url.pathname.startsWith('/read/');
 const isSeriesPage = Astro.url.pathname.startsWith('/series/');
+const isSearchPage = Astro.url.pathname.startsWith('/search');
 const useBottomSheet = isReadPage;
 const isStudioPage = Astro.url.pathname.includes('/new-chapter') || Astro.url.pathname.includes('/edit-chapter');
 const hideGlobalNav = hideNav || isReadPage || isSeriesPage || isStudioPage;
 const shouldHideFooter = hideFooter || hideGlobalNav;
 const isFullWidth = fullWidth || isSeriesPage || isStudioPage;
-const isSearchPage = Astro.url.pathname.startsWith('/search');
-const user = await Astro.locals.currentUser();
+// Hanya panggil currentUser jika global nav tidak disembunyikan dan user sedang login
+const user = (!hideGlobalNav && auth?.userId) ? await Astro.locals.currentUser() : null;
 
 // User role is now handled in the single query block above.
 
@@ -66,7 +67,7 @@ const user = await Astro.locals.currentUser();
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage.startsWith('http') ? ogImage : `https://celeslib.cloud${ogImage}`} />
+    <meta property="og:image" content={ogImage.startsWith('http') ? ogImage : `https://novel.celeslib.cloud${ogImage}`} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
@@ -74,7 +75,7 @@ const user = await Astro.locals.currentUser();
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage.startsWith('http') ? ogImage : `https://celeslib.cloud${ogImage}`} />
+    <meta name="twitter:image" content={ogImage.startsWith('http') ? ogImage : `https://novel.celeslib.cloud${ogImage}`} />
 
     <link rel="apple-touch-icon" sizes="192x192" href="/web-app-manifest-192x192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="/web-app-manifest-512x512.png">
@@ -128,7 +129,7 @@ const user = await Astro.locals.currentUser();
     </script>
     <slot name="head" />
   </head>
-  <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen" data-read-page={hideGlobalNav ? "true" : "false"}>
+  <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen" data-read-page={isReadPage ? "true" : "false"}>
     {!hideGlobalNav && (
       <Navbar user={user} userRole={userRole} isSearchPage={isSearchPage} />
     )}
@@ -275,5 +276,28 @@ const user = await Astro.locals.currentUser();
     </script>
 
     <LoginModal />
+
+    <script>
+      import { createIcons, Info, CheckCircle, AlertCircle, AlertTriangle } from 'lucide';
+      const publicLucideIcons = { Info, CheckCircle, AlertCircle, AlertTriangle };
+
+      (window as any).lucide = {
+        createIcons: (options?: any) => createIcons({ icons: publicLucideIcons, ...options }),
+        icons: publicLucideIcons
+      };
+
+      const renderLucide = () => {
+        createIcons({ icons: publicLucideIcons });
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderLucide);
+      } else {
+        renderLucide();
+      }
+
+      document.addEventListener('astro:page-load', renderLucide);
+      document.addEventListener('astro:after-swap', renderLucide);
+    </script>
   </body>
 </html>

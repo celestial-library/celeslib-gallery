@@ -52,11 +52,27 @@ export const POST: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Fitur ini khusus Premium' }), { status: 403 });
     }
 
-    const body = await request.json() as any;
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body || typeof body !== 'object') {
+      return new Response(JSON.stringify({ error: 'Invalid JSON body' }), { status: 400 });
+    }
+
     const { chapter_id, paragraph_id, start_offset, end_offset, color, text_content } = body;
 
-    if (!chapter_id || !paragraph_id || start_offset == null || end_offset == null || !color) {
-      return new Response(JSON.stringify({ error: 'Missing required fields' }), { status: 400 });
+    const ALLOWED_COLORS = ['yellow', 'green', 'blue', 'pink', 'purple', 'red'];
+    if (
+      !chapter_id ||
+      !paragraph_id ||
+      typeof color !== 'string' ||
+      !ALLOWED_COLORS.includes(color) ||
+      typeof start_offset !== 'number' ||
+      typeof end_offset !== 'number' ||
+      start_offset < 0 ||
+      end_offset <= start_offset ||
+      typeof text_content !== 'string' ||
+      text_content.length > 2000
+    ) {
+      return new Response(JSON.stringify({ error: 'Invalid or missing fields' }), { status: 400 });
     }
 
     const { error: insertError } = await supabaseAdmin

@@ -1,23 +1,33 @@
 import type { APIRoute } from 'astro';
-import { supabaseAdmin } from '../lib/supabase';
+import { supabase } from '../lib/supabase';
 
 export const GET: APIRoute = async () => {
   try {
-    // Ambil data slug dari novels yang berstatus 'published' (karena 'pending'/'rejected' harusnya difilter RLS atau di kueri manual)
-    // Walaupun ini supabaseAdmin (bypass RLS), jadi kita harus filter status="published" jika ada status.
-    // Berdasarkan info sebelumnya, ada status "published", "pending", "rejected".
-    const { data: novels } = await supabaseAdmin
-      .from('novels')
-      .select('slug, updated_at')
-      .eq('status', 'published');
+    // Ambil data novel yang rilis (bukan pending/rejected) dan bab published secara paralel via client publik (anon)
+    const [novelsResult, chaptersResult] = await Promise.all([
+      supabase
+        .from('novels')
+        .select('id, slug, updated_at')
+        .neq('status', 'pending')
+        .neq('status', 'rejected'),
+      supabase
+        .from('chapters')
+        .select('id, novel_id, created_at')
+        .eq('status', 'published')
+    ]);
 
-    // Ambil data bab yang statusnya 'published'
-    const { data: chapters } = await supabaseAdmin
-      .from('chapters')
-      .select('id, updated_at')
-      .eq('status', 'published');
+    if (novelsResult.error) {
+      throw novelsResult.error;
+    }
+    if (chaptersResult.error) {
+      throw chaptersResult.error;
+    }
 
-    const siteUrl = 'https://celeslib.cloud';
+    const novels = novelsResult.data || [];
+    const validNovelIds = new Set(novels.map((n) => n.id));
+    const chapters = (chaptersResult.data || []).filter((ch) => validNovelIds.has(ch.novel_id));
+
+    const siteUrl = 'https://novel.celeslib.cloud';
 
     // Buat XML
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -36,27 +46,23 @@ export const GET: APIRoute = async () => {
 `;
 
     // Looping Novels
-    if (novels) {
-      for (const novel of novels) {
-        xml += `  <url>
+    for (const novel of novels) {
+      xml += `  <url>
     <loc>${siteUrl}/series/${novel.slug}</loc>
     ${novel.updated_at ? `<lastmod>${new Date(novel.updated_at).toISOString()}</lastmod>` : ''}
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>\n`;
-      }
     }
 
-    // Looping Chapters
-    if (chapters) {
-      for (const chapter of chapters) {
-        xml += `  <url>
+    // Looping Chapters (hanya dari novel rilis, gunakan created_at)
+    for (const chapter of chapters) {
+      xml += `  <url>
     <loc>${siteUrl}/read/${chapter.id}</loc>
-    ${chapter.updated_at ? `<lastmod>${new Date(chapter.updated_at).toISOString()}</lastmod>` : ''}
+    ${chapter.created_at ? `<lastmod>${new Date(chapter.created_at).toISOString()}</lastmod>` : ''}
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>\n`;
-      }
     }
 
     xml += `</urlset>`;

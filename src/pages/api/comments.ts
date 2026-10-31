@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../lib/supabase';
-import { clerkClient } from '@clerk/astro/server';
 
 function sanitizeComment(text: string): string {
   return text
@@ -31,38 +30,6 @@ export const POST: APIRoute = async (context) => {
     }
     const body = rawBody as Record<string, unknown>;
     const action = body.action as string | undefined;
-
-    // Pastikan user ada di tabel profiles untuk memenuhi foreign key constraint
-    const { data: profile } = await supabaseAdmin
-      .from('profiles')
-      .select('id')
-      .eq('id', auth.userId)
-      .maybeSingle();
-
-    if (!profile) {
-      let username = `reader_${auth.userId.slice(-6)}`;
-      let avatarUrl: string | null = null;
-      try {
-        const user = await clerkClient(context).users.getUser(auth.userId);
-        username = user.username || user.firstName || `reader_${auth.userId.slice(-6)}`;
-        avatarUrl = user.imageUrl || null;
-      } catch {}
-
-      const { error: upsertErr } = await supabaseAdmin.from('profiles').upsert({
-        id: auth.userId,
-        username,
-        avatar_url: avatarUrl,
-      }, { onConflict: 'id' });
-
-      // Fallback jika terjadi bentrok unique username
-      if (upsertErr) {
-        await supabaseAdmin.from('profiles').upsert({
-          id: auth.userId,
-          username: `reader_${auth.userId.slice(-8)}`,
-          avatar_url: avatarUrl,
-        }, { onConflict: 'id' });
-      }
-    }
 
     if (action === 'add_comment') {
       const content = body.content as string | undefined;
@@ -111,7 +78,7 @@ export const POST: APIRoute = async (context) => {
         }
       }
 
-      const { error } = await supabaseAdmin.from('comments').insert({
+      let { error } = await supabaseAdmin.from('comments').insert({
         user_id: auth.userId,
         content: trimmed,
         novel_id,
@@ -119,9 +86,26 @@ export const POST: APIRoute = async (context) => {
         parent_id,
       });
 
+      if (error && error.code === '23503') {
+        // Fallback: minimal profile creation if profile row not synced yet
+        await supabaseAdmin.from('profiles').upsert({
+          id: auth.userId,
+          username: `reader_${auth.userId.slice(-6)}`,
+        }, { onConflict: 'id' });
+
+        const retry = await supabaseAdmin.from('comments').insert({
+          user_id: auth.userId,
+          content: trimmed,
+          novel_id,
+          chapter_id,
+          parent_id,
+        });
+        error = retry.error;
+      }
+
       if (error) {
         console.error('Comment insert error:', error.message);
-        return new Response(JSON.stringify({ error: error.message }), {
+        return new Response(JSON.stringify({ error: 'Gagal menambahkan komentar' }), {
           status: 500,
           headers: { 'Content-Type': 'application/json' },
         });
@@ -142,16 +126,16 @@ export const POST: APIRoute = async (context) => {
         });
       }
 
-      // Only allow deleting own comments (user_id check)
-      const { error } = await supabaseAdmin
-        .from('comments')
-        .delete()
-        .eq('id', comment_id)
-        .eq('user_id', auth.userId);
+      const userRole = (auth.sessionClaims?.metadata as { role?: string } | undefined)?.role;
+      let query = supabaseAdmin.from('comments').delete().eq('id', comment_id);
+      if (userRole !== 'admin' && userRole !== 'moderator') {
+        query = query.eq('user_id', auth.userId);
+      }
+      const { error } = await query;
 
       if (error) {
         console.error('Comment delete error:', error.message);
-        return new Response(JSON.stringify({ error: error.message }), {
+        return new Response(JSON.stringify({ error: 'Gagal menghapus komentar' }), {
           status: 500,
           headers: { 'Content-Type': 'application/json' },
         });
@@ -182,10 +166,31 @@ export const POST: APIRoute = async (context) => {
       if (existingLike) {
         await supabaseAdmin.from('comment_likes').delete().eq('id', existingLike.id);
       } else {
-        await supabaseAdmin.from('comment_likes').insert({
+        let { error } = await supabaseAdmin.from('comment_likes').insert({
           comment_id,
           user_id: auth.userId,
         });
+
+        if (error && error.code === '23503') {
+          await supabaseAdmin.from('profiles').upsert({
+            id: auth.userId,
+            username: `reader_${auth.userId.slice(-6)}`,
+          }, { onConflict: 'id' });
+
+          const retry = await supabaseAdmin.from('comment_likes').insert({
+            comment_id,
+            user_id: auth.userId,
+          });
+          error = retry.error;
+        }
+
+        if (error) {
+          console.error('Comment like insert error:', error.message);
+          return new Response(JSON.stringify({ error: 'Gagal menyukai komentar' }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
       }
 
       return new Response(JSON.stringify({ success: true }), {
@@ -199,9 +204,8 @@ export const POST: APIRoute = async (context) => {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Internal Server Error';
-    console.error('Comments API error:', message);
-    return new Response(JSON.stringify({ error: message }), {
+    console.error('Comments API error:', err);
+    return new Response(JSON.stringify({ error: 'Gagal memproses komentar' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     });

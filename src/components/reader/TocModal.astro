@@ -49,6 +49,17 @@ const { currentChapterId, novelId } = Astro.props;
           <span class="text-sm font-medium">Memuat Daftar Isi...</span>
         </div>
       </div>
+      <!-- Sentinel elemen untuk infinite scroll -->
+      <div id="tocScrollSentinel" class="h-4 w-full"></div>
+      <div id="tocScrollSpinner" class="hidden py-3 text-center text-zinc-500 text-xs">
+        <span class="inline-flex items-center gap-2">
+          <svg class="animate-spin h-4 w-4 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Memuat chapter berikutnya...
+        </span>
+      </div>
     </div>
   </div>
 </div>
@@ -61,6 +72,12 @@ const { currentChapterId, novelId } = Astro.props;
     volume?: string;
   }
 
+  interface ChaptersResponse {
+    items: Chapter[];
+    hasMore: boolean;
+    nextOffset: number;
+  }
+
   function initTocModal() {
     const tocBtn = document.getElementById("tocToggleBtn");
     const tocModal = document.getElementById("tocModal");
@@ -69,103 +86,156 @@ const { currentChapterId, novelId } = Astro.props;
     const searchInput = document.getElementById("tocSearchInput") as HTMLInputElement | null;
     const listContainer = document.getElementById("tocListContainer");
     const listElement = document.getElementById("tocChaptersList");
+    const spinnerElement = document.getElementById("tocScrollSpinner");
+    const sentinelElement = document.getElementById("tocScrollSentinel");
     const sortBtn = document.getElementById("tocSortBtn");
     const sortIcon = document.getElementById("tocSortMorphIcon");
 
     const pageChapterId = window.location.pathname.split("/").pop() || "";
 
-    // === STATE ===
-    let cachedChapters: Chapter[] = [];
-    let hasFetched = false;
+    // === STATE PAGINASI & FILTER (Terkunci: load 7 chapter awal dari urutan paling atas) ===
+    const LIMIT = 7;
+    let offset = 0;
+    let hasMore = true;
+    let isLoading = false;
+    let hasInitialLoaded = false;
     let sortAscending = true;
     let currentQuery = "";
     let debounceTimer: number | undefined;
+    let activeController: AbortController | null = null;
 
-    // === UTILITAS ===
-    function debounce(fn: () => void, delay: number) {
-      clearTimeout(debounceTimer);
-      debounceTimer = window.setTimeout(fn, delay);
+    function escapeHtml(str: string): string {
+      if (!str) return '';
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
     }
 
-    function renderChapters(chapters: Chapter[]) {
+    function buildChapterItemHtml(c: Chapter): string {
+      const isActive = c.id === pageChapterId;
+      const bgClass = isActive
+        ? "bg-indigo-600/10 border border-indigo-500/30"
+        : "bg-zinc-50 dark:bg-black/40 hover:bg-zinc-200 dark:hover:bg-zinc-900 border border-black/5 dark:border-transparent hover:border-black/10 dark:hover:border-white/5";
+      const numberColor = isActive ? "text-indigo-500" : "text-zinc-400 dark:text-zinc-600";
+      const titleColor = isActive ? "text-black dark:text-white" : "text-zinc-600 dark:text-zinc-400";
+      const safeTitle = escapeHtml(c.title);
+
+      return `
+        <a href="/read/${c.id}" id="toc-chapter-${c.id}"
+          class="toc-item p-4 md:p-5 rounded-lg flex items-center gap-4 md:gap-6 transition ${bgClass}">
+          <span class="toc-number font-black text-xl md:text-2xl w-10 md:w-14 text-center ${numberColor}">${c.chapter_number}</span>
+          <span class="toc-title font-medium md:text-lg line-clamp-2 leading-snug ${titleColor}">${safeTitle}</span>
+        </a>`;
+    }
+
+    async function loadMoreChapters(reset = false) {
       if (!listElement) return;
-      if (chapters.length === 0) {
-        listElement.innerHTML = `<div class="p-4 text-center text-zinc-500 text-sm">Tidak ada chapter ditemukan.</div>`;
-        return;
-      }
-
-      let html = "";
-      for (const c of chapters) {
-        const isActive = c.id === pageChapterId;
-        const bgClass = isActive
-          ? "bg-indigo-600/10 border border-indigo-500/30"
-          : "bg-zinc-50 dark:bg-black/40 hover:bg-zinc-200 dark:hover:bg-zinc-900 border border-black/5 dark:border-transparent hover:border-black/10 dark:hover:border-white/5";
-        const numberColor = isActive ? "text-indigo-500" : "text-zinc-400 dark:text-zinc-600";
-        const titleColor = isActive ? "text-black dark:text-white" : "text-zinc-600 dark:text-zinc-400";
-
-        const safeTitle = c.title.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-        html += `
-          <a href="/read/${c.id}" id="toc-chapter-${c.id}"
-            class="toc-item p-4 md:p-5 rounded-lg flex items-center gap-4 md:gap-6 transition ${bgClass}">
-            <span class="toc-number font-black text-xl md:text-2xl w-10 md:w-14 text-center ${numberColor}">${c.chapter_number}</span>
-            <span class="toc-title font-medium md:text-lg line-clamp-2 leading-snug ${titleColor}">${safeTitle}</span>
-          </a>`;
-      }
-      listElement.innerHTML = html;
-    }
-
-    function getFilteredAndSorted(): Chapter[] {
-      let result = cachedChapters;
-      if (currentQuery) {
-        const q = currentQuery.toLowerCase();
-        result = result.filter(c =>
-          String(c.chapter_number).includes(q) || c.title.toLowerCase().includes(q)
-        );
-      }
-      if (!sortAscending) {
-        result = [...result].reverse();
-      }
-      return result;
-    }
-
-    function applyFilterAndRender() {
-      const filtered = getFilteredAndSorted();
-      renderChapters(filtered);
-    }
-
-    // === FETCH DATA ===
-    async function fetchChapters() {
-      if (!listElement || hasFetched) return;
       const novelId = listElement.dataset.novelId;
       if (!novelId) return;
 
+      if (reset) {
+        if (activeController) {
+          activeController.abort();
+        }
+        offset = 0;
+        hasMore = true;
+        isLoading = false;
+        if (listContainer) listContainer.scrollTop = 0;
+        listElement.innerHTML = `
+          <div id="tocLoadingSkeleton" class="flex flex-col gap-4 p-4 items-center justify-center text-zinc-500 py-10">
+            <svg class="animate-spin h-8 w-8 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span class="text-sm font-medium">Memuat Daftar Isi...</span>
+          </div>`;
+      }
+
+      if (!hasMore || isLoading) return;
+
+      isLoading = true;
+      if (!reset && spinnerElement) {
+        spinnerElement.classList.remove("hidden");
+      }
+
+      activeController = new AbortController();
+      const signal = activeController.signal;
+
       try {
-        const res = await fetch(`/api/chapters?novelId=${novelId}`);
-        if (!res.ok) throw new Error("Gagal mengambil data");
-        const data: Chapter[] = await res.json();
-        cachedChapters = Array.isArray(data) ? data : [];
-        hasFetched = true;
+        const sortParam = sortAscending ? 'asc' : 'desc';
+        const qParam = encodeURIComponent(currentQuery);
+        const res = await fetch(`/api/chapters?novelId=${novelId}&limit=${LIMIT}&offset=${offset}&sort=${sortParam}&q=${qParam}`, { signal });
+        if (!res.ok) throw new Error("Gagal mengambil data chapter");
 
-        applyFilterAndRender();
+        const data: ChaptersResponse = await res.json();
+        const items = data.items || [];
 
-        // Auto-scroll ke chapter aktif
-        requestAnimationFrame(() => {
-          const currentItem = document.getElementById(`toc-chapter-${pageChapterId}`);
-          if (currentItem) {
-            currentItem.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (reset) {
+          if (items.length === 0) {
+            listElement.innerHTML = `<div class="p-4 text-center text-zinc-500 text-sm">Tidak ada chapter ditemukan.</div>`;
+          } else {
+            listElement.innerHTML = items.map(buildChapterItemHtml).join('');
           }
-        });
-      } catch (err) {
-        console.error(err);
-        if (listElement) {
+        } else if (items.length > 0) {
+          const html = items.map(buildChapterItemHtml).join('');
+          listElement.insertAdjacentHTML('beforeend', html);
+        }
+
+        offset = data.nextOffset ?? (offset + items.length);
+        hasMore = Boolean(data.hasMore);
+        hasInitialLoaded = true;
+
+        // Jika konten belum memenuhi tinggi scroll container dan masih ada chapter berikutnya, muat batch selanjutnya
+        if (hasMore && listContainer && listContainer.scrollHeight <= listContainer.clientHeight + 50) {
+          loadMoreChapters(false);
+        }
+      } catch (err: any) {
+        if (err?.name === "AbortError") return;
+        console.error("TOC Load error:", err);
+        if (reset && listElement) {
           listElement.innerHTML = `<div class="p-4 text-center text-red-500 text-sm">Gagal memuat daftar isi. Silakan coba lagi.</div>`;
         }
+      } finally {
+        isLoading = false;
+        if (spinnerElement) {
+          spinnerElement.classList.add("hidden");
+        }
       }
+    }
+
+    // === INFINITE SCROLL OBSERVER ===
+    (window as any)._tocIntersectionObserver?.disconnect();
+    if (sentinelElement && "IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && hasMore && !isLoading && hasInitialLoaded) {
+          loadMoreChapters(false);
+        }
+      }, { root: listContainer, rootMargin: "100px" });
+      observer.observe(sentinelElement);
+      (window as any)._tocIntersectionObserver = observer;
+    } else if (listContainer) {
+      listContainer.addEventListener("scroll", () => {
+        if (listContainer.scrollTop + listContainer.clientHeight >= listContainer.scrollHeight - 100) {
+          if (hasMore && !isLoading && hasInitialLoaded) {
+            loadMoreChapters(false);
+          }
+        }
+      });
     }
 
     // === MODAL OPEN/CLOSE ===
     function openModal(modal: HTMLElement | null, content: HTMLElement | null) {
       if (!modal || !content) return;
+
+      if ((searchInput && searchInput.value.trim() !== "") || currentQuery !== "") {
+        if (searchInput) searchInput.value = "";
+        currentQuery = "";
+        loadMoreChapters(true);
+      }
+
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       document.body.style.overflow = "hidden";
@@ -173,12 +243,8 @@ const { currentChapterId, novelId } = Astro.props;
       const nav = document.getElementById("floatingNavContainer");
       if (nav) nav.classList.add("translate-y-24", "opacity-0", "pointer-events-none");
 
-      fetchChapters();
-
-      if (searchInput) {
-        searchInput.value = "";
-        currentQuery = "";
-        if (hasFetched) applyFilterAndRender();
+      if (!hasInitialLoaded) {
+        loadMoreChapters(true);
       }
 
       setTimeout(() => {
@@ -232,8 +298,7 @@ const { currentChapterId, novelId } = Astro.props;
         if (sortIcon) {
           sortIcon.style.transform = sortAscending ? "rotate(0deg)" : "rotate(180deg)";
         }
-        applyFilterAndRender();
-        if (listContainer) listContainer.scrollTo({ top: 0, behavior: "smooth" });
+        loadMoreChapters(true);
       });
     }
 
@@ -242,16 +307,24 @@ const { currentChapterId, novelId } = Astro.props;
       searchInput.dataset.bound = "true";
       searchInput.addEventListener("input", (e) => {
         currentQuery = (e.target as HTMLInputElement).value;
-        debounce(() => applyFilterAndRender(), 300);
+        clearTimeout(debounceTimer);
+        debounceTimer = window.setTimeout(() => {
+          loadMoreChapters(true);
+        }, 300);
       });
     }
 
-    // === KEYBOARD ===
-    document.addEventListener("keydown", (e) => {
+    // === KEYBOARD ESC ===
+    if ((window as any)._tocKeydownHandler) {
+      document.removeEventListener("keydown", (window as any)._tocKeydownHandler);
+    }
+    const keydownHandler = (e: KeyboardEvent) => {
       if (e.key === "Escape" && tocModal && !tocModal.classList.contains("hidden")) {
         closeModal(tocModal, tocModalContent);
       }
-    });
+    };
+    (window as any)._tocKeydownHandler = keydownHandler;
+    document.addEventListener("keydown", keydownHandler);
   }
 
   document.addEventListener("DOMContentLoaded", initTocModal);

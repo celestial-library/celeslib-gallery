@@ -4,12 +4,21 @@ import { supabaseAdmin } from '../../../lib/supabase';
 export const GET: APIRoute = async ({ request, locals, clientAddress }) => {
   try {
     const { userId } = locals.auth();
-    let ipAddress = clientAddress || '127.0.0.1';
+    let ipAddress = clientAddress || '';
     if (ipAddress.includes(',')) {
       ipAddress = ipAddress.split(',')[0].trim();
     }
-    if (ipAddress === 'unknown' || ipAddress === '::1' || !ipAddress) {
-      ipAddress = '127.0.0.1';
+    if (ipAddress === 'unknown') {
+      ipAddress = '';
+    } else if (ipAddress === '::1') {
+      ipAddress = import.meta.env.DEV ? '127.0.0.1' : '';
+    }
+
+    if (!userId && !ipAddress) {
+      return new Response(JSON.stringify({ hasVoted: false }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
 
     const url = new URL(request.url);

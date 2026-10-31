@@ -1,6 +1,18 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../lib/supabase';
 
+function isValidMediaUrl(url: string | null | undefined): boolean {
+  if (!url) return true;
+  const trimmed = url.trim();
+  if (trimmed === '') return true;
+  return (
+    (trimmed.startsWith('/') && !trimmed.startsWith('//')) ||
+    trimmed.startsWith('https://')
+  );
+}
+
+const ALLOWED_STATUSES = ['ongoing', 'completed', 'hiatus', 'dropped', 'pending', 'rejected'] as const;
+
 export const POST: APIRoute = async ({ request, locals }) => {
   // 1. Lapis Keamanan: Cek Auth Clerk
   const auth = locals.auth();
@@ -14,7 +26,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    // 2. Tangkap data dari form buatan Jusuf
+    // 2. Tangkap data dari form
     const formData = await request.formData();
     const title = formData.get('title')?.toString();
     const description = formData.get('description')?.toString() || '';
@@ -31,6 +43,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Judul novel wajib diisi!' }), { status: 400 });
     }
 
+    if (!isValidMediaUrl(cover_url) || !isValidMediaUrl(banner_url)) {
+      return new Response(JSON.stringify({ error: 'URL cover atau banner tidak valid (harus path relatif / atau https://)' }), { status: 400 });
+    }
+
     // 3. Auto-Generate URL Slug (Misal: "Novel Keren" -> "novel-keren")
     const rawSlug = title
       .toLowerCase()
@@ -38,21 +54,19 @@ export const POST: APIRoute = async ({ request, locals }) => {
       .replace(/(^-|-$)+/g, '');   // Hapus strip di awal/akhir
     const slug = rawSlug || `novel-${Date.now()}`;
 
-    // Cek role user
-
     // 4. Injeksi Data ke Supabase
     const { data, error } = await supabaseAdmin
       .from('novels')
       .insert({
-        author_id: auth.userId, // Menggunakan Clerk ID (TEXT) yang sudah kita perbaiki
+        author_id: auth.userId,
         title,
         slug,
         description,
         cover_url,
         banner_url,
         author_name_override,
-        status: 'ongoing', // Karena hanya admin yang bisa post
-        views: Math.floor(Math.random() * (3000 - 1000 + 1)) + 1000 // Initial random views
+        status: 'ongoing',
+        views: Math.floor(Math.random() * (3000 - 1000 + 1)) + 1000
       })
       .select()
       .single();
@@ -63,10 +77,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     if (tags.length > 0) {
-      await supabaseAdmin.rpc('set_novel_tags', { p_novel_id: data.id, p_tags: tags });
+      const { error: tagError } = await supabaseAdmin.rpc('set_novel_tags', { p_novel_id: data.id, p_tags: tags });
+      if (tagError) {
+        throw new Error('Gagal menyimpan tag novel');
+      }
     }
 
-    // 5. Berikan sinyal sukses ke frontend Jusuf
+    // 5. Berikan sinyal sukses ke frontend
     return new Response(JSON.stringify({ 
       success: true, 
       message: 'Novel berhasil diajukan untuk review!',
@@ -109,6 +126,10 @@ export const PUT: APIRoute = async ({ request, locals }) => {
       return new Response(JSON.stringify({ error: 'Judul novel wajib diisi!' }), { status: 400 });
     }
 
+    if (!isValidMediaUrl(cover_url) || !isValidMediaUrl(banner_url)) {
+      return new Response(JSON.stringify({ error: 'URL cover atau banner tidak valid (harus path relatif / atau https://)' }), { status: 400 });
+    }
+
     const userRole = (auth.sessionClaims?.metadata as any)?.role;
     const { data: existingNovel } = await supabaseAdmin.from('novels').select('id, author_id').eq('id', novelId).single();
 
@@ -131,6 +152,9 @@ export const PUT: APIRoute = async ({ request, locals }) => {
     
     // Hanya admin yang boleh mengupdate status secara bebas
     if (userRole === 'admin') {
+      if (!ALLOWED_STATUSES.includes(status as any)) {
+        return new Response(JSON.stringify({ error: 'Status novel tidak valid' }), { status: 400 });
+      }
       updatePayload.status = status;
     }
 
@@ -144,10 +168,12 @@ export const PUT: APIRoute = async ({ request, locals }) => {
       throw new Error(updateError.message);
     }
 
-    if (tags.length > 0) {
-      await supabaseAdmin.rpc('set_novel_tags', { p_novel_id: novelId, p_tags: tags });
-    } else {
-      await supabaseAdmin.rpc('set_novel_tags', { p_novel_id: novelId, p_tags: [] });
+    const { error: tagError } = await supabaseAdmin.rpc('set_novel_tags', {
+      p_novel_id: novelId,
+      p_tags: tags.length > 0 ? tags : []
+    });
+    if (tagError) {
+      throw new Error('Gagal menyimpan tag novel');
     }
 
     return new Response(JSON.stringify({

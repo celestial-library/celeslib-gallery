@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { ArrowLeft, UploadCloud, FolderUp, FileText, Code, Split, Check, List, Trash2, Eye, Inbox, X, Upload } from 'lucide-react';
+import { sanitizeChapterContent, escapeHtml } from '../../lib/sanitize';
 
 interface NovelInfo {
   id: string;
@@ -59,12 +60,12 @@ export default function BatchChapterManager({
 
   const formatContentToHtml = (text: string) => {
     if (!text) return '';
-    if (text.includes('<p>') || text.includes('<div>')) return text;
+    if (text.includes('<p>') || text.includes('<div>')) return sanitizeChapterContent(text);
     return text
       .split(/\n{2,}/)
       .map(p => p.trim())
       .filter(Boolean)
-      .map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`)
+      .map(p => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
       .join('\n');
   };
 
@@ -169,7 +170,12 @@ export default function BatchChapterManager({
     else if (delimiterPreset === 'triple-equal') delimiterRegex = /(?=^===\s*(?:Chapter|Bab)?\s*.*===\s*$)/gmi;
     else {
       if (!customDelimiter.trim()) { window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Masukkan pola regex pemisah kustom.', type: 'error' } })); return; }
-      delimiterRegex = new RegExp(`(?=${customDelimiter})`, 'gm');
+      try {
+        delimiterRegex = new RegExp(`(?=${customDelimiter})`, 'gm');
+      } catch (err) {
+        window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Format regex kustom tidak valid.', type: 'error' } }));
+        return;
+      }
     }
 
     const chunks = rawText.split(delimiterRegex).map(c => c.trim()).filter(Boolean);
@@ -475,7 +481,10 @@ export default function BatchChapterManager({
                   </button>
                 </div>
                 <div className="flex items-center gap-1 border-l border-gray-200 dark:border-zinc-700 pl-2">
-                  <input type="number" value={renumberStart} onChange={e => setRenumberStart(parseFloat(e.target.value))} className="bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded px-2 py-1 text-xs text-gray-900 dark:text-white w-16 focus:outline-none focus:border-indigo-500" />
+                  <input type="number" value={renumberStart} onChange={e => {
+                    const parsed = parseFloat(e.target.value);
+                    setRenumberStart(Number.isFinite(parsed) ? parsed : 1);
+                  }} className="bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded px-2 py-1 text-xs text-gray-900 dark:text-white w-16 focus:outline-none focus:border-indigo-500" />
                   <button type="button" onClick={() => setStagedChapters(prev => {
                     const sorted = [...prev].sort((a,b) => a.chapter_number - b.chapter_number);
                     return sorted.map((c, i) => ({...c, chapter_number: renumberStart + i}));
@@ -519,7 +528,10 @@ export default function BatchChapterManager({
                         <input 
                           type="number" step="0.1" 
                           value={ch.chapter_number} 
-                          onChange={e => updateChapter(ch.id, 'chapter_number', parseFloat(e.target.value) || ch.chapter_number)}
+                          onChange={e => {
+                            const val = parseFloat(e.target.value);
+                            updateChapter(ch.id, 'chapter_number', Number.isFinite(val) ? val : ch.chapter_number);
+                          }}
                           className="bg-transparent border border-transparent hover:border-gray-300 dark:hover:border-zinc-700 focus:border-indigo-500 rounded px-1.5 py-0.5 w-16 text-xs font-mono font-semibold text-gray-900 dark:text-white"
                         />
                       </td>
@@ -590,7 +602,7 @@ export default function BatchChapterManager({
               </div>
               <div 
                 className="mt-4 flex-1 overflow-y-auto font-serif text-sm leading-relaxed text-gray-800 dark:text-zinc-200 space-y-4 pr-2"
-                dangerouslySetInnerHTML={{ __html: previewChapter.content || '<p class="text-gray-400 italic">Konten kosong</p>' }}
+                dangerouslySetInnerHTML={{ __html: sanitizeChapterContent(previewChapter.content || '') || '<p class="text-gray-400 italic">Konten kosong</p>' }}
               ></div>
             </div>
           </div>

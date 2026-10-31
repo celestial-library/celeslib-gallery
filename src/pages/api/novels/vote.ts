@@ -4,12 +4,14 @@ import { supabaseAdmin } from '../../../lib/supabase';
 export const POST: APIRoute = async ({ request, locals, clientAddress }) => {
   try {
     const { userId } = locals.auth();
-    let ipAddress = clientAddress || '127.0.0.1';
+    let ipAddress = clientAddress || '';
     if (ipAddress.includes(',')) {
       ipAddress = ipAddress.split(',')[0].trim();
     }
-    if (ipAddress === 'unknown' || ipAddress === '::1' || !ipAddress) {
-      ipAddress = '127.0.0.1';
+    if (ipAddress === 'unknown') {
+      ipAddress = '';
+    } else if (ipAddress === '::1') {
+      ipAddress = import.meta.env.DEV ? '127.0.0.1' : '';
     }
 
     const body = await request.json() as any;
@@ -18,6 +20,13 @@ export const POST: APIRoute = async ({ request, locals, clientAddress }) => {
 
     if (!novel_id) {
       return new Response(JSON.stringify({ error: 'novel_id is required' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (!userId && !ipAddress) {
+      return new Response(JSON.stringify({ error: 'Client identity required' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
@@ -69,14 +78,33 @@ export const POST: APIRoute = async ({ request, locals, clientAddress }) => {
     const existingVote = existingVotes && existingVotes.length > 0 ? existingVotes[0] : null;
 
     if (existingVote) {
-      // LOGIKA UNVOTE
-      const { error: delErr } = await supabaseAdmin.from('novel_votes').delete().eq('id', existingVote.id);
-      if (delErr) console.error("DELETE ERROR:", delErr);
-      
-      const { error: rpcErr } = await supabaseAdmin.rpc('decrement_novel_vote', { target_novel_id: novel_id });
-      if (rpcErr) console.error("RPC DECREMENT ERROR:", rpcErr);
+      // LOGIKA UNVOTE: Hanya decrement jika baris benar-benar terhapus
+      const { data: deletedRows, error: delErr } = await supabaseAdmin
+        .from('novel_votes')
+        .delete()
+        .eq('id', existingVote.id)
+        .select('id');
 
-      await supabaseAdmin.from('vote_logs').insert([{ user_id: userId || null, ip_address: ipAddress, novel_id, chapter_id, action: 'unvoted' }]);
+      if (delErr) {
+        console.error("DELETE ERROR:", delErr);
+        return new Response(JSON.stringify({ error: 'Gagal membatalkan vote di database.' }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      if (deletedRows && deletedRows.length > 0) {
+        const { error: rpcErr } = await supabaseAdmin.rpc('decrement_novel_vote', { target_novel_id: novel_id });
+        if (rpcErr) console.error("RPC DECREMENT ERROR:", rpcErr);
+      }
+
+      await supabaseAdmin.from('vote_logs').insert([{ 
+        user_id: userId || null, 
+        ip_address: ipAddress || null, 
+        novel_id, 
+        chapter_id, 
+        action: 'unvoted' 
+      }]);
 
       await checkSpamAndLock(identifierCol, identifierVal);
 
@@ -106,8 +134,20 @@ export const POST: APIRoute = async ({ request, locals, clientAddress }) => {
       }
 
       // Insert vote
-      const { error: insErr } = await supabaseAdmin.from('novel_votes').insert([{ user_id: userId || null, ip_address: ipAddress, novel_id, chapter_id }]);
+      const { error: insErr } = await supabaseAdmin.from('novel_votes').insert([{ 
+        user_id: userId || null, 
+        ip_address: ipAddress || null, 
+        novel_id, 
+        chapter_id 
+      }]);
+
       if (insErr) {
+        if ((insErr as any).code === '23505') {
+          return new Response(JSON.stringify({ error: 'Anda sudah memberikan vote.' }), {
+            status: 409,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
         console.error("INSERT VOTE ERROR:", insErr);
         return new Response(JSON.stringify({ error: 'Gagal mencatat vote di database.' }), {
           status: 500,
@@ -118,7 +158,13 @@ export const POST: APIRoute = async ({ request, locals, clientAddress }) => {
       const { error: rpcErr } = await supabaseAdmin.rpc('increment_novel_vote', { target_novel_id: novel_id });
       if (rpcErr) console.error("RPC INCREMENT ERROR:", rpcErr);
 
-      await supabaseAdmin.from('vote_logs').insert([{ user_id: userId || null, ip_address: ipAddress, novel_id, chapter_id, action: 'voted' }]);
+      await supabaseAdmin.from('vote_logs').insert([{ 
+        user_id: userId || null, 
+        ip_address: ipAddress || null, 
+        novel_id, 
+        chapter_id, 
+        action: 'voted' 
+      }]);
 
       await checkSpamAndLock(identifierCol, identifierVal);
 
@@ -137,6 +183,9 @@ export const POST: APIRoute = async ({ request, locals, clientAddress }) => {
 };
 
 async function checkSpamAndLock(identifierCol: string, identifierVal: string) {
+  if (!identifierVal) {
+    return;
+  }
   const oneMinuteAgo = new Date(Date.now() - 60000).toISOString();
   const { count } = await supabaseAdmin
     .from('vote_logs')
@@ -146,7 +195,6 @@ async function checkSpamAndLock(identifierCol: string, identifierVal: string) {
 
   if (count && count >= 10) {
     const lockedUntil = new Date(Date.now() + 5 * 60000).toISOString();
-    // Using insert, we might get duplicate locks for the same user, but we'll order by locked_until DESC when selecting.
     await supabaseAdmin.from('vote_locks').insert([{ [identifierCol]: identifierVal, locked_until: lockedUntil }]);
   }
 }

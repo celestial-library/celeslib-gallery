@@ -47,9 +47,16 @@ export default function CommentSection({
 
       checkClerkUser();
 
+      let unsubscribe: any = null;
       if ((window as any).Clerk?.addListener) {
-        (window as any).Clerk.addListener(() => checkClerkUser());
+        unsubscribe = (window as any).Clerk.addListener(() => checkClerkUser());
       }
+
+      return () => {
+        if (typeof unsubscribe === 'function') {
+          unsubscribe();
+        }
+      };
     }
   }, [userId]);
 
@@ -111,7 +118,7 @@ export default function CommentSection({
     return false;
   };
 
-  const handleAddComment = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleAddComment = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!newComment.trim() || isSubmitting) return;
 
@@ -134,7 +141,7 @@ export default function CommentSection({
     setIsSubmitting(false);
   };
 
-  const handleReply = async (e: React.FormEvent<HTMLFormElement>, parentId: string) => {
+  const handleReply = async (e: React.SyntheticEvent<HTMLFormElement>, parentId: string) => {
     e.preventDefault();
     const text = replyText[parentId]?.trim();
     if (!text || isSubmitting) return;
@@ -190,7 +197,14 @@ export default function CommentSection({
         } else {
           likes = [...likes, { id: Math.random().toString(), user_id: currentUserId }];
         }
-        return { ...c, comment_likes: likes };
+        const currentCount = typeof c.likes_count === 'number' ? c.likes_count : (c.comment_likes?.length || 0);
+        const nextCount = Math.max(0, currentCount + (isCurrentlyLiked ? -1 : 1));
+        return {
+          ...c,
+          comment_likes: likes,
+          liked_by_me: !isCurrentlyLiked,
+          likes_count: nextCount
+        };
       }
       return c;
     }));
@@ -239,8 +253,15 @@ export default function CommentSection({
       <div className="space-y-6 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
         {topLevelComments.length > 0 ? (
           topLevelComments.map((comment) => {
-            const isLiked = comment.comment_likes?.some((like) => like.user_id === currentUserId);
-            const likeCount = comment.comment_likes?.length || 0;
+            const isLiked = typeof comment.liked_by_me === 'boolean'
+              ? comment.liked_by_me
+              : comment.comment_likes?.some((like) => like.user_id === currentUserId);
+            const likeCount = typeof comment.likes_count === 'number'
+              ? comment.likes_count
+              : (comment.comment_likes?.length || 0);
+            const isMyComment = typeof comment.is_my_comment === 'boolean'
+              ? comment.is_my_comment
+              : (!!currentUserId && currentUserId === comment.user_id);
             const replies = getReplies(comment.id);
             const profile = Array.isArray(comment.profiles) ? comment.profiles[0] : comment.profiles;
             const username = profile?.username || "Anonim";
@@ -290,7 +311,7 @@ export default function CommentSection({
                       >
                         Reply
                       </button>
-                      {currentUserId === comment.user_id && (
+                      {isMyComment && (
                         <button 
                           type="button" 
                           onClick={() => handleDelete(comment.id)}
@@ -337,8 +358,15 @@ export default function CommentSection({
                     </summary>
                     <div className="flex flex-col gap-2">
                       {replies.map((reply) => {
-                        const replyIsLiked = reply.comment_likes?.some((like) => like.user_id === currentUserId);
-                        const replyLikeCount = reply.comment_likes?.length || 0;
+                        const replyIsLiked = typeof reply.liked_by_me === 'boolean'
+                          ? reply.liked_by_me
+                          : reply.comment_likes?.some((like) => like.user_id === currentUserId);
+                        const replyLikeCount = typeof reply.likes_count === 'number'
+                          ? reply.likes_count
+                          : (reply.comment_likes?.length || 0);
+                        const replyIsMyComment = typeof reply.is_my_comment === 'boolean'
+                          ? reply.is_my_comment
+                          : (!!currentUserId && currentUserId === reply.user_id);
                         const replyProfile = Array.isArray(reply.profiles) ? reply.profiles[0] : reply.profiles;
                         const replyUsername = replyProfile?.username || "Anonim";
                         const replyAvatarUrl = replyProfile?.avatar_url;
@@ -383,7 +411,7 @@ export default function CommentSection({
                                 >
                                   Reply
                                 </button>
-                                {currentUserId === reply.user_id && (
+                                {replyIsMyComment && (
                                   <button 
                                     type="button" 
                                     onClick={() => handleDelete(reply.id)}

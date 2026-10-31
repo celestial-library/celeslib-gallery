@@ -25,7 +25,22 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     if (error) throw error;
 
     const referer = request.headers.get('referer');
-    return redirect(referer || '/library?tab=bookmarks');
+    let redirectUrl = '/library?tab=bookmarks';
+    if (referer) {
+      try {
+        const refUrl = new URL(referer);
+        const reqUrl = new URL(request.url);
+        if (
+          refUrl.origin === reqUrl.origin &&
+          refUrl.pathname.startsWith('/') &&
+          !refUrl.pathname.startsWith('//') &&
+          !refUrl.pathname.startsWith('/\\')
+        ) {
+          redirectUrl = `${refUrl.pathname}${refUrl.search}${refUrl.hash}`;
+        }
+      } catch {}
+    }
+    return redirect(redirectUrl);
   } catch (error) {
     console.error('Bookmark remove error:', error);
     return new Response(JSON.stringify({ error: 'Internal Server Error' }), { status: 500 });

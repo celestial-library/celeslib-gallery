@@ -98,15 +98,23 @@ export function initLoginModal() {
   }
 
   // Global listener so any component can trigger login
+  if ((window as any)._authOpenModalHandler) {
+    window.removeEventListener('open-login-modal', (window as any)._authOpenModalHandler);
+  }
+  (window as any)._authOpenModalHandler = openModal;
   window.addEventListener('open-login-modal', openModal);
 
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
   });
 
-  document.addEventListener('keydown', (e) => {
+  if ((window as any)._authKeydownHandler) {
+    document.removeEventListener('keydown', (window as any)._authKeydownHandler);
+  }
+  (window as any)._authKeydownHandler = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && isOpen) closeModal();
-  });
+  };
+  document.addEventListener('keydown', (window as any)._authKeydownHandler);
 
   // --- Authentication Logic ---
   
@@ -125,7 +133,10 @@ export function initLoginModal() {
   }
 
   // Restore buttons on back-forward cache (BFCache) hit
-  window.addEventListener('pageshow', (e) => {
+  if ((window as any)._authPageshowHandler) {
+    window.removeEventListener('pageshow', (window as any)._authPageshowHandler);
+  }
+  (window as any)._authPageshowHandler = (e: PageTransitionEvent) => {
     if (e.persisted) {
       document.querySelectorAll<HTMLButtonElement>('button[data-original-html]').forEach(btn => {
         const originalHtml = btn.getAttribute('data-original-html');
@@ -136,7 +147,8 @@ export function initLoginModal() {
         btn.removeAttribute('data-original-html');
       });
     }
-  });
+  };
+  window.addEventListener('pageshow', (window as any)._authPageshowHandler);
 
   // Helper to format Clerk errors
   function getClerkError(err: any) {

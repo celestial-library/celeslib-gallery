@@ -11,6 +11,7 @@ interface ChapterBatchItem {
 }
 
 import { syncNovelStats } from '../../../../lib/db/novels';
+import { sanitizeChapterContent } from '../../../../lib/sanitize';
 
 export const POST: APIRoute = async ({ request, locals }) => {
   const auth = locals.auth();
@@ -45,11 +46,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
     // Normalisasi data chapters
     const formattedChapters = chapters.map((ch, idx) => {
       const parsedNumber = typeof ch.chapter_number === 'string' ? parseFloat(ch.chapter_number) : ch.chapter_number;
+      const validNumber = Number.isFinite(parsedNumber) ? parsedNumber : idx + 1;
       return {
         novel_id,
-        title: (ch.title || `Chapter ${parsedNumber || idx + 1}`).trim(),
-        content: (ch.content || '').trim(),
-        chapter_number: isNaN(parsedNumber) ? idx + 1 : parsedNumber,
+        title: (ch.title || `Chapter ${validNumber}`).trim(),
+        content: sanitizeChapterContent((ch.content || '').trim()),
+        chapter_number: validNumber,
         volume: ch.volume?.trim() || null,
         status: ch.status === 'published' ? 'published' : 'draft',
         is_premium: Boolean(ch.is_premium || false),

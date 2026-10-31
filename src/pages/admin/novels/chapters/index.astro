@@ -24,7 +24,7 @@ const [novelRes, countRes, chaptersRes] = await Promise.all([
   supabaseAdmin.from('novels').select('title').eq('id', novelId).single(),
   supabaseAdmin.from('chapters').select('id', { count: 'exact', head: true }).eq('novel_id', novelId),
   supabaseAdmin.from('chapters')
-    .select('id, novel_id, title, chapter_number, volume, status, is_premium, created_at')
+    .select('id, novel_id, title, chapter_number, volume, status, is_premium, word_count, published_at, created_at')
     .eq('novel_id', novelId)
     .order('chapter_number', { ascending: false })
     .range(from, to)

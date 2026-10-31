@@ -93,6 +93,17 @@ export default function WritingStudio({
     }
   });
 
+  const titleRef = useRef(title);
+  const chapterNumberRef = useRef(chapterNumber);
+
+  useEffect(() => {
+    titleRef.current = title;
+  }, [title]);
+
+  useEffect(() => {
+    chapterNumberRef.current = chapterNumber;
+  }, [chapterNumber]);
+
   useEffect(() => {
     try {
       const savedDraft = localStorage.getItem(draftStorageKey);
@@ -112,12 +123,20 @@ export default function WritingStudio({
 
   const autosaveTimerRef = useRef<any>(null);
 
+  useEffect(() => {
+    return () => {
+      if (autosaveTimerRef.current) {
+        clearTimeout(autosaveTimerRef.current);
+      }
+    };
+  }, []);
+
   const triggerAutoSave = (currentContent: string) => {
     clearTimeout(autosaveTimerRef.current);
     autosaveTimerRef.current = setTimeout(() => {
       const payload = {
-        title,
-        chapter_number: chapterNumber,
+        title: titleRef.current,
+        chapter_number: chapterNumberRef.current,
         content: currentContent,
         savedAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
       };

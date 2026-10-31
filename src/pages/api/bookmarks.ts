@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
 import { supabaseAdmin } from '../../lib/supabase';
-import { clerkClient } from '@clerk/astro/server';
 
 /**
  * /api/bookmarks — Bookmark toggle & query API endpoint
@@ -79,42 +78,23 @@ export const POST: APIRoute = async (context) => {
       });
     }
 
-    // Pastikan user ada di tabel profiles untuk memenuhi foreign key constraint
-    const { data: profile } = await supabaseAdmin
-      .from('profiles')
-      .select('id')
-      .eq('id', auth.userId)
-      .maybeSingle();
-
-    if (!profile) {
-      let username = `reader_${auth.userId.slice(-6)}`;
-      let avatarUrl: string | null = null;
-      try {
-        const user = await clerkClient(context).users.getUser(auth.userId);
-        username = user.username || user.firstName || `reader_${auth.userId.slice(-6)}`;
-        avatarUrl = user.imageUrl || null;
-      } catch {}
-
-      const { error: upsertErr } = await supabaseAdmin.from('profiles').upsert({
-        id: auth.userId,
-        username,
-        avatar_url: avatarUrl,
-      }, { onConflict: 'id' });
-
-      // Fallback jika terjadi bentrok unique username
-      if (upsertErr) {
-        await supabaseAdmin.from('profiles').upsert({
-          id: auth.userId,
-          username: `reader_${auth.userId.slice(-8)}`,
-          avatar_url: avatarUrl,
-        }, { onConflict: 'id' });
-      }
-    }
-
     if (action === 'add_bookmark') {
-      const { error } = await supabaseAdmin
+      let { error } = await supabaseAdmin
         .from('user_library')
         .insert({ user_id: auth.userId, novel_id });
+
+      if (error && error.code === '23503') {
+        // Fallback: minimal profile creation if profile row not synced yet
+        await supabaseAdmin.from('profiles').upsert({
+          id: auth.userId,
+          username: `reader_${auth.userId.slice(-6)}`,
+        }, { onConflict: 'id' });
+
+        const retry = await supabaseAdmin
+          .from('user_library')
+          .insert({ user_id: auth.userId, novel_id });
+        error = retry.error;
+      }
 
       if (error) {
         // Ignore duplicate key (already bookmarked)

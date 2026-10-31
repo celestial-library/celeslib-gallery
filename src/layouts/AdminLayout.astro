@@ -193,5 +193,40 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
     </script>
     <Toast />
     <ConfirmModal />
+
+    <script>
+      import {
+        createIcons,
+        BookOpen, Users, Layers, Plus, Search, Trash2, Edit2, Edit3, ExternalLink,
+        ChevronRight, ChevronLeft, ChevronDown, ArrowDown, FolderUp,
+        AlertTriangle, Info, CheckCircle, AlertCircle, Eye, Sparkles, UploadCloud, X,
+        LifeBuoy, Settings, LogOut, Check, FileText, Image, CheckCircle2, Link, XCircle, Loader2
+      } from 'lucide';
+
+      const adminLucideIcons = {
+        BookOpen, Users, Layers, Plus, Search, Trash2, Edit2, Edit3, ExternalLink,
+        ChevronRight, ChevronLeft, ChevronDown, ArrowDown, FolderUp,
+        AlertTriangle, Info, CheckCircle, AlertCircle, Eye, Sparkles, UploadCloud, X,
+        LifeBuoy, Settings, LogOut, Check, FileText, Image, CheckCircle2, Link, XCircle, Loader2
+      };
+
+      (window as any).lucide = {
+        createIcons: (options?: any) => createIcons({ icons: adminLucideIcons, ...options }),
+        icons: adminLucideIcons
+      };
+
+      const renderLucide = () => {
+        createIcons({ icons: adminLucideIcons });
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderLucide);
+      } else {
+        renderLucide();
+      }
+
+      document.addEventListener('astro:page-load', renderLucide);
+      document.addEventListener('astro:after-swap', renderLucide);
+    </script>
   </body>
 </html>
