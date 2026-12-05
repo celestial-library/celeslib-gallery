@@ -16,9 +16,18 @@ import cloudflare from '@astrojs/cloudflare';
 const clerkKey = (process.env.PUBLIC_CLERK_PUBLISHABLE_KEY || '').trim();
 const integrations = [react(), ...(clerkKey ? [clerk()] : [])];
 
+// A localhost PUBLIC_SITE_URL is not a canonical origin: it is the local-first
+// default. Treating it as "no site configured" lets the three call sites fall
+// back to the request origin, so a tunnel or a LAN address renders its own
+// absolute URLs instead of leaking http://localhost:4321 into og:url, the
+// sitemap and the canonical link.
+const configuredSite = (process.env.PUBLIC_SITE_URL || '').trim();
+const isLocalOrigin = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?\/?$/.test(configuredSite);
+const site = configuredSite && !isLocalOrigin ? configuredSite : undefined;
+
 // https://astro.build/config
 export default defineConfig({
-  site: process.env.PUBLIC_SITE_URL || 'http://localhost:4321',
+  site,
   vite: {
     plugins: [tailwindcss()],
     resolve: {
