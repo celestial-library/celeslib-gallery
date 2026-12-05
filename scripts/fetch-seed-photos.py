@@ -41,15 +41,19 @@ THEMES = {
     "kelp": ["kelp forest underwater", "giant kelp", "underwater seaweed", "seaweed forest"],
     "dune": ["sand dunes desert", "erg dunes sahara", "namib desert dunes", "sand ripples"],
     "tide": ["ocean waves shore", "sea waves beach", "breaking wave", "coast waves rocks"],
-    "ash": ["volcano crater smoke", "volcanic eruption plume", "lava flow"],
+    "ash": ["bromo unsplash", "volcano unsplash", "volcanic eruption unsplash"],
     "signal": ["city skyline night lights", "city at night", "night skyline"],
 }
 
 # Titles that mean "not a photograph of the thing" — Commons search is generous.
+# Orbital imagery is excluded explicitly: an ISS or MODIS frame of a volcano is a
+# satellite picture, not a photograph of the landscape the album claims to show.
 NOT_A_PHOTO = re.compile(
     r"drawing|painting|diagram|map\b|chart|graph|poster|logo|seal\b|coat of arms|"
     r"screenshot|illustration|engraving|lithograph|sketch|icon\b|flag\b|"
-    r"\bmodis\b|\biss\b|satellite image",
+    r"\bmodis\b|\biss\b|satellite image|international space station|from space\b|"
+    r"earth observatory|landsat|expedition \d+ crew|\borbit\b|"
+    r"dirtbike|motocross|motorcycle",
     re.IGNORECASE,
 )
 
@@ -210,9 +214,16 @@ def main() -> int:
     incomplete: list[str] = []
 
     for theme, queries in THEMES.items():
-        picked = 0
+        # Fill only the free slots: a file already on disk (a real photo or a
+        # procedural stand-in) counts as done, so a partial theme never rewrites
+        # the images it already has and never reports a false gap.
+        if args.force:
+            slots = list(range(1, PER_THEME + 1))
+        else:
+            slots = [i for i in range(1, PER_THEME + 1) if not os.path.exists(os.path.join(OUT, f"{theme}-{i}.jpg"))]
+        picked = PER_THEME - len(slots)
         for query in queries:
-            if picked >= PER_THEME:
+            if not slots:
                 break
             try:
                 candidates = search(query)
@@ -221,15 +232,11 @@ def main() -> int:
                 continue
 
             for item in candidates:
-                if picked >= PER_THEME:
+                if not slots:
                     break
-                stem = f"{theme}-{picked + 1}"
-                full = os.path.join(OUT, f"{stem}.jpg")
-                if os.path.exists(full) and not args.force:
-                    picked += 1
-                    continue
                 if item["original_url"] in used:
                     continue
+                stem = f"{theme}-{slots[0]}"
                 try:
                     img = Image.open(io.BytesIO(download(item["download_url"])))
                     img.load()
@@ -239,6 +246,7 @@ def main() -> int:
                     continue
                 used.add(item["original_url"])
                 manifest[stem] = item
+                slots.pop(0)
                 picked += 1
                 print(f"{stem}.jpg {full_b // 1024}KB (thumb {thumb_b // 1024}KB) — {item['title'][:60]}")
                 time.sleep(0.3)

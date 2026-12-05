@@ -143,7 +143,7 @@ const COLLECTIONS: SeedCollection[] = [
     photos: [
       { file: 'ash-1', caption: 'Kaldera sebelum matahari terbit.' },
       { file: 'ash-2', caption: 'Abu di jalan setapak, tebal 3 cm.' },
-      { file: 'ash-3', caption: 'Pura di tepi kawah.' },
+      { file: 'ash-3', caption: 'Batok dari sisi timur, debu menyeberang lautan pasir.' },
       { file: 'ash-4', caption: 'Asap sulfur, arah angin berubah tiap 10 menit.' },
       { file: 'ash-5', caption: 'Turun lewat jalur utara, sendiri.' },
     ],

@@ -9,11 +9,11 @@ Offline fallback: `python3 scripts/gen-seed-images.py`.
 
 | file | title | creator | licence | source |
 | --- | --- | --- | --- | --- |
-| `ash-1.jpg` | Etna eruption seen from the International Space Station.jpg | NASA | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Etna_eruption_seen_from_the_International_Space_Station.jpg) |
-| `ash-2.jpg` | Ash plume from eruption of Chaiten volcano2.jpg | NASA | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Ash_plume_from_eruption_of_Chaiten_volcano2.jpg) |
-| `ash-3.jpg` | MtRedoubtedit1.jpg | R. Clucas | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:MtRedoubtedit1.jpg) |
-| `ash-4.jpg` | Eruption on Isla Fernandina.jpg | NASA image by Jeff Schmaltz, MODIS Rapid Response  | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Eruption_on_Isla_Fernandina.jpg) |
-| `ash-5.jpg` | Ash and Steam Plume, Soufriere Hills Volcano, Montserrat.jpg | Image taken by the NASA Expedition 21 crew | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Ash_and_Steam_Plume,_Soufriere_Hills_Volcano,_Montserrat.jpg) |
+| `ash-1.jpg` | Bromo-semeru01.jpg | Vberger | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Bromo-semeru01.jpg) |
+| `ash-2.jpg` | Bromo-semeru02.jpg | Vberger | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Bromo-semeru02.jpg) |
+| `ash-3.jpg` | Mt. Bromo Peak Point, Probolinggo, Indonesia (Unsplash).jpg | Harman Abiwardani apu889 | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Mt._Bromo_Peak_Point,_Probolinggo,_Indonesia_(Unsplash).jpg) |
+| `ash-4.jpg` | Treasure From Java (Unsplash).jpg | ibrahim kusuma ibrahimovik | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Treasure_From_Java_(Unsplash).jpg) |
+| `ash-5.jpg` | Bromo Tengger Semeru National Park, Indonesia (Unsplash).jpg | Ilham Hanifa ilhamhanifa | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Bromo_Tengger_Semeru_National_Park,_Indonesia_(Unsplash).jpg) |
 | `aurora-1.jpg` | Alaska Aurora Borealis.jpg | Justin Connaher | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Alaska_Aurora_Borealis.jpg) |
 | `aurora-2.jpg` | Aurora over North America (16719806880).jpg | NASA Goddard Space Flight Center from Greenbelt, M | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Aurora_over_North_America_(16719806880).jpg) |
 | `aurora-3.jpg` | Colorful aurora borealis (Unsplash).jpg | Alan Labisch labisch | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Colorful_aurora_borealis_(Unsplash).jpg) |
