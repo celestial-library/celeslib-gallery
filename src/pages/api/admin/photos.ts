@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { json, readJson, route } from '../../../lib/api';
-import { addPhoto, deletePhoto, reorderPhotos, setCover } from '../../../lib/db';
+import { addPhoto, deletePhoto, getCollectionById, reorderPhotos, setCover } from '../../../lib/db';
+import { imageDimensions } from '../../../lib/image';
 import { requireAdmin } from '../../../lib/session';
 import { bucket, deleteMedia } from '../../../lib/storage';
 
@@ -37,12 +38,19 @@ export const POST: APIRoute = route(async (context) => {
   if (file.size === 0) return json({ error: 'File kosong.' }, 400);
   if (file.size > MAX_BYTES) return json({ error: 'Ukuran file melebihi 5 MB.' }, 413);
 
-  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-  const signature = detect(head);
+  const collection = await getCollectionById(collectionId);
+  if (!collection) return json({ error: 'Koleksi tidak ditemukan.' }, 404);
+
+  // One read serves both the signature check and the R2 upload; the header
+  // parse also gives the real aspect ratio to the grid and the lightbox.
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const signature = detect(bytes);
   if (!signature) return json({ error: 'Format tidak didukung. Gunakan JPEG, PNG, GIF, atau WebP.' }, 415);
 
+  const dims = imageDimensions(bytes);
+
   const key = `photos/${crypto.randomUUID()}.${signature.ext}`;
-  await bucket().put(key, await file.arrayBuffer(), {
+  await bucket().put(key, bytes, {
     httpMetadata: {
       contentType: signature.mime,
       cacheControl: 'public, max-age=31536000, immutable',
@@ -54,6 +62,8 @@ export const POST: APIRoute = route(async (context) => {
     url: `/media/${key}`,
     thumb_url: null,
     caption,
+    width: dims?.width ?? null,
+    height: dims?.height ?? null,
   });
 
   return json({ photo }, 201);

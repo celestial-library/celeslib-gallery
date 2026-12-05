@@ -7,7 +7,6 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "webhook": "clerk webhooks listen --forward-to http://localhost:4321/api/webhooks/clerk",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
