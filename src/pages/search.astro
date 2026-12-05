@@ -140,7 +140,7 @@ const allStatuses = ['Ongoing', 'Completed', 'Hiatus', 'Dropped'];
 <MainLayout 
   title="Pencarian Novel | Celeslib" 
   description="Cari dan temukan ribuan web novel seru dari berbagai genre di Celeslib. Jelajahi katalog lengkap kami."
-  canonical="https://novel.celeslib.cloud/search"
+  canonical={`${(Astro.site?.origin ?? Astro.url.origin).replace(/\/$/, '')}/search`}
 >
   <div class="max-w-6xl mx-auto mt-8 mb-24 px-4 md:px-0">
     
@@ -348,10 +348,10 @@ const allStatuses = ['Ongoing', 'Completed', 'Hiatus', 'Dropped'];
                 </p>
 
                 <div class="mt-auto pt-3 relative z-20">
-                  <a href={novel.latest_chapter_id ? `/read/${novel.latest_chapter_id}` : `/series/${novel.slug}`} class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 rounded px-3 py-2 transition-colors group/chapter">
-                    <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300 group-hover/chapter:text-indigo-600 dark:group-hover/chapter:text-indigo-400 transition-colors">Chapter {latestChapterNum}</span>
+                  <div class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 rounded px-3 py-2">
+                    <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300">Chapter {latestChapterNum}</span>
                     <time datetime={latestDate} class="text-xs font-medium text-zinc-500 uppercase tracking-wider">{timeAgo(latestDate)}</time>
-                  </a>
+                  </div>
                 </div>
               </div>
             </div>

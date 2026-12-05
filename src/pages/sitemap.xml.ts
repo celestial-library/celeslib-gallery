@@ -1,33 +1,20 @@
 import type { APIRoute } from 'astro';
 import { supabase } from '../lib/supabase';
 
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ site, url }) => {
   try {
-    // Ambil data novel yang rilis (bukan pending/rejected) dan bab published secara paralel via client publik (anon)
-    const [novelsResult, chaptersResult] = await Promise.all([
-      supabase
-        .from('novels')
-        .select('id, slug, updated_at')
-        .neq('status', 'pending')
-        .neq('status', 'rejected'),
-      supabase
-        .from('chapters')
-        .select('id, novel_id, created_at')
-        .eq('status', 'published')
-    ]);
+    // Ambil data novel yang rilis (bukan pending/rejected) via client publik (anon)
+    const { data: novels, error } = await supabase
+      .from('novels')
+      .select('id, slug, updated_at')
+      .neq('status', 'pending')
+      .neq('status', 'rejected');
 
-    if (novelsResult.error) {
-      throw novelsResult.error;
-    }
-    if (chaptersResult.error) {
-      throw chaptersResult.error;
+    if (error) {
+      throw error;
     }
 
-    const novels = novelsResult.data || [];
-    const validNovelIds = new Set(novels.map((n) => n.id));
-    const chapters = (chaptersResult.data || []).filter((ch) => validNovelIds.has(ch.novel_id));
-
-    const siteUrl = 'https://novel.celeslib.cloud';
+    const siteUrl = (site?.origin ?? url.origin).replace(/\/$/, '');
 
     // Buat XML
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -46,22 +33,12 @@ export const GET: APIRoute = async () => {
 `;
 
     // Looping Novels
-    for (const novel of novels) {
+    for (const novel of novels || []) {
       xml += `  <url>
     <loc>${siteUrl}/series/${novel.slug}</loc>
     ${novel.updated_at ? `<lastmod>${new Date(novel.updated_at).toISOString()}</lastmod>` : ''}
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
-  </url>\n`;
-    }
-
-    // Looping Chapters (hanya dari novel rilis, gunakan created_at)
-    for (const chapter of chapters) {
-      xml += `  <url>
-    <loc>${siteUrl}/read/${chapter.id}</loc>
-    ${chapter.created_at ? `<lastmod>${new Date(chapter.created_at).toISOString()}</lastmod>` : ''}
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
   </url>\n`;
     }
 

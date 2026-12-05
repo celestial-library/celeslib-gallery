@@ -6,9 +6,9 @@ import { formatCompactNumber } from '../../lib/utils';
 import CommentSection from '../../components/comments/CommentSection.astro';
 import NovelHero from '../../components/series/NovelHero.astro';
 import NovelStats from '../../components/series/NovelStats.astro';
-import ChapterList from '../../components/series/ChapterList.astro';
 
 const { slug } = Astro.params;
+const siteOrigin = (Astro.site?.origin ?? Astro.url.origin).replace(/\/$/, '');
 
 const auth = Astro.locals.auth();
 const userId = auth?.userId;
@@ -68,9 +68,6 @@ const [savesResult, recsResult] = await Promise.all([
 const totalBookmarks = savesResult.count || 0;
 const isBookmarked = false;
 const recommendations = recsResult.data || [];
-const lastReadChapterId = null;
-const lastReadParagraphId = null;
-const lastReadChapterNumber = -1; // Placeholder for UI
 const seriesComments: Comment[] = [];
 
 // 4. POST handlers fully migrated to API endpoints:
@@ -82,7 +79,7 @@ const seriesComments: Comment[] = [];
   title={`${novel.title} | Celeslib`}
   description={novel.description?.slice(0, 160) || `Baca ${novel.title} di Celeslib`}
   ogImage={novel.cover_url || undefined}
-  canonical={`https://novel.celeslib.cloud/series/${novel.slug}`}
+  canonical={`${siteOrigin}/series/${novel.slug}`}
   ogType="book"
 >
   <Fragment slot="head">
@@ -92,9 +89,9 @@ const seriesComments: Comment[] = [];
         "@type": "Book",
         "name": novel.title,
         "author": { "@type": "Person", "name": novel.author_name_override || (Array.isArray(novel.profiles) ? novel.profiles[0]?.username : novel.profiles?.username) || 'Anonim' },
-        "image": novel.cover_url?.startsWith('http') ? novel.cover_url : `https://novel.celeslib.cloud${novel.cover_url || ''}`,
+        "image": novel.cover_url?.startsWith('http') ? novel.cover_url : `${siteOrigin}${novel.cover_url || ''}`,
         "description": novel.description,
-        "url": `https://novel.celeslib.cloud/series/${novel.slug}`,
+        "url": `${siteOrigin}/series/${novel.slug}`,
         "genre": dbGenres.map((g: any) => g.name),
         "inLanguage": "id",
         "numberOfPages": novel.chapter_count || 0
@@ -103,8 +100,8 @@ const seriesComments: Comment[] = [];
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Beranda", "item": "https://novel.celeslib.cloud/" },
-          { "@type": "ListItem", "position": 2, "name": novel.title, "item": `https://novel.celeslib.cloud/series/${novel.slug}` }
+          { "@type": "ListItem", "position": 1, "name": "Beranda", "item": `${siteOrigin}/` },
+          { "@type": "ListItem", "position": 2, "name": novel.title, "item": `${siteOrigin}/series/${novel.slug}` }
         ]
       }
     ]).replace(/</g, '\\u003c')} />
@@ -190,14 +187,6 @@ const seriesComments: Comment[] = [];
       </div>
 
       <div class="flex-1 flex flex-col gap-8">
-        <ChapterList 
-          novelId={novel.id} 
-          chapterCount={novel.chapter_count || 0} 
-          lastReadChapterNumber={lastReadChapterNumber} 
-          lastReadChapterId={lastReadChapterId} 
-          lastReadParagraphId={lastReadParagraphId}
-        />
-
         <CommentSection comments={seriesComments} userId={null} novelId={novel.id} emptyMessage="Be the first to comment on this novel!" />
 
         {recommendations && recommendations.length > 0 && (

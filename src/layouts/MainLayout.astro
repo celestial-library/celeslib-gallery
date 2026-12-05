@@ -4,7 +4,7 @@ import Footer from '../components/Footer.astro';
 
 import Toast from '../components/ui/Toast.astro';
 import ConfirmModal from '../components/ui/ConfirmModal.astro';
-import SettingsModal from '../components/reader/SettingsModal.astro';
+import SettingsModal from '../components/ui/SettingsModal.astro';
 import Navbar from '../components/ui/Navbar.astro';
 import LoginModal from '../components/auth/LoginModal.astro';
 interface Props {
@@ -19,9 +19,9 @@ interface Props {
 }
 
 const { 
-  title = "Celeslib",
-  description = "Baca novel web terbaik di Celeslib. Temukan ribuan cerita dari penulis berbakat.",
-  ogImage = "https://novel.celeslib.cloud/web-app-manifest-512x512.png",
+  title = "Celeslib Gallery",
+  description = "Galeri foto komunitas Celeslib. Koleksi album, foto, dan cerita di baliknya.",
+  ogImage = "/web-app-manifest-512x512.png",
   canonical,
   hideNav = false, 
   hideFooter = false, 
@@ -30,7 +30,9 @@ const {
 } = Astro.props;
 
 const canonicalUrl = canonical || Astro.url.href;
-const siteName = "Celeslib";
+const siteOrigin = Astro.site?.origin || Astro.url.origin;
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteOrigin}${ogImage}`;
+const siteName = "Celeslib Gallery";
 
 const auth = Astro.locals.auth();
 let userRole = 'reader';
@@ -39,18 +41,13 @@ if (auth?.userId) {
   // Ambil role murni dari JWT Claims (tanpa hit database)
   userRole = (auth.sessionClaims?.metadata as any)?.role || 'reader';
 }
-const isReadPage = Astro.url.pathname.startsWith('/read/');
 const isSeriesPage = Astro.url.pathname.startsWith('/series/');
 const isSearchPage = Astro.url.pathname.startsWith('/search');
-const useBottomSheet = isReadPage;
-const isStudioPage = Astro.url.pathname.includes('/new-chapter') || Astro.url.pathname.includes('/edit-chapter');
-const hideGlobalNav = hideNav || isReadPage || isSeriesPage || isStudioPage;
+const hideGlobalNav = hideNav || isSeriesPage;
 const shouldHideFooter = hideFooter || hideGlobalNav;
-const isFullWidth = fullWidth || isSeriesPage || isStudioPage;
+const isFullWidth = fullWidth || isSeriesPage;
 // Hanya panggil currentUser jika global nav tidak disembunyikan dan user sedang login
 const user = (!hideGlobalNav && auth?.userId) ? await Astro.locals.currentUser() : null;
-
-// User role is now handled in the single query block above.
 
 ---
 <html lang="id">
@@ -67,7 +64,7 @@ const user = (!hideGlobalNav && auth?.userId) ? await Astro.locals.currentUser()
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage.startsWith('http') ? ogImage : `https://novel.celeslib.cloud${ogImage}`} />
+    <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
@@ -75,7 +72,7 @@ const user = (!hideGlobalNav && auth?.userId) ? await Astro.locals.currentUser()
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage.startsWith('http') ? ogImage : `https://novel.celeslib.cloud${ogImage}`} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
     <link rel="apple-touch-icon" sizes="192x192" href="/web-app-manifest-192x192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="/web-app-manifest-512x512.png">
@@ -84,10 +81,6 @@ const user = (!hideGlobalNav && auth?.userId) ? await Astro.locals.currentUser()
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="manifest" href="/site.webmanifest">
     
-    <!-- Preconnect Hints -->
-    <link rel="preconnect" href="https://clerk.celeslib.cloud" crossorigin>
-    <link rel="preconnect" href="https://cdn.celeslib.cloud" crossorigin>
-
     <script src="../scripts/theme.ts"></script>
     <script is:inline>
       // ==========================================
@@ -98,12 +91,8 @@ const user = (!hideGlobalNav && auth?.userId) ? await Astro.locals.currentUser()
       }
 
       function applyThemeInitial(theme) {
-        document.documentElement.classList.remove('dark', 'theme-sepia');
-        if (document.body) {
-          document.body.style.backgroundColor = '';
-          document.body.style.color = '';
-        }
-        
+        document.documentElement.classList.remove('dark');
+
         let activeTheme = theme;
         if (theme === 'theme-system') {
           activeTheme = getSystemTheme();
@@ -111,25 +100,16 @@ const user = (!hideGlobalNav && auth?.userId) ? await Astro.locals.currentUser()
 
         if (activeTheme === 'theme-dark') {
           document.documentElement.classList.add('dark');
-        } else if (activeTheme === 'theme-sepia') {
-          document.documentElement.classList.add('theme-sepia');
-          if (document.body) {
-            document.body.style.backgroundColor = '#f4ecd8';
-            document.body.style.color = '#5b4636';
-          }
         }
       }
 
-      let currentGlobalTheme = localStorage.getItem('global_theme');
-      if (!currentGlobalTheme) {
-        currentGlobalTheme = localStorage.getItem('reader_theme') || 'theme-dark';
-        localStorage.setItem('global_theme', currentGlobalTheme);
-      }
+      const currentGlobalTheme = localStorage.getItem('global_theme') || 'theme-dark';
+      localStorage.setItem('global_theme', currentGlobalTheme);
       applyThemeInitial(currentGlobalTheme);
     </script>
     <slot name="head" />
   </head>
-  <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen" data-read-page={isReadPage ? "true" : "false"}>
+  <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen">
     {!hideGlobalNav && (
       <Navbar user={user} userRole={userRole} isSearchPage={isSearchPage} />
     )}
@@ -144,20 +124,18 @@ const user = (!hideGlobalNav && auth?.userId) ? await Astro.locals.currentUser()
     <Toast />
     <ConfirmModal />
 
-    {!isStudioPage && (
-      <div id="floatingNavContainer" class={`fixed z-90 flex transition-all duration-300 ${isReadPage ? 'bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex-row items-center gap-1 md:gap-2 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl p-1.5 px-3 rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.5)] border border-zinc-200 dark:border-white/10 opacity-0 pointer-events-none translate-y-4' : 'bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3'}`}>
+    <div id="floatingNavContainer" class="fixed z-90 flex transition-all duration-300 bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3">
         <slot name="floating-buttons" />
-        <button id="globalSettingsToggleBtn" class={`text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-all duration-200 flex items-center justify-center group relative ${isReadPage ? 'p-3 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg' : 'rounded-full bg-white dark:bg-zinc-800 p-3 md:p-3.5 shadow-xl hover:scale-105 border border-zinc-200 dark:border-white/10'}`} title="Personalisasi" aria-label="Personalisasi">
+        <button id="globalSettingsToggleBtn" class="text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-all duration-200 flex items-center justify-center group relative rounded-full bg-white dark:bg-zinc-800 p-3 md:p-3.5 shadow-xl hover:scale-105 border border-zinc-200 dark:border-white/10" title="Personalisasi" aria-label="Personalisasi">
           <svg id="globalSettingsGearSvg" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
             <circle cx="12" cy="12" r="3"></circle>
           </svg>
-          <span class={`absolute ${isReadPage ? 'bottom-full mb-3 bg-zinc-900 dark:bg-white text-white dark:text-black shadow-lg' : 'right-full mr-3 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-200 dark:border-white/10 shadow-md'} text-xs font-semibold px-2.5 py-1 rounded opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap`}>Personalisasi</span>
+          <span class="absolute right-full mr-3 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-200 dark:border-white/10 shadow-md text-xs font-semibold px-2.5 py-1 rounded opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap">Personalisasi</span>
         </button>
-      </div>
-    )}
+    </div>
 
-    <SettingsModal useBottomSheet={useBottomSheet} />
+    <SettingsModal />
 
 
 

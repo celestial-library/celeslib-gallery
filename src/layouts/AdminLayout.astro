@@ -20,7 +20,7 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | Admin Celeslib</title>
+    <title>{title} | Admin Celeslib Gallery</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="apple-touch-icon" sizes="192x192" href="/web-app-manifest-192x192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="/web-app-manifest-512x512.png">
@@ -37,12 +37,8 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
       }
 
       function applyTheme(theme) {
-        document.documentElement.classList.remove('dark', 'theme-sepia');
-        if (document.body) {
-          document.body.style.backgroundColor = '';
-          document.body.style.color = '';
-        }
-        
+        document.documentElement.classList.remove('dark');
+
         let activeTheme = theme;
         if (theme === 'theme-system') {
           activeTheme = getSystemTheme();
@@ -50,18 +46,11 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
 
         if (activeTheme === 'theme-dark') {
           document.documentElement.classList.add('dark');
-        } else if (activeTheme === 'theme-sepia') {
-          document.documentElement.classList.add('theme-sepia');
-          if (document.body) {
-            document.body.style.backgroundColor = '#f4ecd8';
-            document.body.style.color = '#5b4636';
-          }
         }
       }
 
       window.setGlobalTheme = function(themeClass) {
         localStorage.setItem('global_theme', themeClass);
-        if(themeClass !== 'theme-system') localStorage.setItem('reader_theme', themeClass);
         applyTheme(themeClass);
         if (typeof highlightActiveAdminButtons === 'function') {
           highlightActiveAdminButtons();
@@ -69,11 +58,8 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
       };
 
       function applyThemeFromStorage() {
-        let currentGlobalTheme = localStorage.getItem('global_theme');
-        if (!currentGlobalTheme) {
-          currentGlobalTheme = localStorage.getItem('reader_theme') || 'theme-dark';
-          localStorage.setItem('global_theme', currentGlobalTheme);
-        }
+        const currentGlobalTheme = localStorage.getItem('global_theme') || 'theme-dark';
+        localStorage.setItem('global_theme', currentGlobalTheme);
         applyTheme(currentGlobalTheme);
       }
 
@@ -130,10 +116,9 @@ const { title, activePage, stickyFooter = false, noPadding = false } = Astro.pro
           <div class="p-6 flex flex-col gap-6">
             <div>
               <label class="block text-xs font-bold text-gray-500 dark:text-zinc-400 uppercase tracking-widest mb-3">Tema</label>
-              <div class="grid grid-cols-4 gap-2">
+              <div class="grid grid-cols-3 gap-2">
                 <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="admin-theme-btn py-2 rounded bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Gelap</button>
                 <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="admin-theme-btn py-2 rounded bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Terang</button>
-                <button data-theme="theme-sepia" onclick="setGlobalTheme('theme-sepia')" class="admin-theme-btn py-2 rounded bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sepia</button>
                 <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="admin-theme-btn py-2 rounded bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sistem</button>
               </div>
             </div>

@@ -5,13 +5,12 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 
 import react from '@astrojs/react';
-import mdx from '@astrojs/mdx';
 import clerk from '@clerk/astro';
 import cloudflare from '@astrojs/cloudflare';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://novel.celeslib.cloud',
+  site: process.env.PUBLIC_SITE_URL || 'http://localhost:4321',
   vite: {
     plugins: [tailwindcss()],
     resolve: {
@@ -45,7 +44,7 @@ export default defineConfig({
     allowedHosts: true
   },
 
-  integrations: [react(), mdx(), clerk()],
+  integrations: [react(), clerk()],
   output: 'server',
   adapter: cloudflare(),
   image: {

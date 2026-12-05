@@ -1,111 +1,96 @@
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=timeGradient&height=200&section=header&text=%20CELESLIB&fontSize=60&animation=fadeIn&fontAlignY=35" width="100%" alt="Header" />
-  
-  <h3 align="center">
-    <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=24&pause=1000&color=3ECF8E&center=true&vCenter=true&width=500&lines=Next-Gen+Web+Novel+Platform;Lightning+Fast+Reader;Built+on+the+Edge+with+Astro;Read+Your+Favorite+Novels" alt="Typing SVG" />
-  </h3>
 
-  <p align="center">
-    <strong>A high-performance, responsive platform for reading and managing web novels, built on the edge.</strong>
-    <br />
-    <br />
-    <a href="#features"><strong>Explore Features</strong></a>
-    ·
-    <a href="#getting-started"><strong>Getting Started</strong></a>
-    ·
-    <a href="#architecture"><strong>Architecture</strong></a>
-  </p>
+# Celeslib Gallery
 
-  <p align="center">
-    <img src="https://img.shields.io/badge/License-MIT-3ECF8E?style=for-the-badge" alt="License" />
-    <img src="https://img.shields.io/badge/Status-Private_Repo-FF5D01?style=for-the-badge" alt="Status" />
-  </p>
+**A community photo gallery — albums of photos, curated by admins, loved by members.**
+
+Astro 6 · React 19 · Tailwind CSS v4 · Cloudflare Workers · Supabase · Clerk · R2
+
 </div>
 
-<hr />
+---
 
-## About The Project
+## What this is
 
-**Celeslib** isn't just another reader. It's built for speed, designed with a dark-mode first aesthetic, and engineered to deliver content seamlessly. We use modern web primitives to ensure lightning-fast page loads and a premium reading experience regardless of the device.
+Celeslib Gallery is a photo-gallery platform built on the same edge stack that powered the
+Celeslib webnovel reader, rebuilt around a different content model.
 
-### Built With
+- **Collection / Album → Photos.** One album holds many photos.
+- **Admin-only uploads.** Members do not upload; they browse.
+- **Community features.** Login, favorites/bookmarks, likes/votes, comments.
+- **No payment, no premium, no reader.** There is no paywall, no chapter reader, and no
+  rich-text editor — those modules were removed during the Phase 0 isolation pass.
 
-Our stack is carefully chosen to provide maximum performance and an incredible developer experience:
+## Status
 
-| Technology | Description |
+| Phase | Scope | State |
+| --- | --- | --- |
+| 0 | Isolate from webnovel production, prune webnovel modules, green build | done |
+| 1 | Local-first runtime (`LOCAL_DEV_MODE=true`, no cloud keys required) | next |
+| 2 | Cloud wiring via env vars (Supabase, Clerk, R2) | planned |
+| 3 | Gallery features: albums, photos, lightbox, community | planned |
+
+## Stack
+
+| Layer | Technology |
 | --- | --- |
-| [![Astro][Astro.build]][Astro-url] | **Astro**: For lightning-fast static site generation and edge rendering. |
-| [![React][React.js]][React-url] | **React**: Powering complex, interactive UI components seamlessly. |
-| [![TailwindCSS][TailwindCSS.com]][Tailwind-url] | **Tailwind CSS**: Rapid, utility-first styling for a gorgeous dark-mode UI. |
-| [![Supabase][Supabase.com]][Supabase-url] | **Supabase**: Open source Firebase alternative for robust data management. |
-| [![Clerk][Clerk.com]][Clerk-url] | **Clerk**: Secure and modern authentication, out of the box. |
+| Framework | Astro 6 (SSR) with `@astrojs/cloudflare` |
+| Interactivity | React 19 islands |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) |
+| Data | Supabase (Postgres) |
+| Identity | Clerk (`@clerk/astro`) |
+| Media | Cloudflare R2 |
 
-## Features
+## Getting started
 
-- **Edge-Rendered Speed:** Pages load instantly thanks to Astro's edge capabilities.
-- **Dark-Mode First:** A stunning, eye-friendly reading experience designed for the night owls.
-- **Fully Responsive:** Looks and works flawlessly on desktop, tablet, and mobile.
-- **Secure Authentication:** User data is protected with Clerk.
-- **Seamless Library Management:** Track, manage, and read your novels with a smooth UI.
+```sh
+git clone https://github.com/celestial-library/celeslib-gallery.git
+cd celeslib-gallery
+npm install
+cp .env.example .env      # fill only what you need; local mode needs almost nothing
+npm run dev               # http://localhost:4321
+```
 
-## AI Agent Onboarding
+### Environment
 
-This repository is designed to be highly friendly to AI assistants (like Cursor, Copilot, or Antigravity). 
-If you are an AI agent starting a new task, **you must read `.agents/ONBOARDING.md` first** to understand the project's core rules, custom skills, workflows, and strict architectural guardrails.
+`.env.example` lists every variable with empty placeholders. Nothing secret is committed.
 
+| Variable | Purpose |
+| --- | --- |
+| `LOCAL_DEV_MODE` | `true` keeps the app running without cloud bindings |
+| `PUBLIC_SITE_URL` | Canonical origin, used for `Astro.site`, OG tags, sitemap |
+| `PUBLIC_CDN_URL` | Public media base; empty falls back to relative `/uploads/...` |
+| `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` | Client-side Supabase access |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only; never exposed to the browser |
+| `PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY` | Clerk identity |
 
 ## Architecture
 
 ```text
-├── public/                 # Static assets (images, fonts, etc.)
+├── public/                 # Static assets, robots.txt, manifest
 ├── src/
-│   ├── components/         # Reusable UI elements (Astro & React)
-│   ├── layouts/            # Page wrappers and global layouts
-│   ├── pages/              # File-based routing (Admin, Library, etc.)
-│   └── lib/                # Utilities, Supabase client, and types
-├── package.json
-└── astro.config.mjs
+│   ├── components/         # UI: ui/, series/, auth/, comments/, home/, navbar/, admin/
+│   ├── islands/            # Hydrated React islands (comments)
+│   ├── layouts/            # MainLayout, AdminLayout
+│   ├── lib/                # supabase, auth, types, utils, date, image-compressor
+│   ├── pages/              # Routes: index, search, series/[slug], library, admin, api
+│   ├── scripts/            # Client scripts (theme, auth-modal)
+│   └── styles/             # global.css (Tailwind v4 entry + theme utilities)
+├── astro.config.mjs
+├── wrangler.json
+└── package.json
 ```
 
-## Getting Started
+## Conventions
 
-To get a local copy up and running, follow these simple steps.
+- **Local-first.** The app must build and run with no cloud credentials. Never hardcode a
+  domain, worker name, bucket, or key — read it from env with a local fallback.
+- **Derive absolute URLs** from `Astro.site?.origin ?? Astro.url.origin`.
+- **Secrets stay out of git.** `.env`, `.env.*`, and `.dev.vars` are gitignored.
+- **Verify before push:** `npx astro check` and `npm run build` must both pass with 0 errors.
 
-### Prerequisites
-- Node.js (v18 or higher recommended)
-- npm, yarn, or pnpm
+## For AI agents
 
-### Installation
-
-1. Clone the repo
-   ```sh
-   git clone https://github.com/whis-e/whishiwasomkegas.git
-   ```
-2. Install NPM packages
-   ```sh
-   npm install
-   ```
-3. Configure your environment variables in `.env` based on `.env.example`.
-4. Start the development server
-   ```sh
-   npm run dev
-   ```
-
-## Coding Standards
-
-- **Complex Logic**: Always documented with clear, concise comments. Official documentation is the single source of truth.
-- **Styling**: Strict adherence to Tailwind CSS utility classes; no manual CSS unless unavoidable.
-- **Data Fetching**: Push data fetching as close to the edge/server as possible via Astro.
-
-
-<!-- MARKDOWN LINKS & IMAGES -->
-[Astro.build]: https://img.shields.io/badge/Astro-FF5D01?style=for-the-badge&logo=astro&logoColor=white
-[Astro-url]: https://astro.build/
-[React.js]: https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
-[React-url]: https://reactjs.org/
-[TailwindCSS.com]: https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white
-[Tailwind-url]: https://tailwindcss.com
-[Supabase.com]: https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white
-[Supabase-url]: https://supabase.com/
-[Clerk.com]: https://img.shields.io/badge/Clerk-000000?style=for-the-badge&logo=clerk&logoColor=white
-[Clerk-url]: https://clerk.com/
+Read `AGENTS.md` for project identity, local-first rules, security rules, and git discipline.
+This repo is indexed with `graft` — query the graph (`graft ask`, `graft grep`,
+`graft skeleton`, `graft callers`) before grepping raw source.

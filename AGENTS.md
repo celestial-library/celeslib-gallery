@@ -39,3 +39,45 @@ re-read whole files.
 After big code changes, refresh the graph with `graft build` (deterministic,
 no API key, $0).
 <!-- graft:end -->
+
+---
+
+# AGENTS.md — Celeslib Gallery
+
+## 1. Project identity
+
+**Celeslib Gallery** is a community photo gallery — not a webnovel reader.
+
+- **Model:** Option A — a **Collection/Album** contains many **Photos**. Uploads are **admin-only**; members browse, favorite/bookmark, like/vote, and comment.
+- **Stack:** Astro 6 (SSR) + React 19 islands + Tailwind CSS v4 + `@astrojs/cloudflare` adapter + Supabase (Postgres) + Clerk (identity) + Cloudflare R2 (media).
+- **No payment, no premium, no reader.** There is no paywall, no chapter reader, no rich-text editor, no donation flow. Those modules were removed in Phase 0 — do not reintroduce them.
+- **Phases:** Phase 0 = isolation + prune + green build (done). Phase 1 = local-first runtime (runs with `LOCAL_DEV_MODE=true`, no cloud keys). Phase 2 = cloud wiring via env vars. Phase 3 = gallery features (albums, photos, lightbox, community).
+
+## 2. Local-first rule
+
+The project MUST build and run locally **before** any cloud credential exists:
+
+- `npm run dev` / `npm run build` must succeed with an empty `.env` (only `LOCAL_DEV_MODE=true` and `PUBLIC_SITE_URL=http://localhost:4321`).
+- Never hardcode a production domain, worker name, bucket name, or key. Read them from `import.meta.env` / `locals.runtime.env` with a local fallback.
+- `Astro.site` comes from `PUBLIC_SITE_URL`; absolute URLs (canonical, OG, JSON-LD, sitemap) derive from `Astro.site?.origin ?? Astro.url.origin`.
+- Uploads fall back to a relative `/uploads/...` path when `PUBLIC_CDN_URL` is unset.
+
+## 3. Security rules
+
+- **Anon vs service_role:** browser/server components use `PUBLIC_SUPABASE_ANON_KEY` only. `SUPABASE_SERVICE_ROLE_KEY` is server-side and must never reach a client bundle.
+- **Authorization:** in cloud mode, role checks come from Clerk JWT claims verified server-side — never from a client-supplied field.
+- **Rate limiting:** fail-closed in production. If the `RATE_LIMITER` binding is missing while `LOCAL_DEV_MODE` is off, deny rather than allow.
+- **Uploads:** validate MIME allowlist (`image/jpeg|png|webp|gif`), 5 MB cap, and magic bytes before persisting. Filenames are server-generated UUIDs, never client input.
+- **Secrets:** zero secrets in git. `.env`, `.env.*`, `.dev.vars` are gitignored; only `.env.example` with empty placeholders is tracked.
+
+## 4. Git discipline
+
+- Remote is **only** `https://github.com/celestial-library/celeslib-gallery`. Never push to the old webnovel repository.
+- Push only after `npx astro check` → 0 errors **and** `npm run build` → 0 errors.
+- **Never** `git push --force`.
+- **Never** commit `.env`, `.env.local`, `.dev.vars`, tokens, or keys.
+- Never run `wrangler deploy` or `supabase db push` without explicit instruction.
+
+## 5. Code discovery
+
+Use `graft` before raw grep (see the block above): `graft ask`, `graft grep`, `graft skeleton`, `graft callers`. Run `graft build` after large changes.

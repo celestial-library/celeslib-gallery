@@ -17,9 +17,8 @@ const clerkHandler = clerkMiddleware(async (auth, context, next) => {
 
   const response = await next();
 
-  const isChaptersGet = url.pathname === '/api/chapters' && context.request.method === 'GET';
   const isNoCachePath = isPrivatePath ||
-                        (url.pathname.startsWith('/api') && !isChaptersGet) ||
+                        url.pathname.startsWith('/api') ||
                         url.pathname.startsWith('/auth-callback');
 
   if (isNoCachePath) {

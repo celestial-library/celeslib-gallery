@@ -57,14 +57,14 @@ const latestCh = novel.latest_chapter_number || 0;
     
     {variant === 'detailed' && (
       <div class="mt-auto pt-1.5 pointer-events-auto">
-        <a href={novel.latest_chapter_id ? `/read/${novel.latest_chapter_id}` : `/series/${novel.slug}`} class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 rounded-sm px-2 py-1.5 transition-colors group/chapter w-full">
+        <div class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 rounded-sm px-2 py-1.5 w-full">
           {latestCh > 0 ? (
-            <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300 group-hover/chapter:text-indigo-600 dark:group-hover/chapter:text-indigo-400 transition-colors">Ch. {latestCh}</span>
+            <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300">Ch. {latestCh}</span>
           ) : (
-            <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300 group-hover/chapter:text-indigo-600 dark:group-hover/chapter:text-indigo-400 transition-colors">New</span>
+            <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300">New</span>
           )}
           {showTimeAgo && <time datetime={novel.updated_at} class="text-[9px] font-medium text-zinc-500 uppercase tracking-wider">{novel.updated_at ? timeAgo(novel.updated_at) : ''}</time>}
-        </a>
+        </div>
       </div>
     )}
   </div>

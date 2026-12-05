@@ -125,12 +125,25 @@ export const POST: APIRoute = async ({ request, locals }) => {
       },
     });
 
-    const publicUrl = `https://cdn.celeslib.cloud/${filename}`;
+    // Public base URL is deployment-specific: set PUBLIC_CDN_URL (e.g. your R2
+    // custom domain). When unset we return a relative path so nothing points at
+    // a hardcoded production host.
+    let cdnBase = '';
+    try {
+      cdnBase = (env as any)?.PUBLIC_CDN_URL || (locals as any).runtime?.env?.PUBLIC_CDN_URL || '';
+    } catch {
+      cdnBase = '';
+    }
+    if (!cdnBase) cdnBase = import.meta.env.PUBLIC_CDN_URL || '';
+    cdnBase = String(cdnBase).replace(/\/+$/, '');
+
+    const publicUrl = cdnBase ? `${cdnBase}/${filename}` : `/uploads/${filename}`;
 
     return new Response(JSON.stringify({
       success: true,
       url: publicUrl,
       filename,
+      cdnConfigured: Boolean(cdnBase),
     }), { status: 200 });
 
   } catch (err: unknown) {

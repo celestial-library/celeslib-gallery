@@ -1,19 +1,13 @@
 {
-  "name": "celeslib",
+  "name": "celeslib-gallery",
   "compatibility_date": "2024-12-01",
-  "routes": [
-    {
-      "pattern": "novel.celeslib.cloud",
-      "custom_domain": true
-    }
-  ],
   "compatibility_flags": [
     "nodejs_compat"
   ],
   "r2_buckets": [
     {
       "binding": "ASSETS_BUCKET",
-      "bucket_name": "celeslib-assets"
+      "bucket_name": "celeslib-gallery-assets"
     }
   ],
   "ratelimits": [
@@ -27,9 +21,10 @@
     }
   ],
   "vars": {
-    "PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuY2VsZXNsaWIuY2xvdWQk",
-    "PUBLIC_SUPABASE_URL": "https://khsbekxfvsloxrhwsjrv.supabase.co",
-    "PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_5ip1Sd20v6nk4xBbNSVWuQ_28zDCWzt",
-    "BAYAR_CHECKOUT_URL": "https://www.bayar.gg/pay"
+    "PUBLIC_SITE_URL": "http://localhost:4321",
+    "PUBLIC_CDN_URL": "",
+    "PUBLIC_SUPABASE_URL": "",
+    "PUBLIC_SUPABASE_ANON_KEY": "",
+    "PUBLIC_CLERK_PUBLISHABLE_KEY": ""
   }
 }

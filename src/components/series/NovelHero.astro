@@ -24,7 +24,7 @@ const { novel, isBookmarked, userId } = Astro.props;
         loading="eager"
       />
       <!-- Multi-layer gradient overlays untuk keterbacaan teks maksimal -->
-      <div class="absolute inset-0 bg-linear-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-sepia via-black/60 to-black/30"></div>
+      <div class="absolute inset-0 bg-linear-to-t from-zinc-50 dark:from-[#0a0a0a] via-black/60 to-black/30"></div>
       <div class="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
       <div class="absolute inset-0 backdrop-blur-xs"></div>
     </div>
@@ -32,7 +32,7 @@ const { novel, isBookmarked, userId } = Astro.props;
     <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
       <div class="absolute inset-0 bg-neutral-950"></div>
       <img decoding="async" src={novel.cover_url} alt="" class="w-full h-full object-cover object-center blur-sm opacity-60 scale-105" loading="lazy" />
-      <div class="absolute inset-0 bg-linear-to-t from-zinc-50 dark:from-[#0a0a0a] theme-sepia:from-sepia via-black/60 to-black/20"></div>
+      <div class="absolute inset-0 bg-linear-to-t from-zinc-50 dark:from-[#0a0a0a] via-black/60 to-black/20"></div>
       <div class="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent hidden md:block"></div>
     </div>
   ) : (

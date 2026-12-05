@@ -7,6 +7,8 @@ import NovelCard from '../components/ui/NovelCard.astro';
 import HorizontalNovelCard from '../components/ui/HorizontalNovelCard.astro';
 import HeroCarousel from '../components/home/HeroCarousel.astro';
 
+const siteOrigin = (Astro.site?.origin ?? Astro.url.origin).replace(/\/$/, '');
+
 // Edge Caching: Hanya cache secara publik jika user belum login untuk mencegah Edge Cache Poisoning
 const { userId } = Astro.locals.auth();
 if (!userId) {
@@ -90,26 +92,26 @@ const recentlyUpdated = novels.slice(0, 3);
 <MainLayout
   title="Celeslib | Baca Web Novel Terbaik"
   description="Baca novel web terbaik di Celeslib. Temukan ribuan cerita dari penulis berbakat dengan pengalaman membaca premium."
-  canonical="https://novel.celeslib.cloud/"
+  canonical={`${siteOrigin}/`}
 >
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify([
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
-        "url": "https://novel.celeslib.cloud/",
+        "url": `${siteOrigin}/`,
         "potentialAction": {
           "@type": "SearchAction",
-          "target": "https://novel.celeslib.cloud/search?q={search_term_string}",
+          "target": `${siteOrigin}/search?q={search_term_string}`,
           "query-input": "required name=search_term_string"
         }
       },
       {
         "@context": "https://schema.org",
         "@type": "Organization",
-        "name": "Celeslib",
-        "url": "https://novel.celeslib.cloud/",
-        "logo": "https://novel.celeslib.cloud/web-app-manifest-512x512.png"
+        "name": "Celeslib Gallery",
+        "url": `${siteOrigin}/`,
+        "logo": `${siteOrigin}/web-app-manifest-512x512.png`
       }
     ]).replace(/</g, '\\u003c')} />
   </Fragment>
@@ -158,20 +160,19 @@ const recentlyUpdated = novels.slice(0, 3);
           data.forEach((item: any) => {
             const rawCover = item.novels?.banner_url || item.novels?.cover_url || '';
             const safeCover = encodeURI(rawCover);
+            const safeSlug = encodeURIComponent(item.novels?.slug || '');
             const safeTitle = escape(item.novels?.title);
-            const safeChapterId = encodeURIComponent(item.chapters?.id || '');
-            const safeChapterNumber = escape(String(item.chapters?.chapter_number ?? ''));
 
             html += `
-              <a href="/read/${safeChapterId}" class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end bg-zinc-900 no-underline group transition-all shadow-md hover:-translate-y-0.5 border border-transparent hover:border-indigo-500/50">
+              <a href="/series/${safeSlug}" class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end bg-zinc-900 no-underline group transition-all shadow-md hover:-translate-y-0.5 border border-transparent hover:border-indigo-500/50">
                 <div class="absolute inset-0 z-0">
                   <img decoding="async" src="${safeCover}" alt="" class="w-full h-full object-cover object-[center_25%] opacity-55 group-hover:opacity-70 transition-opacity duration-300" loading="lazy" />
                   <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-black/20"></div>
                 </div>
                 <div class="relative z-10 p-3 md:p-4 w-full">
-                  <span class="text-xs font-bold uppercase tracking-wider mb-0.5 block drop-shadow-sm text-indigo-400">Lanjutkan Membaca</span>
+                  <span class="text-xs font-bold uppercase tracking-wider mb-0.5 block drop-shadow-sm text-indigo-400">Terakhir Dilihat</span>
                   <h3 class="font-bold text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">${safeTitle}</h3>
-                  <p class="text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">Lanjutkan: <span class="text-indigo-300 font-bold">Bab ${safeChapterNumber}</span></p>
+                  <p class="text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">Buka halaman series</p>
                 </div>
               </a>
             `;

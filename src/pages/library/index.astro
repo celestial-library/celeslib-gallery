@@ -159,12 +159,11 @@ if (sortBy === 'recently_updated') {
 
           // Hitung Bab & Logika Lanjutkan Membaca
           const latestChapterNum = novel.latest_chapter_number || novel.chapter_count || 0;
-          let continueLink = novel.latest_chapter_id ? `/read/${novel.latest_chapter_id}` : `/series/${novel.slug}`;
+          const continueLink = `/series/${novel.slug}`;
           let chapterText = `${latestChapterNum} Chapters`;
-          
-          if (item.isHistory && item.last_chapter_id) {
-             continueLink = `/read/${item.last_chapter_id}`;
-             chapterText = 'Lanjutkan Membaca';
+
+          if (item.isHistory) {
+             chapterText = 'Terakhir Dilihat';
           }
 
           return (
