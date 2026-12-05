@@ -1,281 +1,96 @@
 ---
 import '../styles/global.css';
+import Navbar from '../components/ui/Navbar.astro';
 import Footer from '../components/Footer.astro';
-
 import Toast from '../components/ui/Toast.astro';
 import ConfirmModal from '../components/ui/ConfirmModal.astro';
 import SettingsModal from '../components/ui/SettingsModal.astro';
-import Navbar from '../components/ui/Navbar.astro';
 import LoginModal from '../components/auth/LoginModal.astro';
+import { getSessionUser, localMode } from '../lib/session';
+
 interface Props {
   title?: string;
   description?: string;
-  ogImage?: string;
-  canonical?: string;
-  hideNav?: boolean;
-  hideFooter?: boolean;
-  fullWidth?: boolean;
-  ogType?: 'website' | 'book' | 'article';
+  image?: string | null;
+  noindex?: boolean;
 }
 
-const { 
-  title = "Celeslib Gallery",
-  description = "Galeri foto komunitas Celeslib. Koleksi album, foto, dan cerita di baliknya.",
-  ogImage = "/web-app-manifest-512x512.png",
-  canonical,
-  hideNav = false, 
-  hideFooter = false, 
-  fullWidth = false,
-  ogType = "website"
+const {
+  title = 'Celeslib Galeri',
+  description = 'Arsip fotografi komunitas — koleksi yang dikurasi, disimpan, dan dibicarakan bersama.',
+  image = null,
+  noindex = false,
 } = Astro.props;
 
-const canonicalUrl = canonical || Astro.url.href;
-const siteOrigin = Astro.site?.origin || Astro.url.origin;
-const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteOrigin}${ogImage}`;
-const siteName = "Celeslib Gallery";
-
-const auth = Astro.locals.auth();
-let userRole = 'reader';
-
-if (auth?.userId) {
-  // Ambil role murni dari JWT Claims (tanpa hit database)
-  userRole = (auth.sessionClaims?.metadata as any)?.role || 'reader';
-}
-const isSeriesPage = Astro.url.pathname.startsWith('/series/');
-const isSearchPage = Astro.url.pathname.startsWith('/search');
-const hideGlobalNav = hideNav || isSeriesPage;
-const shouldHideFooter = hideFooter || hideGlobalNav;
-const isFullWidth = fullWidth || isSeriesPage;
-// Hanya panggil currentUser jika global nav tidak disembunyikan dan user sedang login
-const user = (!hideGlobalNav && auth?.userId) ? await Astro.locals.currentUser() : null;
-
+const user = await getSessionUser(Astro);
+const isLocal = localMode();
+const origin = Astro.site?.origin ?? Astro.url.origin;
+const canonical = new URL(Astro.url.pathname, origin).toString();
+const ogImage = new URL(image ?? '/seed/aurora-1.jpg', origin).toString();
+const fullTitle = title === 'Celeslib Galeri' ? title : `${title} — Celeslib Galeri`;
+const loginOpen = Astro.url.searchParams.get('login') === '1';
 ---
-<html lang="id">
+
+<!doctype html>
+<html lang="id" class="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>{title}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
 
-    <!-- Open Graph / Facebook / WhatsApp -->
-    <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:site_name" content={siteName} />
-    <meta property="og:title" content={title} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Celeslib Galeri" />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-
-    <!-- Twitter Card -->
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImageUrl} />
 
-    <link rel="apple-touch-icon" sizes="192x192" href="/web-app-manifest-192x192.png">
-    <link rel="apple-touch-icon" sizes="512x512" href="/web-app-manifest-512x512.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="shortcut icon" href="/favicon.ico">
-    <link rel="manifest" href="/site.webmanifest">
-    
-    <script src="../scripts/theme.ts"></script>
+    <link rel="apple-touch-icon" sizes="192x192" href="/web-app-manifest-192x192.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/web-app-manifest-512x512.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="generator" content={Astro.generator} />
+
     <script is:inline>
-      // ==========================================
-      // THEME FOUC PREVENTION
-      // ==========================================
-      function getSystemTheme() {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'theme-dark' : 'theme-light';
-      }
-
-      function applyThemeInitial(theme) {
-        document.documentElement.classList.remove('dark');
-
-        let activeTheme = theme;
-        if (theme === 'theme-system') {
-          activeTheme = getSystemTheme();
-        }
-
-        if (activeTheme === 'theme-dark') {
-          document.documentElement.classList.add('dark');
-        }
-      }
-
-      const currentGlobalTheme = localStorage.getItem('global_theme') || 'theme-dark';
-      localStorage.setItem('global_theme', currentGlobalTheme);
-      applyThemeInitial(currentGlobalTheme);
+      (() => {
+        try {
+          const theme = localStorage.getItem('global_theme') || 'theme-dark';
+          const dark =
+            theme === 'theme-dark' ||
+            (theme === 'theme-system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+        } catch {}
+      })();
     </script>
-    <slot name="head" />
   </head>
-  <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-white font-sans antialiased min-h-screen">
-    {!hideGlobalNav && (
-      <Navbar user={user} userRole={userRole} isSearchPage={isSearchPage} />
-    )}
+  <body class="min-h-screen">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-100 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:text-black"
+    >
+      Lompat ke konten
+    </a>
 
-    <main class={`w-full relative z-10 flex flex-col min-h-[calc(100vh-100px)] ${isFullWidth ? '' : 'max-w-7xl mx-auto px-4 md:px-6 mt-6'}`}>
-      <div class="grow">
-        <slot />
-      </div>
-      {!shouldHideFooter && <Footer />}
+    <Navbar user={user} isLocal={isLocal} />
+
+    <main id="main" class="min-h-[60vh]">
+      <slot />
     </main>
 
+    <Footer />
     <Toast />
     <ConfirmModal />
-
-    <div id="floatingNavContainer" class="fixed z-90 flex transition-all duration-300 bottom-6 right-6 md:bottom-10 md:right-10 flex-col gap-3">
-        <slot name="floating-buttons" />
-        <button id="globalSettingsToggleBtn" class="text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-all duration-200 flex items-center justify-center group relative rounded-full bg-white dark:bg-zinc-800 p-3 md:p-3.5 shadow-xl hover:scale-105 border border-zinc-200 dark:border-white/10" title="Personalisasi" aria-label="Personalisasi">
-          <svg id="globalSettingsGearSvg" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-          <span class="absolute right-full mr-3 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white border border-zinc-200 dark:border-white/10 shadow-md text-xs font-semibold px-2.5 py-1 rounded opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap">Personalisasi</span>
-        </button>
-    </div>
-
     <SettingsModal />
-
-
-
-    <script>
-      import { Search, X } from "lucide";
-      import type { MorphIconElement } from "morphicons/element";
-
-      function initMobileSearchMorph() {
-        const mobileSearchToggle = document.getElementById('mobileSearchToggle');
-        const mobileSearchClose = document.getElementById('mobileSearchClose');
-        const searchContainer = document.getElementById('searchContainer');
-        const mobileSearchInput = document.getElementById('mobileSearchInput') as HTMLInputElement | null;
-        const searchMorph = document.getElementById('mobileSearchMorphIcon') as MorphIconElement | null;
-        const closeMorph = document.getElementById('mobileSearchCloseMorphIcon') as MorphIconElement | null;
-
-        const searchForm = document.getElementById('navbarSearchForm') as HTMLFormElement | null;
-        const searchErrorTooltip = document.getElementById('searchErrorTooltip');
-
-        if (searchForm && mobileSearchInput && searchErrorTooltip) {
-          searchForm.addEventListener('submit', (e) => {
-            const val = mobileSearchInput.value.trim();
-            if (val.length > 0 && val.length < 3) {
-              e.preventDefault();
-              searchErrorTooltip.classList.remove('opacity-0', 'invisible', '-translate-y-2.5');
-              setTimeout(() => {
-                searchErrorTooltip.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
-              }, 3000);
-            } else if (val.length === 0) {
-              // Kalau kosong kita prevent default untuk cegah submit kosong, lalu munculkan error tooltip
-              e.preventDefault();
-              searchErrorTooltip.classList.remove('opacity-0', 'invisible', '-translate-y-2.5');
-              setTimeout(() => {
-                searchErrorTooltip.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
-              }, 3000);
-            }
-          });
-
-          mobileSearchInput.addEventListener('input', () => {
-             searchErrorTooltip.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
-          });
-        }
-
-        if (mobileSearchToggle && searchContainer && mobileSearchClose) {
-          if (mobileSearchToggle.dataset.bound === "true") return;
-          mobileSearchToggle.dataset.bound = "true";
-
-          mobileSearchToggle.addEventListener('click', () => {
-            searchContainer.classList.remove('hidden');
-            searchContainer.classList.add('flex');
-            searchMorph?.morphTo(X, "snappy");
-            closeMorph?.morphTo(X, "bouncy");
-            setTimeout(() => {
-              if (mobileSearchInput) mobileSearchInput.focus();
-            }, 100);
-          });
-
-          mobileSearchClose.addEventListener('click', () => {
-            closeMorph?.morphTo(Search, "snappy");
-            searchMorph?.morphTo(Search, "bouncy");
-            searchContainer.classList.add('hidden');
-            searchContainer.classList.remove('flex');
-          });
-        }
-      }
-
-      document.addEventListener('DOMContentLoaded', initMobileSearchMorph);
-      document.addEventListener('astro:page-load', initMobileSearchMorph);
-    </script>
+    <LoginModal isLocal={isLocal} open={loginOpen} />
 
     <script>
-      function initScrollHideHeader() {
-        const navbar = document.getElementById('mainNavbar');
-        if (!navbar) return;
-        
-        let lastScrollY = window.scrollY;
-        
-        const scrollHandler = () => {
-          const currentScrollY = window.scrollY;
-          // Sembunyikan navbar jika scroll ke bawah lebih dari 100px
-          if (currentScrollY > lastScrollY && currentScrollY > 100) {
-            navbar.classList.add('-translate-y-full');
-          } else {
-            // Tampilkan kembali jika scroll ke atas
-            navbar.classList.remove('-translate-y-full');
-          }
-          lastScrollY = currentScrollY;
-        };
-
-        if ((window as any)._scrollHideHandler) {
-          window.removeEventListener('scroll', (window as any)._scrollHideHandler);
-        }
-        (window as any)._scrollHideHandler = scrollHandler;
-        window.addEventListener('scroll', scrollHandler, { passive: true });
-      }
-
-      document.addEventListener('DOMContentLoaded', initScrollHideHeader);
-      document.addEventListener('astro:page-load', initScrollHideHeader);
-    </script>
-    
-    <script>
-      function checkPendingToast() {
-        const pending = sessionStorage.getItem('pending_toast');
-        if (pending) {
-          try {
-            const parsed = JSON.parse(pending);
-            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: parsed.message, type: parsed.type } }));
-          } catch (e) {
-            console.error(e);
-          }
-          sessionStorage.removeItem('pending_toast');
-        }
-      }
-      
-      document.addEventListener('DOMContentLoaded', checkPendingToast);
-      document.addEventListener('astro:page-load', checkPendingToast);
-    </script>
-
-    <LoginModal />
-
-    <script>
-      import { createIcons, Info, CheckCircle, AlertCircle, AlertTriangle } from 'lucide';
-      const publicLucideIcons = { Info, CheckCircle, AlertCircle, AlertTriangle };
-
-      (window as any).lucide = {
-        createIcons: (options?: any) => createIcons({ icons: publicLucideIcons, ...options }),
-        icons: publicLucideIcons
-      };
-
-      const renderLucide = () => {
-        createIcons({ icons: publicLucideIcons });
-      };
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', renderLucide);
-      } else {
-        renderLucide();
-      }
-
-      document.addEventListener('astro:page-load', renderLucide);
-      document.addEventListener('astro:after-swap', renderLucide);
+      import '../scripts/theme';
     </script>
   </body>
 </html>

@@ -1,273 +1,82 @@
 ---
-import AdminLayout from "../../../layouts/AdminLayout.astro";
-import { supabaseAdmin } from "../../../lib/supabase";
-import type { Profile } from "../../../lib/types";
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { listProfiles } from '../../../lib/db';
+import { requireAdmin } from '../../../lib/session';
+import { timeAgo } from '../../../lib/date';
 
-// 1. Cek Keamanan
-const auth = Astro.locals.auth();
-if (!auth?.userId) return Astro.redirect(new URL("/", Astro.url).toString());
+export const prerender = false;
 
-const userRole = (auth.sessionClaims?.metadata as any)?.role;
-if (userRole !== 'admin') {
-  return Astro.redirect(new URL('/', Astro.url).toString());
-}
-
-
-// 3. PENGAMBILAN DATA
-const { count: totalUsers } = await supabaseAdmin.from("profiles").select("*", { count: "exact", head: true });
-
-const { data: allUsersData } = await supabaseAdmin
-  .from("profiles")
-  .select("*")
-  .order("created_at", { ascending: false })
-  .limit(20);
-
-const allUsersList = (allUsersData || []) as unknown as Profile[];
+const admin = await requireAdmin(Astro);
+const profiles = await listProfiles();
 ---
 
-<AdminLayout title="Users" activePage="users">
-  
-  <!-- Page Header -->
-  <header class="sm:flex sm:items-center sm:justify-between mb-8">
-    <div>
-      <h1 class="text-2xl font-semibold text-gray-900 dark:text-white transition-colors duration-300">Users</h1>
-      <p class="mt-2 text-sm text-gray-500 dark:text-zinc-400 transition-colors duration-300">Manage all registered users, authors, and administrators.</p>
-    </div>
-    <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex sm:gap-3">
-      <button type="button" class="inline-flex items-center justify-center px-4 py-2.5 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all">
-        <i data-lucide="plus" class="w-4 h-4 mr-2"></i> Add user
-      </button>
-    </div>
-  </header>
-
-  <!-- Users Table Layout -->
-  <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg shadow-sm overflow-hidden flex flex-col mb-8 transition-colors duration-300">
-    
-    <!-- Search and Filters Bar -->
-    <div class="p-4 border-b border-gray-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors duration-300">
-      <div class="flex items-center gap-3">
-         <div class="flex border border-gray-300 dark:border-zinc-700 rounded-md overflow-hidden bg-white dark:bg-zinc-800 shadow-sm transition-colors duration-300">
-            <button class="px-4 py-2 bg-gray-50 dark:bg-zinc-700 text-sm font-medium text-gray-700 dark:text-white border-r border-gray-300 dark:border-zinc-700 hover:bg-gray-100 dark:hover:bg-zinc-600 transition-colors">All users</button>
-            <button class="px-4 py-2 text-sm font-medium text-gray-500 dark:text-zinc-400 border-r border-gray-300 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-700 hover:text-gray-700 dark:hover:text-white transition-colors">Active</button>
-            <button class="px-4 py-2 text-sm font-medium text-gray-500 dark:text-zinc-400 hover:bg-gray-50 dark:hover:bg-zinc-700 hover:text-gray-700 dark:hover:text-white transition-colors">Inactive</button>
-         </div>
-      </div>
-      <div class="relative w-full sm:w-80">
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          <i data-lucide="search" class="h-4 w-4 text-gray-400 dark:text-zinc-500"></i>
-        </div>
-        <input type="text" id="localSearch" class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-zinc-700 rounded-md leading-5 bg-white dark:bg-zinc-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm shadow-sm transition-all" placeholder="Search by name or email">
-
-      </div>
-    </div>
-
-    <!-- Table -->
-    <div class="overflow-x-auto">
-      <table class="min-w-full divide-y divide-gray-200 dark:divide-zinc-800 transition-colors duration-300">
-        <thead class="bg-gray-50 dark:bg-zinc-800/50 transition-colors duration-300">
-          <tr>
-            <th scope="col" class="relative px-6 py-3 w-10">
-              <input type="checkbox" class="h-4 w-4 rounded border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-700 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-zinc-900 cursor-pointer transition-colors">
-            </th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-700 group transition-colors">
-              <div class="flex items-center gap-1">User <i data-lucide="arrow-down" class="w-3 h-3 text-gray-400 dark:text-zinc-500 group-hover:text-gray-600 dark:group-hover:text-zinc-300 transition-colors"></i></div>
-            </th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Status</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Role</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider">Joined Date</th>
-            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider"></th>
-          </tr>
-        </thead>
-        <tbody class="bg-white dark:bg-zinc-900 divide-y divide-gray-200 dark:divide-zinc-800 transition-colors duration-300">
-          {allUsersList.map((u) => (
-            <tr class="searchable-row hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors group">
-              <td class="px-6 py-4 whitespace-nowrap w-10">
-                <input type="checkbox" class="h-4 w-4 rounded border-gray-300 dark:border-zinc-600 bg-white dark:bg-zinc-700 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-zinc-900 cursor-pointer transition-colors">
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
+<AdminLayout title="Anggota" description={`${profiles.length} akun terdaftar.`}>
+  <div class="card overflow-hidden">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b rule text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+        <tr>
+          <th class="px-4 py-3 font-medium">Nama</th>
+          <th class="hidden px-4 py-3 font-medium sm:table-cell">Bergabung</th>
+          <th class="px-4 py-3 text-right font-medium">Role</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-zinc-200 dark:divide-white/10">
+        {
+          profiles.map((profile) => (
+            <tr data-user-id={profile.id}>
+              <td class="px-4 py-3">
                 <div class="flex items-center gap-3">
-                  <div class="h-10 w-10 shrink-0 rounded-full overflow-hidden bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 flex items-center justify-center transition-colors">
-                    {u.avatar_url ? (
-                      <img class="h-10 w-10 object-cover" src={u.avatar_url} alt="" loading="lazy" decoding="async" />
-                    ) : (
-                      <span class="text-sm font-semibold text-gray-500 dark:text-zinc-400 uppercase">
-                        {(u.username || 'U').substring(0,2)}
-                      </span>
-                    )}
-                  </div>
-                  <div>
-                    <div class="text-sm font-medium text-gray-900 dark:text-white transition-colors">{u.username || 'Anonymous'}</div>
-                    <div class="text-sm text-gray-500 dark:text-zinc-400 truncate max-w-50 transition-colors">{(u as any).email || `id: ${u.id.substring(0,8)}...`}</div>
-                  </div>
+                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-zinc-900 text-[11px] font-semibold text-white dark:bg-white dark:text-ink-950">
+                    {profile.display_name.charAt(0).toUpperCase()}
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block truncate font-medium text-zinc-900 dark:text-white">{profile.display_name}</span>
+                    <span class="block truncate text-xs text-zinc-500">@{profile.username}</span>
+                  </span>
                 </div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                 <span class="inline-flex items-center rounded bg-green-50 dark:bg-green-500/10 px-2 py-1 text-xs font-medium text-green-700 dark:text-green-400 ring-1 ring-inset ring-green-600/20 dark:ring-green-500/20 transition-colors">
-                    Active
-                 </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="relative inline-block">
-                  <select 
-                    data-user-id={u.id}
-                    class={`user-role-select appearance-none outline-none cursor-pointer pr-7 pl-2.5 py-1 text-xs font-semibold rounded ring-1 ring-inset transition-colors ${
-                      u.role === 'admin' 
-                      ? 'bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-400 ring-purple-600/20 dark:ring-purple-500/20' 
-                      : 'bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 ring-gray-500/20 dark:ring-zinc-600'
-                    }`}
+              <td class="hidden px-4 py-3 text-xs text-zinc-500 sm:table-cell">{timeAgo(profile.created_at)}</td>
+              <td class="px-4 py-3 text-right">
+                {profile.id === admin.id ? (
+                  <span class="chip">Kamu</span>
+                ) : (
+                  <select
+                    class="input ml-auto w-auto py-1 text-xs"
+                    data-role-select
+                    data-user-id={profile.id}
+                    aria-label={`Role untuk ${profile.display_name}`}
                   >
-                    <option value="reader" class="bg-white dark:bg-zinc-800 text-gray-900 dark:text-white" selected={u.role !== 'admin'}>Reader</option>
-                    <option value="admin" class="bg-white dark:bg-zinc-800 text-gray-900 dark:text-white" selected={u.role === 'admin'}>Admin</option>
+                    <option value="member" selected={profile.role === 'member'}>Anggota</option>
+                    <option value="admin" selected={profile.role === 'admin'}>Admin</option>
                   </select>
-                  <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                    <i data-lucide="chevron-down" class={`w-3 h-3 ${u.role === 'admin' ? 'text-purple-500 dark:text-purple-400' : 'text-gray-500 dark:text-zinc-400'}`}></i>
-                  </div>
-                </div>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-zinc-400 transition-colors">
-                {new Date(u.created_at || "").toLocaleDateString("en-US", { month: 'short', day: 'numeric', year: 'numeric' })}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button 
-                    type="button"
-                    class="btn-delete-user text-gray-400 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-400 p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors" 
-                    title="Delete"
-                    data-user-id={u.id}
-                    data-username={u.username || 'User'}
-                  >
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
-                </div>
+                )}
               </td>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Pagination -->
-    <div class="flex items-center justify-between border-t border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3 sm:px-6 transition-colors duration-300">
-      <div class="flex flex-1 justify-between sm:hidden">
-        <a href="#" class="relative inline-flex items-center rounded border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-700 transition-colors">Previous</a>
-        <a href="#" class="relative ml-3 inline-flex items-center rounded border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-700 transition-colors">Next</a>
-      </div>
-      <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-        <div>
-          <p class="text-sm text-gray-700 dark:text-zinc-400 transition-colors">
-            Showing <span class="font-medium text-gray-900 dark:text-white">1</span> to <span class="font-medium text-gray-900 dark:text-white">10</span> of <span class="font-medium text-gray-900 dark:text-white">{totalUsers || 0}</span> results
-          </p>
-        </div>
-        <div>
-          <nav class="isolate inline-flex -space-x-px rounded shadow-sm" aria-label="Pagination">
-            <a href="#" class="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 dark:text-zinc-500 ring-1 ring-inset ring-gray-300 dark:ring-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 focus:z-20 focus:outline-offset-0 transition-colors">
-              <span class="sr-only">Previous</span>
-              <i data-lucide="chevron-left" class="h-5 w-5"></i>
-            </a>
-            <a href="#" class="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 dark:text-zinc-500 ring-1 ring-inset ring-gray-300 dark:ring-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 focus:z-20 focus:outline-offset-0 transition-colors">
-              <span class="sr-only">Next</span>
-              <i data-lucide="chevron-right" class="h-5 w-5"></i>
-            </a>
-          </nav>
-        </div>
-      </div>
-    </div>
-  </div>
-
-<form id="actionForm" method="POST" action="/api/admin/users/role" style="display: none;">
-  <input type="hidden" name="action" id="formAction" />
-  <input type="hidden" name="user_id" id="formUserId" />
-  <input type="hidden" name="new_role" id="formNewRole" />
-</form>
-
-<script is:inline>
-  function initAdminUsers() {
-    const searchInput = document.getElementById('localSearch');
-    const rows = document.querySelectorAll('.searchable-row');
-
-    if (searchInput && !searchInput.hasAttribute('data-bound')) {
-      searchInput.setAttribute('data-bound', 'true');
-      searchInput.addEventListener('input', (e) => {
-        const query = (e.target?.value || '').toLowerCase();
-        rows.forEach(row => {
-          const textContent = row.textContent?.toLowerCase() || '';
-          if (textContent.includes(query)) {
-            row.style.display = '';
-          } else {
-            row.style.display = 'none';
-          }
-        });
-      });
-    }
-
-    // Role select change handler
-    document.querySelectorAll('.user-role-select').forEach(select => {
-      if (select.hasAttribute('data-bound')) return;
-      select.setAttribute('data-bound', 'true');
-      select.addEventListener('change', (e) => {
-        const target = e.target;
-        const userId = target.getAttribute('data-user-id');
-        const newRole = target.value;
-        const actionForm = document.getElementById('actionForm');
-        const formAction = document.getElementById('formAction');
-        const formUserId = document.getElementById('formUserId');
-        const formNewRole = document.getElementById('formNewRole');
-        if (actionForm && formAction && formUserId && formNewRole && userId) {
-          formAction.value = 'change_role';
-          formUserId.value = userId;
-          formNewRole.value = newRole;
-          actionForm.submit();
+          ))
         }
-      });
-    });
-
-    // Delete user button click handler
-    document.querySelectorAll('.btn-delete-user').forEach(btn => {
-      if (btn.hasAttribute('data-bound')) return;
-      btn.setAttribute('data-bound', 'true');
-      btn.addEventListener('click', (e) => {
-        const target = e.currentTarget;
-        const userId = target.getAttribute('data-user-id');
-        const username = target.getAttribute('data-username') || 'User';
-        if (!userId) return;
-
-        window.dispatchEvent(new CustomEvent('show-confirm', {
-          detail: {
-            title: "Konfirmasi Hapus User",
-            message: `Apakah Anda yakin ingin menghapus user "${username}"? Tindakan ini akan menghapus akun dari Clerk dan Supabase.`,
-            onConfirm: async () => {
-              try {
-                const res = await fetch('/api/admin/users/' + encodeURIComponent(userId), { method: 'DELETE' });
-                const data = await res.json().catch(() => ({}));
-                if (res.ok) {
-                  window.dispatchEvent(new CustomEvent('show-toast', {
-                    detail: { message: 'User berhasil dihapus', type: 'success' }
-                  }));
-                  const row = target.closest('tr');
-                  if (row) {
-                    row.remove();
-                  } else {
-                    window.location.reload();
-                  }
-                } else {
-                  window.dispatchEvent(new CustomEvent('show-toast', {
-                    detail: { message: data.error || 'Gagal menghapus user', type: 'error' }
-                  }));
-                }
-              } catch (err) {
-                console.error('Delete user error:', err);
-                window.dispatchEvent(new CustomEvent('show-toast', {
-                  detail: { message: 'Terjadi kesalahan jaringan saat menghapus user', type: 'error' }
-                }));
-              }
-            }
-          }
-        }));
-      });
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', initAdminUsers);
-  document.addEventListener('astro:page-load', initAdminUsers);
-</script>
+      </tbody>
+    </table>
+  </div>
 </AdminLayout>
+
+<script>
+  document.querySelectorAll('[data-role-select]').forEach((node) => {
+    const select = node as unknown as HTMLSelectElement;
+    select.addEventListener('change', async () => {
+      const id = select.dataset.userId;
+      const role = select.value;
+      const res = await fetch('/api/admin/users', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id, role }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        window.galleryToast?.(body.error || 'Gagal mengubah role.', 'error');
+        select.value = role === 'admin' ? 'member' : 'admin';
+        return;
+      }
+      window.galleryToast?.('Role diperbarui.', 'ok');
+    });
+  });
+</script>

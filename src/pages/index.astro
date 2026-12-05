@@ -1,431 +1,172 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { supabase } from '../lib/supabase';
+import CollectionCard from '../components/ui/CollectionCard.astro';
+import { listCollections, countCollections } from '../lib/db';
 import { timeAgo } from '../lib/date';
-import type { Novel } from '../lib/types';
-import NovelCard from '../components/ui/NovelCard.astro';
-import HorizontalNovelCard from '../components/ui/HorizontalNovelCard.astro';
-import HeroCarousel from '../components/home/HeroCarousel.astro';
 
-const siteOrigin = (Astro.site?.origin ?? Astro.url.origin).replace(/\/$/, '');
+export const prerender = false;
 
-// Edge Caching: Hanya cache secara publik jika user belum login untuk mencegah Edge Cache Poisoning
-const { userId } = Astro.locals.auth();
-if (!userId) {
-  Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
-} else {
-  Astro.response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
-}
-
-
-// ──────────────────────────────────────────
-// 2. FETCH ALL NOVELS (Optimized: No N+1 join)
-// ──────────────────────────────────────────
-const targetAjax = Astro.url.searchParams.get('target');
-const page = parseInt(Astro.url.searchParams.get('page') || '1');
-const popPeriod = Astro.url.searchParams.get('popular') || 'all';
-const updateLimit = 24;
-const from = (page - 1) * updateLimit;
-const to = from + updateLimit - 1;
-
-const commonSelect = `id, title, slug, cover_url, status, updated_at, views, vote_count, chapter_count, latest_chapter_number, latest_chapter_id, author_id, author_name_override, novel_tags(tags(name, slug))`;
-
-type SupabaseResponse = PromiseLike<{ data: any[] | null, count?: number | null, error: any }>;
-let recommendedNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
-let popularNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
-let updateNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, count: 0, error: null });
-let heroNovelsPromise: SupabaseResponse = Promise.resolve({ data: null, error: null });
-
-if (!targetAjax) {
-  // Recommended murni dari gabungan vote_count tertinggi
-  recommendedNovelsPromise = supabase.from('novels').select(commonSelect).neq('status', 'pending').neq('status', 'rejected').order('vote_count', { ascending: false }).limit(20);
-  heroNovelsPromise = supabase.from('novels').select(`${commonSelect}, banner_url, description`).eq('is_featured', true).neq('status', 'pending').neq('status', 'rejected').order('created_at', { ascending: false }).limit(10);
-}
-
-if (!targetAjax || targetAjax === 'popular') {
-  if (popPeriod === 'weekly' || popPeriod === 'monthly') {
-    const rpcName = popPeriod === 'weekly' ? 'get_popular_novels_weekly' : 'get_popular_novels_monthly';
-    popularNovelsPromise = supabase.rpc(rpcName).then(async (res) => {
-      if (res.error || !res.data || res.data.length === 0) return { data: [], error: null };
-      const ids = res.data.map((r: { novel_id: string }) => r.novel_id);
-      const popData = await supabase.from('novels').select(commonSelect).in('id', ids).neq('status', 'pending').neq('status', 'rejected');
-      if (popData.data) popData.data.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-      return popData;
-    });
-  } else {
-    popularNovelsPromise = supabase.from('novels').select(commonSelect).neq('status', 'pending').neq('status', 'rejected').order('views', { ascending: false }).limit(12);
-  }
-}
-
-if (!targetAjax || targetAjax === 'update') {
-  updateNovelsPromise = supabase.from('novels').select(commonSelect, { count: 'exact' }).neq('status', 'pending').neq('status', 'rejected').order('updated_at', { ascending: false }).range(from, to);
-}
-
-const [
-  { data: updateNovelsData, count: totalUpdates, error: updateError },
-  { data: popularNovelsData },
-  { data: recommendedNovelsData },
-  { data: heroNovelsData }
-] = await Promise.all([
-  updateNovelsPromise,
-  popularNovelsPromise,
-  recommendedNovelsPromise,
-  heroNovelsPromise
+const [featuredList, latest, loved, total] = await Promise.all([
+  listCollections({ featuredOnly: true, limit: 1 }),
+  listCollections({ sort: 'latest', limit: 8 }),
+  listCollections({ sort: 'loved', limit: 6 }),
+  countCollections(),
 ]);
 
-const novels = (updateNovelsData || []) as Novel[];
-const popularNovels = (popularNovelsData || []) as Novel[];
-const updateNovels = novels;
-const recommendedNovels = (recommendedNovelsData || []) as Novel[];
-const totalPages = Math.ceil((totalUpdates || 0) / updateLimit);
-
-// ──────────────────────────────────────────
-// 3. HELPERS
-// ──────────────────────────────────────────
-// 4. DISTRIBUTE DATA
-// ──────────────────────────────────────────
-const heroNovels = heroNovelsData && heroNovelsData.length > 0 ? (heroNovelsData as Novel[]) : novels.slice(0, 10);
-const recentlyUpdated = novels.slice(0, 3);
-
+const hero = featuredList[0] ?? latest[0] ?? null;
+// Keep the hero in the grid too — with a small catalogue, excluding it leaves a
+// ragged row (5 cards across a 2/3/4-column grid). Six items fill every breakpoint.
+const latestGrid = latest.slice(0, 6);
+const lovedList = loved.filter((c) => c.id !== hero?.id);
 ---
 
 <MainLayout
-  title="Celeslib | Baca Web Novel Terbaik"
-  description="Baca novel web terbaik di Celeslib. Temukan ribuan cerita dari penulis berbakat dengan pengalaman membaca premium."
-  canonical={`${siteOrigin}/`}
+  title="Celeslib Galeri"
+  description="Arsip fotografi komunitas — koleksi yang dikurasi, disimpan, dan dibicarakan bersama."
+  image={hero?.cover_url}
 >
-  <Fragment slot="head">
-    <script is:inline type="application/ld+json" set:html={JSON.stringify([
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "url": `${siteOrigin}/`,
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": `${siteOrigin}/search?q={search_term_string}`,
-          "query-input": "required name=search_term_string"
-        }
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Celeslib Gallery",
-        "url": `${siteOrigin}/`,
-        "logo": `${siteOrigin}/web-app-manifest-512x512.png`
-      }
-    ]).replace(/</g, '\\u003c')} />
-  </Fragment>
-
-  <!-- ═══════════════ HERO CAROUSEL (NOVELPIA STYLE) ═══════════════ -->
-  <h1 class="sr-only">Celeslib | Baca Web Novel Terbaik</h1>
-  <HeroCarousel heroNovels={heroNovels} />
-
-  <!-- ═══════════════ CONTINUE READING / RECENTLY UPDATED ═══════════════ -->
-  <section id="top-cards-container" class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-8">
-    {recentlyUpdated.length > 0 ? recentlyUpdated.map((novel) => (
-      <HorizontalNovelCard
-        href={`/series/${novel.slug}`}
-        coverUrl={novel.cover_url}
-        bannerUrl={novel.banner_url}
-        title={novel.title}
-        topLabel="Recently Updated"
-        topLabelClass="text-zinc-400"
-      >
-        <time datetime={novel.updated_at} slot="subtext" class="block text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">
-          {novel.updated_at ? timeAgo(novel.updated_at) : ''}
-        </time>
-      </HorizontalNovelCard>
-    )) : null}
-  </section>
-
-  <script>
-    async function loadHomeHistory() {
-      try {
-        const res = await fetch('/api/home-history');
-        if (!res.ok) return;
-        const { data } = (await res.json()) as { data: any[] };
-        
-        if (data && data.length > 0) {
-          const container = document.getElementById('top-cards-container');
-          if (!container) return;
-          
-          const escape = (str: string) => String(str || '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-
-          let html = '';
-          data.forEach((item: any) => {
-            const rawCover = item.novels?.banner_url || item.novels?.cover_url || '';
-            const safeCover = encodeURI(rawCover);
-            const safeSlug = encodeURIComponent(item.novels?.slug || '');
-            const safeTitle = escape(item.novels?.title);
-
-            html += `
-              <a href="/series/${safeSlug}" class="relative rounded-sm overflow-hidden h-24 md:h-32 flex items-end bg-zinc-900 no-underline group transition-all shadow-md hover:-translate-y-0.5 border border-transparent hover:border-indigo-500/50">
-                <div class="absolute inset-0 z-0">
-                  <img decoding="async" src="${safeCover}" alt="" class="w-full h-full object-cover object-[center_25%] opacity-55 group-hover:opacity-70 transition-opacity duration-300" loading="lazy" />
-                  <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-black/20"></div>
+  {
+    hero ? (
+      <section class="wrap pt-10 sm:pt-14">
+        <a href={`/collections/${hero.slug}`} class="group grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:items-center">
+          <div class="order-2 lg:order-1">
+            <p class="eyebrow">{hero.is_featured === 1 ? 'Koleksi pilihan' : 'Koleksi terbaru'}</p>
+            <h1 class="display mt-4 text-4xl leading-[1.05] text-zinc-900 sm:text-5xl lg:text-6xl dark:text-white">
+              {hero.title}
+            </h1>
+            {hero.description && (
+              <p class="mt-5 max-w-xl text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+                {hero.description}
+              </p>
+            )}
+            <dl class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-zinc-500">
+              {hero.location && (
+                <div class="flex items-center gap-1.5">
+                  <dt class="sr-only">Lokasi</dt>
+                  <dd>{hero.location}</dd>
                 </div>
-                <div class="relative z-10 p-3 md:p-4 w-full">
-                  <span class="text-xs font-bold uppercase tracking-wider mb-0.5 block drop-shadow-sm text-indigo-400">Terakhir Dilihat</span>
-                  <h3 class="font-bold text-white text-base md:text-lg line-clamp-1 mb-0.5 group-hover:text-indigo-300 transition-colors drop-shadow-sm">${safeTitle}</h3>
-                  <p class="text-zinc-300 text-xs md:text-xs font-medium m-0 drop-shadow-sm">Buka halaman series</p>
+              )}
+              <div class="flex items-center gap-1.5">
+                <dt class="sr-only">Jumlah foto</dt>
+                <dd>{hero.photo_count} foto</dd>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <dt class="sr-only">Diunggah</dt>
+                <dd>{timeAgo(hero.created_at)}</dd>
+              </div>
+              {hero.like_count > 0 && (
+                <div class="flex items-center gap-1.5">
+                  <dt class="sr-only">Suka</dt>
+                  <dd>{hero.like_count} suka</dd>
                 </div>
-              </a>
-            `;
-          });
-          container.innerHTML = html;
-        }
-      } catch (err) {}
-    }
+              )}
+            </dl>
+            <span class="btn btn-primary mt-8">
+              Lihat koleksi
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4 transition group-hover:translate-x-0.5">
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </span>
+          </div>
 
-    document.addEventListener('DOMContentLoaded', loadHomeHistory);
-    document.addEventListener('astro:page-load', loadHomeHistory);
-  </script>
-  <!-- ═══════════════ POPULAR (Tab + Grid) ═══════════════ -->
-  <section class="mb-10" id="popular">
-    <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Popular</h2>
+          <div class="order-1 overflow-hidden rounded-xl bg-zinc-100 lg:order-2 dark:bg-ink-850">
+            {hero.cover_url && (
+              <img
+                src={hero.cover_url}
+                alt={hero.title}
+                width="1400"
+                height="1050"
+                class="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.02]"
+              />
+            )}
+          </div>
+        </a>
+      </section>
+    ) : (
+      <section class="wrap pt-16">
+        <h1 class="display text-4xl text-zinc-900 dark:text-white">Galeri masih kosong</h1>
+        <p class="mt-3 max-w-lg text-sm text-zinc-500">
+          Belum ada koleksi yang dipublikasikan. Masuk sebagai admin untuk mengunggah koleksi pertama.
+        </p>
+        <a href="/admin" class="btn btn-primary mt-6">Buka panel admin</a>
+      </section>
+    )
+  }
 
-    <!-- Tabs -->
-    <div class="flex gap-1.5 flex-wrap mb-4" id="pop-tabs">
-      <a href="?popular=all#popular" class={`text-xs font-medium px-3.5 py-1.5 rounded-sm cursor-pointer transition-all ${popPeriod === 'all' ? 'text-white bg-indigo-600 border border-indigo-600' : 'text-zinc-600 dark:text-zinc-400 bg-transparent border border-black/10 dark:border-white/8 hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5'}`}>All</a>
-      <a href="?popular=weekly#popular" class={`text-xs font-medium px-3.5 py-1.5 rounded-sm cursor-pointer transition-all ${popPeriod === 'weekly' ? 'text-white bg-indigo-600 border border-indigo-600' : 'text-zinc-600 dark:text-zinc-400 bg-transparent border border-black/10 dark:border-white/8 hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5'}`}>Weekly</a>
-      <a href="?popular=monthly#popular" class={`text-xs font-medium px-3.5 py-1.5 rounded-sm cursor-pointer transition-all ${popPeriod === 'monthly' ? 'text-white bg-indigo-600 border border-indigo-600' : 'text-zinc-600 dark:text-zinc-400 bg-transparent border border-black/10 dark:border-white/8 hover:text-black dark:hover:text-white hover:border-black/20 dark:hover:border-white/20 hover:bg-black/5 dark:hover:bg-white/5'}`}>Monthly</a>
+  <section class="wrap mt-20">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Terbaru</p>
+        <h2 class="display mt-2 text-2xl text-zinc-900 dark:text-white">Baru diunggah</h2>
+      </div>
+      <a href="/collections" class="link-underline shrink-0 text-xs text-zinc-600 dark:text-zinc-400">
+        Semua koleksi ({total})
+      </a>
     </div>
 
-    {popularNovels.length > 0 ? (
-      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-x-2 gap-y-4 md:gap-x-3 md:gap-y-6">
-        {popularNovels.slice(0, 12).map((novel, index) => (
-          <div class={index >= 10 ? 'hidden lg:block' : index >= 8 ? 'hidden md:block' : index >= 6 ? 'hidden sm:block' : ''}>
-            <NovelCard novel={novel} variant="detailed" rank={index + 1} />
-          </div>
-        ))}
-      </div>
-    ) : (
-      <div class="flex items-center justify-center py-10 bg-black/5 dark:bg-white/5 rounded-lg border border-black/10 dark:border-white/10">
-        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Belum ada data popular untuk periode ini.</p>
-      </div>
-    )}
-  </section>
-
-  <!-- ═══════════════ RECOMMENDED (Slider) ═══════════════ -->
-  {recommendedNovels.length > 0 && (
-    <section class="mb-10" id="recommended">
-      <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Recommended</h2>
-
-      <div class="relative">
-        <div class="flex items-start overflow-x-auto gap-2 md:gap-3 pb-2 scroll-smooth cursor-grab no-scrollbar" id="recommended-slider">
-          {recommendedNovels.slice(0, 20).map((novel) => (
-            <div class="shrink-0 w-[calc(33.33%-0.35rem)] sm:w-[calc(25%-0.5rem)] md:w-[calc(20%-0.6rem)] lg:w-[calc(16.666%-0.65rem)] snap-start">
-              <NovelCard novel={novel} variant="detailed" />
-            </div>
+    {
+      latestGrid.length ? (
+        <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
+          {latestGrid.map((collection, index) => (
+            <CollectionCard collection={collection} index={index} />
           ))}
         </div>
-        <!-- Scroll Indicator Dashes -->
-        <div class="flex justify-center gap-1.5 mt-4 mb-1 w-full max-w-md mx-auto" id="recommended-dots">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-    </section>
-  )}
+      ) : (
+        <p class="mt-6 text-sm text-zinc-500">Belum ada koleksi lain.</p>
+      )
+    }
+  </section>
 
-  <!-- ═══════════════ UPDATE (Grid Utama) ═══════════════ -->
-  {updateNovels.length > 0 && (
-    <section class="mb-10" id="update">
-      <h2 class="text-lg font-bold text-black dark:text-white mb-4 transition-colors">Update</h2>
-      {updateError && <p class="text-red-500 text-sm mb-4">Gagal memuat data: {updateError.message}</p>}
-      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-x-2 gap-y-4 md:gap-x-3 md:gap-y-6">
-        {updateNovels.map((novel, index) => (
-          <div class={index >= 20 ? 'md:hidden lg:block' : ''}>
-            <NovelCard novel={novel} variant="detailed" />
+  {
+    lovedList.length > 1 && (
+      <section class="mt-20">
+        <div class="wrap flex items-end justify-between gap-4">
+          <div>
+            <p class="eyebrow">Paling disukai</p>
+            <h2 class="display mt-2 text-2xl text-zinc-900 dark:text-white">Yang paling sering dibuka</h2>
           </div>
-        ))}
-      </div>
-
-      {totalPages > 1 && (
-        <div class="mt-8 flex justify-center gap-2">
-          {page > 1 && (
-            <a href={`?page=${page - 1}${popPeriod !== 'all' ? '&popular=' + popPeriod : ''}#update`} class="px-3 py-1.5 rounded-sm bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-600 transition-colors flex items-center justify-center">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-            </a>
-          )}
-          {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-            let p = page;
-            if (5 >= totalPages) p = i + 1;
-            else if (3 > page) p = i + 1;
-            else if (page > totalPages - 2) p = totalPages - 4 + i;
-            else p = page - 2 + i;
-            
-            if (1 > p || p > totalPages) return null;
-            
-            return (
-              <a href={`?page=${p}${popPeriod !== 'all' ? '&popular=' + popPeriod : ''}#update`} class={`px-3 py-1.5 rounded-sm transition-colors ${page === p ? 'bg-indigo-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-600'}`}>{p}</a>
-            );
-          })}
-          {page < totalPages && (
-            <a href={`?page=${page + 1}${popPeriod !== 'all' ? '&popular=' + popPeriod : ''}#update`} class="px-3 py-1.5 rounded-sm bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-600 transition-colors flex items-center justify-center">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-            </a>
-          )}
+          <a href="/collections?sort=loved" class="link-underline shrink-0 text-xs text-zinc-600 dark:text-zinc-400">
+            Peringkat
+          </a>
         </div>
-      )}
-    </section>
-  )}
 
+        <div class="no-scrollbar mt-6 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:scroll-px-8 sm:px-8 lg:scroll-px-12 lg:px-12">
+          {lovedList.map((collection) => (
+            <a
+              href={`/collections/${collection.slug}`}
+              class="group w-[68vw] shrink-0 snap-start sm:w-[38vw] lg:w-[26vw] xl:w-[22vw]"
+            >
+              <div class="overflow-hidden rounded-lg bg-zinc-100 dark:bg-ink-850">
+                {collection.cover_url && (
+                  <img
+                    src={collection.cover_url}
+                    alt={collection.title}
+                    width="900"
+                    height="1125"
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-[1.03]"
+                  />
+                )}
+              </div>
+              <h3 class="mt-3 text-sm font-medium text-zinc-900 dark:text-white">{collection.title}</h3>
+              <p class="mt-0.5 text-xs text-zinc-500">
+                {collection.like_count} suka · {collection.photo_count} foto
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
 
+  <section class="wrap mt-20">
+    <div class="card flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+      <div>
+        <h2 class="display text-xl text-zinc-900 dark:text-white">Punya arsip foto?</h2>
+        <p class="mt-1 text-sm text-zinc-500">Unggahan dikurasi admin. Anggota bisa menyimpan, menyukai, dan berdiskusi.</p>
+      </div>
+      <a href="/library" class="btn btn-ghost btn-sm">Buka perpustakaan</a>
+    </div>
+  </section>
 </MainLayout>
-
-<script>
-
-
-  function initDragScroll() {
-    const slider = document.getElementById('recommended-slider');
-    const dotsContainer = document.getElementById('recommended-dots');
-    if (!slider) return;
-
-    let isDown = false;
-    let startX: number;
-    let scrollLeft: number;
-
-    slider.addEventListener('mousedown', (e: MouseEvent) => {
-      isDown = true;
-      slider.classList.add('cursor-grabbing');
-      slider.classList.remove('cursor-grab', 'scroll-smooth');
-      startX = e.pageX - slider.offsetLeft;
-      scrollLeft = slider.scrollLeft;
-    });
-
-    slider.addEventListener('mouseleave', () => {
-      isDown = false;
-      slider.classList.remove('cursor-grabbing');
-      slider.classList.add('cursor-grab', 'scroll-smooth');
-    });
-
-    slider.addEventListener('mouseup', () => {
-      isDown = false;
-      slider.classList.remove('cursor-grabbing');
-      slider.classList.add('cursor-grab', 'scroll-smooth');
-    });
-
-    slider.addEventListener('mousemove', (e: MouseEvent) => {
-      if (!isDown) return;
-      e.preventDefault();
-      const x = e.pageX - slider.offsetLeft;
-      const walk = (x - startX) * 1.5;
-      slider.scrollLeft = scrollLeft - walk;
-    });
-
-    // Mouse wheel to horizontal scroll
-    slider.addEventListener('wheel', (e: WheelEvent) => {
-      // Hanya proses jika scroll mouse bergerak secara vertikal
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        const isAtStart = slider.scrollLeft === 0;
-        const isAtEnd = Math.abs(slider.scrollWidth - slider.clientWidth - slider.scrollLeft) < 1;
-        
-        // Mencegah scroll halaman ke bawah HANYA jika slider masih bisa digeser
-        if ((e.deltaY < 0 && !isAtStart) || (e.deltaY > 0 && !isAtEnd)) {
-          e.preventDefault();
-          slider.scrollLeft += e.deltaY;
-        }
-      }
-    }, { passive: false });
-
-    // Update dots dynamically based on pages
-    if (dotsContainer) {
-      const updateDots = () => {
-        if (!slider) return;
-        const maxScroll = slider.scrollWidth - slider.clientWidth;
-        // Jika tidak bisa di-scroll, sembunyikan dots
-        if (maxScroll <= 0) {
-          dotsContainer.innerHTML = '';
-          return;
-        }
-
-        // Hitung jumlah "halaman" (berapa kali layar bisa digeser)
-        const pages = Math.max(2, Math.ceil(slider.scrollWidth / slider.clientWidth));
-        
-        // Buat ulang elemen jika jumlah halaman berubah (misal saat resize layar)
-        if (dotsContainer.children.length !== pages) {
-          dotsContainer.innerHTML = '';
-          for (let i = 0; i < pages; i++) {
-            const dot = document.createElement('div');
-            // Menggunakan h-1 dan flex-1 agar berbentuk garis panjang dan mengisi ruang
-            dot.className = `h-1 flex-1 rounded-full transition-colors duration-300 ${i === 0 ? 'bg-indigo-500' : 'bg-zinc-300 dark:bg-zinc-700'}`;
-            dotsContainer.appendChild(dot);
-          }
-        }
-        
-        // Update garis yang aktif
-        const scrollPercentage = slider.scrollLeft / maxScroll;
-        const activeIndex = Math.min(pages - 1, Math.max(0, Math.round(scrollPercentage * (pages - 1))));
-        
-        Array.from(dotsContainer.children).forEach((dot, index) => {
-          dot.className = `h-1 flex-1 rounded-full transition-colors duration-300 ${index === activeIndex ? 'bg-indigo-500 dark:bg-indigo-400' : 'bg-zinc-200 dark:bg-zinc-800'}`;
-        });
-      };
-
-      updateDots();
-      window.addEventListener('resize', updateDots, { passive: true });
-      slider.addEventListener('scroll', updateDots, { passive: true });
-    }
-  }
-
-  let isFetchingAjax = false;
-
-  async function performAjax(target: HTMLAnchorElement, sectionId: string, targetName: string) {
-    if (isFetchingAjax) return;
-    isFetchingAjax = true;
-    
-    const container = document.getElementById(sectionId);
-    if (container) {
-      container.style.opacity = '0.5';
-      container.style.pointerEvents = 'none';
-    }
-    
-    try {
-      const url = new URL(target.href, window.location.origin);
-      url.searchParams.set('target', targetName);
-      
-      const res = await fetch(url.toString());
-      const html = await res.text();
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, 'text/html');
-      
-      const newSection = doc.getElementById(sectionId);
-      if (newSection && container) {
-        container.innerHTML = newSection.innerHTML;
-      }
-    } catch (err) {
-      console.error('AJAX failed', err);
-      window.location.href = target.href;
-    } finally {
-      isFetchingAjax = false;
-      if (container) {
-        container.style.opacity = '1';
-        container.style.pointerEvents = 'auto';
-      }
-    }
-  }
-
-  document.addEventListener('click', (e: Event) => {
-    const target = (e.target as HTMLElement).closest('a');
-    if (!target) return;
-
-    const href = target.getAttribute('href');
-    if (!href) return;
-
-    if (href.includes('?page=') && href.includes('#update')) {
-      e.preventDefault();
-      performAjax(target, 'update', 'update');
-    } else if (href.includes('?popular=') && href.includes('#popular')) {
-      e.preventDefault();
-      performAjax(target, 'popular', 'popular');
-    }
-  });
-
-  document.addEventListener('DOMContentLoaded', initDragScroll);
-  document.addEventListener('astro:after-swap', initDragScroll);
-</script>

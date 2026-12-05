@@ -4,6 +4,14 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "celeslib-gallery",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
   "r2_buckets": [
     {
       "binding": "ASSETS_BUCKET",
@@ -22,9 +30,7 @@
   ],
   "vars": {
     "PUBLIC_SITE_URL": "http://localhost:4321",
-    "PUBLIC_CDN_URL": "",
-    "PUBLIC_SUPABASE_URL": "",
-    "PUBLIC_SUPABASE_ANON_KEY": "",
-    "PUBLIC_CLERK_PUBLISHABLE_KEY": ""
+    "PUBLIC_CLERK_PUBLISHABLE_KEY": "",
+    "LOCAL_DEV_MODE": "true"
   }
 }

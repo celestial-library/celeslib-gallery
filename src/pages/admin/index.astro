@@ -1,82 +1,74 @@
 ---
-import AdminLayout from "../../layouts/AdminLayout.astro";
-import { supabaseAdmin } from "../../lib/supabase";
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { adminStats, listCollections } from '../../lib/db';
+import { timeAgo } from '../../lib/date';
 
-// 1. Cek Keamanan
-const auth = Astro.locals.auth();
-if (!auth?.userId) return Astro.redirect(new URL("/", Astro.url).toString());
+export const prerender = false;
 
-const userRole = (auth.sessionClaims?.metadata as any)?.role;
-if (userRole !== 'admin') {
-  return Astro.redirect(new URL('/', Astro.url).toString());
-}
+const [stats, recent] = await Promise.all([adminStats(), listCollections({ includeDrafts: true, limit: 6 })]);
 
-
-// 3. PENGAMBILAN DATA STATISTIK & AKTIVITAS
-const [
-  { count: totalNovels },
-  { count: totalUsers },
-  { count: totalChapters },
-] = await Promise.all([
-  supabaseAdmin.from("novels").select("*", { count: "exact", head: true }),
-  supabaseAdmin.from("profiles").select("*", { count: "exact", head: true }),
-  supabaseAdmin.from("chapters").select("*", { count: "exact", head: true }),
-]);
-
+const cards = [
+  { label: 'Koleksi', value: stats.collections },
+  { label: 'Foto', value: stats.photos },
+  { label: 'Anggota', value: stats.members },
+  { label: 'Komentar', value: stats.comments },
+  { label: 'Suka', value: stats.likes },
+  { label: 'Dilihat', value: stats.views },
+];
 ---
 
-<AdminLayout title="Overview" activePage="admin">
-  
-  <!-- Page Header -->
-  <header class="sm:flex sm:items-center sm:justify-between mb-8">
-    <div>
-      <h1 class="text-2xl font-semibold text-gray-900 dark:text-white transition-colors duration-300">Overview</h1>
-      <p class="mt-2 text-sm text-gray-500 dark:text-zinc-400 transition-colors duration-300">Welcome back, Admin. Here's what's happening today.</p>
-    </div>
-    <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex sm:gap-3">
-      <a href="/admin/novels" class="inline-flex items-center justify-center px-4 py-2.5 border border-gray-300 dark:border-zinc-700 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-zinc-900 transition-all">
-        <i data-lucide="book-open" class="w-4 h-4 mr-2 text-gray-500 dark:text-zinc-400"></i> Manage Novels
-      </a>
-      <a href="/admin/users" class="inline-flex items-center justify-center px-4 py-2.5 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all">
-        <i data-lucide="users" class="w-4 h-4 mr-2"></i> Manage Users
-      </a>
-    </div>
-  </header>
-
-  <!-- Stat Cards -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-    <!-- Card 1 -->
-    <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-6 rounded-lg flex flex-col gap-4 shadow-sm transition-colors duration-300">
-      <div class="flex items-center justify-between">
-        <p class="text-sm font-medium text-gray-500 dark:text-zinc-400">Total Novels</p>
-        <i data-lucide="book-open" class="w-5 h-5 text-gray-400 dark:text-zinc-500"></i>
-      </div>
-      <div class="flex items-baseline gap-2">
-        <h3 class="text-3xl font-semibold text-gray-900 dark:text-white tracking-tight transition-colors duration-300">{totalNovels || 0}</h3>
-      </div>
-    </div>
-    <!-- Card 2 -->
-    <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-6 rounded-lg flex flex-col gap-4 shadow-sm transition-colors duration-300">
-      <div class="flex items-center justify-between">
-        <p class="text-sm font-medium text-gray-500 dark:text-zinc-400">Total Chapters</p>
-        <i data-lucide="layers" class="w-5 h-5 text-gray-400 dark:text-zinc-500"></i>
-      </div>
-      <div class="flex items-baseline gap-2">
-        <h3 class="text-3xl font-semibold text-gray-900 dark:text-white tracking-tight transition-colors duration-300">{totalChapters || 0}</h3>
-      </div>
-    </div>
-    <!-- Card 3 -->
-    <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 p-6 rounded-lg flex flex-col gap-4 shadow-sm transition-colors duration-300">
-      <div class="flex items-center justify-between">
-        <p class="text-sm font-medium text-gray-500 dark:text-zinc-400">Total Users</p>
-        <i data-lucide="users" class="w-5 h-5 text-gray-400 dark:text-zinc-500"></i>
-      </div>
-      <div class="flex items-baseline gap-2">
-        <h3 class="text-3xl font-semibold text-gray-900 dark:text-white tracking-tight transition-colors duration-300">{totalUsers || 0}</h3>
-      </div>
-    </div>
+<AdminLayout title="Ringkasan" description="Kondisi galeri saat ini.">
+  <div slot="actions">
+    <a href="/admin/collections" class="btn btn-primary btn-sm">Kelola koleksi</a>
   </div>
 
+  <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    {
+      cards.map((card) => (
+        <div class="card p-4">
+          <p class="text-[11px] uppercase tracking-[0.14em] text-zinc-500">{card.label}</p>
+          <p class="mt-2 text-2xl font-medium tabular-nums text-zinc-900 dark:text-white">{card.value}</p>
+        </div>
+      ))
+    }
+  </section>
 
+  <section class="mt-10">
+    <div class="flex items-end justify-between">
+      <h2 class="text-sm font-medium text-zinc-900 dark:text-white">Koleksi terakhir</h2>
+      <a href="/admin/collections" class="link-underline text-xs text-zinc-500">Semua</a>
+    </div>
 
+    <div class="card mt-3 divide-y divide-zinc-200 dark:divide-white/10">
+      {
+        recent.length === 0 && <p class="p-5 text-sm text-zinc-500">Belum ada koleksi.</p>
+      }
+      {
+        recent.map((collection) => (
+          <a
+            href={`/admin/collections/${collection.id}`}
+            class="flex items-center gap-4 p-3 transition hover:bg-zinc-50 dark:hover:bg-white/5"
+          >
+            <div class="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-zinc-100 dark:bg-ink-850">
+              {collection.cover_url && (
+                <img src={collection.cover_url} alt="" width="96" height="96" loading="lazy" class="h-full w-full object-cover" />
+              )}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-medium text-zinc-900 dark:text-white">{collection.title}</p>
+              <p class="text-xs text-zinc-500">
+                {collection.photo_count} foto · {timeAgo(collection.created_at)}
+              </p>
+            </div>
+            <div class="flex shrink-0 items-center gap-2">
+              {collection.is_featured === 1 && <span class="chip">Pilihan</span>}
+              <span class:list={['chip', collection.status === 'draft' && 'border-amber-400/40 text-amber-600 dark:text-amber-300']}>
+                {collection.status === 'draft' ? 'Draf' : 'Terbit'}
+              </span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
 </AdminLayout>

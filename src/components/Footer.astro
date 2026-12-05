@@ -1,6 +1,20 @@
 ---
+const year = new Date().getFullYear();
 ---
-<footer class="border-t border-black/10 dark:border-white/5 pt-8 pb-12 mt-16 text-left transition-colors">
-  <p class="text-3xl font-minecraft font-bold text-zinc-900 dark:text-white drop-shadow-md mb-0 leading-none tracking-wider transition-colors">CELESLIB</p>
-  <p class="text-zinc-600 text-xs">Copyright &copy; {new Date().getFullYear()} Celeslib. All Rights Reserved</p>
+
+<footer class="mt-24 border-t rule py-10">
+  <div class="wrap flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="text-[15px] font-semibold tracking-[0.16em] text-zinc-900 dark:text-white">CELESLIB GALERI</p>
+      <p class="mt-2 max-w-sm text-xs leading-relaxed text-zinc-500">
+        Arsip fotografi komunitas. Setiap koleksi diunggah dan dikurasi oleh admin.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-zinc-500">
+      <a href="/collections" class="hover:text-zinc-900 dark:hover:text-white">Koleksi</a>
+      <a href="/search" class="hover:text-zinc-900 dark:hover:text-white">Cari</a>
+      <a href="/sitemap.xml" class="hover:text-zinc-900 dark:hover:text-white">Sitemap</a>
+      <span>&copy; {year} Celeslib</span>
+    </div>
+  </div>
 </footer>

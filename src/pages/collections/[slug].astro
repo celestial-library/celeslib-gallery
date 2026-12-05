@@ -1,0 +1,136 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import PhotoGallery from '../../islands/PhotoGallery';
+import CollectionActions from '../../islands/CollectionActions';
+import CommentSection from '../../islands/CommentSection';
+import { getCollectionBySlug, incrementView, listComments, listCollections } from '../../lib/db';
+import { getSessionUser } from '../../lib/session';
+import { timeAgo } from '../../lib/date';
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+const user = await getSessionUser(Astro);
+const collection = slug ? await getCollectionBySlug(slug, user?.id ?? null) : null;
+
+if (!collection) {
+  return Astro.rewrite('/404');
+}
+
+const [comments, related, views] = await Promise.all([
+  listComments(collection.id),
+  listCollections({ sort: 'latest', limit: 4 }),
+  incrementView(collection.id),
+]);
+
+const others = related.filter((c) => c.id !== collection.id).slice(0, 3);
+const takenOn = collection.taken_on
+  ? new Date(collection.taken_on).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+  : null;
+---
+
+<MainLayout
+  title={collection.title}
+  description={collection.description ?? `Koleksi foto: ${collection.title}`}
+  image={collection.cover_url}
+>
+  <article class="wrap pt-10">
+    <nav class="text-xs text-zinc-500" aria-label="Breadcrumb">
+      <a href="/collections" class="hover:text-zinc-900 dark:hover:text-white">Koleksi</a>
+      <span class="px-1.5">/</span>
+      <span class="text-zinc-700 dark:text-zinc-300">{collection.title}</span>
+    </nav>
+
+    <header class="mt-6 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+      <div>
+        <h1 class="display text-4xl leading-[1.05] text-zinc-900 sm:text-5xl dark:text-white">
+          {collection.title}
+        </h1>
+        {collection.description && (
+          <p class="mt-4 max-w-2xl text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+            {collection.description}
+          </p>
+        )}
+      </div>
+
+      <div class="flex flex-col gap-4 lg:items-end">
+        <CollectionActions
+          client:load
+          collectionId={collection.id}
+          initialLiked={Boolean(collection.liked_by_me)}
+          initialFavorited={Boolean(collection.favorited_by_me)}
+          likeCount={collection.like_count}
+          favoriteCount={collection.favorite_count}
+          user={user}
+        />
+        <dl class="flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-zinc-500 lg:justify-end">
+          {collection.location && (
+            <div class="flex gap-1.5">
+              <dt>Lokasi</dt>
+              <dd class="text-zinc-700 dark:text-zinc-300">{collection.location}</dd>
+            </div>
+          )}
+          {takenOn && (
+            <div class="flex gap-1.5">
+              <dt>Diambil</dt>
+              <dd class="text-zinc-700 dark:text-zinc-300">{takenOn}</dd>
+            </div>
+          )}
+          <div class="flex gap-1.5">
+            <dt>Foto</dt>
+            <dd class="text-zinc-700 tabular-nums dark:text-zinc-300">{collection.photo_count}</dd>
+          </div>
+          <div class="flex gap-1.5">
+            <dt>Dilihat</dt>
+            <dd class="text-zinc-700 tabular-nums dark:text-zinc-300">{views}</dd>
+          </div>
+          <div class="flex gap-1.5">
+            <dt>Diunggah</dt>
+            <dd class="text-zinc-700 dark:text-zinc-300">{timeAgo(collection.created_at)}</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <div class="mt-10">
+      <PhotoGallery client:idle photos={collection.photos} title={collection.title} />
+    </div>
+
+    <CommentSection
+      client:idle
+      collectionId={collection.id}
+      initialComments={comments}
+      user={user}
+    />
+
+    {
+      others.length > 0 && (
+        <section class="mt-16 border-t rule pt-8">
+          <h2 class="eyebrow">Koleksi lain</h2>
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {others.map((other) => (
+              <a href={`/collections/${other.slug}`} class="group flex items-center gap-3">
+                <div class="h-16 w-16 shrink-0 overflow-hidden rounded-md bg-zinc-100 dark:bg-ink-850">
+                  {other.cover_url && (
+                    <img
+                      src={other.cover_url}
+                      alt=""
+                      width="160"
+                      height="160"
+                      loading="lazy"
+                      class="h-full w-full object-cover transition group-hover:scale-105"
+                    />
+                  )}
+                </div>
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium text-zinc-900 dark:text-white">{other.title}</p>
+                  <p class="text-xs text-zinc-500">{other.photo_count} foto</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+</MainLayout>

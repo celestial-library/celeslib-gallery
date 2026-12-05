@@ -49,9 +49,9 @@ no API key, $0).
 **Celeslib Gallery** is a community photo gallery — not a webnovel reader.
 
 - **Model:** Option A — a **Collection/Album** contains many **Photos**. Uploads are **admin-only**; members browse, favorite/bookmark, like/vote, and comment.
-- **Stack:** Astro 6 (SSR) + React 19 islands + Tailwind CSS v4 + `@astrojs/cloudflare` adapter + Supabase (Postgres) + Clerk (identity) + Cloudflare R2 (media).
+- **Stack:** Astro 6 (SSR) + React 19 islands + Tailwind CSS v4 + `@astrojs/cloudflare` adapter + Cloudflare D1 (data) + Cloudflare R2 (media) + Clerk (identity, optional in local mode).
 - **No payment, no premium, no reader.** There is no paywall, no chapter reader, no rich-text editor, no donation flow. Those modules were removed in Phase 0 — do not reintroduce them.
-- **Phases:** Phase 0 = isolation + prune + green build (done). Phase 1 = local-first runtime (runs with `LOCAL_DEV_MODE=true`, no cloud keys). Phase 2 = cloud wiring via env vars. Phase 3 = gallery features (albums, photos, lightbox, community).
+- **Phases:** Phase 0 = isolation + prune + green build (done). Phase 1 = local-first runtime, D1/R2 emulation, seeded demo catalogue (done). Phase 2 = cloud wiring via env vars. Phase 3 = gallery features polish (albums, photos, lightbox, community).
 
 ## 2. Local-first rule
 
@@ -60,14 +60,15 @@ The project MUST build and run locally **before** any cloud credential exists:
 - `npm run dev` / `npm run build` must succeed with an empty `.env` (only `LOCAL_DEV_MODE=true` and `PUBLIC_SITE_URL=http://localhost:4321`).
 - Never hardcode a production domain, worker name, bucket name, or key. Read them from `import.meta.env` / `locals.runtime.env` with a local fallback.
 - `Astro.site` comes from `PUBLIC_SITE_URL`; absolute URLs (canonical, OG, JSON-LD, sitemap) derive from `Astro.site?.origin ?? Astro.url.origin`.
-- Uploads fall back to a relative `/uploads/...` path when `PUBLIC_CDN_URL` is unset.
+- Data lives in D1 and media in R2 through wrangler bindings; `npm run dev` emulates both under `.wrangler/state/`, so no cloud project is needed. The schema and the demo catalogue are created on first request (`src/lib/db.ts`, `src/lib/seed.ts`).
+- Without `PUBLIC_CLERK_PUBLISHABLE_KEY` the app runs in demo-session mode: `/sign-in` routes to the local login modal instead of Clerk.
 
 ## 3. Security rules
 
-- **Anon vs service_role:** browser/server components use `PUBLIC_SUPABASE_ANON_KEY` only. `SUPABASE_SERVICE_ROLE_KEY` is server-side and must never reach a client bundle.
-- **Authorization:** in cloud mode, role checks come from Clerk JWT claims verified server-side — never from a client-supplied field.
+- **Bindings:** the browser never talks to D1 or R2 directly — every read/write goes through a server route. `ASSETS_BUCKET` and `DB` are server-only bindings.
+- **Authorization:** role checks come from the server-side session (`src/lib/session.ts`) — Clerk JWT claims when Clerk is configured, the local demo profile otherwise. Never trust a client-supplied `role`.
 - **Rate limiting:** fail-closed in production. If the `RATE_LIMITER` binding is missing while `LOCAL_DEV_MODE` is off, deny rather than allow.
-- **Uploads:** validate MIME allowlist (`image/jpeg|png|webp|gif`), 5 MB cap, and magic bytes before persisting. Filenames are server-generated UUIDs, never client input.
+- **Uploads:** validate MIME allowlist (`image/jpeg|png|webp|gif`), 5 MB cap, and magic bytes before persisting. Filenames are server-generated UUIDs, never client input. Deleting a photo or collection also drops its R2 objects (`src/lib/storage.ts`).
 - **Secrets:** zero secrets in git. `.env`, `.env.*`, `.dev.vars` are gitignored; only `.env.example` with empty placeholders is tracked.
 
 ## 4. Git discipline

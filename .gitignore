@@ -40,9 +40,8 @@ supabase/.branches/
 TASK_*.md
 firewall-events-*.json
 
-# Local uploaded assets
-public/uploads/*/*
-!public/uploads/*/.gitkeep
+# Local caches (seed fetcher)
+.cache/
 
 # AI Agents
 .agents/*

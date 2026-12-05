@@ -1,58 +1,48 @@
 import type { APIRoute } from 'astro';
-import { supabase } from '../lib/supabase';
+import { listCollections } from '../lib/db';
+
+export const prerender = false;
 
 export const GET: APIRoute = async ({ site, url }) => {
-  try {
-    // Ambil data novel yang rilis (bukan pending/rejected) via client publik (anon)
-    const { data: novels, error } = await supabase
-      .from('novels')
-      .select('id, slug, updated_at')
-      .neq('status', 'pending')
-      .neq('status', 'rejected');
+  const origin = site?.origin ?? url.origin;
+  const collections = await listCollections({ limit: 500 });
 
-    if (error) {
-      throw error;
-    }
-
-    const siteUrl = (site?.origin ?? url.origin).replace(/\/$/, '');
-
-    // Buat XML
-    let xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Halaman Statis -->
-  <url>
-    <loc>${siteUrl}/</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>${siteUrl}/search</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-`;
-
-    // Looping Novels
-    for (const novel of novels || []) {
-      xml += `  <url>
-    <loc>${siteUrl}/series/${novel.slug}</loc>
-    ${novel.updated_at ? `<lastmod>${new Date(novel.updated_at).toISOString()}</lastmod>` : ''}
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>\n`;
-    }
-
-    xml += `</urlset>`;
-
-    return new Response(xml, {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/xml',
-        'Cache-Control': 'public, max-age=3600, s-maxage=14400, stale-while-revalidate=86400'
-      },
-    });
-  } catch (error) {
-    console.error('Error generating sitemap:', error);
-    return new Response('Error generating sitemap', { status: 500 });
+  interface Entry {
+    loc: string;
+    priority: string;
+    changefreq: string;
+    lastmod?: string;
   }
+
+  const urls: Entry[] = [
+    { loc: '/', priority: '1.0', changefreq: 'daily' },
+    { loc: '/collections', priority: '0.9', changefreq: 'daily' },
+    { loc: '/search', priority: '0.4', changefreq: 'monthly' },
+    ...collections.map((collection) => ({
+      loc: `/collections/${collection.slug}`,
+      priority: '0.8',
+      changefreq: 'weekly',
+      lastmod: collection.updated_at,
+    })),
+  ];
+
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls
+  .map(
+    (entry) => `  <url>
+    <loc>${new URL(entry.loc, origin).toString()}</loc>${entry.lastmod ? `\n    <lastmod>${new Date(entry.lastmod).toISOString()}</lastmod>` : ''}
+    <changefreq>${entry.changefreq}</changefreq>
+    <priority>${entry.priority}</priority>
+  </url>`
+  )
+  .join('\n')}
+</urlset>`;
+
+  return new Response(body, {
+    headers: {
+      'content-type': 'application/xml; charset=utf-8',
+      'cache-control': 'public, max-age=3600',
+    },
+  });
 };

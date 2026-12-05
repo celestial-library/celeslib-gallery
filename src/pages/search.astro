@@ -1,558 +1,81 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { supabase } from '../lib/supabase';
-import { timeAgo } from '../lib/date';
-import type { Novel } from '../lib/types';
-import { formatCompactNumber } from '../lib/utils';
-import { SlidersHorizontal } from '@lucide/astro';
+import CollectionCard from '../components/ui/CollectionCard.astro';
+import { listCollections } from '../lib/db';
+import { getSessionUser } from '../lib/session';
 
-const auth = Astro.locals.auth();
-const userId = auth?.userId;
+export const prerender = false;
 
-// Edge Caching untuk pengunjung publik (anonim)
-if (!userId) {
-  Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
-}
-
-// 1. Tangkap Parameter URL
-const q = Astro.url.searchParams.get('q') || '';
-const pageParam = Astro.url.searchParams.get('page');
-const currentPage = pageParam ? parseInt(pageParam) : 1;
-
-const orderBy = Astro.url.searchParams.get('order_by') || 'latest';
-const typeFilter = Astro.url.searchParams.get('type') || 'all';
-const statusFilter = Astro.url.searchParams.get('status') || 'all';
-const includeGenres = Astro.url.searchParams.getAll('include_genre');
-const excludeGenres = Astro.url.searchParams.getAll('exclude_genre');
-
-
-// 2. Batas Item Per Halaman
-const ITEMS_PER_PAGE = 20;
-const from = (currentPage - 1) * ITEMS_PER_PAGE;
-const to = from + ITEMS_PER_PAGE - 1;
-
-let searchResults: Novel[] = [];
-let totalItems = 0;
-
-// 3. Master Genre List (Hemat kuota DB: Tidak scan seluruh tabel novel setiap search)
-const MASTER_GENRES = [
-  'Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror', 
-  'Isekai', 'Mystery', 'Psychological', 'Romance', 'Sci-Fi', 
-  'Slice of Life', 'Supernatural'
-];
-
-const genreMap = new Map();
-MASTER_GENRES.forEach(genre => {
-  const normalized = genre.toLowerCase();
-  genreMap.set(genre, new Set([genre, normalized, genre.toUpperCase()]));
-});
-
-const uniqueGenres = [...MASTER_GENRES].sort();
-
-// 4. Bangun Kueri Dinamis Supabase (Optimized: Tanpa join berat ke chapters)
-let dbQuery = supabase
-  .from('vw_novels_search')
-  .select('id, title, slug, cover_url, banner_url, status, tags, description, views, chapter_count, latest_chapter_number, latest_chapter_id, updated_at, author_id, author_name_override, saves_count', { count: 'exact' });
-
-if (q) dbQuery = dbQuery.ilike('title', `%${q}%`);
-
-if (typeFilter !== 'all') {
-  dbQuery = dbQuery.ilike('type', typeFilter);
-}
-
-const userRole = (auth?.sessionClaims?.metadata as any)?.role;
-const isAdmin = userRole === 'admin';
-const PUBLIC_STATUS_WHITELIST = ['ongoing', 'completed', 'hiatus', 'dropped', 'published'];
-
-if (statusFilter !== 'all') {
-  const normalizedStatus = statusFilter.toLowerCase();
-  if (PUBLIC_STATUS_WHITELIST.includes(normalizedStatus)) {
-    dbQuery = dbQuery.eq('status', normalizedStatus);
-  } else if (isAdmin && (normalizedStatus === 'pending' || normalizedStatus === 'rejected')) {
-    dbQuery = dbQuery.eq('status', normalizedStatus);
-  } else {
-    dbQuery = dbQuery.neq('status', 'pending').neq('status', 'rejected');
-  }
-} else {
-  dbQuery = dbQuery.neq('status', 'pending').neq('status', 'rejected');
-}
-
-if (includeGenres.length > 0) {
-  includeGenres.forEach(uiGenre => {
-    const variations = genreMap.get(uiGenre);
-    if (variations) {
-      dbQuery = dbQuery.overlaps('tags', Array.from(variations));
-    } else {
-      dbQuery = dbQuery.contains('tags', [uiGenre]);
-    }
-  });
-}
-
-if (excludeGenres.length > 0) {
-  excludeGenres.forEach(uiGenre => {
-    const variations = genreMap.get(uiGenre);
-    if (variations) {
-      const pgArray = `{${Array.from(variations).map(v => `"${v}"`).join(',')}}`;
-      dbQuery = dbQuery.not('tags', 'ov', pgArray);
-    } else {
-      dbQuery = dbQuery.not('tags', 'cs', `{"${uiGenre}"}`);
-    }
-  });
-}
-
-if (orderBy === 'latest') {
-  dbQuery = dbQuery.order('updated_at', { ascending: false });
-} else if (orderBy === 'popular') {
-  dbQuery = dbQuery.order('views', { ascending: false });
-}
-
-// 5. Eksekusi Kueri
-let isQueryTooShort = q.length > 0 && q.length < 3;
-
-if (isQueryTooShort) {
-  searchResults = [];
-  totalItems = 0;
-} else {
-  const { data, count, error } = await dbQuery.range(from, to);
-
-  if (!error && data) {
-    searchResults = data as Novel[];
-    totalItems = count || 0;
-  }
-}
-
-const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
-const hasNextPage = currentPage < totalPages;
-const hasPrevPage = currentPage > 1;
-
-const getPageUrl = (pageNumber: number) => {
-  const url = new URL(Astro.request.url);
-  url.searchParams.set('page', pageNumber.toString());
-  return `${url.pathname}${url.search}`;
-};
-
-const allTypes = ['Comic', 'Novel']; // Disesuaikan dengan referensi gambar
-const allStatuses = ['Ongoing', 'Completed', 'Hiatus', 'Dropped'];
-
-
+const q = (Astro.url.searchParams.get('q') ?? '').trim();
+const user = await getSessionUser(Astro);
+const results = q ? await listCollections({ q, limit: 36, userId: user?.id ?? null }) : [];
+const suggestions = q ? [] : await listCollections({ sort: 'loved', limit: 6 });
 ---
 
-<MainLayout 
-  title="Pencarian Novel | Celeslib" 
-  description="Cari dan temukan ribuan web novel seru dari berbagai genre di Celeslib. Jelajahi katalog lengkap kami."
-  canonical={`${(Astro.site?.origin ?? Astro.url.origin).replace(/\/$/, '')}/search`}
+<MainLayout
+  title={q ? `Cari: ${q}` : 'Cari'}
+  description="Cari koleksi foto berdasarkan judul, catatan, atau lokasi."
+  noindex={Boolean(q)}
 >
-  <div class="max-w-6xl mx-auto mt-8 mb-24 px-4 md:px-0">
-    
-    <form method="GET" action="/search" id="filterForm">
-      <!-- Search Bar Row -->
-      <div class="flex items-center gap-3 mb-8 relative">
-        <input 
-          type="text" 
-          name="q" 
-          value={q} 
-          placeholder="Search series..." 
-          class="w-full h-12.5 bg-zinc-100 dark:bg-zinc-900 border border-black/5 dark:border-white/5 rounded-sm px-4 text-black dark:text-white focus:outline-none text-base md:text-lg font-medium transition-colors" 
-        />
-        {q && (
-          <button 
-            type="submit" 
-            onclick="document.querySelector('input[name=q]').value='';" 
-            class="absolute right-15.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-black dark:hover:text-white transition cursor-pointer flex items-center justify-center p-1"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-          </button>
-        )}
-        <button type="submit" class="hidden">Search</button>
+  <section class="wrap pt-12">
+    <header class="max-w-2xl">
+      <p class="eyebrow">Pencarian</p>
+      <h1 class="display mt-3 text-4xl text-zinc-900 sm:text-5xl dark:text-white">
+        {q ? `Hasil untuk “${q}”` : 'Cari di galeri'}
+      </h1>
+      <p class="mt-3 text-sm text-zinc-500">
+        {q
+          ? `${results.length} koleksi cocok dengan judul, deskripsi, atau lokasi.`
+          : 'Cocokkan judul, deskripsi, dan lokasi koleksi.'}
+      </p>
+    </header>
 
-        <!-- Filter Toggle Button -->
-        <button 
-          type="button" 
-          id="filterToggleBtn" 
-          class="shrink-0 flex items-center justify-center bg-zinc-100 dark:bg-zinc-900 border border-black/5 dark:border-white/5 rounded-sm w-12.5 h-12.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-zinc-700 dark:text-zinc-300 focus:outline-none cursor-pointer" 
-          title="Filter" 
-          aria-label="Toggle Filter"
-        >
-          <SlidersHorizontal size={20} id="filterToggleMorphIcon" />
-        </button>
-      </div>
-
-      <!-- Filter Container -->
-      <div id="filterContainer" class={`${(typeFilter !== 'all' || statusFilter !== 'all' || includeGenres.length > 0 || excludeGenres.length > 0 || orderBy !== 'latest') ? '' : 'hidden'} mb-10`}>
-        <div class="bg-white dark:bg-zinc-950 border border-black/5 dark:border-white/5 rounded-sm p-6 md:p-8 shadow-lg transition-colors duration-300 relative">
-          
-          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-8 pt-2">
-            
-            <div class="flex flex-col md:flex-row gap-8 flex-1 min-w-0">
-              <div class="flex flex-col gap-3 shrink-0">
-                <span class="text-zinc-400 font-bold text-xs uppercase tracking-wider">Type</span>
-                <div class="flex flex-wrap gap-2">
-                  <label class="cursor-pointer">
-                    <input type="radio" name="type" value="all" checked={typeFilter === 'all'} class="hidden peer" />
-                    <div class="px-4 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-200 dark:bg-zinc-900 peer-checked:bg-indigo-600 peer-checked:text-white hover:bg-black/10 dark:hover:bg-white/10 transition">Any</div>
-                  </label>
-                  {allTypes.map(type => (
-                    <label class="cursor-pointer">
-                      <input type="radio" name="type" value={type.toLowerCase()} checked={typeFilter === type.toLowerCase()} class="hidden peer" />
-                      <div class="px-4 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-200 dark:bg-zinc-900 peer-checked:bg-indigo-600 peer-checked:text-white hover:bg-black/10 dark:hover:bg-white/10 transition">{type}</div>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div class="flex flex-col gap-3 min-w-0 flex-1">
-                <span class="text-zinc-400 font-bold text-xs uppercase tracking-wider">Genre</span>
-                <div class="flex flex-wrap overflow-y-auto max-h-30 gap-2 items-start pr-2 scrollbar-thin scrollbar-thumb-zinc-300 dark:scrollbar-thumb-zinc-700" id="genreContainer">
-                  {uniqueGenres.map(genre => {
-                    let state = 'neutral';
-                    if (includeGenres.includes(genre)) state = 'include';
-                    else if (excludeGenres.includes(genre)) state = 'exclude';
-                    
-                    return (
-                      <button 
-                        type="button" 
-                        class={`genre-btn flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-semibold transition-all border
-                          ${state === 'neutral' ? 'bg-zinc-200 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-transparent hover:bg-black/10 dark:hover:bg-white/10' : ''}
-                          ${state === 'include' ? 'bg-green-500 text-white border-green-600 shadow-sm' : ''}
-                          ${state === 'exclude' ? 'bg-red-500 text-white border-red-600 shadow-sm' : ''}
-                        `}
-                        data-genre={genre}
-                        data-state={state}
-                      >
-                        {state === 'include' && <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>}
-                        {state === 'exclude' && <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>}
-                        <span class="pointer-events-none">{genre}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <div class="flex flex-col md:flex-row gap-6">
-              <div class="flex flex-col gap-3 relative z-40">
-                <span class="text-zinc-400 font-bold text-xs uppercase tracking-wider">Sort by</span>
-                <div class="relative group" id="sortDropdown">
-                  <button type="button" id="sortDropdownBtn" class="px-4 py-1.5 rounded bg-zinc-200 dark:bg-zinc-900 hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-semibold text-zinc-800 dark:text-zinc-300 flex items-center justify-between min-w-35 gap-2 focus:outline-none">
-                    <span id="sortDropdownLabel">{orderBy === 'popular' ? 'Popular' : 'Latest'}</span>
-                    <svg class="w-4 h-4 transition-transform duration-300" id="sortDropdownIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                  </button>
-                  
-                  <div id="sortDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-35 bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-sm shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible -translate-y-2.5 transition-all duration-300">
-                    <label class="cursor-pointer block">
-                      <input type="radio" name="order_by" value="latest" checked={orderBy === 'latest'} class="hidden peer" />
-                      <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">Latest</div>
-                    </label>
-                    <label class="cursor-pointer block">
-                      <input type="radio" name="order_by" value="popular" checked={orderBy === 'popular'} class="hidden peer" />
-                      <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">Popular</div>
-                    </label>
-                  </div>
-                </div>
-              </div>
-
-              <div class="flex flex-col gap-3 relative z-30">
-                <span class="text-zinc-400 font-bold text-xs uppercase tracking-wider">Status</span>
-                <div class="relative group" id="statusDropdown">
-                  <button type="button" id="statusDropdownBtn" class="px-4 py-1.5 rounded bg-zinc-200 dark:bg-zinc-900 hover:bg-black/10 dark:hover:bg-white/10 transition text-sm font-semibold text-zinc-800 dark:text-zinc-300 flex items-center justify-between min-w-35 gap-2 focus:outline-none">
-                    <span id="statusDropdownLabel">{statusFilter === 'all' ? 'Any' : statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)}</span>
-                    <svg class="w-4 h-4 transition-transform duration-300" id="statusDropdownIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                  </button>
-                  
-                  <div id="statusDropdownMenu" class="absolute top-full left-0 mt-2 w-full min-w-35 bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-sm shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible -translate-y-2.5 transition-all duration-300">
-                    <label class="cursor-pointer block">
-                      <input type="radio" name="status" value="all" checked={statusFilter === 'all'} class="hidden peer" />
-                      <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">Any</div>
-                    </label>
-                    {allStatuses.map(s => (
-                      <label class="cursor-pointer block">
-                        <input type="radio" name="status" value={s.toLowerCase()} checked={statusFilter === s.toLowerCase()} class="hidden peer" />
-                        <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">{s}</div>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Apply Filter Button and Hidden Inputs -->
-          <div class="mt-8 flex justify-end items-center border-t border-black/5 dark:border-white/5 pt-6">
-            <div id="hiddenInputsContainer"></div>
-            <button type="submit" id="applyFiltersBtn" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-md transition-colors flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
-              Apply Filters
-            </button>
-          </div>
-        </div>
-      </div>
+    <form action="/search" method="get" role="search" class="mt-7 flex max-w-xl items-center gap-2">
+      <label for="q" class="sr-only">Kata kunci</label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        value={q}
+        placeholder="mis. senja, bromo, pelabuhan"
+        autocomplete="off"
+        class="input"
+      />
+      <button type="submit" class="btn btn-primary">Cari</button>
     </form>
 
-    <div class="mb-6 flex justify-between items-center">
-      <h2 class="text-lg font-bold text-black dark:text-white tracking-tight transition-colors">
-        {totalItems} Results
-      </h2>
-    </div>
+    {
+      q && results.length > 0 && (
+        <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+          {results.map((collection, index) => (
+            <CollectionCard collection={collection} index={index} />
+          ))}
+        </div>
+      )
+    }
 
-     <div class="flex flex-col lg:grid lg:grid-cols-2 gap-y-2 gap-x-6 md:gap-y-4 mb-12">
-      {searchResults.length > 0 ? (
-        searchResults.map((novel) => {
-          // Bab terbaru langsung dari kolom denormalisasi
-          const latestChapterNum = novel.latest_chapter_number || 0;
-          const latestDate = novel.updated_at || '';
+    {
+      q && results.length === 0 && (
+        <div class="mt-12 rounded-xl border border-dashed border-zinc-300 p-10 text-center dark:border-white/10">
+          <p class="text-sm text-zinc-600 dark:text-zinc-400">Tidak ada koleksi yang cocok dengan “{q}”.</p>
+          <a href="/collections" class="link-underline mt-3 inline-block text-xs text-zinc-500">
+            Telusuri semua koleksi
+          </a>
+        </div>
+      )
+    }
 
-          // Kalkulasi Saves (Bookmarks)
-          const savesCount = (novel as any).saves_count || 0;
-
-          return (
-            <div class="flex gap-4 md:gap-5 group relative py-3 md:py-4 transition-colors border-b lg:border-transparent border-black/5 dark:border-white/5 last:border-transparent">
-              <a href={`/series/${novel.slug}`} class="absolute inset-0 z-10" aria-label={`View ${novel.title}`}></a>
-              
-              <div class="relative w-26.25 md:w-32.5 shrink-0 self-start aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
-                {novel.cover_url ? (
-                  <img decoding="async" src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
-                ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-700 font-bold text-xs uppercase text-center p-4">No Cover</div>
-                )}
-                
-                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 dark:group-hover:bg-black/20 transition-colors duration-300 z-10"></div>
-              </div>
-
-              <div class="flex-1 flex flex-col min-w-0 py-0.5">
-                <h3 class="font-bold text-black dark:text-white text-base md:text-lg leading-snug line-clamp-1 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">{novel.title}</h3>
-                
-                <div class="flex items-center gap-4 mt-2">
-                  <div class="flex items-center gap-1 text-yellow-500 text-xs font-black">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                    4.8
-                  </div>
-                  <div class="flex items-center gap-1.5 text-zinc-400 text-xs font-medium">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                    {formatCompactNumber(novel.views)}
-                  </div>
-                  <div class="flex items-center gap-1.5 text-zinc-400 text-xs font-medium">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
-                    {savesCount}
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap gap-1.5 mt-3">
-                  {novel.tags?.slice(0, 3).map((tag: string) => (
-                    <span class="bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wide transition-colors">{tag}</span>
-                  ))}
-                </div>
-
-                <p class="text-zinc-500 text-xs mt-3 line-clamp-2 leading-relaxed">
-                  {novel.description || 'Sinopsis belum tersedia untuk novel ini.'}
-                </p>
-
-                <div class="mt-auto pt-3 relative z-20">
-                  <div class="flex items-center justify-between bg-zinc-100 dark:bg-white/5 rounded px-3 py-2">
-                    <span class="text-xs font-bold text-zinc-800 dark:text-zinc-300">Chapter {latestChapterNum}</span>
-                    <time datetime={latestDate} class="text-xs font-medium text-zinc-500 uppercase tracking-wider">{timeAgo(latestDate)}</time>
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })
-      ) : isQueryTooShort ? (
-        <div class="col-span-full py-20 flex items-center justify-center">
-          <div class="bg-zinc-800 dark:bg-slate-900 border border-zinc-700 dark:border-white/5 px-8 py-5 rounded-xl shadow-lg">
-            <p class="text-zinc-200 dark:text-zinc-300 font-medium text-center text-sm md:text-base">Ketik Minimal 3 Huruf untuk Mencari</p>
+    {
+      !q && suggestions.length > 0 && (
+        <div class="mt-14">
+          <h2 class="eyebrow">Paling disukai</h2>
+          <div class="mt-4 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+            {suggestions.map((collection, index) => (
+              <CollectionCard collection={collection} index={index} />
+            ))}
           </div>
         </div>
-      ) : (
-        <div class="col-span-full py-24 text-center border border-dashed border-zinc-300 dark:border-zinc-800 rounded-3xl bg-zinc-50 dark:bg-neutral-950 transition-colors">
-          <p class="text-zinc-500 font-medium text-lg mb-2">No results found.</p>
-        </div>
-      )}
-    </div>
-
-    {totalPages > 1 && (
-      <div class="mt-8 flex justify-center gap-2">
-        {hasPrevPage && (
-          <a href={getPageUrl(currentPage - 1)} class="px-3 py-1.5 rounded-sm bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-600 transition-colors flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          </a>
-        )}
-        {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-          let p = currentPage;
-          if (5 >= totalPages) p = i + 1;
-          else if (3 > currentPage) p = i + 1;
-          else if (currentPage > totalPages - 2) p = totalPages - 4 + i;
-          else p = currentPage - 2 + i;
-          
-          if (1 > p || p > totalPages) return null;
-          
-          return (
-            <a href={getPageUrl(p)} class={`px-3 py-1.5 rounded-sm transition-colors ${currentPage === p ? 'bg-indigo-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-600'}`}>{p}</a>
-          );
-        })}
-        {hasNextPage && (
-          <a href={getPageUrl(currentPage + 1)} class="px-3 py-1.5 rounded-sm bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:text-indigo-600 transition-colors flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-          </a>
-        )}
-      </div>
-    )}
-
-  </div>
+      )
+    }
+  </section>
 </MainLayout>
-
-<script>
-  import { SlidersHorizontal, X } from 'lucide';
-  import type { MorphIconElement } from 'morphicons/element';
-
-  function initSearchPage() {
-    // Filter Toggle Logic
-    const filterToggleBtn = document.getElementById('filterToggleBtn');
-    const filterContainer = document.getElementById('filterContainer');
-    const filterMorph = document.getElementById('filterToggleMorphIcon') as MorphIconElement | null;
-
-    if (filterToggleBtn && filterContainer) {
-      if (filterToggleBtn.dataset.bound !== 'true') {
-        filterToggleBtn.dataset.bound = 'true';
-        filterToggleBtn.addEventListener('click', () => {
-          const isHidden = filterContainer.classList.contains('hidden');
-          filterContainer.classList.toggle('hidden');
-          if (isHidden) {
-            filterMorph?.morphTo(X, 'bouncy');
-          } else {
-            filterMorph?.morphTo(SlidersHorizontal, 'bouncy');
-          }
-        });
-      }
-    }
-
-    // Genre Multi-State Logic
-    const genreBtns = document.querySelectorAll('.genre-btn');
-    genreBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        let currentState = btn.getAttribute('data-state') || 'neutral';
-        let newState = 'neutral';
-        if (currentState === 'neutral') newState = 'include';
-        else if (currentState === 'include') newState = 'exclude';
-        
-        btn.setAttribute('data-state', newState);
-        
-        // Update styling
-        btn.className = `genre-btn flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-semibold transition-all border ${
-          newState === 'neutral' ? 'bg-zinc-200 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-transparent hover:bg-black/10 dark:hover:bg-white/10' :
-          newState === 'include' ? 'bg-green-500 text-white border-green-600 shadow-sm' :
-          'bg-red-500 text-white border-red-600 shadow-sm'
-        }`;
-        
-        // Update SVG icon
-        let iconHtml = '';
-        if (newState === 'include') {
-          iconHtml = '<svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>';
-        } else if (newState === 'exclude') {
-          iconHtml = '<svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>';
-        }
-        
-        const genreText = btn.getAttribute('data-genre');
-        btn.innerHTML = `${iconHtml}<span class="pointer-events-none">${genreText}</span>`;
-      });
-    });
-
-    // Form Submission Logic
-    const filterForm = document.getElementById('filterForm');
-    const hiddenInputsContainer = document.getElementById('hiddenInputsContainer');
-    
-    if (filterForm && hiddenInputsContainer) {
-      filterForm.addEventListener('submit', () => {
-        hiddenInputsContainer.innerHTML = '';
-        
-        document.querySelectorAll('.genre-btn').forEach(btn => {
-          const state = btn.getAttribute('data-state');
-          const genre = btn.getAttribute('data-genre');
-          
-          if (state === 'include') {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'include_genre';
-            input.value = genre || '';
-            hiddenInputsContainer.appendChild(input);
-          } else if (state === 'exclude') {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'exclude_genre';
-            input.value = genre || '';
-            hiddenInputsContainer.appendChild(input);
-          }
-        });
-      });
-    }
-
-    // Dropdown Labels Update on Selection (Since no auto-submit anymore)
-    document.querySelectorAll('input[name="order_by"]').forEach((radio) => {
-      radio.addEventListener('change', (e) => {
-        const target = e.target as HTMLInputElement;
-        const label = document.getElementById('sortDropdownLabel');
-        if (label && target.nextElementSibling) label.textContent = target.nextElementSibling.textContent;
-      });
-    });
-
-    document.querySelectorAll('input[name="status"]').forEach((radio) => {
-      radio.addEventListener('change', (e) => {
-        const target = e.target as HTMLInputElement;
-        const label = document.getElementById('statusDropdownLabel');
-        if (label && target.nextElementSibling) label.textContent = target.nextElementSibling.textContent;
-      });
-    });
-
-    // Dropdowns Setup function
-    function setupDropdown(btnId: string, menuId: string, iconId: string) {
-      const btn = document.getElementById(btnId);
-      const menu = document.getElementById(menuId);
-      const icon = document.getElementById(iconId);
-      
-      if (!btn || !menu || !icon) return;
-
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const isExpanded = menu.classList.contains('opacity-100');
-        
-        // Close all other dropdowns
-        document.querySelectorAll('[id$="DropdownMenu"]').forEach(m => {
-           if (m.id !== menuId) {
-             m.classList.remove('opacity-100', 'visible', 'translate-y-0');
-             m.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
-           }
-        });
-        document.querySelectorAll('[id$="DropdownIcon"]').forEach(i => {
-           if (i.id !== iconId) i.classList.remove('rotate-180');
-        });
-
-        if (isExpanded) {
-          // Close
-          menu.classList.remove('opacity-100', 'visible', 'translate-y-0');
-          menu.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
-          icon.classList.remove('rotate-180');
-        } else {
-          // Open
-          menu.classList.add('opacity-100', 'visible', 'translate-y-0');
-          menu.classList.remove('opacity-0', 'invisible', '-translate-y-2.5');
-          icon.classList.add('rotate-180');
-        }
-      });
-
-      // Menutup dropdown ketika klik di luar elemen
-      document.addEventListener('click', (e) => {
-        if (!btn.contains(e.target as Node) && !menu.contains(e.target as Node)) {
-          menu.classList.remove('opacity-100', 'visible', 'translate-y-0');
-          menu.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
-          icon.classList.remove('rotate-180');
-        }
-      });
-    }
-
-    setupDropdown('sortDropdownBtn', 'sortDropdownMenu', 'sortDropdownIcon');
-    setupDropdown('statusDropdownBtn', 'statusDropdownMenu', 'statusDropdownIcon');
-  }
-
-  document.addEventListener('DOMContentLoaded', initSearchPage);
-  document.addEventListener('astro:page-load', initSearchPage);
-</script>

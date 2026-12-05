@@ -1,0 +1,237 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getCollectionById, listPhotos } from '../../../lib/db';
+
+export const prerender = false;
+
+const { id } = Astro.params;
+const collection = id ? await getCollectionById(id) : null;
+if (!collection) return Astro.rewrite('/404');
+
+const photos = await listPhotos(collection.id);
+---
+
+<AdminLayout title={collection.title} description={`/${collection.slug} · ${photos.length} foto`}>
+  <div slot="actions" class="flex items-center gap-2">
+    <a href={`/collections/${collection.slug}`} class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Lihat</a>
+    <button type="button" id="delete-collection" class="btn btn-danger btn-sm">Hapus koleksi</button>
+  </div>
+
+  <div class="grid gap-8 lg:grid-cols-[minmax(0,380px)_1fr]">
+    <section>
+      <form id="edit-form" class="card space-y-4 p-5">
+        <div>
+          <label class="label" for="title">Judul</label>
+          <input class="input" id="title" name="title" required maxlength="120" value={collection.title} />
+        </div>
+        <div>
+          <label class="label" for="description">Deskripsi</label>
+          <textarea class="input resize-none" id="description" name="description" rows="4">{collection.description ?? ''}</textarea>
+        </div>
+        <div>
+          <label class="label" for="location">Lokasi</label>
+          <input class="input" id="location" name="location" maxlength="120" value={collection.location ?? ''} />
+        </div>
+        <div>
+          <label class="label" for="taken_on">Tanggal pengambilan</label>
+          <input class="input" id="taken_on" name="taken_on" type="date" value={collection.taken_on ?? ''} />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="label" for="status">Status</label>
+            <select class="input" id="status" name="status">
+              <option value="published" selected={collection.status === 'published'}>Terbit</option>
+              <option value="draft" selected={collection.status === 'draft'}>Draf</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="visibility">Visibilitas</label>
+            <select class="input" id="visibility" name="visibility">
+              <option value="public" selected={collection.visibility === 'public'}>Publik</option>
+              <option value="unlisted" selected={collection.visibility === 'unlisted'}>Tidak terdaftar</option>
+            </select>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+          <input type="checkbox" name="is_featured" class="h-4 w-4 rounded border-zinc-300" checked={collection.is_featured === 1} />
+          Koleksi pilihan
+        </label>
+        <p id="form-error" class="hidden text-xs text-red-500"></p>
+        <button type="submit" class="btn btn-primary btn-sm w-full">Simpan perubahan</button>
+      </form>
+    </section>
+
+    <section>
+      <div class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-sm font-medium text-zinc-900 dark:text-white">Foto</h2>
+          <label class="btn btn-primary btn-sm cursor-pointer">
+            Tambah foto
+            <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="sr-only" />
+          </label>
+        </div>
+        <p class="mt-1 text-xs text-zinc-500">JPEG, PNG, WebP, atau GIF. Maks 5 MB per file.</p>
+        <p id="upload-status" class="mt-2 hidden text-xs text-zinc-500"></p>
+
+        <ul id="photo-list" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {
+            photos.map((photo, index) => (
+              <li class="group relative overflow-hidden rounded-lg border rule" data-photo-id={photo.id}>
+                <img src={photo.thumb_url || photo.url} alt={photo.caption ?? ''} width="400" height="400" loading="lazy" class="aspect-square w-full object-cover" />
+                {collection.cover_url === photo.url && (
+                  <span class="absolute left-1.5 top-1.5 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-900">Sampul</span>
+                )}
+                <div class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-black/60 px-1.5 py-1 opacity-0 transition group-hover:opacity-100">
+                  <div class="flex gap-1">
+                    <button type="button" data-move="up" data-index={index} class="rounded px-1.5 py-0.5 text-[10px] text-white hover:bg-white/20" aria-label="Naikkan">↑</button>
+                    <button type="button" data-move="down" data-index={index} class="rounded px-1.5 py-0.5 text-[10px] text-white hover:bg-white/20" aria-label="Turunkan">↓</button>
+                  </div>
+                  <div class="flex gap-1">
+                    <button type="button" data-cover={photo.url} class="rounded px-1.5 py-0.5 text-[10px] text-white hover:bg-white/20">Sampul</button>
+                    <button type="button" data-delete-photo={photo.id} class="rounded px-1.5 py-0.5 text-[10px] text-red-300 hover:bg-red-500/30">Hapus</button>
+                  </div>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+
+        {photos.length === 0 && <p class="mt-6 text-sm text-zinc-500">Belum ada foto. Unggah beberapa untuk memulai.</p>}
+      </div>
+    </section>
+  </div>
+</AdminLayout>
+
+<script is:inline define:vars={{ collectionId: collection.id, photoOrder: photos.map((p) => p.id) }}>
+  const toast = (message, tone) => window.galleryToast?.(message, tone);
+
+  const form = document.getElementById('edit-form');
+  const formError = document.getElementById('form-error');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const payload = {
+      id: collectionId,
+      title: String(data.get('title') ?? ''),
+      description: String(data.get('description') ?? ''),
+      location: String(data.get('location') ?? ''),
+      taken_on: String(data.get('taken_on') ?? ''),
+      status: String(data.get('status') ?? 'published'),
+      visibility: String(data.get('visibility') ?? 'public'),
+      is_featured: data.get('is_featured') === 'on',
+    };
+
+    const res = await fetch('/api/admin/collections', {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      if (formError) {
+        formError.textContent = body.error || 'Gagal menyimpan.';
+        formError.classList.remove('hidden');
+      }
+      return;
+    }
+    toast('Perubahan tersimpan.', 'ok');
+    if (payload.title !== undefined) location.reload();
+  });
+
+  document.getElementById('delete-collection')?.addEventListener('click', async () => {
+    if (!confirm('Hapus koleksi ini beserta seluruh fotonya? Tindakan ini tidak bisa dibatalkan.')) return;
+    const res = await fetch(`/api/admin/collections?id=${encodeURIComponent(collectionId)}`, { method: 'DELETE' });
+    if (!res.ok) {
+      toast('Gagal menghapus koleksi.', 'error');
+      return;
+    }
+    location.href = '/admin/collections';
+  });
+
+  const input = document.getElementById('photo-input');
+  const status = document.getElementById('upload-status');
+
+  input?.addEventListener('change', async () => {
+    if (!input.files?.length) return;
+    const files = Array.from(input.files);
+    let done = 0;
+
+    for (const file of files) {
+      if (status) {
+        status.textContent = `Mengunggah ${done + 1} dari ${files.length}…`;
+        status.classList.remove('hidden');
+      }
+      const body = new FormData();
+      body.set('collectionId', collectionId);
+      body.set('file', file);
+      const res = await fetch('/api/admin/photos', { method: 'POST', body });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        toast(payload.error || `Gagal mengunggah ${file.name}.`, 'error');
+      } else {
+        done += 1;
+      }
+    }
+
+    if (status) status.textContent = `${done} foto terunggah.`;
+    input.value = '';
+    if (done > 0) setTimeout(() => location.reload(), 600);
+  });
+
+  const list = document.getElementById('photo-list');
+
+  list?.addEventListener('click', async (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+
+    const deleteId = target.dataset.deletePhoto;
+    if (deleteId) {
+      if (!confirm('Hapus foto ini?')) return;
+      const res = await fetch(`/api/admin/photos?id=${encodeURIComponent(deleteId)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        toast('Gagal menghapus foto.', 'error');
+        return;
+      }
+      target.closest('li')?.remove();
+      toast('Foto dihapus.', 'ok');
+      return;
+    }
+
+    const coverUrl = target.dataset.cover;
+    if (coverUrl) {
+      const res = await fetch('/api/admin/photos', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ collectionId, coverUrl }),
+      });
+      if (!res.ok) {
+        toast('Gagal mengatur sampul.', 'error');
+        return;
+      }
+      toast('Sampul diperbarui.', 'ok');
+      location.reload();
+      return;
+    }
+
+    const move = target.dataset.move;
+    if (move) {
+      const index = Number(target.dataset.index);
+      const targetIndex = move === 'up' ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= photoOrder.length) return;
+      const next = [...photoOrder];
+      [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+      const res = await fetch('/api/admin/photos', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ collectionId, order: next }),
+      });
+      if (!res.ok) {
+        toast('Gagal mengubah urutan.', 'error');
+        return;
+      }
+      location.reload();
+    }
+  });
+</script>

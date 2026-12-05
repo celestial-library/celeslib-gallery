@@ -4,7 +4,7 @@
 
 **A community photo gallery — albums of photos, curated by admins, loved by members.**
 
-Astro 6 · React 19 · Tailwind CSS v4 · Cloudflare Workers · Supabase · Clerk · R2
+Astro 6 · React 19 · Tailwind CSS v4 · Cloudflare Workers · D1 · R2 · Clerk
 
 </div>
 
@@ -26,9 +26,9 @@ Celeslib webnovel reader, rebuilt around a different content model.
 | Phase | Scope | State |
 | --- | --- | --- |
 | 0 | Isolate from webnovel production, prune webnovel modules, green build | done |
-| 1 | Local-first runtime (`LOCAL_DEV_MODE=true`, no cloud keys required) | next |
-| 2 | Cloud wiring via env vars (Supabase, Clerk, R2) | planned |
-| 3 | Gallery features: albums, photos, lightbox, community | planned |
+| 1 | Local-first runtime: D1 + R2 emulation, seeded catalogue, demo login | done |
+| 2 | Cloud wiring via env vars (real D1 database, R2 bucket, Clerk keys) | planned |
+| 3 | Gallery polish: album management, lightbox, community surfaces | in progress |
 
 ## Stack
 
@@ -37,9 +37,9 @@ Celeslib webnovel reader, rebuilt around a different content model.
 | Framework | Astro 6 (SSR) with `@astrojs/cloudflare` |
 | Interactivity | React 19 islands |
 | Styling | Tailwind CSS v4 (`@tailwindcss/vite`) |
-| Data | Supabase (Postgres) |
-| Identity | Clerk (`@clerk/astro`) |
-| Media | Cloudflare R2 |
+| Data | Cloudflare D1 (SQLite), schema created on first request |
+| Media | Cloudflare R2 for uploads, `public/seed/` for demo photos |
+| Identity | Clerk (`@clerk/astro`), optional — demo login when unset |
 
 ## Getting started
 
@@ -47,9 +47,13 @@ Celeslib webnovel reader, rebuilt around a different content model.
 git clone https://github.com/celestial-library/celeslib-gallery.git
 cd celeslib-gallery
 npm install
-cp .env.example .env      # fill only what you need; local mode needs almost nothing
+cp .env.example .env      # local mode needs almost nothing
 npm run dev               # http://localhost:4321
 ```
+
+The first request creates the schema and seeds six albums with thirty photos. `npm run dev`
+emulates D1 and R2 under `.wrangler/state/` — no Cloudflare account required. Delete that
+folder to start from a clean database.
 
 ### Environment
 
@@ -57,27 +61,58 @@ npm run dev               # http://localhost:4321
 
 | Variable | Purpose |
 | --- | --- |
-| `LOCAL_DEV_MODE` | `true` keeps the app running without cloud bindings |
+| `LOCAL_DEV_MODE` | `true` keeps the app running without cloud credentials |
 | `PUBLIC_SITE_URL` | Canonical origin, used for `Astro.site`, OG tags, sitemap |
-| `PUBLIC_CDN_URL` | Public media base; empty falls back to relative `/uploads/...` |
-| `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` | Client-side Supabase access |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only; never exposed to the browser |
-| `PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY` | Clerk identity |
+| `PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY` | Clerk identity; empty = demo login |
+| `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` | Deployment only; not read by `npm run dev` |
+
+### Demo accounts
+
+Local mode ships four profiles. The login modal lists them; `kurator` is the admin.
+
+| Username | Role |
+| --- | --- |
+| `kurator` | admin — can create albums, upload photos, manage members |
+| `ayu`, `bagas`, `citra` | member — favorite, like, comment |
+
+## Data model
+
+| Table | Holds |
+| --- | --- |
+| `collections` | Albums: title, slug, description, cover, location, status, visibility |
+| `photos` | Photos belonging to a collection, ordered by `sort_order` |
+| `profiles` | Demo/real members with a `role` (`admin` \| `member`) |
+| `likes`, `favorites`, `comments`, `views` | Community interactions per collection |
+
+## Seed photos
+
+`public/seed/` holds thirty 1200×1500 JPEGs, five per album, plus `-thumb` variants.
+
+- `scripts/fetch-seed-photos.py` downloads **public-domain / CC0** photographs from Wikimedia
+  Commons and writes `public/seed/CREDITS.md` + `sources.json`.
+- `scripts/gen-seed-images.py` renders procedural stand-ins with the same filenames, so the
+  build never depends on the network. `--only-missing` backfills gaps.
+
+```sh
+python3 scripts/fetch-seed-photos.py --force   # real photos (needs Pillow)
+python3 scripts/gen-seed-images.py --only-missing
+```
 
 ## Architecture
 
 ```text
-├── public/                 # Static assets, robots.txt, manifest
+├── public/seed/            # Demo photographs + CREDITS.md
+├── scripts/                # Seed image fetch/generate helpers
 ├── src/
-│   ├── components/         # UI: ui/, series/, auth/, comments/, home/, navbar/, admin/
-│   ├── islands/            # Hydrated React islands (comments)
+│   ├── components/         # Astro UI: ui/, auth/, Footer
+│   ├── islands/            # React islands: PhotoGallery, CollectionActions, CommentSection
 │   ├── layouts/            # MainLayout, AdminLayout
-│   ├── lib/                # supabase, auth, types, utils, date, image-compressor
-│   ├── pages/              # Routes: index, search, series/[slug], library, admin, api
-│   ├── scripts/            # Client scripts (theme, auth-modal)
-│   └── styles/             # global.css (Tailwind v4 entry + theme utilities)
+│   ├── lib/                # db (D1 + schema), seed, session, storage (R2), api, types
+│   ├── middleware.ts       # /sign-in redirect, auth guards, rate limiting
+│   ├── pages/              # index, collections, search, library, admin, api, media
+│   └── styles/             # global.css (Tailwind v4 entry + theme tokens)
 ├── astro.config.mjs
-├── wrangler.json
+├── wrangler.json           # D1, R2, rate limiter bindings
 └── package.json
 ```
 

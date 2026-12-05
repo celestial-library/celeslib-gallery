@@ -1,155 +1,121 @@
 ---
-import { Show, UserButton } from "@clerk/astro/components";
-import type { User } from "@clerk/backend";
-import { Search, X, User as UserIcon } from "@lucide/astro";
-import UserProfileMenu from "../navbar/UserProfileMenu.astro";
+import type { SessionUser } from '../../lib/types';
 
 interface Props {
-  user: User | null;
-  userRole: string;
-  isSearchPage: boolean;
+  user: SessionUser | null;
+  isLocal: boolean;
 }
 
-const { user, userRole, isSearchPage } = Astro.props;
+const { user, isLocal } = Astro.props;
+const path = Astro.url.pathname;
+const initial = (user?.displayName || user?.username || '?').trim().charAt(0).toUpperCase();
+
+const links = [
+  { href: '/collections', label: 'Koleksi' },
+  { href: '/search', label: 'Cari' },
+  ...(user ? [{ href: '/library', label: 'Perpustakaan' }] : []),
+];
 ---
 
-<nav
-  id="mainNavbar"
-  class="flex justify-between items-center p-3 md:p-6 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50 gap-y-4 transition-all duration-300 ease-in-out"
->
-  <a
-    href="/"
-    class="flex items-center gap-1.5 md:gap-3 shrink min-w-0 max-w-[50%] sm:max-w-none"
-  >
-    <img decoding="async"
-      src="/Logo.webp"
-      alt="Celeslib Logo"
-      class="w-7 h-7 sm:w-8 sm:h-8 md:w-10 md:h-10 object-contain drop-shadow-md shrink-0"
-    />
-  </a>
+<header class="sticky top-0 z-50 border-b rule bg-white/85 backdrop-blur-md dark:bg-ink-950/85">
+  <div class="wrap flex h-16 items-center gap-4">
+    <a href="/" class="group flex items-baseline gap-1.5" aria-label="Celeslib Gallery — beranda">
+      <span class="text-[15px] font-semibold tracking-[0.16em] text-zinc-900 dark:text-white">CELESLIB</span>
+      <span class="text-[15px] font-light tracking-[0.16em] text-zinc-400 dark:text-zinc-500">GALERI</span>
+    </a>
 
-  <div
-    class="flex items-center justify-end gap-1.5 sm:gap-3 md:gap-6 md:order-last shrink-0"
-  >
-    <button
-      type="button"
-      id="mobileSearchToggle"
-      class={`md:hidden text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer ${isSearchPage ? "hidden" : ""}`}
-      aria-label="Open search"
-    >
-      <Search size={20} id="mobileSearchMorphIcon" />
-    </button>
-
-    <Show when="signed-out">
-      <button 
-        type="button" 
-        id="openLoginModalBtn"
-        aria-label="Masuk"
-        class="relative flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition shadow-sm outline-none border border-black/5 dark:border-white/5 cursor-pointer shrink-0"
-      >
-        <UserIcon size={22} />
-      </button>
-    </Show>
-
-    <Show when="signed-in">
-      <a
-        href="/library"
-        class="text-xs md:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition hidden sm:block"
-        >My Library</a
-      >
-
+    <nav class="ml-6 hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
       {
-        user ? (
-          <UserProfileMenu user={user} role={userRole} />
-        ) : (
-          <div class="flex items-center justify-center shrink-0 min-w-9 min-h-9">
-            <UserButton />
-          </div>
-        )
+        links.map((link) => {
+          const active = path === link.href || path.startsWith(`${link.href}/`);
+          return (
+            <a
+              href={link.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'rounded-full px-3 py-1.5 text-sm transition',
+                active
+                  ? 'bg-zinc-100 font-medium text-zinc-900 dark:bg-white/10 dark:text-white'
+                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white',
+              ]}
+            >
+              {link.label}
+            </a>
+          );
+        })
       }
-    </Show>
-  </div>
+    </nav>
 
-  <div
-    id="searchContainer"
-    class={`hidden md:flex absolute inset-0 md:static bg-white/95 dark:bg-zinc-950/95 md:bg-transparent md:dark:bg-transparent z-50 px-4 items-center justify-center md:px-0 md:w-auto w-full md:ml-auto md:mr-6 ${isSearchPage ? "md:hidden lg:flex" : ""}`}
-  >
-    <form
-      id="navbarSearchForm"
-      action="/search"
-      method="GET"
-      class="relative flex w-full md:w-auto items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-full pl-4 pr-1 py-1 focus-within:border-indigo-500 transition"
-      novalidate
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="h-4 w-4 shrink-0 text-zinc-500"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
+    <div class="ml-auto flex items-center gap-1">
+      <a
+        href="/search"
+        class="grid h-9 w-9 place-items-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 md:hidden dark:hover:bg-white/10 dark:hover:text-white"
+        aria-label="Cari koleksi"
       >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-      </svg>
-      <input
-        type="search"
-        id="mobileSearchInput"
-        name="q"
-        placeholder="Cari novel..."
-        class="peer appearance-none bg-transparent border-none text-sm text-black dark:text-white focus:outline-none mx-2 grow md:w-48"
-        autocomplete="off"
-      />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-[18px] w-[18px]">
+          <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+        </svg>
+      </a>
 
       <button
-        type="reset"
-        class="hidden peer-[:not(:placeholder-shown)]:flex items-center justify-center p-1 text-zinc-500 hover:text-black dark:hover:text-white mr-1 transition rounded-full hover:bg-zinc-200 dark:hover:bg-zinc-800"
-        aria-label="Clear search"
+        type="button"
+        onclick="window.toggleTheme()"
+        class="grid h-9 w-9 place-items-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/10 dark:hover:text-white"
+        aria-label="Ganti tema"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-4 w-4"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M6 18L18 6M6 6l12 12"></path>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-[18px] w-[18px] dark:hidden">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="hidden h-[18px] w-[18px] dark:block">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
         </svg>
       </button>
 
       <button
-        type="submit"
-        class="bg-zinc-900 text-white dark:bg-white dark:text-black px-3 py-1.5 rounded-full text-xs font-bold hover:bg-zinc-700 dark:hover:bg-zinc-200 transition shrink-0"
+        type="button"
+        data-open-settings
+        class="grid h-9 w-9 place-items-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/10 dark:hover:text-white"
+        aria-label="Pengaturan tampilan"
       >
-        Cari
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-[18px] w-[18px]">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"></path>
+        </svg>
       </button>
 
-      <!-- Custom Tooltip -->
-      <div
-        id="searchErrorTooltip"
-        class="absolute top-[calc(100%+8px)] left-0 md:left-auto md:right-0 w-max max-w-70 bg-zinc-800 dark:bg-slate-900 border border-zinc-700 dark:border-white/5 px-4 py-2.5 rounded-lg shadow-xl opacity-0 invisible transition-all duration-300 -translate-y-2.5 z-100 pointer-events-none"
-      >
-        <p
-          class="text-zinc-200 dark:text-zinc-300 font-medium text-xs md:text-xs"
-        >
-          Ketik Minimal 3 Huruf untuk Mencari
-        </p>
-      </div>
-    </form>
-    <button
-      type="button"
-      id="mobileSearchClose"
-      class="md:hidden ml-4 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition shrink-0 flex items-center justify-center p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5"
-      aria-label="Close search"
-    >
-      <X size={20} id="mobileSearchCloseMorphIcon" />
-    </button>
+      {
+        user ? (
+          <details class="relative ml-1">
+            <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full p-0.5 transition hover:opacity-80">
+              <span class="grid h-9 w-9 place-items-center rounded-full bg-zinc-900 text-[13px] font-semibold text-white dark:bg-white dark:text-ink-950">
+                {initial}
+              </span>
+            </summary>
+            <div class="card absolute right-0 mt-2 w-60 overflow-hidden p-1.5 shadow-xl">
+              <div class="px-3 py-2.5">
+                <p class="truncate text-sm font-medium text-zinc-900 dark:text-white">{user.displayName}</p>
+                <p class="truncate text-xs text-zinc-500">@{user.username}</p>
+              </div>
+              <div class="my-1 border-t rule"></div>
+              <a href="/library" class="block rounded-lg px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/5">Perpustakaan saya</a>
+              {user.role === 'admin' && (
+                <a href="/admin" class="block rounded-lg px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/5">Panel admin</a>
+              )}
+              <div class="my-1 border-t rule"></div>
+              <form method="post" action="/api/auth?action=signout">
+                <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/5">
+                  Keluar
+                </button>
+              </form>
+            </div>
+          </details>
+        ) : isLocal ? (
+          <button type="button" data-open-login class="btn btn-primary btn-sm ml-1">Masuk</button>
+        ) : (
+          <a href="/sign-in" class="btn btn-primary btn-sm ml-1">Masuk</a>
+        )
+      }
+    </div>
   </div>
-</nav>
-
+</header>

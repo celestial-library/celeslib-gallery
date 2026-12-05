@@ -1,0 +1,159 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { listCollections } from '../../../lib/db';
+import { timeAgo } from '../../../lib/date';
+
+export const prerender = false;
+
+const collections = await listCollections({ includeDrafts: true, limit: 200 });
+---
+
+<AdminLayout title="Koleksi" description={`${collections.length} koleksi, termasuk draf.`}>
+  <div slot="actions">
+    <button type="button" data-toggle-create class="btn btn-primary btn-sm">Koleksi baru</button>
+  </div>
+
+  <section id="create-panel" class="card mb-8 hidden p-5">
+    <h2 class="text-sm font-medium text-zinc-900 dark:text-white">Buat koleksi</h2>
+    <form id="create-form" class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <label class="label" for="title">Judul</label>
+        <input class="input" id="title" name="title" required maxlength="120" placeholder="Senja di Pelabuhan" />
+      </div>
+      <div class="sm:col-span-2">
+        <label class="label" for="description">Deskripsi</label>
+        <textarea class="input resize-none" id="description" name="description" rows="3" placeholder="Catatan singkat tentang koleksi ini."></textarea>
+      </div>
+      <div>
+        <label class="label" for="location">Lokasi</label>
+        <input class="input" id="location" name="location" maxlength="120" placeholder="Surabaya, Jawa Timur" />
+      </div>
+      <div>
+        <label class="label" for="taken_on">Tanggal pengambilan</label>
+        <input class="input" id="taken_on" name="taken_on" type="date" />
+      </div>
+      <div>
+        <label class="label" for="status">Status</label>
+        <select class="input" id="status" name="status">
+          <option value="published">Terbit</option>
+          <option value="draft">Draf</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="visibility">Visibilitas</label>
+        <select class="input" id="visibility" name="visibility">
+          <option value="public">Publik</option>
+          <option value="unlisted">Tidak terdaftar</option>
+        </select>
+      </div>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 sm:col-span-2 dark:text-zinc-300">
+        <input type="checkbox" name="is_featured" class="h-4 w-4 rounded border-zinc-300" />
+        Tampilkan sebagai koleksi pilihan di beranda
+      </label>
+      <p id="create-error" class="hidden text-xs text-red-500 sm:col-span-2"></p>
+      <div class="flex gap-2 sm:col-span-2">
+        <button type="submit" class="btn btn-primary btn-sm">Simpan &amp; tambah foto</button>
+        <button type="button" data-toggle-create class="btn btn-ghost btn-sm">Batal</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="card overflow-hidden">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b rule text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+        <tr>
+          <th class="px-4 py-3 font-medium">Judul</th>
+          <th class="px-4 py-3 font-medium">Status</th>
+          <th class="hidden px-4 py-3 font-medium sm:table-cell">Foto</th>
+          <th class="hidden px-4 py-3 font-medium md:table-cell">Diperbarui</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-zinc-200 dark:divide-white/10">
+        {
+          collections.map((collection) => (
+            <tr class="transition hover:bg-zinc-50 dark:hover:bg-white/5">
+              <td class="px-4 py-3">
+                <a href={`/admin/collections/${collection.id}`} class="flex items-center gap-3">
+                  <span class="h-9 w-9 shrink-0 overflow-hidden rounded bg-zinc-100 dark:bg-ink-850">
+                    {collection.cover_url && (
+                      <img src={collection.cover_url} alt="" width="72" height="72" loading="lazy" class="h-full w-full object-cover" />
+                    )}
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block truncate font-medium text-zinc-900 dark:text-white">{collection.title}</span>
+                    <span class="block truncate text-xs text-zinc-500">/{collection.slug}</span>
+                  </span>
+                </a>
+              </td>
+              <td class="px-4 py-3">
+                <span class:list={['chip', collection.status === 'draft' && 'border-amber-400/40 text-amber-600 dark:text-amber-300']}>
+                  {collection.status === 'draft' ? 'Draf' : 'Terbit'}
+                </span>
+                {collection.is_featured === 1 && <span class="chip ml-1">Pilihan</span>}
+              </td>
+              <td class="hidden px-4 py-3 tabular-nums text-zinc-600 sm:table-cell dark:text-zinc-400">{collection.photo_count}</td>
+              <td class="hidden px-4 py-3 text-xs text-zinc-500 md:table-cell">{timeAgo(collection.updated_at)}</td>
+            </tr>
+          ))
+        }
+        {
+          collections.length === 0 && (
+            <tr>
+              <td colspan="4" class="px-4 py-10 text-center text-sm text-zinc-500">
+                Belum ada koleksi. Buat yang pertama.
+              </td>
+            </tr>
+          )
+        }
+      </tbody>
+    </table>
+  </div>
+</AdminLayout>
+
+<script>
+  const panel = document.getElementById('create-panel');
+  const form = document.getElementById('create-form') as HTMLFormElement | null;
+  const error = document.getElementById('create-error');
+
+  document.querySelectorAll('[data-toggle-create]').forEach((btn) => {
+    btn.addEventListener('click', () => panel?.classList.toggle('hidden'));
+  });
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (error) error.classList.add('hidden');
+
+    const data = new FormData(form);
+    const payload = {
+      title: String(data.get('title') ?? ''),
+      description: String(data.get('description') ?? ''),
+      location: String(data.get('location') ?? ''),
+      taken_on: String(data.get('taken_on') ?? ''),
+      status: String(data.get('status') ?? 'published'),
+      visibility: String(data.get('visibility') ?? 'public'),
+      is_featured: data.get('is_featured') === 'on',
+    };
+
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
+
+    try {
+      const res = await fetch('/api/admin/collections', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const body = (await res.json().catch(() => ({}))) as { collection?: { id: string }; error?: string };
+      if (!res.ok || !body.collection) {
+        if (error) {
+          error.textContent = body.error || 'Gagal menyimpan koleksi.';
+          error.classList.remove('hidden');
+        }
+        return;
+      }
+      location.href = `/admin/collections/${body.collection.id}`;
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  });
+</script>

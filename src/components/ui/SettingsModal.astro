@@ -2,19 +2,66 @@
 // Global appearance settings. Theme switching only — reader-specific controls
 // (sepia, font family, font size) were removed with the webnovel modules.
 ---
-<div id="globalSettingsModal" class="fixed inset-0 z-100 hidden bg-transparent opacity-0 transition-opacity duration-300 items-end justify-end p-6 md:p-10 [&.opacity-0>div]:translate-x-8 [&.opacity-0>div]:scale-95 md:[&.opacity-0>div]:translate-x-0 md:[&.opacity-0>div]:scale-100">
-  <div class="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-white/10 flex flex-col shadow-2xl transform transition-all duration-300 w-70 sm:w-max max-w-[calc(100vw-48px)] rounded-2xl md:max-w-sm md:rounded-lg md:w-full" id="globalSettingsModalContent">
 
-    <div class="p-6 flex flex-col gap-6">
-      <!-- Theme -->
-      <div>
-        <label class="block text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Tema</label>
-        <div class="grid grid-cols-3 gap-2" id="themeBtnGroup">
-          <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="theme-btn py-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Gelap</button>
-          <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="theme-btn py-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Terang</button>
-          <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="theme-btn py-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sistem</button>
-        </div>
+<div
+  id="globalSettingsModal"
+  class="pointer-events-none fixed inset-0 z-100 flex items-center justify-center p-4 opacity-0 transition-opacity duration-200"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="settings-title"
+  aria-hidden="true"
+>
+  <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" data-close-settings></div>
+  <div class="card relative w-full max-w-sm p-6 shadow-2xl">
+    <h2 id="settings-title" class="display text-xl text-zinc-900 dark:text-white">Tampilan</h2>
+    <p class="mt-1 text-xs text-zinc-500">Preferensi disimpan di perangkat ini.</p>
+
+    <div class="mt-5">
+      <label class="label">Tema</label>
+      <div class="grid grid-cols-3 gap-2" id="themeBtnGroup">
+        <button data-theme="theme-dark" class="theme-btn rounded-lg bg-zinc-100 py-2 text-sm font-medium text-zinc-900 transition hover:bg-zinc-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/15">Gelap</button>
+        <button data-theme="theme-light" class="theme-btn rounded-lg bg-zinc-100 py-2 text-sm font-medium text-zinc-900 transition hover:bg-zinc-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/15">Terang</button>
+        <button data-theme="theme-system" class="theme-btn rounded-lg bg-zinc-100 py-2 text-sm font-medium text-zinc-900 transition hover:bg-zinc-200 dark:bg-white/10 dark:text-white dark:hover:bg-white/15">Sistem</button>
       </div>
     </div>
+
+    <button type="button" data-close-settings class="btn btn-ghost btn-sm mt-6 w-full">Tutup</button>
   </div>
 </div>
+
+<script>
+  const modal = document.getElementById('globalSettingsModal');
+
+  function openSettings() {
+    if (!modal) return;
+    modal.setAttribute('aria-hidden', 'false');
+    modal.classList.remove('pointer-events-none', 'opacity-0');
+  }
+
+  function closeSettings() {
+    if (!modal) return;
+    modal.setAttribute('aria-hidden', 'true');
+    modal.classList.add('pointer-events-none', 'opacity-0');
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    if (target.closest('[data-open-settings]')) {
+      event.preventDefault();
+      openSettings();
+      return;
+    }
+    if (target.closest('[data-close-settings]')) closeSettings();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeSettings();
+  });
+
+  document.querySelectorAll<HTMLElement>('.theme-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const theme = btn.dataset.theme;
+      if (theme) window.setGlobalTheme(theme as 'theme-dark' | 'theme-light' | 'theme-system');
+    });
+  });
+</script>

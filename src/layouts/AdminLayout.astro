@@ -1,217 +1,102 @@
 ---
 import '../styles/global.css';
-import AdminSidebar from '../components/admin/AdminSidebar.astro';
-import CommandPalette from '../components/admin/CommandPalette.tsx';
 import Toast from '../components/ui/Toast.astro';
-import ConfirmModal from '../components/ui/ConfirmModal.astro';
-import { Settings } from '@lucide/astro';
+import { requireAdmin } from '../lib/session';
 
 interface Props {
   title: string;
-  activePage: string;
-  stickyFooter?: boolean;
-  noPadding?: boolean;
+  description?: string;
 }
 
-const { title, activePage, stickyFooter = false, noPadding = false } = Astro.props;
+const { title, description } = Astro.props;
+const admin = await requireAdmin(Astro);
+const path = Astro.url.pathname;
+
+const nav = [
+  { href: '/admin', label: 'Ringkasan', exact: true },
+  { href: '/admin/collections', label: 'Koleksi', exact: false },
+  { href: '/admin/users', label: 'Anggota', exact: false },
+];
+
+const isActive = (item: (typeof nav)[number]) =>
+  item.exact ? path === item.href : path === item.href || path.startsWith(`${item.href}/`);
 ---
 
-<html lang="id">
+<!doctype html>
+<html lang="id" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | Admin Celeslib Gallery</title>
-    <meta name="robots" content="noindex, nofollow">
-    <link rel="apple-touch-icon" sizes="192x192" href="/web-app-manifest-192x192.png">
-    <link rel="apple-touch-icon" sizes="512x512" href="/web-app-manifest-512x512.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="shortcut icon" href="/favicon.ico">
-    <link rel="manifest" href="/site.webmanifest">
+    <title>{title} — Admin Celeslib</title>
+    <meta name="robots" content="noindex,nofollow" />
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script is:inline>
-      // ==========================================
-      // THEME (Sync with MainLayout)
-      // ==========================================
-      function getSystemTheme() {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'theme-dark' : 'theme-light';
-      }
-
-      function applyTheme(theme) {
-        document.documentElement.classList.remove('dark');
-
-        let activeTheme = theme;
-        if (theme === 'theme-system') {
-          activeTheme = getSystemTheme();
-        }
-
-        if (activeTheme === 'theme-dark') {
-          document.documentElement.classList.add('dark');
-        }
-      }
-
-      window.setGlobalTheme = function(themeClass) {
-        localStorage.setItem('global_theme', themeClass);
-        applyTheme(themeClass);
-        if (typeof highlightActiveAdminButtons === 'function') {
-          highlightActiveAdminButtons();
-        }
-      };
-
-      function applyThemeFromStorage() {
-        const currentGlobalTheme = localStorage.getItem('global_theme') || 'theme-dark';
-        localStorage.setItem('global_theme', currentGlobalTheme);
-        applyTheme(currentGlobalTheme);
-      }
-
-      // Run immediately to prevent FOUC on first load
-      applyThemeFromStorage();
-
-      // Re-apply on every Astro navigation (View Transitions)
-      document.addEventListener('astro:page-load', applyThemeFromStorage);
-      document.addEventListener('astro:after-swap', applyThemeFromStorage);
+      (() => {
+        try {
+          const theme = localStorage.getItem('global_theme') || 'theme-dark';
+          const dark =
+            theme === 'theme-dark' ||
+            (theme === 'theme-system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+        } catch {}
+      })();
     </script>
   </head>
-  <body class="bg-gray-50 dark:bg-zinc-950 text-gray-900 dark:text-white font-sans antialiased overflow-hidden transition-colors duration-300" style="font-family: 'Inter', sans-serif;">
-    <!-- Main Wrapper -->
-    <div class="h-screen w-full flex bg-gray-50 dark:bg-zinc-950 transition-colors duration-300">
-      
-      <!-- Sidebar Fixed Spacer (Reserves space for 56px) -->
-      <div class="hidden md:block w-14 shrink-0"></div>
-      
-      <!-- Sidebar Fixed -->
-      <aside class="fixed top-0 left-0 h-screen w-14 hover:w-64 bg-white dark:bg-zinc-900 border-r border-gray-200 dark:border-zinc-800 hidden md:flex flex-col z-60 transition-all duration-300 ease-in-out group overflow-hidden">
-        <!-- Brand / Logo Area -->
-        <div class="h-14 border-b border-gray-200 dark:border-zinc-800 flex items-center shrink-0 transition-colors duration-300">
-          <a href="/" class="text-xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center overflow-hidden w-full">
-            <div class="flex items-center justify-center shrink-0 w-14 h-14">
-               <img decoding="async" src="/Logo.webp" alt="Celeslib Logo" class="w-7 h-7 object-contain drop-shadow-md" />
-            </div>
+  <body class="min-h-screen">
+    <div class="flex min-h-screen flex-col lg:flex-row">
+      <aside class="border-b rule bg-white lg:w-60 lg:border-b-0 lg:border-r dark:bg-ink-900">
+        <div class="flex items-center justify-between px-5 py-4 lg:block">
+          <a href="/" class="flex items-baseline gap-1.5">
+            <span class="text-[13px] font-semibold tracking-[0.16em] text-zinc-900 dark:text-white">CELESLIB</span>
+            <span class="text-[13px] font-light tracking-[0.16em] text-zinc-400">ADMIN</span>
+          </a>
+          <span class="text-[11px] text-zinc-500 lg:hidden">@{admin.username}</span>
+        </div>
+
+        <nav class="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:gap-0.5 lg:px-3 lg:pb-6" aria-label="Navigasi admin">
+          {
+            nav.map((item) => (
+              <a
+                href={item.href}
+                aria-current={isActive(item) ? 'page' : undefined}
+                class:list={[
+                  'shrink-0 rounded-lg px-3 py-2 text-sm transition',
+                  isActive(item)
+                    ? 'bg-zinc-100 font-medium text-zinc-900 dark:bg-white/10 dark:text-white'
+                    : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white',
+                ]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="hidden border-t rule px-5 py-4 lg:block">
+          <p class="truncate text-xs font-medium text-zinc-700 dark:text-zinc-300">{admin.displayName}</p>
+          <a href="/" class="mt-2 inline-block text-[11px] text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+            ← Kembali ke situs
           </a>
         </div>
-        
-        <!-- Sidebar Navigation -->
-        <AdminSidebar activePage={activePage} />
       </aside>
 
-      <!-- Main Content Area -->
-      <main class="flex-1 min-w-0 h-screen overflow-y-auto bg-gray-50 dark:bg-zinc-950 transition-colors duration-300 relative">
-        <div class={`w-full mx-auto ${noPadding ? '' : 'p-4 md:p-8 lg:p-10'}`}>
-          <slot />
-        </div>
-      </main>
-
-      <!-- Floating Theme Button -->
-      <div class={`fixed right-6 md:right-10 z-50 ${stickyFooter ? 'bottom-24 md:bottom-28' : 'bottom-6 md:bottom-10'}`}>
-        <button onclick="openAdminThemeModal()" class="text-gray-600 dark:text-zinc-300 hover:text-gray-900 dark:hover:text-white transition-all duration-200 flex items-center justify-center group relative rounded-full bg-white dark:bg-zinc-800 p-3 md:p-3.5 shadow-xl hover:scale-105 border border-gray-200 dark:border-zinc-700" title="Personalisasi" aria-label="Personalisasi">
-          <Settings id="adminThemeGear" class="w-6 h-6 transition-transform duration-300" />
-          <span class="absolute right-full mr-3 bg-white dark:bg-zinc-800 text-gray-900 dark:text-white border border-gray-200 dark:border-zinc-700 shadow-md text-xs font-semibold px-2.5 py-1 rounded opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap">Personalisasi</span>
-        </button>
-      </div>
-
-      <!-- Theme Modal -->
-      <div id="adminThemeModal" onclick="if(arguments[0].target === this) closeAdminThemeModal()" class="fixed inset-0 z-50 bg-black/40 dark:bg-black/60 md:bg-transparent md:backdrop-blur-none backdrop-blur-sm hidden items-center justify-center md:items-end md:justify-end p-4 md:p-10 opacity-0 transition-opacity duration-200">
-        <div class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-md w-full max-w-sm flex flex-col shadow-2xl transform transition-all duration-200 origin-bottom-right" id="adminThemeModalContent">
-
-          
-          <div class="p-6 flex flex-col gap-6">
-            <div>
-              <label class="block text-xs font-bold text-gray-500 dark:text-zinc-400 uppercase tracking-widest mb-3">Tema</label>
-              <div class="grid grid-cols-3 gap-2">
-                <button data-theme="theme-dark" onclick="setGlobalTheme('theme-dark')" class="admin-theme-btn py-2 rounded bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Gelap</button>
-                <button data-theme="theme-light" onclick="setGlobalTheme('theme-light')" class="admin-theme-btn py-2 rounded bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Terang</button>
-                <button data-theme="theme-system" onclick="setGlobalTheme('theme-system')" class="admin-theme-btn py-2 rounded bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-white border-2 border-transparent hover:border-indigo-500 transition font-bold text-sm">Sistem</button>
-              </div>
-            </div>
+      <main class="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-10">
+        <header class="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 class="display text-2xl text-zinc-900 dark:text-white">{title}</h1>
+            {description && <p class="mt-1 text-sm text-zinc-500">{description}</p>}
           </div>
-        </div>
-      </div>
+          <slot name="actions" />
+        </header>
 
+        <slot />
+      </main>
     </div>
 
-    <CommandPalette client:idle />
-
-    <script is:inline>
-      // Hindari duplikasi event listener akibat ViewTransitions (astro:page-load) yang memicu eksekusi ulang
-      if (!window.__adminScriptsInitialized) {
-        window.__adminScriptsInitialized = true;
-      }
-
-      // Theme Modal Logic diletakkan secara global agar bisa dipanggil via HTML onclick
-      window.openAdminThemeModal = function() {
-        const modal = document.getElementById('adminThemeModal');
-        const gear = document.getElementById('adminThemeGear');
-        if(!modal) return;
-        window.highlightActiveAdminButtons();
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        if (gear) gear.classList.add('rotate-45', 'text-indigo-600', 'dark:text-indigo-400');
-        setTimeout(() => modal.classList.remove('opacity-0'), 10);
-      }
-
-      window.closeAdminThemeModal = function() {
-        const modal = document.getElementById('adminThemeModal');
-        const gear = document.getElementById('adminThemeGear');
-        if(!modal) return;
-        modal.classList.add('opacity-0');
-        if (gear) gear.classList.remove('rotate-45', 'text-indigo-600', 'dark:text-indigo-400');
-        setTimeout(() => {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-        }, 200);
-      }
-
-      window.highlightActiveAdminButtons = function() {
-        const currentTheme = localStorage.getItem('global_theme') || 'theme-dark';
-        document.querySelectorAll('.admin-theme-btn').forEach(btn => {
-          const isActive = btn.dataset.theme === currentTheme;
-          btn.classList.toggle('bg-indigo-600', isActive);
-          btn.classList.toggle('!text-white', isActive);
-          btn.classList.toggle('border-indigo-600', isActive);
-          btn.classList.toggle('shadow-sm', isActive);
-          btn.classList.toggle('bg-gray-100', !isActive);
-          btn.classList.toggle('dark:bg-zinc-800', !isActive);
-        });
-      }
-
-      // Initialize active buttons on load (selalu panggil saat script tereksekusi)
-      window.highlightActiveAdminButtons();
-    </script>
     <Toast />
-    <ConfirmModal />
-
     <script>
-      import {
-        createIcons,
-        BookOpen, Users, Layers, Plus, Search, Trash2, Edit2, Edit3, ExternalLink,
-        ChevronRight, ChevronLeft, ChevronDown, ArrowDown, FolderUp,
-        AlertTriangle, Info, CheckCircle, AlertCircle, Eye, Sparkles, UploadCloud, X,
-        LifeBuoy, Settings, LogOut, Check, FileText, Image, CheckCircle2, Link, XCircle, Loader2
-      } from 'lucide';
-
-      const adminLucideIcons = {
-        BookOpen, Users, Layers, Plus, Search, Trash2, Edit2, Edit3, ExternalLink,
-        ChevronRight, ChevronLeft, ChevronDown, ArrowDown, FolderUp,
-        AlertTriangle, Info, CheckCircle, AlertCircle, Eye, Sparkles, UploadCloud, X,
-        LifeBuoy, Settings, LogOut, Check, FileText, Image, CheckCircle2, Link, XCircle, Loader2
-      };
-
-      (window as any).lucide = {
-        createIcons: (options?: any) => createIcons({ icons: adminLucideIcons, ...options }),
-        icons: adminLucideIcons
-      };
-
-      const renderLucide = () => {
-        createIcons({ icons: adminLucideIcons });
-      };
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', renderLucide);
-      } else {
-        renderLucide();
-      }
-
-      document.addEventListener('astro:page-load', renderLucide);
-      document.addEventListener('astro:after-swap', renderLucide);
+      import '../scripts/theme';
     </script>
   </body>
 </html>

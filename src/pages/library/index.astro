@@ -1,275 +1,72 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import { supabaseAdmin } from '../../lib/supabase';
-import { formatCompactNumber } from '../../lib/utils';
-import { timeAgo } from '../../lib/date';
-import type { LibraryRow, HistoryRow, LibraryDisplayItem, LibraryNovel } from '../../lib/types';
+import CollectionCard from '../../components/ui/CollectionCard.astro';
+import { listFavorites, listLiked } from '../../lib/db';
+import { requireUser } from '../../lib/session';
 
-// 1. Proteksi Halaman
-const auth = Astro.locals.auth();
-if (!auth?.userId) {
-  return Astro.redirect(new URL('/', Astro.url).toString());
-}
+export const prerender = false;
 
+const user = await requireUser(Astro);
+const tab = Astro.url.searchParams.get('tab') === 'liked' ? 'liked' : 'saved';
 
-
-// 3. Tangkap Parameter URL (Tab & Filter)
-const activeTab = Astro.url.searchParams.get('tab') || 'bookmarks';
-const sortBy = Astro.url.searchParams.get('sort') || 'recently_added';
-
-// 4. Fetch Data Bookmarks atau History hanya untuk tab yang aktif
-let rawRows: (LibraryRow | HistoryRow)[] = [];
-
-if (activeTab === 'history') {
-  const { data } = await supabaseAdmin
-    .from('reading_history')
-    .select(`
-      id,
-      updated_at,
-      last_chapter_id,
-      novels (
-        id, title, slug, cover_url, banner_url, status, description, views, vote_count, chapter_count, latest_chapter_number, latest_chapter_id, updated_at, author_id, author_name_override,
-        novel_tags(tags(name, slug))
-      )
-    `)
-    .eq('user_id', auth.userId)
-    .order('updated_at', { ascending: false });
-  rawRows = (data || []) as unknown as HistoryRow[];
-} else {
-  const { data } = await supabaseAdmin
-    .from('user_library')
-    .select(`
-      id,
-      created_at,
-      novels (
-        id, title, slug, cover_url, banner_url, status, description, views, vote_count, chapter_count, latest_chapter_number, latest_chapter_id, updated_at, author_id, author_name_override,
-        novel_tags(tags(name, slug))
-      )
-    `)
-    .eq('user_id', auth.userId)
-    .order('created_at', { ascending: false });
-  rawRows = (data || []) as unknown as LibraryRow[];
-}
-
-// 5. Normalisasi Data — Saring novel berstatus pending / rejected
-function normalizeRows(rows: (LibraryRow | HistoryRow)[], isHistory: boolean): LibraryDisplayItem[] {
-  return rows
-    .map((item) => {
-      const novel: LibraryNovel | undefined = Array.isArray(item.novels) ? item.novels[0] : item.novels;
-      if (!novel) return null;
-      if (novel.status === 'pending' || novel.status === 'rejected') return null;
-      return {
-        id: item.id,
-        created_at: 'created_at' in item ? item.created_at : '',
-        updated_at: 'updated_at' in item ? item.updated_at : null,
-        last_chapter_id: 'last_chapter_id' in item ? item.last_chapter_id : null,
-        isHistory,
-        novel,
-      } satisfies LibraryDisplayItem;
-    })
-    .filter(Boolean) as LibraryDisplayItem[];
-}
-
-let displayItems: LibraryDisplayItem[] = normalizeRows(rawRows, activeTab === 'history');
-
-// 6. Sort Logic
-if (sortBy === 'recently_updated') {
-  displayItems.sort((a: LibraryDisplayItem, b: LibraryDisplayItem) => {
-    const aDate = a.novel.updated_at || '0';
-    const bDate = b.novel.updated_at || '0';
-    return new Date(bDate).getTime() - new Date(aDate).getTime();
-  });
-} else if (sortBy === 'alphabetical') {
-  displayItems.sort((a: LibraryDisplayItem, b: LibraryDisplayItem) => a.novel.title.localeCompare(b.novel.title));
-} else {
-  const dateField = activeTab === 'history' ? 'updated_at' : 'created_at';
-  displayItems.sort((a: LibraryDisplayItem, b: LibraryDisplayItem) => {
-    const aVal = (dateField === 'updated_at' ? a.updated_at : a.created_at) || '0';
-    const bVal = (dateField === 'updated_at' ? b.updated_at : b.created_at) || '0';
-    return new Date(bVal).getTime() - new Date(aVal).getTime();
-  });
-}
+const [saved, liked] = await Promise.all([listFavorites(user.id), listLiked(user.id)]);
+const collections = tab === 'liked' ? liked : saved;
 ---
 
-<MainLayout>
-  <div class="max-w-6xl mx-auto mt-8 mb-24 px-4 md:px-0">
-    
-    <div class="mb-8">
-      <h1 class="text-3xl md:text-4xl font-black text-black dark:text-white tracking-tight mb-6 transition-colors">
-        My Series
-      </h1>
-      
-      <div class="flex gap-8 transition-colors">
-        <a href="/library?tab=bookmarks" class={`pb-3 font-bold text-lg transition-colors relative ${activeTab === 'bookmarks' ? 'text-black dark:text-white' : 'text-zinc-500 dark:text-zinc-500 hover:text-black dark:hover:text-zinc-300'}`}>
-          Bookmarks
-          {activeTab === 'bookmarks' && <div class="absolute bottom-0 left-0 w-full h-1 bg-black dark:bg-white rounded-t-full"></div>}
-        </a>
-        <a href="/library?tab=history" class={`pb-3 font-bold text-lg transition-colors relative ${activeTab === 'history' ? 'text-black dark:text-white' : 'text-zinc-500 dark:text-zinc-500 hover:text-black dark:hover:text-zinc-300'}`}>
-          History
-          {activeTab === 'history' && <div class="absolute bottom-0 left-0 w-full h-1 bg-black dark:bg-white rounded-t-full"></div>}
-        </a>
-      </div>
-    </div>
+<MainLayout title="Perpustakaan" description="Koleksi yang kamu simpan dan sukai." noindex>
+  <section class="wrap pt-12">
+    <header class="max-w-2xl">
+      <p class="eyebrow">@{user.username}</p>
+      <h1 class="display mt-3 text-4xl text-zinc-900 sm:text-5xl dark:text-white">Perpustakaan</h1>
+      <p class="mt-3 text-sm text-zinc-500">
+        {saved.length} tersimpan · {liked.length} disukai
+      </p>
+    </header>
 
-    <section class="mb-10 flex flex-col md:flex-row md:items-center justify-end transition-colors">
-      <form method="GET" action="/library" class="flex flex-col md:flex-row md:items-center gap-6" id="libraryFilterForm">
-        <input type="hidden" name="tab" value={activeTab} />
-        
-        <div class="flex items-center gap-3">
-          <div class="relative group z-40" id="librarySortDropdown">
-            <button type="button" id="librarySortDropdownBtn" class="bg-zinc-200 dark:bg-zinc-950 border border-black/10 dark:border-white/5 rounded-lg px-4 py-2.5 text-sm font-bold text-black dark:text-white focus:outline-none focus:border-indigo-500 transition flex items-center justify-between min-w-45 gap-2 cursor-pointer">
-              <span id="librarySortDropdownLabel">
-                {sortBy === 'recently_updated' ? 'Recently Updated' : (sortBy === 'alphabetical' ? 'Alphabetical (A-Z)' : (activeTab === 'history' ? 'Recently Read' : 'Recently Added'))}
-              </span>
-              <svg class="w-4 h-4 transition-transform duration-300" id="librarySortDropdownIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-            </button>
-            
-            <div id="librarySortDropdownMenu" class="absolute top-full right-0 md:left-0 mt-2 w-full min-w-45 bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-sm shadow-2xl p-2 flex flex-col gap-1 opacity-0 invisible -translate-y-2.5 transition-all duration-300">
-              <label class="cursor-pointer block">
-                <input type="radio" name="sort" value="recently_added" checked={sortBy === 'recently_added'} class="hidden peer" onchange="document.getElementById('libraryFilterForm').submit()" />
-                <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">
-                  {activeTab === 'history' ? 'Recently Read' : 'Recently Added'}
-                </div>
-              </label>
-              <label class="cursor-pointer block">
-                <input type="radio" name="sort" value="recently_updated" checked={sortBy === 'recently_updated'} class="hidden peer" onchange="document.getElementById('libraryFilterForm').submit()" />
-                <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">Recently Updated</div>
-              </label>
-              <label class="cursor-pointer block">
-                <input type="radio" name="sort" value="alphabetical" checked={sortBy === 'alphabetical'} class="hidden peer" onchange="document.getElementById('libraryFilterForm').submit()" />
-                <div class="px-3 py-1.5 rounded text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-950 peer-checked:bg-indigo-600 peer-checked:text-white transition">Alphabetical (A-Z)</div>
-              </label>
-            </div>
-          </div>
+    <nav class="mt-8 flex gap-2" aria-label="Filter perpustakaan">
+      <a
+        href="/library"
+        aria-current={tab === 'saved' ? 'page' : undefined}
+        class:list={[
+          'rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
+          tab === 'saved'
+            ? 'border-transparent bg-zinc-900 text-white dark:bg-white dark:text-ink-950'
+            : 'border-zinc-200 text-zinc-600 hover:border-zinc-400 dark:border-white/10 dark:text-zinc-400',
+        ]}
+      >
+        Tersimpan ({saved.length})
+      </a>
+      <a
+        href="/library?tab=liked"
+        aria-current={tab === 'liked' ? 'page' : undefined}
+        class:list={[
+          'rounded-full border px-3.5 py-1.5 text-xs font-medium transition',
+          tab === 'liked'
+            ? 'border-transparent bg-zinc-900 text-white dark:bg-white dark:text-ink-950'
+            : 'border-zinc-200 text-zinc-600 hover:border-zinc-400 dark:border-white/10 dark:text-zinc-400',
+        ]}
+      >
+        Disukai ({liked.length})
+      </a>
+    </nav>
+
+    {
+      collections.length ? (
+        <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+          {collections.map((collection, index) => (
+            <CollectionCard collection={collection} index={index} />
+          ))}
         </div>
-      </form>
-    </section>
-
-    <div class="mb-6 flex justify-between items-center">
-      <h2 class="text-lg font-bold text-black dark:text-white tracking-tight transition-colors">
-        {displayItems.length} {activeTab === 'history' ? 'Read History' : 'Saved Series'}
-      </h2>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
-      {displayItems.length > 0 ? (
-        displayItems.map((item: LibraryDisplayItem) => {
-          const novel = item.novel;
-          if (!novel) return null;
-
-          // Hitung Bab & Logika Lanjutkan Membaca
-          const latestChapterNum = novel.latest_chapter_number || novel.chapter_count || 0;
-          const continueLink = `/series/${novel.slug}`;
-          let chapterText = `${latestChapterNum} Chapters`;
-
-          if (item.isHistory) {
-             chapterText = 'Terakhir Dilihat';
-          }
-
-          return (
-            <div class="flex gap-4 md:gap-5 group relative py-3 md:py-4 transition-colors border-b lg:border-transparent border-black/5 dark:border-white/5 last:border-transparent">
-              <a href={continueLink} class="absolute inset-0 z-10" aria-label={`View ${novel.title}`}></a>
-              
-              <div class="relative w-26.25 md:w-32.5 shrink-0 self-start aspect-[3/4.2] rounded-sm overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-black/5 dark:border-white/5 shadow-md">
-                {novel.cover_url ? (
-                  <img decoding="async" src={novel.cover_url} alt={novel.title} class="w-full h-full object-cover" loading="lazy" />
-                ) : (
-                  <div class="w-full h-full flex items-center justify-center text-zinc-500 dark:text-zinc-700 font-bold text-xs uppercase text-center p-4">No Cover</div>
-                )}
-                
-                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 dark:group-hover:bg-black/20 transition-colors duration-300 z-10"></div>
-              </div>
-
-              <div class="flex-1 flex flex-col min-w-0 py-0.5 relative">
-                <h3 class="font-bold text-black dark:text-white text-base md:text-lg leading-snug line-clamp-1 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors pr-10">{novel.title}</h3>
-                
-                <div class="flex items-center gap-4 mt-2">
-                  <div class="flex items-center gap-1.5 text-yellow-500 dark:text-yellow-400 text-xs font-bold transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                    {novel.vote_count || 4.8}
-                  </div>
-                  <div class="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 text-xs font-medium transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                    {formatCompactNumber(novel.views)}
-                  </div>
-                  <div class="flex items-center gap-1.5 text-zinc-400 text-xs font-medium transition-colors border-l border-zinc-300 dark:border-zinc-700 pl-4">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    {item.isHistory ? timeAgo(item.updated_at) : timeAgo(item.created_at)}
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap gap-1.5 mt-3">
-                  {novel.novel_tags?.slice(0, 3).map((tagRel: any) => (
-                    <span class="bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wide transition-colors">{tagRel.tags?.name || 'Tag'}</span>
-                  ))}
-                </div>
-
-                <p class="text-zinc-500 text-xs mt-3 line-clamp-2 leading-relaxed">
-                  {novel.description || 'Sinopsis belum tersedia untuk novel ini.'}
-                </p>
-
-                <div class="mt-auto pt-3 relative z-20 flex justify-between items-center gap-2">
-                  <span class="text-xs font-bold text-zinc-600 dark:text-zinc-400 border-b border-zinc-300 dark:border-zinc-700 pb-0.5 transition-colors">{chapterText}</span>
-                  {!item.isHistory && (
-                     <form method="POST" action="/api/library/bookmark" class="relative z-30" onclick="arguments[0].stopPropagation();">
-                        <input type="hidden" name="action" value="remove_bookmark" />
-                        <input type="hidden" name="novel_id" value={novel.id} />
-                        <button type="submit" class="w-8 h-8 rounded-full bg-zinc-200 hover:bg-red-500 dark:bg-zinc-800 dark:hover:bg-red-600 transition-colors text-zinc-500 hover:text-white flex items-center justify-center tooltip-trigger" title="Hapus Bookmark">
-                           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
-                        </button>
-                     </form>
-                  )}
-                </div>
-              </div>
-            </div>
-          )
-        })
       ) : (
-        <div class="col-span-full py-24 text-center transition-colors">
-          <p class="text-zinc-600 dark:text-zinc-500 font-medium text-lg mb-2 transition-colors">Belum ada {activeTab === 'history' ? 'riwayat membaca' : 'koleksi'}.</p>
+        <div class="mt-12 rounded-xl border border-dashed border-zinc-300 p-10 text-center dark:border-white/10">
+          <p class="text-sm text-zinc-600 dark:text-zinc-400">
+            {tab === 'liked' ? 'Belum ada koleksi yang kamu sukai.' : 'Belum ada koleksi yang kamu simpan.'}
+          </p>
+          <a href="/collections" class="link-underline mt-3 inline-block text-xs text-zinc-500">
+            Telusuri koleksi
+          </a>
         </div>
-      )}
-    </div>
-
-  </div>
-</MainLayout>
-
-<script>
-  function initLibraryDropdown() {
-    const btn = document.getElementById('librarySortDropdownBtn');
-    const menu = document.getElementById('librarySortDropdownMenu');
-    const icon = document.getElementById('librarySortDropdownIcon');
-
-    if (btn && menu && icon) {
-      if (btn.dataset.bound !== 'true') {
-        btn.dataset.bound = 'true';
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const isExpanded = menu.classList.contains('opacity-100');
-          
-          if (isExpanded) {
-            menu.classList.remove('opacity-100', 'visible', 'translate-y-0');
-            menu.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
-            icon.classList.remove('rotate-180');
-          } else {
-            menu.classList.remove('opacity-0', 'invisible', '-translate-y-2.5');
-            menu.classList.add('opacity-100', 'visible', 'translate-y-0');
-            icon.classList.add('rotate-180');
-          }
-        });
-
-        document.addEventListener('click', (e) => {
-          if (!btn.contains(e.target as Node) && !menu.contains(e.target as Node)) {
-            menu.classList.remove('opacity-100', 'visible', 'translate-y-0');
-            menu.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
-            icon.classList.remove('rotate-180');
-          }
-        });
-      }
+      )
     }
-  }
-
-  document.addEventListener('DOMContentLoaded', initLibraryDropdown);
-  document.addEventListener('astro:page-load', initLibraryDropdown);
-</script>
+  </section>
+</MainLayout>
