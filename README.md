@@ -27,7 +27,7 @@ Celeslib webnovel reader, rebuilt around a different content model.
 | --- | --- | --- |
 | 0 | Isolate from webnovel production, prune webnovel modules, green build | done |
 | 1 | Local-first runtime: D1 + R2 emulation, seeded catalogue, demo login | done |
-| 2 | Cloud wiring via env vars (real D1 database, R2 bucket, Clerk keys) | planned |
+| 2 | Cloud wiring via env vars (real D1 database, R2 bucket, Clerk keys) | scripted, awaiting credentials |
 | 3 | Gallery polish: album management, lightbox, community surfaces | in progress |
 
 ## Stack
@@ -65,6 +65,22 @@ folder to start from a clean database.
 | `PUBLIC_SITE_URL` | Canonical origin, used for `Astro.site`, OG tags, sitemap |
 | `PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY` | Clerk identity; empty = demo login |
 | `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` | Deployment only; not read by `npm run dev` |
+
+### Going cloud (Phase 2)
+
+```sh
+npx wrangler login          # once, interactive
+./scripts/provision-cloud.sh
+```
+
+The script creates the D1 database and the R2 bucket if they are missing, writes the real
+`database_id` into `wrangler.json`, and applies `migrations/0001_init.sql` to the remote
+database. It is idempotent — re-running it reuses what already exists — and it never deploys
+the Worker or touches secrets.
+
+`migrations/0001_init.sql` mirrors the `SCHEMA` constant in `src/lib/db.ts`. That constant is
+what lets `npm run dev` bootstrap an empty `.wrangler/state`; the migration is what provisions
+a remote database. Both are idempotent, so applying one over the other is a no-op.
 
 ### Demo accounts
 
