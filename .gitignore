@@ -45,6 +45,8 @@ firewall-events-*.json
 
 # AI Agents
 .agents/*
+!.agents/rules/
+!.agents/workflows/
 !.agents/skills/
 .agents/skills/strix/
 .agents/skills/graft/
